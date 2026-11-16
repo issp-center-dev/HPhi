@@ -29,6 +29,7 @@
 #include "symmetry_basis.h"
 #include "symmetry_matvec_plan.h"
 #include "symmetry_terms.h"
+#include "mltply_csr.h"
 
 /**
  * @file   mltply.c
@@ -118,6 +119,15 @@ int mltply(struct BindStruct *X, double complex *tmp_v0,double complex *tmp_v1) 
   X->Large.ilft = ilft;
   X->Large.ihfbit = ihfbit;
   X->Large.mode = M_MLTPLY;
+
+  if (MltplyCsrActive(i_max)) {
+    /* MatvecMode 1: the whole H (diagonal included) is the stored matrix. */
+    StartTimer(1520);
+    X->Large.prdct = MltplyCsrApply(tmp_v0, tmp_v1);
+    StopTimer(1520);
+    StopTimer(1);
+    return 0;
+  }
 
   if (X->Def.iFlgSymmetryBasis == TRUE) {
     if (X->Sym == NULL || X->Sym->enabled != TRUE) {

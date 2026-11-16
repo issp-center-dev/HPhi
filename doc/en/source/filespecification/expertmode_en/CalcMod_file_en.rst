@@ -524,6 +524,42 @@ The parameters correlated with the keywords are as follows.
      every ``Solver``/``ExpecMode`` combination. This is an intentional
      correctness fix, independent of ``ExpecMode``'s value.
 
+*  ``MatvecMode``
+
+   **Type :** Int (default value: 0)
+
+   | **Description :** (Lanczos, CG, TPQ, cTPQ, FullDiag)
+     Selects how the Hamiltonian is multiplied to a vector:
+   | 0: On the fly (existing behavior). Every term of the Hamiltonian is
+     applied to every basis state at each multiplication.
+   | 1: The Hamiltonian is built once, before the calculation, as a sparse
+     matrix (compressed sparse rows, built from the same matrix elements
+     FullDiag uses), and each multiplication is a sparse matrix-vector
+     product. This is faster when the Hamiltonian has many terms (for
+     example a general ``InterAll``) and the number of nonzero matrix
+     elements is much smaller than the number of term applications; for
+     FullDiag it speeds up the energy/fluctuation evaluation of every
+     eigenstate. The results are the same as for ``MatvecMode 0`` within
+     rounding errors.
+   | Conditions: one process (no MPI parallelization), no symmetry basis
+     (``TransSym``), no spectrum calculation (``CalcSpec``), and
+     ``InputHam 0``. Otherwise the calculation uses ``MatvecMode 0`` and
+     prints
+   | ``INFO: MatvecMode reverts to 0 (<reason>); using on-the-fly multiplication.``
+   | Memory: the stored matrix takes 24 bytes per nonzero element
+     (8 bytes per row besides). While it is built, the peak is set by the
+     number of term applications before duplicates are merged. The limit is
+     the environment variable ``HPHI_MATVEC_CSR_MAX_MB`` (in MB) if it is
+     set, and half of the physical memory otherwise. If the matrix would
+     not fit, the calculation uses on-the-fly multiplication and prints
+   | ``INFO: MatvecMode 1: the stored matrix would exceed the memory limit (... MB) or could not be allocated; using on-the-fly multiplication.``
+   | When the matrix is stored, HPhi prints its dimension, number of
+     nonzero elements and size,
+   | ``INFO: MatvecMode 1: Hamiltonian stored as a sparse matrix (dimension ..., ... nonzeros, ... MB).``
+   | and ``CalcTimer.dat`` shows the build time
+     (``MatvecMode 1 sparse Hamiltonian build``) and the time of the
+     products (``stored sparse matrix-vector product``).
+
 
 SpinGC symmetry-sector options
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -452,6 +452,8 @@ add_hphi_test(lanczos_spin_calchs_minus1)
 add_hphi_test(symmetry_spin_chain_lanczos)
 add_hphi_test(lanczos_spin_ladder_DM)
 add_hphi_test(lanczos_genspin_ladder)
+add_hphi_test(matvec_csr_equiv)
+set_tests_properties(matvec_csr_equiv PROPERTIES LABELS "matvec;lanczos;cg;tpq;fulldiag")
 add_hphi_test(lanczos_hubbardgc_tri)
 add_hphi_test(lanczos_hubbardgc_nbody_interall)
 add_hphi_test(lanczos_hubbardgc_nbodyg)
@@ -954,6 +956,7 @@ add_executable(expec_trace_ham_check unit/expec_trace_ham_check.c
     ${CMAKE_SOURCE_DIR}/src/nbody_interall.c
     ${CMAKE_SOURCE_DIR}/src/anomalous_pair.c
     ${CMAKE_SOURCE_DIR}/src/mltply.c
+    ${CMAKE_SOURCE_DIR}/src/mltply_csr.c
     ${CMAKE_SOURCE_DIR}/src/mltplyHubbard.c
     ${CMAKE_SOURCE_DIR}/src/mltplyHubbardCore.c
     ${CMAKE_SOURCE_DIR}/src/mltplySpin.c

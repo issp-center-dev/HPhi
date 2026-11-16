@@ -27,6 +27,7 @@
 #include <check.h>
 #include "CalcByCanonicalTPQ.h"
 #include "CalcByTEM.h"
+#include "mltply_csr.h"
 #include "readdef.h"
 #include "StdFace_main.h"
 #include "wrapperMPI.h"
@@ -962,6 +963,9 @@ int main(int argc, char* argv[]){
       StartTimer(2000);
       diagonalcalc(&(X.Bind));
       StopTimer(2000);
+      if (MltplyCsrSetup(&(X.Bind)) != 0) {
+        exitMPI(-1);
+      }
     }
       
 #ifdef HPHI_TEST_SYMMETRY_PROBE
@@ -1045,6 +1049,7 @@ int main(int argc, char* argv[]){
   
   StopTimer(0);
   OutputTimer(&(X.Bind));
+  MltplyCsrFree();
   FreeSymmetryBasis(X.Bind.Sym);
   X.Bind.Sym = NULL;
   FinalizeMPI();

@@ -503,6 +503,35 @@ CalcModファイル
      依らず、常にS2列を含む1プロセス (逐次) 実行と同じ形式になりました。
      これは ``ExpecMode`` の値によらない、意図的な修正です。
 
+-  ``MatvecMode``
+
+   **形式 :** int型 (デフォルト値 0)
+
+   | **説明 :** (Lanczos, CG, TPQ, cTPQ, FullDiag)
+     ハミルトニアンをベクトルに掛ける方法を指定します。
+   | 0: その場で計算します (従来の動作)。掛け算のたびに、ハミルトニアンの
+     各項を全ての基底状態に作用させます。
+   | 1: 計算の前にハミルトニアンを一度だけ疎行列 (圧縮行形式。FullDiag と
+     同じ行列要素から作ります) として作り、掛け算を疎行列とベクトルの積で
+     行います。項の数が多く (一般の ``InterAll`` など)、非ゼロの行列要素の
+     数が項の作用の回数よりずっと少ないときに速くなります。FullDiag では、
+     各固有状態のエネルギーと揺らぎの評価が速くなります。結果は
+     ``MatvecMode 0`` と丸め誤差の範囲で同じです。
+   | 条件: 1 プロセス (MPI 並列なし)、対称性の基底 (``TransSym``) を
+     使わない、スペクトル計算 (``CalcSpec``) をしない、``InputHam 0``。
+     それ以外のときは ``MatvecMode 0`` で計算し、次の行を出力します。
+   | ``INFO: MatvecMode reverts to 0 (<reason>); using on-the-fly multiplication.``
+   | メモリ: 疎行列は非ゼロ要素 1 つあたり 24 バイト (ほかに 1 行あたり
+     8 バイト) を使います。作る途中では、重複をまとめる前の項の作用の回数で
+     ピークが決まります。上限は、環境変数 ``HPHI_MATVEC_CSR_MAX_MB``
+     (MB 単位) が設定されていればその値、なければ物理メモリの半分です。
+     収まらないときは、その場で計算する方法に戻し、次の行を出力します。
+   | ``INFO: MatvecMode 1: the stored matrix would exceed the memory limit (... MB) or could not be allocated; using on-the-fly multiplication.``
+   | 疎行列を作ったときは、次元、非ゼロ要素の数、大きさを出力します。
+   | ``INFO: MatvecMode 1: Hamiltonian stored as a sparse matrix (dimension ..., ... nonzeros, ... MB).``
+   | ``CalcTimer.dat`` には、作る時間 (``MatvecMode 1 sparse Hamiltonian build``)
+     と積の時間 (``stored sparse matrix-vector product``) が出ます。
+
 
 SpinGCの対称性セクター指定
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
