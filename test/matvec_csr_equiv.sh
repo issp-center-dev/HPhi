@@ -120,6 +120,37 @@ reject_line hub_lanczos_m0/log.txt "MatvecMode 1" "hub_lanczos mode 0"
 expect_line hub_lanczos_m1/log.txt "${stored}" "hub_lanczos mode 1"
 compare_numbers "hub_lanczos energy" hub_lanczos_m0/output/zvo_energy.dat hub_lanczos_m1/output/zvo_energy.dat
 
+# ---- 1b. Larger Hubbard (dimension 4900): several OpenMP chunks in the
+#          parallel row sort of the stored matrix ----
+make_case hub_large <<EOF
+model = "Hubbard"
+method = "Lanczos"
+lattice = "chain"
+L = 8
+t = 1.0
+t' = 0.3
+U = 4.0
+V = 0.5
+nelec = 8
+2Sz = 0
+initial_iv = 1
+EOF
+add_interall hub_large <<EOF
+========================
+NInterAll 4
+========================
+========zInterAll=======
+========================
+3 0 0 0 1 1 1 1 0.3700000000000000 0.1100000000000000
+1 1 1 1 0 0 3 0 0.3700000000000000 -0.1100000000000000
+5 1 2 1 6 0 4 0 0.2100000000000000 0.0500000000000000
+4 0 6 0 2 1 5 1 0.2100000000000000 -0.0500000000000000
+EOF
+solve hub_large 0
+solve hub_large 1
+expect_line hub_large_m1/log.txt "${stored}" "hub_large mode 1"
+compare_numbers "hub_large energy" hub_large_m0/output/zvo_energy.dat hub_large_m1/output/zvo_energy.dat
+
 # ---- 2. Hubbard (N conserved) + spin-flip InterAll, CG with 3 states ----
 make_case hub_ncond_cg <<EOF
 model = "Hubbard"
@@ -214,6 +245,29 @@ printf 'MatvecMode 2\n' >> hub_bad/calcmod.def
 if (cd hub_bad && "${hphi}" -e namelist.def > log.txt 2>&1); then
   fail "MatvecMode 2 was accepted"
 fi
+
+# ---- 7b. The stored matrix holds no zero entries ----
+# Its number of nonzeros (INFO line) must equal the number of nonzero
+# elements of the same Hamiltonian written by FullDiag with OutputHam 1
+# (lower triangle of a Hermitian matrix in zvo_Ham.dat).
+check_nnz() {
+  case_dir="$1"
+  rm -rf "${case_dir}_ham"
+  cp -r "${case_dir}" "${case_dir}_ham"
+  sed -e 's/^CalcType .*/CalcType 2/' -e 's/^OutputHam .*/OutputHam 1/' \
+    "${case_dir}_ham/calcmod.def" > "${case_dir}_ham/calcmod.tmp"
+  mv "${case_dir}_ham/calcmod.tmp" "${case_dir}_ham/calcmod.def"
+  (cd "${case_dir}_ham" && run_hphi log.txt "${hphi}" -e namelist.def)
+  want=$(awk 'NR > 2 { if ($1 == $2) d++; else o++ } END { print d + 2 * o }' \
+    "${case_dir}_ham/output/zvo_Ham.dat")
+  got=$(sed -n 's/.*stored as a sparse matrix (dimension [0-9]*, \([0-9]*\) nonzeros.*/\1/p' \
+    "${case_dir}_m1/log.txt")
+  [ -n "${got}" ] || fail "${case_dir}: no nonzero count in ${case_dir}_m1/log.txt"
+  [ "${got}" = "${want}" ] || fail "${case_dir}: stored ${got} nonzeros, Hamiltonian has ${want}"
+}
+check_nnz spin_lanczos
+check_nnz spingc_tpq
+check_nnz hub_lanczos
 
 # ---- 8. Symmetry basis (TransSym): reverts to 0 with an INFO line ----
 reverts="MatvecMode reverts to 0"

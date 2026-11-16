@@ -27,7 +27,9 @@
  *                   segment through a per-row cursor.
  * Each row segment is then stably sorted by column (insertion sort < 16
  * entries, else a bottom-up stable merge sort over the one k_max-sized
- * workspace), adjacent duplicates are summed, and the surviving entries are
+ * workspace per OpenMP thread; rows are sorted in parallel), adjacent
+ * duplicates are summed, exact zeros (streamed for annihilated states, or left
+ * by cancellation) are dropped, and the surviving entries are
  * forward-compacted so colidx/val hold the merged matrix with rowptr[n]==nnz.
  *
  * The sink hook and iHamSinkMode are saved on entry and restored on EVERY exit
@@ -42,6 +44,9 @@
 #include <stdint.h>
 #include <limits.h>
 #include <assert.h>
+#ifdef _OPENMP
+#include <omp.h>
+#endif
 
 #include "struct.h"
 #include "global.h"
@@ -69,10 +74,26 @@ static int              g_overflow;  /* set if a per-row count overflows      */
  * stable merge sort permutes both arrays in lockstep. */
 typedef struct { long int col; double complex val; } TraceEnt;
 
-/* Counting sink: bump the raw entry count of row `irow` (1-based). */
+/* Number of sort workspaces: one k_max-sized slice per OpenMP thread, so the
+ * per-row sort/merge runs in parallel. The gate and the allocation both use
+ * it, so they always agree. */
+static long int trace_n_ws(void) {
+#ifdef _OPENMP
+  int t = omp_get_max_threads();
+  return t > 0 ? (long int)t : 1;
+#else
+  return 1;
+#endif
+}
+
+/* Counting sink: bump the raw entry count of row `irow` (1-based).
+ * An exact zero is dropped before anything else (both sinks do the same, so
+ * the passes stay consistent): makeHam() streams a zero element, with a stale
+ * or unset row index, whenever a term annihilates the basis state, and those
+ * would otherwise be stored as explicit zeros or trip the range check. */
 static void trace_count_sink(long int irow, long int jcol, double complex val) {
   (void)jcol;
-  (void)val;
+  if (val == 0.0) return;
   if (irow < 1 || irow > g_n) { g_overflow = 1; return; }
   if (g_rowptr[irow] == LONG_MAX) { g_overflow = 1; return; }
   g_rowptr[irow]++;
@@ -88,6 +109,7 @@ static void trace_count_sink(long int irow, long int jcol, double complex val) {
  * exactly like the pass-1 overflow path. O(1), allocation-free. */
 static void trace_fill_sink(long int irow, long int jcol, double complex val) {
   long int pos;
+  if (val == 0.0) return;
   if (irow < 1 || irow > g_n) { g_overflow = 1; return; }
   if (g_cursor[irow] >= g_rowptr[irow]) { g_overflow = 1; return; }
   pos = g_cursor[irow]++;
@@ -119,7 +141,7 @@ size_t TraceHamGatedBytes(long int n, long int nnz_raw, long int k_max,
   uintmax_t nnz = (uintmax_t)nnz_raw;
   uintmax_t nn  = (uintmax_t)n;
   uintmax_t nd  = (uintmax_t)(n_diag > 0 ? n_diag : 0);
-  uintmax_t km  = (uintmax_t)k_max;
+  size_t km;
   /* One merge-workspace element is a whole TraceEnt (the type the actual
      alloc at Alloc 4 uses); NOT the bare sizeof(long int)+sizeof(double
      complex) sum, which undercounts on any ABI that pads TraceEnt (equal on
@@ -142,8 +164,9 @@ size_t TraceHamGatedBytes(long int n, long int nnz_raw, long int k_max,
     if (!checked_bytes(nd, nn, &nd_n)) return SIZE_MAX;
     if (!checked_bytes((uintmax_t)nd_n, sizeof(double), &t) || !add_size(&total, t)) return SIZE_MAX;
   }
-  /* sort workspace: k_max * sizeof(TraceEnt) (see ws_elem above) */
-  if (!checked_bytes(km, ws_elem, &t) || !add_size(&total, t)) return SIZE_MAX;
+  /* sort workspace: n_ws * k_max * sizeof(TraceEnt) (see ws_elem above) */
+  if (!checked_bytes((uintmax_t)k_max, (uintmax_t)trace_n_ws(), &km)) return SIZE_MAX;
+  if (!checked_bytes((uintmax_t)km, ws_elem, &t) || !add_size(&total, t)) return SIZE_MAX;
 
   return total;
 }
@@ -355,7 +378,18 @@ int TraceHamCollect(struct BindStruct *X, size_t cap_bytes,
      Alloc 6..: the n_diag coefficient arrays. */
   g_colidx = (long int *)galloc(sizeof(long int) * (size_t)nnz_raw, &nalloc, fail_alloc_at);
   g_val    = (double complex *)galloc(sizeof(double complex) * (size_t)nnz_raw, &nalloc, fail_alloc_at);
-  ws       = (TraceEnt *)galloc(sizeof(TraceEnt) * (size_t)k_max, &nalloc, fail_alloc_at);
+  {
+    /* The gate has bounded n_ws * k_max * sizeof(TraceEnt) unless cap is
+       SIZE_MAX; check again so the size can never wrap. */
+    size_t ws_n = 0, ws_bytes = 0;
+    if (checked_bytes((uintmax_t)k_max, (uintmax_t)trace_n_ws(), &ws_n) &&
+        checked_bytes((uintmax_t)ws_n, sizeof(TraceEnt), &ws_bytes)) {
+      ws = (TraceEnt *)galloc(ws_bytes, &nalloc, fail_alloc_at);
+    } else {
+      nalloc++; /* keep the injection numbering of the later allocations */
+      ws = NULL;
+    }
+  }
   y        = (double complex *)galloc(sizeof(double complex) * (size_t)n, &nalloc, fail_alloc_at);
   for (di = 0; di < n_diag; di++) {
     diag[di] = (double *)galloc(sizeof(double) * (size_t)n, &nalloc, fail_alloc_at);
@@ -423,29 +457,65 @@ int TraceHamCollect(struct BindStruct *X, size_t cap_bytes,
      g_cursor now holds the raw END of each row (== raw rowptr). Snapshot the
      raw boundaries there while rowptr is overwritten with merged offsets. */
   for (r = 0; r <= n; r++) g_cursor[r] = g_rowptr[r];
+  {
+    /* Phase A (parallel over rows): sort each raw segment in place, sum
+       adjacent duplicates, drop exact zeros (cancellations), and write the
+       merged entries at the start of the same segment; rowptr[r] temporarily
+       holds the merged length of row r. Rows are independent, and each thread
+       uses its own k_max-sized workspace slice. */
+    long int *raw = g_cursor;
+    long int *mlen = g_rowptr;
+    long int *colall = g_colidx;
+    double complex *valall = g_val;
+    const long int nrow = n;
+    const long int kws = k_max;
+#pragma omp parallel shared(raw, mlen, colall, valall, ws)
+    {
+      TraceEnt *my_ws = ws;
+      long int rr;
+#ifdef _OPENMP
+      my_ws = ws + (size_t)kws * (size_t)omp_get_thread_num();
+#endif
+#pragma omp for schedule(dynamic, 64)
+      for (rr = 1; rr <= nrow; rr++) {
+        long int raw_s = raw[rr - 1];
+        long int len = raw[rr] - raw_s;
+        long int *col = colall + raw_s;
+        double complex *v = valall + raw_s;
+        long int p = 0, m = 0;
+        if (len < 16) insertion_seg(col, v, len);
+        else          merge_sort_seg(col, v, len, my_ws);
+        while (p < len) {
+          long int c = col[p];
+          double complex acc = v[p];
+          p++;
+          while (p < len && col[p] == c) { acc += v[p]; p++; }
+          if (acc != 0.0) {
+            col[m] = c;
+            v[m] = acc;
+            m++;
+          }
+        }
+        mlen[rr] = m;
+      }
+    }
+  }
+  /* Phase B (serial): prefix-sum the merged lengths and move each row's
+     merged entries forward to their final place. The destination of row r
+     never lies after its raw start, and rows are moved in increasing order,
+     so memmove in this order never overwrites data still to be moved. */
+  g_rowptr[0] = 0;
   w = 0;
   for (r = 1; r <= n; r++) {
+    long int m = g_rowptr[r];
     long int raw_s = g_cursor[r - 1];
-    long int raw_e = g_cursor[r];
-    long int len = raw_e - raw_s;
-    long int *col = g_colidx + raw_s;
-    double complex *v = g_val + raw_s;
-    long int p;
-    if (len < 16) insertion_seg(col, v, len);
-    else          merge_sort_seg(col, v, len, ws);
-    p = 0;
-    while (p < len) {
-      long int c = col[p];
-      double complex acc = v[p];
-      p++;
-      while (p < len && col[p] == c) { acc += v[p]; p++; }
-      g_colidx[w] = c;
-      g_val[w] = acc;
-      w++;
+    if (w != raw_s && m > 0) {
+      memmove(g_colidx + w, g_colidx + raw_s, sizeof(long int) * (size_t)m);
+      memmove(g_val + w, g_val + raw_s, sizeof(double complex) * (size_t)m);
     }
+    w += m;
     g_rowptr[r] = w;
   }
-  g_rowptr[0] = 0;
 
   free(ws);
   free(g_cursor); g_cursor = NULL;
