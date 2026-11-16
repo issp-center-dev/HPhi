@@ -882,6 +882,9 @@ int main(int argc, char* argv[]){
   if (ValidateSymmetryHamiltonian(&(X.Bind)) != 0) {
     exitMPI(-1);
   }
+  /* MatvecMode 1 is built only on the plain (no symmetry, no spectrum) path
+     below; decide eligibility here so every other path reports the revert. */
+  MltplyCsrCheckEligible(&(X.Bind));
 
   //Start Calculation
   if(X.Bind.Def.iFlgCalcSpec == CALCSPEC_NOT) {

@@ -518,7 +518,7 @@ CalcModファイル
      各固有状態のエネルギーと揺らぎの評価が速くなります。結果は
      ``MatvecMode 0`` と丸め誤差の範囲で同じです。
    | 条件: 1 プロセス (MPI 並列なし)、対称性の基底 (``TransSym``) を
-     使わない、スペクトル計算 (``CalcSpec``) をしない、``InputHam 0``。
+     使わない、``Boost`` を使わない、スペクトル計算 (``CalcSpec``) をしない、``InputHam 0``。
      それ以外のときは ``MatvecMode 0`` で計算し、次の行を出力します。
    | ``INFO: MatvecMode reverts to 0 (<reason>); using on-the-fly multiplication.``
    | メモリ: 疎行列は非ゼロ要素 1 つあたり 24 バイト (ほかに 1 行あたり

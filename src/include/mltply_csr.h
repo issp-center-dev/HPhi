@@ -30,7 +30,7 @@
  *
  * The matrix is collected with TraceHamCollect() (expec_trace_ham.c), i.e.
  * by makeHam()'s element enumeration, so it is exactly the matrix FullDiag
- * diagonalizes. Supported: a single process, no symmetry basis, CalcType
+ * diagonalizes. Supported: a single process, no symmetry basis, no Boost, CalcType
  * Lanczos, CG, TPQ, cTPQ or FullDiag, CalcSpec none, InputHam 0. Otherwise,
  * or when the matrix does not fit under the memory limit, the calculation
  * uses on-the-fly multiplication and says so on stdout.
@@ -38,6 +38,14 @@
  * Memory limit: HPHI_MATVEC_CSR_MAX_MB (MB) if set, else half of the
  * physical memory.
  */
+
+/**
+ * If MatvecMode 1 is requested but the run is not eligible (more than one
+ * process, symmetry basis, CalcSpec, InputHam, Boost, other CalcType), print
+ * an INFO line and set X->Def.iMatvecMode to 0. Called from main() before the
+ * calculation paths split, and again by MltplyCsrSetup().
+ */
+void MltplyCsrCheckEligible(struct BindStruct *X);
 
 /**
  * Build the stored matrix if X->Def.iMatvecMode == MATVECMODE_CSR and the

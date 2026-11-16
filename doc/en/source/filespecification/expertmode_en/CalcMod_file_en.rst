@@ -542,7 +542,7 @@ The parameters correlated with the keywords are as follows.
      eigenstate. The results are the same as for ``MatvecMode 0`` within
      rounding errors.
    | Conditions: one process (no MPI parallelization), no symmetry basis
-     (``TransSym``), no spectrum calculation (``CalcSpec``), and
+     (``TransSym``), no ``Boost``, no spectrum calculation (``CalcSpec``), and
      ``InputHam 0``. Otherwise the calculation uses ``MatvecMode 0`` and
      prints
    | ``INFO: MatvecMode reverts to 0 (<reason>); using on-the-fly multiplication.``

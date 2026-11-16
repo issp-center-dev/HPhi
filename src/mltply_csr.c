@@ -75,6 +75,7 @@ static const char *csr_ineligible(const struct BindStruct *X) {
   if (X->Def.iFlgSymmetryBasis == TRUE) return "the symmetry basis has its own matvec plan";
   if (X->Def.iFlgCalcSpec != CALCSPEC_NOT) return "CalcSpec is not supported";
   if (X->Def.iInputHam != 0) return "InputHam is not supported";
+  if (X->Boost.flgBoost == TRUE) return "Boost is not in the stored matrix";
   switch (X->Def.iCalcType) {
     case Lanczos:
     case CG:
@@ -87,23 +88,39 @@ static const char *csr_ineligible(const struct BindStruct *X) {
   }
 }
 
-int MltplyCsrSetup(struct BindStruct *X) {
-  size_t cap = 0;
+void MltplyCsrCheckEligible(struct BindStruct *X) {
   const char *why;
-  long int n, j;
-  int ok;
-
-  MltplyCsrFree();
-  if (X->Def.iMatvecMode != MATVECMODE_CSR) return 0;
-
+  if (X->Def.iMatvecMode != MATVECMODE_CSR) return;
   why = csr_ineligible(X);
   if (why != NULL) {
     fprintf(stdoutMPI,
             "  INFO: MatvecMode reverts to 0 (%s); using on-the-fly multiplication.\n", why);
     X->Def.iMatvecMode = MATVECMODE_ONTHEFLY;
+  }
+}
+
+int MltplyCsrSetup(struct BindStruct *X) {
+  size_t cap = 0;
+  long int n, j;
+  int ok;
+
+  MltplyCsrFree();
+  MltplyCsrCheckEligible(X);
+  if (X->Def.iMatvecMode != MATVECMODE_CSR) return 0;
+  if (csr_memory_limit(&cap) != 0) return -1;
+
+  /* TraceHamCollect allocates two row arrays of n+1 longs and enumerates the
+     Hamiltonian before it compares the full size with cap: fall back before
+     that when even these arrays exceed the limit. */
+  n = (long int)X->Check.idim_max;
+  if ((size_t)(n + 1) > cap / (2 * sizeof(long int))) {
+    fprintf(stdoutMPI,
+            "  INFO: MatvecMode 1: the stored matrix would exceed the memory limit "
+            "(%.1f MB) or could not be allocated; using on-the-fly multiplication.\n",
+            (double)cap / 1048576.0);
+    X->Def.iMatvecMode = MATVECMODE_ONTHEFLY;
     return 0;
   }
-  if (csr_memory_limit(&cap) != 0) return -1;
 
   StartTimer(2100);
   ok = TraceHamCollect(X, cap, -1, &g_csr);

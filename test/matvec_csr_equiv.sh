@@ -10,7 +10,8 @@ set -e
 #   - the INFO line that says which multiplication was used,
 #   - the fallback to on-the-fly multiplication when the stored matrix does
 #     not fit under the memory limit (HPHI_MATVEC_CSR_MAX_MB),
-#   - that a value outside 0..1 is rejected.
+#   - that a value outside 0..1 is rejected,
+#   - the INFO line for unsupported runs (symmetry basis, spectrum).
 # Single process only (MatvecMode 1 reverts to 0 for nproc > 1).
 
 LC_ALL=C; export LC_ALL
@@ -213,5 +214,98 @@ printf 'MatvecMode 2\n' >> hub_bad/calcmod.def
 if (cd hub_bad && "${hphi}" -e namelist.def > log.txt 2>&1); then
   fail "MatvecMode 2 was accepted"
 fi
+
+# ---- 8. Symmetry basis (TransSym): reverts to 0 with an INFO line ----
+reverts="MatvecMode reverts to 0"
+mkdir -p sym_chain
+(
+cd sym_chain
+cat > calcmod.def <<EOF
+CalcType 0
+CalcModel 1
+OutputMode 0
+CalcEigenVec 0
+InitialVecType 0
+OutputEigenVec 0
+InputEigenVec 0
+OutputHam 0
+InputHam 0
+ReStart 0
+CalcSpec 0
+MatvecMode 1
+EOF
+cat > modpara.def <<EOF
+--------------------
+Model_Parameters 0
+--------------------
+--------------------
+--------------------
+CDataFileHead zvo
+CParaFileHead zqp
+--------------------
+Nsite 6
+2Sz 0
+Lanczos_max 20
+initial_iv -1
+exct 1
+LanczosEps 12
+LanczosTarget 1
+LargeValue 50
+EOF
+{
+printf '================\nNlocalSpin 6\n================\n========i_1LocSpn ======\n================\n'
+for s in 0 1 2 3 4 5; do printf '%d 1\n' "${s}"; done
+} > locspn.def
+{
+printf '================\nNExchange 6\n================\n========i_j_J ======\n================\n'
+for s in 0 1 2 3 4 5; do printf '%d %d 1.0\n' "${s}" $(((s + 1) % 6)); done
+} > exchange.def
+{
+printf '=============================================\nNQPTrans          6\n'
+printf '=============================================\n======== TrIdx_TrWeight_and_TrIdx_i_xi ======\n'
+printf '=============================================\n'
+for op in 0 1 2 3 4 5; do printf '%d 1.0\n' "${op}"; done
+for op in 0 1 2 3 4 5; do
+  for s in 0 1 2 3 4 5; do printf '%d %d %d 1\n' "${op}" "${s}" $(((s + op) % 6)); done
+done
+} > qptransidx.def
+printf 'CalcMod calcmod.def\nModPara modpara.def\nLocSpin locspn.def\nExchange exchange.def\nTransSym qptransidx.def\n' > namelist.def
+run_hphi log.txt "${hphi}" -e namelist.def
+)
+expect_line sym_chain/log.txt "${reverts} (the symmetry basis" "sym_chain"
+reject_line sym_chain/log.txt "${stored}" "sym_chain"
+
+# ---- 9. Spectrum (CalcSpec): reverts to 0 with an INFO line ----
+make_case spec_gs <<EOF
+model = "Spin"
+method = "CG"
+lattice = "chain"
+L = 6
+J = 1.0
+2Sz = 0
+EigenVecIO = out
+EOF
+(cd spec_gs && run_hphi log.txt "${hphi}" -e namelist.def)
+(
+cd spec_gs
+cat > stan_spec.in <<EOF
+model = "Spin"
+method = "CG"
+lattice = "chain"
+L = 6
+J = 1.0
+2Sz = 0
+CalcSpec = "Normal"
+SpectrumType = "SzSz"
+SpectrumQW = 0.5
+NOmega = 5
+OmegaIm = 1.0
+EOF
+run_hphi log_sdry_spec.txt "${hphi}" -sdry stan_spec.in
+printf 'MatvecMode 1\n' >> calcmod.def
+run_hphi log_spec.txt "${hphi}" -e namelist.def
+)
+expect_line spec_gs/log_spec.txt "${reverts} (CalcSpec is not supported)" "spec"
+reject_line spec_gs/log_spec.txt "${stored}" "spec"
 
 echo "MatvecMode 1 matches MatvecMode 0 (Lanczos, CG, TPQ, FullDiag; Hubbard, Spin, SpinGC)."
