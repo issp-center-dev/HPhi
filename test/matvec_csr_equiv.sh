@@ -11,7 +11,8 @@ set -e
 #   - the fallback to on-the-fly multiplication when the stored matrix does
 #     not fit under the memory limit (HPHI_MATVEC_CSR_MAX_MB),
 #   - that a value outside 0..1 is rejected,
-#   - that the stored matrix is the same with 4 threads,
+#   - that the stored matrix is the same with 4 threads, for every model
+#     and interaction type,
 #   - the INFO line for unsupported runs (symmetry basis, spectrum).
 # Single process only (MatvecMode 1 reverts to 0 for nproc > 1).
 
@@ -284,6 +285,236 @@ for c in hub_large hub_ncond_cg; do
   check_nnz "${c}_t4"
   compare_numbers "${c} energy, 4 threads" "${c}_m0/output/zvo_energy.dat" "${c}_t4_m1/output/zvo_energy.dat"
 done
+
+# ---- 7d. Every model and interaction type with 4 threads ----
+# One case per branch of the element enumeration: HubbardGC and Hubbard
+# (Transfer, InterAll, PairHop, Exchange, NBodyInterAll, and AnomalousTerm
+# for HubbardGC), Spin and SpinGC with S = 1/2 (Exchange, PairLift,
+# transverse field, InterAll, NBodyInterAll), Spin and SpinGC with S = 1,
+# and spinless fermions (canonical and grand canonical). Each is solved in
+# mode 0 and, with 4 threads, in mode 1, and checked as in 7c.
+
+# add_def DIR KEYWORD FILE: write FILE (given on stdin) and list it in namelist.def.
+add_def() {
+  if awk -v k="$2" '$1 == k { f = 1 } END { exit !f }' "$1/namelist.def"; then
+    fail "$1: namelist.def already lists $2"
+  fi
+  cat > "$1/$3"
+  printf '    %s  %s\n' "$2" "$3" >> "$1/namelist.def"
+}
+
+# def_header KEYWORD N: the five header lines of a def file.
+def_header() {
+  printf '========================\n%s %s\n========================\n========================\n========================\n' "$1" "$2"
+}
+
+# more_interall DIR: append InterAll lines (given on stdin) to the InterAll
+# file that Standard mode wrote (it writes J as InterAll for S = 1), and
+# update its count.
+more_interall() {
+  f=$(awk '$1 == "InterAll" { print $2 }' "$1/namelist.def")
+  [ -n "${f}" ] || fail "$1: no InterAll file to extend"
+  cat > "$1/interall.add"
+  awk -v add="$(grep -c . "$1/interall.add")" 'NR == 2 { $2 = $2 + add } { print }' \
+    "$1/${f}" > "$1/interall.tmp"
+  cat "$1/interall.add" >> "$1/interall.tmp"
+  mv "$1/interall.tmp" "$1/${f}"
+  rm -f "$1/interall.add"
+}
+
+check_threads() {
+  solve "$1" 0
+  rm -rf "$1_t4"
+  cp -r "$1" "$1_t4"
+  (OMP_NUM_THREADS=4; export OMP_NUM_THREADS; solve "$1_t4" 1)
+  expect_line "$1_t4_m1/log.txt" "${stored}" "$1 with 4 threads"
+  check_nnz "$1_t4"
+  compare_numbers "$1 energy, 4 threads" "$1_m0/output/zvo_energy.dat" "$1_t4_m1/output/zvo_energy.dat"
+}
+
+# HubbardGC, 5 sites (dimension 1024)
+make_case all_hubgc <<EOF
+model = "HubbardGC"
+method = "Lanczos"
+lattice = "chain"
+L = 5
+t = 1.0
+U = 4.0
+V = 0.5
+initial_iv = 1
+EOF
+{ def_header NInterAll 4
+  printf '3 0 0 0 1 1 1 1 0.37 0.11\n1 1 1 1 0 0 3 0 0.37 -0.11\n'
+  printf '4 1 2 1 3 0 1 0 0.21 0.05\n1 0 3 0 2 1 4 1 0.21 -0.05\n'; } | add_def all_hubgc InterAll interall.def
+{ def_header NPairHop 1; printf '0 1 0.3\n'; } | add_def all_hubgc PairHop pairhop.def
+{ def_header NExchange 1; printf '1 2 0.4\n'; } | add_def all_hubgc Exchange exchange.def
+{ def_header NNBodyInterAll 2
+  printf '3 0 0 1 0 2 1 3 1 4 0 4 0 0.15 0.05\n3 4 0 4 0 3 1 2 1 1 0 0 0 0.15 -0.05\n'; } \
+  | add_def all_hubgc NBodyInterAll nbodyinterall.def
+{ def_header NAnomalousTerm 2
+  printf '0 2 0 2 1 0.25 0.0\n1 2 1 2 0 0.25 0.0\n'; } | add_def all_hubgc AnomalousTerm anomalousterm.def
+check_threads all_hubgc
+
+# Hubbard, 7 sites, 7 electrons, 2Sz = 1 (dimension 1225)
+make_case all_hub <<EOF
+model = "Hubbard"
+method = "Lanczos"
+lattice = "chain"
+L = 7
+t = 1.0
+U = 4.0
+V = 0.5
+nelec = 7
+2Sz = 1
+initial_iv = 1
+EOF
+{ def_header NInterAll 4
+  printf '3 0 0 0 1 1 1 1 0.37 0.11\n1 1 1 1 0 0 3 0 0.37 -0.11\n'
+  printf '5 1 2 1 6 0 4 0 0.21 0.05\n4 0 6 0 2 1 5 1 0.21 -0.05\n'; } | add_def all_hub InterAll interall.def
+{ def_header NPairHop 1; printf '0 3 0.3\n'; } | add_def all_hub PairHop pairhop.def
+{ def_header NExchange 1; printf '2 5 0.4\n'; } | add_def all_hub Exchange exchange.def
+{ def_header NNBodyInterAll 2
+  printf '3 0 0 1 0 2 1 3 1 6 0 6 0 0.15 0.05\n3 6 0 6 0 3 1 2 1 1 0 0 0 0.15 -0.05\n'; } \
+  | add_def all_hub NBodyInterAll nbodyinterall.def
+check_threads all_hub
+
+# Spin 1/2, 12 sites, 2Sz = 0 (dimension 924); Exchange comes from J
+make_case all_spin <<EOF
+model = "Spin"
+method = "Lanczos"
+lattice = "chain"
+L = 12
+J = 1.0
+2Sz = 0
+initial_iv = 1
+EOF
+{ def_header NInterAll 2
+  printf '0 0 0 1 3 1 3 0 0.2 0.1\n3 0 3 1 0 1 0 0 0.2 -0.1\n'; } | add_def all_spin InterAll interall.def
+{ def_header NNBodyInterAll 2
+  printf '3 0 0 0 1 1 1 1 0 2 0 2 0 0.15 0.05\n3 0 1 0 0 1 0 1 1 2 0 2 0 0.15 -0.05\n'; } \
+  | add_def all_spin NBodyInterAll nbodyinterall.def
+check_threads all_spin
+
+# SpinGC 1/2, 10 sites, field and transverse field (dimension 1024);
+# Exchange comes from J
+make_case all_spingc <<EOF
+model = "SpinGC"
+method = "Lanczos"
+lattice = "chain"
+L = 10
+J = 1.0
+h = 0.2
+Gamma = 0.3
+initial_iv = 1
+EOF
+{ def_header NInterAll 4
+  printf '1 0 1 0 4 0 4 1 0.2 0.1\n4 1 4 0 1 0 1 0 0.2 -0.1\n'
+  printf '0 0 0 1 6 0 6 1 0.15 0.05\n6 1 6 0 0 1 0 0 0.15 -0.05\n'; } | add_def all_spingc InterAll interall.def
+{ def_header NPairLift 1; printf '0 5 0.3\n'; } | add_def all_spingc PairLift pairlift.def
+{ def_header NNBodyInterAll 2
+  printf '3 0 0 0 1 3 0 3 1 8 1 8 1 0.15 0.05\n3 0 1 0 0 3 1 3 0 8 1 8 1 0.15 -0.05\n'; } \
+  | add_def all_spingc NBodyInterAll nbodyinterall.def
+check_threads all_spingc
+
+# Spin 1, 7 sites, 2Sz = 0 (dimension 393); J is written as InterAll
+make_case all_spin1 <<EOF
+model = "Spin"
+method = "Lanczos"
+lattice = "chain"
+L = 7
+J = 1.0
+2S = 2
+2Sz = 0
+initial_iv = 1
+EOF
+printf '0 2 0 1 3 0 3 1 0.2 0.1\n3 1 3 0 0 1 0 2 0.2 -0.1\n' | more_interall all_spin1
+{ def_header NNBodyInterAll 2
+  printf '3 0 2 0 1 3 0 3 1 5 1 5 1 0.15 0.05\n3 0 1 0 2 3 1 3 0 5 1 5 1 0.15 -0.05\n'; } \
+  | add_def all_spin1 NBodyInterAll nbodyinterall.def
+check_threads all_spin1
+
+# SpinGC 1, 6 sites, transverse field (dimension 729); J is written as InterAll
+make_case all_spingc1 <<EOF
+model = "SpinGC"
+method = "Lanczos"
+lattice = "chain"
+L = 6
+J = 1.0
+2S = 2
+Gamma = 0.3
+initial_iv = 1
+EOF
+printf '0 2 0 1 3 2 3 1 0.2 0.1\n3 1 3 2 0 1 0 2 0.2 -0.1\n' | more_interall all_spingc1
+{ def_header NNBodyInterAll 2
+  printf '3 0 2 0 1 2 0 2 1 4 1 4 1 0.15 0.05\n3 0 1 0 2 2 1 2 0 4 1 4 1 0.15 -0.05\n'; } \
+  | add_def all_spingc1 NBodyInterAll nbodyinterall.def
+check_threads all_spingc1
+
+# make_spinless DIR CALCMODEL NSITE MODPARA_LINE: spinless fermions on an
+# open chain with complex hopping, a site potential, nearest-neighbour
+# CoulombInter and NBodyInterAll (no Standard-mode input for this model).
+make_spinless() {
+  d="$1"
+  n="$3"
+  mkdir -p "${d}"
+  { printf '================================\nNlocalSpin 0\n================================\n================================\n================================\n'
+    awk -v n="${n}" 'BEGIN { for (i = 0; i < n; i++) printf "%d 0\n", i }'; } > "${d}/locspn.def"
+  { def_header NTransfer $((2 * n - 1))
+    awk -v n="${n}" 'BEGIN { for (i = 0; i < n - 1; i++) printf "%d 0 %d 0 1.0 0.2\n%d 0 %d 0 1.0 -0.2\n", i, i + 1, i + 1, i
+      print "2 0 2 0 0.35 0.0" }'; } > "${d}/trans.def"
+  { def_header NCoulombInter $((n - 1))
+    awk -v n="${n}" 'BEGIN { for (i = 0; i < n - 1; i++) printf "%d %d 0.5\n", i, i + 1 }'; } > "${d}/coulombinter.def"
+  { def_header NNBodyInterAll 4
+    printf '2 0 0 2 0 1 0 3 0 0.45 0.15\n2 3 0 1 0 2 0 0 0 0.45 -0.15\n'
+    printf '3 0 0 3 0 5 0 7 0 9 0 9 0 0.15 0.05\n3 9 0 9 0 7 0 5 0 3 0 0 0 0.15 -0.05\n'; } > "${d}/nbodyinterall.def"
+  cat > "${d}/namelist.def" <<EOF
+         ModPara  modpara.def
+         LocSpin  locspn.def
+           Trans  trans.def
+    CoulombInter  coulombinter.def
+   NBodyInterAll  nbodyinterall.def
+         CalcMod  calcmod.def
+EOF
+  cat > "${d}/calcmod.def" <<EOF
+CalcType 0
+CalcModel $2
+ReStart 0
+CalcSpec 0
+CalcEigenVec 0
+InitialVecType 0
+InputEigenVec 0
+OutputEigenVec 0
+InputHam 0
+OutputHam 0
+EOF
+  cat > "${d}/modpara.def" <<EOF
+--------------------
+Model_Parameters   0
+--------------------
+HPhi_Cal_Parameters
+--------------------
+CDataFileHead  zvo
+CParaFileHead  zqp
+--------------------
+Nsite          ${n}
+$4
+Lanczos_max    2000
+initial_iv     1
+exct           1
+LanczosEps     14
+LanczosTarget  2
+LargeValue     12.0
+NumAve         5
+ExpecInterval  20
+EOF
+}
+
+# Spinless fermions: 12 sites with 6 particles (dimension 924), and grand
+# canonical on 10 sites (dimension 1024)
+make_spinless all_spinless 7 12 "Ncond          6"
+check_threads all_spinless
+make_spinless all_spinlessgc 8 10 ""
+check_threads all_spinlessgc
 
 # ---- 8. Symmetry basis (TransSym): reverts to 0 with an INFO line ----
 reverts="MatvecMode reverts to 0"

@@ -203,6 +203,10 @@ int makeHam(struct BindStruct *X) {
     v1[j] = 1.0;
     //printf("%ld, %f\n", j, list_Diagonal[j]);
   }
+  /* In trace-collect mode every loop over the basis states j below runs in
+     parallel (the "if" clause keeps the dense and panel stores serial): the
+     element helpers only read v1, list_1, list_2 and X, and a single term
+     sends distinct j to distinct rows (see expec_trace_ham.c). */
   switch (X->Def.iCalcModel) {
     case HubbardGC:
       //Transfer
@@ -221,6 +225,7 @@ int makeHam(struct BindStruct *X) {
 
           hs_jb = HS_JB();
           hs_je = HS_JE(X->Large.i_max);
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
           for (j = hs_jb; j <= hs_je; j++) {
             dmv = tmp_trans *
                   GC_CisAjt(j, v0, v1, X, X->Large.is1_spin, X->Large.is2_spin, X->Large.isA_spin, X->Large.A_spin,
@@ -274,24 +279,28 @@ int makeHam(struct BindStruct *X) {
           hs_je = HS_JE(i_max);
           if (isite1 == isite2 && isite3 == isite4) {
 
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
             for (j = hs_jb; j <= hs_je; j++) {
               dmv = GC_CisAisCisAis_element(j, isite1, isite3, tmp_V, v0, v1, X, &tmp_off);
               AddHamElem(j, j, dmv);
             }
           } else if (isite1 == isite2 && isite3 != isite4) {
 
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
             for (j = hs_jb; j <= hs_je; j++) {
               dmv = GC_CisAisCjtAku_element(j, isite1, isite3, isite4, Bsum, Bdiff, tmp_V, v0, v1, X, &tmp_off);
               AddHamElem(tmp_off + 1, j, dmv);
             }
           } else if (isite1 != isite2 && isite3 == isite4) {
 
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
             for (j = hs_jb; j <= hs_je; j++) {
               dmv = GC_CisAjtCkuAku_element(j, isite1, isite2, isite3, Asum, Adiff, tmp_V, v0, v1, X, &tmp_off);
               AddHamElem(tmp_off + 1, j, dmv);
             }
           } else if (isite1 != isite2 && isite3 != isite4) {
 
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
             for (j = hs_jb; j <= hs_je; j++) {
               dmv = GC_CisAjtCkuAlv_element(j, isite1, isite2, isite3, isite4, Asum, Adiff, Bsum, Bdiff, tmp_V,
                                                   v0, v1, X, &tmp_off_2);
@@ -317,6 +326,7 @@ int makeHam(struct BindStruct *X) {
           pairhopp_GetInfo(idx, X);
           hs_jb = HS_JB();
           hs_je = HS_JE(X->Large.i_max);
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
           for (j = hs_jb; j <= hs_je; j++) {
             dmv = GC_pairhopp_element(j, v0, v1, X, &tmp_off);
             AddHamElem(tmp_off + 1, j, dmv);
@@ -328,6 +338,7 @@ int makeHam(struct BindStruct *X) {
         exchange_GetInfo(i, X);
         hs_jb = HS_JB();
         hs_je = HS_JE(X->Large.i_max);
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
         for (j = hs_jb; j <= hs_je; j++) {
           dmv = GC_exchange_element(j, v0, v1, X, &tmp_off);
           AddHamElem(tmp_off + 1, j, dmv);
@@ -339,10 +350,6 @@ int makeHam(struct BindStruct *X) {
     case tJGC:
     case Kondo:
     case KondoGC:
-      /* In trace-collect mode the Transfer and InterAll loops over j run in
-         parallel: the element helpers only read v1, list_1 and list_2, and a
-         single term sends distinct j to distinct rows (see expec_trace_ham.c).
-         The dense and panel stores stay serial. */
       //Transfer
       for (i = 0; i < X->Def.EDNTransfer / 2; i++) {
         for (ihermite = 0; ihermite < 2; ihermite++) {
@@ -360,7 +367,7 @@ int makeHam(struct BindStruct *X) {
 
           hs_jb = HS_JB();
           hs_je = HS_JE(X->Large.i_max);
-#pragma omp parallel for default(shared) private(j, dmv, tmp_off) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
           for (j = hs_jb; j <= hs_je; j++) {
             dmv = tmp_trans *
                   child_CisAjt(list_1[j], X, X->Large.is1_spin, X->Large.is2_spin, X->Large.isA_spin, X->Large.A_spin,
@@ -424,14 +431,14 @@ int makeHam(struct BindStruct *X) {
           hs_je = HS_JE(i_max);
           if (isite1 == isite2 && isite3 == isite4) {
 
-#pragma omp parallel for default(shared) private(j, dmv, tmp_off) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
             for (j = hs_jb; j <= hs_je; j++) {
               dmv = CisAisCisAis_element(j, isite1, isite3, tmp_V, v0, v1, X, &tmp_off);
               AddHamElem(j, j, dmv);
             }
           } else if (isite1 == isite2 && isite3 != isite4) {
 
-#pragma omp parallel for default(shared) private(j, dmv, tmp_off) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
             for (j = hs_jb; j <= hs_je; j++) {
               dmv = CisAisCjtAku_element(j, isite1, isite3, isite4, Bsum, Bdiff, tmp_V, v0, v1, X, &tmp_off);
               /* Element helper returns dam_pr==0 on every annihilated path;
@@ -443,7 +450,7 @@ int makeHam(struct BindStruct *X) {
             }
           } else if (isite1 != isite2 && isite3 == isite4) {
 
-#pragma omp parallel for default(shared) private(j, dmv, tmp_off) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
             for (j = hs_jb; j <= hs_je; j++) {
               dmv = CisAjtCkuAku_element(j, isite1, isite2, isite3, Asum, Adiff, tmp_V, v0, v1, X, &tmp_off);
               /* child_CisAis gate runs BEFORE child_CisAjt here, so a failed
@@ -454,7 +461,7 @@ int makeHam(struct BindStruct *X) {
             }
           } else if (isite1 != isite2 && isite3 != isite4) {
 
-#pragma omp parallel for default(shared) private(j, dmv, tmp_off_2) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
             for (j = hs_jb; j <= hs_je; j++) {
               dmv = CisAjtCkuAlv_element(j, isite1, isite2, isite3, isite4, Asum, Adiff, Bsum, Bdiff, tmp_V, v0,
                                                v1, X, &tmp_off_2);
@@ -485,6 +492,7 @@ int makeHam(struct BindStruct *X) {
           pairhopp_GetInfo(idx, X);
           hs_jb = HS_JB();
           hs_je = HS_JE(X->Large.i_max);
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
           for (j = hs_jb; j <= hs_je; j++) {
             dmv = pairhopp_element(j, v0, v1, X, &tmp_off);
             /* pairhopp_element leaves tmp_off STALE on its dead branch (and
@@ -499,6 +507,7 @@ int makeHam(struct BindStruct *X) {
         exchange_GetInfo(i, X);
         hs_jb = HS_JB();
         hs_je = HS_JE(X->Large.i_max);
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
         for (j = hs_jb; j <= hs_je; j++) {
           dmv = exchange_element(j, v0, v1, X, &tmp_off);
           /* exchange_element leaves tmp_off STALE on its dead branch. dmv==0
@@ -530,6 +539,7 @@ int makeHam(struct BindStruct *X) {
               hs_je = HS_JE(i_max);
               if (sigma1 == sigma2) {
                 // longitudinal magnetic field
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
                 for (j = hs_jb; j <= hs_je; j++) {
                   AddHamElem(j, j, tmp_trans * child_Spin_CisAis(j, X, is1_spin, sigma1));
                 }
@@ -537,6 +547,7 @@ int makeHam(struct BindStruct *X) {
                 // transverse magnetic field
                 is1_spin = X->Def.Tpow[isite1 - 1];
 
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
                 for (j = hs_jb; j <= hs_je; j++) {
                   /* child_SpinGC_CisAit writes *off as an out-param; keep the
                      function call in its own statement (as the rest of this
@@ -575,21 +586,25 @@ int makeHam(struct BindStruct *X) {
             hs_jb = HS_JB();
             hs_je = HS_JE(i_max);
             if (sigma1 == sigma2 && sigma3 == sigma4) { //diagonal
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
               for (j = hs_jb; j <= hs_je; j++) {
                 dmv = GC_CisAisCisAis_spin_element(j, isA_up, isB_up, sigma2, sigma4, tmp_V, v0, v1, X);
                 AddHamElem(j, j, dmv);
               }
             } else if (sigma1 == sigma2 && sigma3 != sigma4) {
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
               for (j = hs_jb; j <= hs_je; j++) {
                 dmv = GC_CisAisCitAiu_spin_element(j, sigma2, sigma4, isA_up, isB_up, tmp_V, v0, v1, X, &tmp_off);
                 AddHamElem(tmp_off + 1, j, dmv);
               }
             } else if (sigma1 != sigma2 && sigma3 == sigma4) {
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
               for (j = hs_jb; j <= hs_je; j++) {
                 dmv = GC_CisAitCiuAiu_spin_element(j, sigma2, sigma4, isA_up, isB_up, tmp_V, v0, v1, X, &tmp_off);
                 AddHamElem(tmp_off + 1, j, dmv);
               }
             } else if (sigma1 != sigma2 && sigma3 != sigma4) {
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
               for (j = hs_jb; j <= hs_je; j++) {
                 dmv = GC_CisAitCiuAiv_spin_element(j, sigma2, sigma4, isA_up, isB_up, tmp_V, v0, v1, X,
                                                          &tmp_off_2);
@@ -608,6 +623,7 @@ int makeHam(struct BindStruct *X) {
           exchange_spin_GetInfo(i, X);
           hs_jb = HS_JB();
           hs_je = HS_JE(X->Large.i_max);
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
           for (j = hs_jb; j <= hs_je; j++) {
             dmv = GC_exchange_spin_element(j, v0, v1, X, &tmp_off);
             AddHamElem(tmp_off + 1, j, dmv);
@@ -620,6 +636,7 @@ int makeHam(struct BindStruct *X) {
           pairlift_spin_GetInfo(i, X);
           hs_jb = HS_JB();
           hs_je = HS_JE(X->Large.i_max);
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
           for (j = hs_jb; j <= hs_je; j++) {
             dmv = GC_pairlift_spin_element(j, v0, v1, X, &tmp_off);
             AddHamElem(tmp_off + 1, j, dmv);
@@ -640,6 +657,7 @@ int makeHam(struct BindStruct *X) {
               // transverse magnetic field
               hs_jb = HS_JB();
               hs_je = HS_JE(i_max);
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
               for (j = hs_jb; j <= hs_je; j++) {
                 num1 = GetOffCompGeneralSpin(j - 1, isite1, sigma2, sigma1, &off, X->Def.SiteToBit, X->Def.Tpow);
                 AddHamElem(off + 1, j, tmp_trans * num1);
@@ -664,6 +682,7 @@ int makeHam(struct BindStruct *X) {
             tmp_V = X->Def.ParaInterAll_OffDiagonal[idx];
             hs_jb = HS_JB();
             hs_je = HS_JE(i_max);
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
             for (j = hs_jb; j <= hs_je; j++) {
               num1 = GetOffCompGeneralSpin(j - 1, isite1, sigma2, sigma1, &tmp_off, X->Def.SiteToBit, X->Def.Tpow);
               if (num1 != 0) {
@@ -706,6 +725,7 @@ int makeHam(struct BindStruct *X) {
 
             hs_jb = HS_JB();
             hs_je = HS_JE(i_max);
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
             for (j = hs_jb; j <= hs_je; j++) {
               tmp_sgn = child_exchange_spin_element(j, X, isA_up, isB_up, sigma2, sigma4, &tmp_off);
               dmv = tmp_sgn * tmp_V;
@@ -731,6 +751,7 @@ int makeHam(struct BindStruct *X) {
           exchange_spin_GetInfo(i, X);
           hs_jb = HS_JB();
           hs_je = HS_JE(X->Large.i_max);
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
           for (j = hs_jb; j <= hs_je; j++) {
             dmv = exchange_spin_element(j, v0, v1, X, &tmp_off);
             /* exchange_spin_element leaves tmp_off STALE on its dead branch,
@@ -759,6 +780,7 @@ int makeHam(struct BindStruct *X) {
 
             hs_jb = HS_JB();
             hs_je = HS_JE(i_max);
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
             for (j = hs_jb; j <= hs_je; j++) {
               num1 = GetOffCompGeneralSpin(list_1[j], isite1, sigma2, sigma1, &tmp_off, X->Def.SiteToBit, X->Def.Tpow);
               if (num1 != 0) {
@@ -801,6 +823,7 @@ int makeHam(struct BindStruct *X) {
 
         hs_jb = HS_JB();
         hs_je = HS_JE(X->Large.i_max);
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off, tmp_off_2, off, num1, tmp_sgn) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
         for (j = hs_jb; j <= hs_je; j++) {
           dmv = SpinlessHoppElement(j, X, X->Large.is1_spin, X->Large.is2_spin,
                                     X->Large.isA_spin, X->Large.A_spin, tmp_trans, &tmp_off);
