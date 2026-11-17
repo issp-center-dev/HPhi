@@ -11,6 +11,7 @@ set -e
 #   - the fallback to on-the-fly multiplication when the stored matrix does
 #     not fit under the memory limit (HPHI_MATVEC_CSR_MAX_MB),
 #   - that a value outside 0..1 is rejected,
+#   - that the stored matrix is the same with 4 threads,
 #   - the INFO line for unsupported runs (symmetry basis, spectrum).
 # Single process only (MatvecMode 1 reverts to 0 for nproc > 1).
 
@@ -268,6 +269,21 @@ check_nnz() {
 check_nnz spin_lanczos
 check_nnz spingc_tpq
 check_nnz hub_lanczos
+
+# ---- 7c. The stored matrix does not depend on the number of threads ----
+# The element enumeration runs in parallel over the basis states. With 4
+# threads the matrix must still be stored (an inconsistent count between the
+# counting and filling passes would revert to on-the-fly multiplication),
+# hold exactly the nonzeros of the FullDiag Hamiltonian, and give the same
+# energies as mode 0.
+for c in hub_large hub_ncond_cg; do
+  rm -rf "${c}_t4"
+  cp -r "${c}" "${c}_t4"
+  (OMP_NUM_THREADS=4; export OMP_NUM_THREADS; solve "${c}_t4" 1)
+  expect_line "${c}_t4_m1/log.txt" "${stored}" "${c} with 4 threads"
+  check_nnz "${c}_t4"
+  compare_numbers "${c} energy, 4 threads" "${c}_m0/output/zvo_energy.dat" "${c}_t4_m1/output/zvo_energy.dat"
+done
 
 # ---- 8. Symmetry basis (TransSym): reverts to 0 with an INFO line ----
 reverts="MatvecMode reverts to 0"

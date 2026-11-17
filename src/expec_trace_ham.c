@@ -59,9 +59,14 @@
 
 /* ------------------------------------------------------------------ *
  *  File-local collector state (shared with the two static sinks).
- *  TraceHamCollect() runs the two makeHam() passes strictly serially, so
+ *  TraceHamCollect() runs the two makeHam() passes one after the other, so
  *  a single set of module globals is sufficient; the collector is not
  *  re-entrant, matching every other makeHam()-driven code path.
+ *  Inside a pass, makeHam() may call the sinks from several OpenMP threads
+ *  (loops over the basis states j). A single term maps distinct states to
+ *  distinct rows, so two threads never hit the same row within one loop and
+ *  each row still receives its entries in the serial order; the atomics in
+ *  the sinks only keep the counts and slots exact if that ever fails.
  * ------------------------------------------------------------------ */
 static long int         g_n;         /* matrix dimension (idim_max)          */
 static long int        *g_rowptr;    /* counts -> prefix-sum offsets, n+1     */
@@ -91,11 +96,21 @@ static long int trace_n_ws(void) {
  * the passes stay consistent): makeHam() streams a zero element, with a stale
  * or unset row index, whenever a term annihilates the basis state, and those
  * would otherwise be stored as explicit zeros or trip the range check. */
+static void trace_flag_overflow(void) {
+#pragma omp atomic write
+  g_overflow = 1;
+}
+
 static void trace_count_sink(long int irow, long int jcol, double complex val) {
+  long int cur;
   (void)jcol;
   if (val == 0.0) return;
-  if (irow < 1 || irow > g_n) { g_overflow = 1; return; }
-  if (g_rowptr[irow] == LONG_MAX) { g_overflow = 1; return; }
+  if (irow < 1 || irow > g_n) { trace_flag_overflow(); return; }
+#pragma omp atomic read
+  cur = g_rowptr[irow];
+  /* Far below LONG_MAX, so concurrent increments cannot overflow. */
+  if (cur >= LONG_MAX / 2) { trace_flag_overflow(); return; }
+#pragma omp atomic update
   g_rowptr[irow]++;
 }
 
@@ -110,9 +125,12 @@ static void trace_count_sink(long int irow, long int jcol, double complex val) {
 static void trace_fill_sink(long int irow, long int jcol, double complex val) {
   long int pos;
   if (val == 0.0) return;
-  if (irow < 1 || irow > g_n) { g_overflow = 1; return; }
-  if (g_cursor[irow] >= g_rowptr[irow]) { g_overflow = 1; return; }
+  if (irow < 1 || irow > g_n) { trace_flag_overflow(); return; }
+  /* Claim a slot first: each slot goes to exactly one call, and a cursor
+     pushed past the segment end is caught by the end-of-pass check. */
+#pragma omp atomic capture
   pos = g_cursor[irow]++;
+  if (pos >= g_rowptr[irow]) { trace_flag_overflow(); return; }
   g_colidx[pos] = jcol - 1;
   g_val[pos] = val;
 }

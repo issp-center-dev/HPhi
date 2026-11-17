@@ -339,6 +339,10 @@ int makeHam(struct BindStruct *X) {
     case tJGC:
     case Kondo:
     case KondoGC:
+      /* In trace-collect mode the Transfer and InterAll loops over j run in
+         parallel: the element helpers only read v1, list_1 and list_2, and a
+         single term sends distinct j to distinct rows (see expec_trace_ham.c).
+         The dense and panel stores stay serial. */
       //Transfer
       for (i = 0; i < X->Def.EDNTransfer / 2; i++) {
         for (ihermite = 0; ihermite < 2; ihermite++) {
@@ -356,6 +360,7 @@ int makeHam(struct BindStruct *X) {
 
           hs_jb = HS_JB();
           hs_je = HS_JE(X->Large.i_max);
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
           for (j = hs_jb; j <= hs_je; j++) {
             dmv = tmp_trans *
                   child_CisAjt(list_1[j], X, X->Large.is1_spin, X->Large.is2_spin, X->Large.isA_spin, X->Large.A_spin,
@@ -419,12 +424,14 @@ int makeHam(struct BindStruct *X) {
           hs_je = HS_JE(i_max);
           if (isite1 == isite2 && isite3 == isite4) {
 
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
             for (j = hs_jb; j <= hs_je; j++) {
               dmv = CisAisCisAis_element(j, isite1, isite3, tmp_V, v0, v1, X, &tmp_off);
               AddHamElem(j, j, dmv);
             }
           } else if (isite1 == isite2 && isite3 != isite4) {
 
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
             for (j = hs_jb; j <= hs_je; j++) {
               dmv = CisAisCjtAku_element(j, isite1, isite3, isite4, Bsum, Bdiff, tmp_V, v0, v1, X, &tmp_off);
               /* Element helper returns dam_pr==0 on every annihilated path;
@@ -436,6 +443,7 @@ int makeHam(struct BindStruct *X) {
             }
           } else if (isite1 != isite2 && isite3 == isite4) {
 
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
             for (j = hs_jb; j <= hs_je; j++) {
               dmv = CisAjtCkuAku_element(j, isite1, isite2, isite3, Asum, Adiff, tmp_V, v0, v1, X, &tmp_off);
               /* child_CisAis gate runs BEFORE child_CisAjt here, so a failed
@@ -446,6 +454,7 @@ int makeHam(struct BindStruct *X) {
             }
           } else if (isite1 != isite2 && isite3 != isite4) {
 
+#pragma omp parallel for default(shared) private(j, dmv, tmp_off_2) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
             for (j = hs_jb; j <= hs_je; j++) {
               dmv = CisAjtCkuAlv_element(j, isite1, isite2, isite3, isite4, Asum, Adiff, Bsum, Bdiff, tmp_V, v0,
                                                v1, X, &tmp_off_2);
