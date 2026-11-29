@@ -17,10 +17,12 @@
 #include "Common.h"
 
 int GetPairExcitedStateHubbardGC(
- struct BindStruct *X,
- double complex *tmp_v0, /**< [out] Result v0 = H v1*/
- double complex *tmp_v1 /**< [in] v0 = H v1*/
-
+        struct BindStruct *X,
+        unsigned int NPairExcitationOperator,
+        int **PairExcitationOperator,
+        double complex *ParaPairExcitationOperator,
+        double complex *tmp_v0,
+        double complex *tmp_v1
 );
 
 int GetPairExcitedStateHubbard(

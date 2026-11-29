@@ -949,6 +949,7 @@ int ReadDefFileNInt(
   X->iSpectrumLoopExct=0;
   X->iSpectrumNumOp=1;
   X->iSpectrumNumBra=1;
+  X->dSpectrumProjectWindow=0.0;
   X->iNOmega=1000;
   X->NCond=0;
   X->iFlgSzConserved=FALSE;
@@ -1199,6 +1200,9 @@ int ReadDefFileNInt(
               }
               else if(CheckWords(ctmp, "SpectrumNumBra")==0){
                 X->iSpectrumNumBra=(int)dtmp;
+              }
+              else if(CheckWords(ctmp, "SpectrumProjectWindow")==0){
+                X->dSpectrumProjectWindow=dtmp;
               }
               else if(CheckWords(ctmp, "TargetTPQRand")==0) {
                 X->irand=(int)dtmp;
