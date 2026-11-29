@@ -37,7 +37,7 @@ target_sources(HPhi PRIVATE
   mltplyMPIHubbard.c mltplyMPISpin.c mltplyMPIBoost.c
   mltplyHubbardCore.c mltplySpinCore.c
   mltplyMPIHubbardCore.c mltplyMPISpinCore.c
-  mltplySpinless.c mltplyMPISpinlessFermion.c mltplyMPIBatched.c
+  mltplySpinless.c mltplyMPISpinlessFermion.c mltplyMPIBatched.c mpi_partner_basis.c
   mltplySpinSym.c
 )
 

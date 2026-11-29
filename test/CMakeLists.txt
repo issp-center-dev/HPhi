@@ -966,6 +966,7 @@ add_executable(expec_trace_ham_check unit/expec_trace_ham_check.c
     ${CMAKE_SOURCE_DIR}/src/mltplyMPISpinCore.c
     ${CMAKE_SOURCE_DIR}/src/mltplyMPISpinlessFermion.c
     ${CMAKE_SOURCE_DIR}/src/mltplyMPIBatched.c
+    ${CMAKE_SOURCE_DIR}/src/mpi_partner_basis.c
     ${CMAKE_SOURCE_DIR}/src/mltplyMPIBoost.c
     ${CMAKE_SOURCE_DIR}/src/rearray_interactions.c
     ${CMAKE_SOURCE_DIR}/src/HPhiTrans.c
@@ -1354,6 +1355,7 @@ if(MPI_FOUND)
     add_hphi_mpi_test(mpi_nobatch_equivalence_mpidouble exact:16)
     add_hphi_mpi_test(mpi_nobatch_equivalence_interall exact:4)
     add_hphi_mpi_test(mpi_nobatch_equivalence_interall_selfterm exact:4)
+    add_hphi_mpi_test(mpi_spin_partner_basis exact:4)
     add_hphi_mpi_test(mpi_nobatch_equivalence_pairlift exact:4)
     add_hphi_mpi_test_with_srcdir(mpi_nobatch_equivalence_spinless exact:4)
     add_hphi_mpi_test(mpi_nbody_interall_spingc exact:4)
@@ -1395,7 +1397,7 @@ if(MPI_FOUND)
         PROPERTIES LABELS "mpi;consistency;hubbard")
     set_tests_properties(
         mpi_consistency_spin mpi_consistency_spingc mpi_consistency_te_spin
-        mpi_consistency_threebody_generalspin
+        mpi_consistency_threebody_generalspin mpi_spin_partner_basis
         PROPERTIES LABELS "mpi;consistency;spin")
     set_tests_properties(
         mpi_nbody_interall_spingc mpi_nbodyg_spingc
