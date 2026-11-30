@@ -124,6 +124,7 @@ int mltply(struct BindStruct *X, double complex *tmp_v0,double complex *tmp_v1) 
     /* MatvecMode 1: the whole H (diagonal included) is the stored matrix. */
     StartTimer(1520);
     X->Large.prdct = MltplyCsrApply(tmp_v0, tmp_v1);
+    X->Large.prdct = SumMPI_dc(X->Large.prdct);
     StopTimer(1520);
     StopTimer(1);
     return 0;

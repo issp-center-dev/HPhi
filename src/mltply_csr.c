@@ -35,12 +35,49 @@
 #include "expec_trace_ham.h"
 #include "mltply_csr.h"
 
+#ifdef MPI
+#include <mpi.h>
+#endif
+
 static TraceHamCsr g_csr;
 static int g_active = 0;
 
-/* Memory limit in bytes: HPHI_MATVEC_CSR_MAX_MB if set, else half of the
-   physical memory (SIZE_MAX if it cannot be determined). Returns 0 on
-   success, -1 if the environment value is not a non-negative number. */
+/* All processes take the same decision: 1 only if every process has local_ok
+   set. Every process must call this the same number of times. */
+static int csr_agree(int local_ok) {
+#ifdef MPI
+  int ok = local_ok ? 1 : 0;
+  if (nproc > 1) {
+    MPI_Allreduce(MPI_IN_PLACE, &ok, 1, MPI_INT, MPI_MIN, MPI_COMM_WORLD);
+  }
+  return ok;
+#else
+  return local_ok;
+#endif
+}
+
+/* Number of processes that share this process's node (1 without MPI). */
+static int csr_ranks_on_node(void) {
+#ifdef MPI
+  if (nproc > 1) {
+    MPI_Comm node;
+    int n = 1;
+    if (MPI_Comm_split_type(MPI_COMM_WORLD, MPI_COMM_TYPE_SHARED, 0, MPI_INFO_NULL, &node) ==
+        MPI_SUCCESS) {
+      MPI_Comm_size(node, &n);
+      MPI_Comm_free(&node);
+    }
+    return n > 0 ? n : 1;
+  }
+#endif
+  return 1;
+}
+
+/* Memory limit in bytes for THIS process: HPHI_MATVEC_CSR_MAX_MB (taken as the
+   per-process value) if set, else half of the physical memory of the node
+   divided by the number of processes on the node (SIZE_MAX if the memory
+   cannot be determined). Returns 0 on success, -1 if the environment value is
+   not a non-negative number. Collective when the variable is not set. */
 static int csr_memory_limit(size_t *cap) {
   const char *env = getenv("HPHI_MATVEC_CSR_MAX_MB");
   if (env != NULL) {
@@ -63,15 +100,71 @@ static int csr_memory_limit(size_t *cap) {
         (uintmax_t)pages > (uintmax_t)SIZE_MAX / (uintmax_t)psize) {
       *cap = SIZE_MAX;
     } else {
-      *cap = ((size_t)pages * (size_t)psize) / 2;
+      *cap = ((size_t)pages * (size_t)psize) / 2 / (size_t)csr_ranks_on_node();
     }
   }
   return 0;
 }
 
+/* True if a site index of an off-diagonal term lies on the process bits. */
+static int csr_site_across(const struct BindStruct *X, int site) {
+  return site >= (int)X->Def.Nsite;
+}
+
+/* True if any off-diagonal term involves a site that is distributed over the
+   processes (index >= the number of in-process sites). The stored matrix of a
+   process holds only terms inside its own block, so for now such inputs fall
+   back to MatvecMode 0. Diagonal terms are fine (list_Diagonal is per
+   process). This is the one place to relax when terms across processes are
+   supported. Only meaningful after CheckMPI() has split the sites. */
+static int csr_terms_across_processes(const struct BindStruct *X) {
+  const struct DefineList *d = &(X->Def);
+  unsigned int i, k;
+  for (i = 0; i < d->NExchangeCoupling; i++)
+    if (csr_site_across(X, d->ExchangeCoupling[i][0]) ||
+        csr_site_across(X, d->ExchangeCoupling[i][1])) return 1;
+  for (i = 0; i < d->NPairLiftCoupling; i++)
+    if (csr_site_across(X, d->PairLiftCoupling[i][0]) ||
+        csr_site_across(X, d->PairLiftCoupling[i][1])) return 1;
+  for (i = 0; i < d->NPairHopping; i++)
+    if (csr_site_across(X, d->PairHopping[i][0]) ||
+        csr_site_across(X, d->PairHopping[i][1])) return 1;
+  for (i = 0; i < d->EDNTransfer; i++) {
+    const int *t = d->EDGeneralTransfer[i];
+    if (t[0] == t[2] && t[1] == t[3]) continue; /* diagonal */
+    if (csr_site_across(X, t[0]) || csr_site_across(X, t[2])) return 1;
+  }
+  for (i = 0; i < d->NInterAll_OffDiagonal; i++) {
+    const int *t = d->InterAll_OffDiagonal[i];
+    if (csr_site_across(X, t[0]) || csr_site_across(X, t[2]) ||
+        csr_site_across(X, t[4]) || csr_site_across(X, t[6])) return 1;
+  }
+  for (i = 0; i < d->NNBodyInterAll_OffDiagonal; i++) {
+    unsigned int term = d->NBodyInterAll_OffDiagonalIndex[i];
+    unsigned int off = d->NBodyInterAll_Offset[term];
+    for (k = 0; k < d->NBodyInterAll_N[term]; k++) {
+      const int *f = d->NBodyInterAll_Factors[off + k];
+      if (csr_site_across(X, f[0]) || csr_site_across(X, f[2])) return 1;
+    }
+  }
+  return 0;
+}
+
+/* True if the Hamiltonian depends on time (Time Evolution with a laser or
+   with time-dependent transfer / InterAll tables). */
+static int csr_time_dependent(const struct BindStruct *X) {
+  return X->Def.NLaser > 0 || X->Def.NTETimeSteps > 0 ||
+         X->Def.NTETransferMax > 0 || X->Def.NTEInterAllMax > 0;
+}
+
 /* Why this run cannot use the stored matrix, or NULL if it can. */
 static const char *csr_ineligible(const struct BindStruct *X) {
-  if (nproc != 1) return "it needs a single process";
+  if (nproc != 1) {
+    if (X->Def.iCalcModel != Spin || X->Def.iFlgGeneralSpin != FALSE)
+      return "MatvecMode 1 over MPI supports only the canonical S=1/2 Spin model for now";
+    if (X->Def.NsiteMPI > X->Def.Nsite && csr_terms_across_processes(X))
+      return "MatvecMode 1 over MPI does not support terms across processes yet";
+  }
   if (X->Def.iFlgSymmetryBasis == TRUE) return "the symmetry basis has its own matvec plan";
   if (X->Def.iFlgCalcSpec != CALCSPEC_NOT) return "CalcSpec is not supported";
   if (X->Def.iInputHam != 0) return "InputHam is not supported";
@@ -83,8 +176,11 @@ static const char *csr_ineligible(const struct BindStruct *X) {
     case cTPQ:
     case FullDiag:
       return NULL;
+    case TimeEvolution:
+      if (csr_time_dependent(X)) return "the Hamiltonian depends on time";
+      return NULL;
     default:
-      return "CalcType must be Lanczos, CG, TPQ, cTPQ or FullDiag";
+      return "CalcType must be Lanczos, CG, TPQ, cTPQ, FullDiag or TimeEvolution";
   }
 }
 
@@ -99,6 +195,21 @@ void MltplyCsrCheckEligible(struct BindStruct *X) {
   }
 }
 
+/* Test hook: HPHI_MATVEC_CSR_TEST_FAIL_RANK=r makes the build on process r
+   count as failed, so the agreement across processes can be tested. */
+static int csr_test_fail_here(void) {
+  const char *env = getenv("HPHI_MATVEC_CSR_TEST_FAIL_RANK");
+  return env != NULL && atoi(env) == myrank;
+}
+
+static void csr_report_fallback(struct BindStruct *X, size_t cap) {
+  fprintf(stdoutMPI,
+          "  INFO: MatvecMode 1: the stored matrix would exceed the memory limit "
+          "(%.1f MB) or could not be allocated; using on-the-fly multiplication.\n",
+          (double)cap / 1048576.0);
+  X->Def.iMatvecMode = MATVECMODE_ONTHEFLY;
+}
+
 int MltplyCsrSetup(struct BindStruct *X) {
   size_t cap = 0;
   long int n, j;
@@ -110,35 +221,30 @@ int MltplyCsrSetup(struct BindStruct *X) {
   if (csr_memory_limit(&cap) != 0) return -1;
 
   /* TraceHamCollect allocates two row arrays of n+1 longs and enumerates the
-     Hamiltonian before it compares the full size with cap: fall back before
-     that when even these arrays exceed the limit. */
+     Hamiltonian before it compares the full size with cap: skip it when even
+     these arrays exceed the limit. Every process still reaches csr_agree(). */
   n = (long int)X->Check.idim_max;
   if ((size_t)(n + 1) > cap / (2 * sizeof(long int))) {
-    fprintf(stdoutMPI,
-            "  INFO: MatvecMode 1: the stored matrix would exceed the memory limit "
-            "(%.1f MB) or could not be allocated; using on-the-fly multiplication.\n",
-            (double)cap / 1048576.0);
-    X->Def.iMatvecMode = MATVECMODE_ONTHEFLY;
-    return 0;
-  }
-
-  StartTimer(2100);
-  ok = TraceHamCollect(X, cap, -1, &g_csr);
-  n = (long int)X->Check.idim_max;
-  /* makeHam() sets v0 = v1 = 1; leave them as setmem_large() did. */
-  for (j = 0; j <= n; j++) {
-    v0[j] = 0.0;
-    v1[j] = 0.0;
-  }
-  if (!ok) {
+    ok = 0;
+  } else {
+    StartTimer(2100);
+    ok = TraceHamCollect(X, cap, -1, &g_csr);
+    n = (long int)X->Check.idim_max;
+    /* makeHam() sets v0 = v1 = 1; leave them as setmem_large() did. */
+    for (j = 0; j <= n; j++) {
+      v0[j] = 0.0;
+      v1[j] = 0.0;
+    }
     StopTimer(2100);
-    fprintf(stdoutMPI,
-            "  INFO: MatvecMode 1: the stored matrix would exceed the memory limit "
-            "(%.1f MB) or could not be allocated; using on-the-fly multiplication.\n",
-            (double)cap / 1048576.0);
-    X->Def.iMatvecMode = MATVECMODE_ONTHEFLY;
+    if (ok && csr_test_fail_here()) ok = 0;
+  }
+  /* Use the stored matrix only if every process built its block. */
+  if (!csr_agree(ok)) {
+    MltplyCsrFree();
+    csr_report_fallback(X, cap);
     return 0;
   }
+  StartTimer(2100);
 
   /* Only rowptr/colidx/val are used here: drop the trace-kernel scratch and
      the raw (pre-merge) capacity of colidx/val. */
