@@ -1293,6 +1293,9 @@ set_tests_properties(
     PROPERTIES LABELS "restart;validation;input")
 
 # spin-1 model: MPI ranks must be a power of 3 (serial run is also allowed).
+add_hphi_mpi_test(spinone_matvec_failure pow:3)
+set_tests_properties(spinone_matvec_failure PROPERTIES
+    LABELS "validation;spin;lobcg;lanczos;tpq" TIMEOUT 120)
 add_hphi_mpi_test_with_srcdir(lobcg_spinone_chain_threebody pow:3)
 set_tests_properties(
     lobcg_spinone_chain_threebody

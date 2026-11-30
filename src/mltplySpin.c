@@ -978,7 +978,10 @@ shared(tmp_v0, tmp_v1)
       }
     }//isite1 = isite2
     else { // isite1 != isite2
-      // hopping is not allowed in localized spin system
+      fprintf(stdoutMPI, "Error: SpinGC Trans connects different sites (%lu and %lu).\n",
+              isite1 - 1, isite2 - 1);
+      StopTimer(510);
+      StopTimer(500);
       return -1;
     }
   }/*for (i = 0; i < X->Def.EDNTransfer; i += 2)*/

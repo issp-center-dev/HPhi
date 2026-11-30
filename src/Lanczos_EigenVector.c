@@ -77,6 +77,7 @@
  * @param X Struct with Lanczos parameters and tridiagonal matrix [in,out]
  *          Uses: alpha[], beta[], Lanczos_restart, k_exct
  *          Sets: v0[] (final eigenvector)
+ * @return 0 on success, -1 if a Hamiltonian-vector product fails.
  *
  * @version 0.2 Added real/complex initial vector option
  * @version 0.1
@@ -84,7 +85,7 @@
  * @author Takahiro Misawa (The University of Tokyo)
  * @author Kazuyoshi Yoshimi (The University of Tokyo)
  */
-void Lanczos_EigenVector(struct BindStruct *X){
+int Lanczos_EigenVector(struct BindStruct *X){
 
   fprintf(stdoutMPI, "%s", cLogLanczos_EigenVectorStart);
   TimeKeeper(X, cFileNameTimeKeep, cLanczos_EigenVectorStart, "a");
@@ -190,8 +191,9 @@ void Lanczos_EigenVector(struct BindStruct *X){
   }/*else if(initial_mode==1)*/
   if (X->Large.itr > 1) {
     StartTimer(4201);
-    mltply(X, v0, v1);
+    int status = mltply(X, v0, v1);
     StopTimer(4201);
+    if (status != 0) return -1;
 
     alpha1=alpha[1];
     beta1=beta[1];
@@ -219,8 +221,9 @@ void Lanczos_EigenVector(struct BindStruct *X){
       v1[j] = temp2;
     }
     StartTimer(4201);
-    mltply(X, v0, v1);
+    status = mltply(X, v0, v1);
     StopTimer(4201);
+    if (status != 0) return -1;
     alpha1 = alpha[i];
     beta1 = beta[i];
     if (!isfinite(beta1) || fabs(beta1) < 1.0e-14) {
@@ -255,4 +258,5 @@ void Lanczos_EigenVector(struct BindStruct *X){
   
   TimeKeeper(X, cFileNameTimeKeep, cLanczos_EigenVectorFinish, "a");
   fprintf(stdoutMPI, "%s", cLogLanczos_EigenVectorEnd);
+  return 0;
 }
