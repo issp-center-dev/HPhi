@@ -113,9 +113,13 @@ The parameters correlated with the keywords are as follows.
    Fermion Hubbard model (**not** a power of three), because the internal
    representation keeps four states per site.
 
-   For the spinless fermion model, only Trans (hopping) and CoulombInter
-   (inter-site interaction) terms are valid. CoulombIntra, Hund, Exchange,
-   and PairHop cannot be used since there are no spin degrees of freedom.
+   Spinless fermions (7, 8) accept ``Trans`` (hopping), ``CoulombInter``
+   (intersite density interactions), and diagonal :ref:`InterAll <Subsec:interall>`
+   terms. Without ``TransSym``, specify off-diagonal two-body products using
+   :ref:`NBodyInterAll <Subsec:nbodyinterall>` with ``N=2``. With ``TransSym``,
+   symmetry-compatible off-diagonal ``InterAll`` terms are supported directly.
+   ``NBodyInterAll`` is unavailable in time evolution. CoulombIntra, Hund,
+   Exchange, and PairHop require spin degrees of freedom.
 
 *  ``CalcEigenVec``
 

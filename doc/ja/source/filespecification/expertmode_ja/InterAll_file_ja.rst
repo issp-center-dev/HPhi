@@ -133,6 +133,12 @@ Transferのハミルトニアンには全体にマイナス符号が付くため
 
 -  行数固定で読み込みを行う為、ヘッダの省略はできません。
 
+-  ``SpinlessFermion`` と ``SpinlessFermionGC`` では、スピン添字はすべて0です。
+   ``TransSym`` を使わない場合、``InterAll`` では :math:`n_i n_j` などの対角項が使えます。
+   非対角項は :ref:`NBodyInterAll <Subsec:nbodyinterall>` に各行の先頭に ``2`` を付けて記述し、
+   直後の行に同じく ``2`` を付けたエルミート共役の項を置きます。時間発展ではこの方法は使用できません。
+   ``TransSym`` を使う場合は、対称性を満たす非対角な共役ペアを ``InterAll`` で直接指定できます。
+
 -  Hamiltonianがエルミートという制限から\ :math:`I_{ijkl\sigma_1\sigma_2\sigma_3\sigma_4}=I_{lkji\sigma_4\sigma_3\sigma_2\sigma_1}^{\dagger}`\ の関係を満たす必要があります。上記の関係が成立しない場合にはエラー終了します。
    また、エルミート共役の形式は\ :math:`I_{ijkl\sigma_1\sigma_2\sigma_3\sigma_4}c_{i\sigma_1}^{\dagger}c_{j\sigma_2}c_{k\sigma_3}^{\dagger}c_{l\sigma_4}`\ に対して、\ :math:`I_{lkji\sigma_4\sigma_3\sigma_2\sigma_1}`
    :math:`c_{l\sigma_4}^{\dagger}c_{k\sigma_3}c_{j\sigma_2}^{\dagger}c_{i\sigma_1}`\ を満たすように入力してください。
