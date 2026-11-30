@@ -64,6 +64,18 @@ int MltplyCsrActive(long unsigned int i_max);
  */
 double complex MltplyCsrApply(double complex *tmp_v0, double complex *tmp_v1);
 
+/**
+ * Self-check (collective: every process calls it). Multiplies a random vector
+ * (fixed seed, different on each process) by the stored matrix and, with the
+ * stored matrix switched off for one call, by mltply()'s on-the-fly path.
+ * Returns the maximum over all processes of |H v (stored) - H v (on the fly)|
+ * and |prdct (stored) - prdct (on the fly)|. Leaves iMatvecMode, the stored
+ * matrix and X->Large.prdct as they were. Returns 0, or nonzero on an
+ * allocation or mltply() failure (the differences are then NaN).
+ * Run by MltplyCsrSetup() when HPHI_MATVEC_CSR_SELFCHECK=1.
+ */
+int MltplyCsrSelfCheck(struct BindStruct *X, double *max_abs_diff, double *prdct_diff);
+
 /** Free the stored matrix (safe if none). */
 void MltplyCsrFree(void);
 

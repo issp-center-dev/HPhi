@@ -26,6 +26,7 @@
 #include <stdint.h>
 #include <unistd.h>
 #include <complex.h>
+#include <math.h>
 
 #include "struct.h"
 #include "global.h"
@@ -34,6 +35,7 @@
 #include "CalcTime.h"
 #include "expec_trace_ham.h"
 #include "mltply_csr.h"
+#include "mltply.h"
 
 #ifdef MPI
 #include <mpi.h>
@@ -210,6 +212,82 @@ static void csr_report_fallback(struct BindStruct *X, size_t cap) {
   X->Def.iMatvecMode = MATVECMODE_ONTHEFLY;
 }
 
+/* Small xorshift generator (does not touch the global rand() state). */
+static double csr_rand(uint64_t *st) {
+  uint64_t x = *st;
+  x ^= x << 13;
+  x ^= x >> 7;
+  x ^= x << 17;
+  *st = x;
+  return (double)(x >> 11) / 9007199254740992.0 - 0.5;
+}
+
+int MltplyCsrSelfCheck(struct BindStruct *X, double *max_abs_diff, double *prdct_diff) {
+  const long int n = g_csr.n;
+  double complex *vin = NULL, *vst = NULL, *vfly = NULL;
+  double complex prdct_st, prdct_fly, saved_prdct;
+  double dmax = 0.0;
+  double dprd = 0.0;
+  int saved_mode, saved_active, ok, ok_all;
+  long int i;
+  uint64_t st = 0x9E3779B97F4A7C15ULL ^ ((uint64_t)(myrank + 1) * 0xD1B54A32D192ED03ULL);
+
+  /* Every process allocates and calls mltply() (collective); no early return
+     before the reductions below. */
+  vin = (double complex *)calloc((size_t)n + 1, sizeof(double complex));
+  vst = (double complex *)calloc((size_t)n + 1, sizeof(double complex));
+  vfly = (double complex *)calloc((size_t)n + 1, sizeof(double complex));
+  ok = (vin != NULL && vst != NULL && vfly != NULL);
+  if (csr_agree(ok)) {
+    for (i = 1; i <= n; i++) {
+      double re = csr_rand(&st);
+      double im = csr_rand(&st);
+      vin[i] = re + im * I;
+    }
+    /* Stored matrix. */
+    prdct_st = MltplyCsrApply(vst, vin);
+    prdct_st = SumMPI_dc(prdct_st);
+
+    /* On the fly: switch the stored matrix off for one call. */
+    saved_mode = X->Def.iMatvecMode;
+    saved_active = g_active;
+    saved_prdct = X->Large.prdct;
+    X->Def.iMatvecMode = MATVECMODE_ONTHEFLY;
+    g_active = 0;
+    ok = (mltply(X, vfly, vin) == 0);
+    g_active = saved_active;
+    X->Def.iMatvecMode = saved_mode;
+    prdct_fly = X->Large.prdct;
+    X->Large.prdct = saved_prdct;
+
+    for (i = 1; i <= n; i++) {
+      double d = cabs(vst[i] - vfly[i]);
+      if (!(d <= dmax)) dmax = d; /* NaN propagates */
+    }
+    dprd = cabs(prdct_st - prdct_fly);
+    if (!csr_agree(ok)) {
+      dmax = NAN;
+      dprd = NAN;
+    }
+#ifdef MPI
+    if (nproc > 1) {
+      MPI_Allreduce(MPI_IN_PLACE, &dmax, 1, MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD);
+    }
+#endif
+    ok_all = 1;
+  } else {
+    dmax = NAN;
+    dprd = NAN;
+    ok_all = 0;
+  }
+  free(vin);
+  free(vst);
+  free(vfly);
+  *max_abs_diff = dmax;
+  *prdct_diff = dprd;
+  return ok_all ? 0 : -1;
+}
+
 int MltplyCsrSetup(struct BindStruct *X) {
   size_t cap = 0;
   long int n, j;
@@ -270,6 +348,18 @@ int MltplyCsrSetup(struct BindStruct *X) {
           n, g_csr.nnz,
           ((double)(n + 1) * sizeof(long int) +
            (double)g_csr.nnz * (sizeof(long int) + sizeof(double complex))) / 1048576.0);
+
+  {
+    const char *chk = getenv("HPHI_MATVEC_CSR_SELFCHECK");
+    if (chk != NULL && atoi(chk) == 1) {
+      double dmax, dprd;
+      if (MltplyCsrSelfCheck(X, &dmax, &dprd) != 0) return -1;
+      fprintf(stdoutMPI,
+              "  INFO: MatvecMode 1 self-check: max |H v (stored) - H v (on the fly)| = %.3e, "
+              "|prdct difference| = %.3e\n",
+              dmax, dprd);
+    }
+  }
   return 0;
 }
 
