@@ -827,8 +827,8 @@ static int CalcSpectrumMultiBra(
     }
   }
   /* Projection: remove the components along the eigenstates |m> (|E_m - E_idx| < window) from
-     the ket; keep a_m = <m|A phi> for the weights. The bras need no projection, since
-     (z-H)^{-1} Q A|phi> already lies in the complement. */
+     the ket and the bras; keep a_m = <m|A phi> and <m|B_b phi> for the weights. (For exact
+     eigenvectors projecting the ket would suffice.) */
   double complex *projKet = NULL;
   double dnorm0 = 0.0;
   int m, ipass;
@@ -885,8 +885,20 @@ static int CalcSpectrumMultiBra(
     }
     if (NormMPI_dc(X->Bind.Check.idim_max, braVecs[b]) < pow(10.0, -15))
       fprintf(stderr, "Warning: Norm of bra excited vector %d is 0; its spectrum will be zero.\n", b);
-    for (m = 0; m < nProj; m++)
-      projWeight[b * nProj + m] = conj(VecProdMPI(X->Bind.Check.idim_max, projVecs[m], braVecs[b])) * projKet[m];
+    if (nProj > 0) {
+      /* Also project the bra (two passes): the residual components along the projected states,
+         left by the finite accuracy of the eigenvectors, then enter only in second order. */
+      double complex ovl;
+      for (m = 0; m < nProj; m++) projWeight[b * nProj + m] = 0;
+      for (ipass = 0; ipass < 2; ipass++) {
+        for (m = 0; m < nProj; m++) {
+          ovl = VecProdMPI(X->Bind.Check.idim_max, projVecs[m], braVecs[b]);
+          if (ipass == 0) projWeight[b * nProj + m] = conj(ovl) * projKet[m];
+#pragma omp parallel for default(none) private(i) shared(braVecs, projVecs) firstprivate(m, b, X, ovl)
+          for (i = 1; i <= X->Bind.Check.idim_max; i++) braVecs[b][i] -= ovl * projVecs[m][i];
+        }
+      }
+    }
     braList[b] = braVecs[b];
   }
   TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_CalcExcitedStateEnd, "a");
