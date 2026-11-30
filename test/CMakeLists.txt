@@ -1288,6 +1288,10 @@ set_tests_properties(restart_ctpq_contract
 add_hphi_test_with_srcdir(precheck_modes)
 set_tests_properties(precheck_modes PROPERTIES LABELS "validation")
 
+add_test(NAME spin_partner_basis_output_comparison
+    COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/test_compare_spin_partner_basis.py)
+set_tests_properties(spin_partner_basis_output_comparison PROPERTIES LABELS "unit;spin")
+
 add_hphi_test(restart_input_validation)
 set_tests_properties(
     restart_input_validation
