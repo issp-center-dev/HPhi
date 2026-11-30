@@ -85,8 +85,56 @@ The communication partner is:</p>
 </dd>
 </dl>
 </section>
+<section id="site-numbering-for-nearest-neighbor-spin-exchange">
+<h2><span class="section-number">6.2.4. </span>Site numbering for nearest-neighbor spin exchange<a class="headerlink" href="#site-numbering-for-nearest-neighbor-spin-exchange" title="Link to this heading">¶</a></h2>
+<p>In a spin-1/2 model with <span class="math notranslate nohighlight">\(2^k\)</span> MPI processes, the rank fixes the spins
+on the last <span class="math notranslate nohighlight">\(k\)</span> sites. An off-diagonal Heisenberg exchange between two
+of these sites acts only on ranks where their spins are opposite. Choosing
+sites with no exchange bonds between them for the last <span class="math notranslate nohighlight">\(k\)</span> indices can
+therefore reduce the imbalance between ranks.</p>
+<p>Consider the periodic <span class="math notranslate nohighlight">\(4\times8\)</span> square lattice with nearest-neighbor
+exchange and <span class="math notranslate nohighlight">\(2S^z=0\)</span>. At 64 ranks the inter-process sites are 26–31.
+With Standard mode numbering, 7 of the 64 bonds connect two of these sites.
+Move original sites 0, 2, 9, 11, 16 and 18 to indices 26–31 in that order,
+keeping the other sites in their original relative order. This leaves zero
+bonds between inter-process sites and increases the number with one
+inter-process endpoint from 10 to 24.</p>
+<p>Download <a class="reference download internal" download="" href="../_downloads/06f58d657682e386deb58dd5d47f7277/stan.in"><code class="xref download docutils literal notranslate"><span class="pre">stan.in</span></code></a>
+and <a class="reference download internal" download="" href="../_downloads/7175e062eba678d46fea3ed5bcb8f7d2/renumber_sites.py"><code class="xref download docutils literal notranslate"><span class="pre">renumber_sites.py</span></code></a>
+to the same directory. This example uses the canonical spin-1/2 model.
+Generate the definitions, apply the permutation and start a fresh Expert
+mode calculation in the new directory.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>standard
+<span class="gp">$ </span><span class="o">(</span><span class="nb">cd</span><span class="w"> </span>standard<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>HPhi<span class="w"> </span>-sdry<span class="w"> </span>../stan.in<span class="o">)</span>
+<span class="gp">$ </span>python3<span class="w"> </span>renumber_sites.py<span class="w"> </span>standard<span class="w"> </span>reordered<span class="w"> </span>--high-sites<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">9</span><span class="w"> </span><span class="m">11</span><span class="w"> </span><span class="m">16</span><span class="w"> </span><span class="m">18</span>
+<span class="gp">$ </span><span class="o">(</span><span class="nb">cd</span><span class="w"> </span>reordered<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mpiexec<span class="w"> </span>-np<span class="w"> </span><span class="m">64</span><span class="w"> </span>HPhi<span class="w"> </span>-e<span class="w"> </span>namelist.def<span class="o">)</span>
+</pre></div>
+</div>
+<p>The script applies the same permutation to the sites in the local-spin,
+interaction, excitation and observable definitions. For example, old sites
+0 and 1 become 26 and 0. The spin indices and exchange coupling retain their
+values.</p>
+<ul class="simple">
+<li><p>In <code class="docutils literal notranslate"><span class="pre">exchange.def</span></code>, <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">1</span> <span class="pre">0.5</span></code> becomes <code class="docutils literal notranslate"><span class="pre">26</span> <span class="pre">0</span> <span class="pre">0.5</span></code>.</p></li>
+<li><p>In <code class="docutils literal notranslate"><span class="pre">greentwo.def</span></code>, <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">0</span> <span class="pre">0</span> <span class="pre">1</span> <span class="pre">1</span> <span class="pre">1</span> <span class="pre">1</span> <span class="pre">0</span></code> becomes <code class="docutils literal notranslate"><span class="pre">26</span> <span class="pre">0</span> <span class="pre">26</span> <span class="pre">1</span> <span class="pre">0</span> <span class="pre">1</span> <span class="pre">0</span> <span class="pre">0</span></code>.</p></li>
+</ul>
+<p>The two columns of <code class="docutils literal notranslate"><span class="pre">reordered/site-map.dat</span></code> give the old and new site
+numbers. To compare correlations with the original run or plot them on the
+original lattice, look up each output site in the second column and use the
+first column as its label. For two-body output, the site indices are in
+columns 1, 3, 5 and 7. Eigenvectors, TPQ states and restart files also depend
+on the basis ordering. Generate them with the numbering of the run that
+will use them.</p>
+<p>For a smaller check, set <code class="docutils literal notranslate"><span class="pre">L</span> <span class="pre">=</span> <span class="pre">4</span></code>, use 8 MPI ranks and move sites 0, 2 and 8
+to the highest indices. Compare the CG ground-state energy and the relabeled
+correlations with a run using the original definitions. For performance,
+compare <code class="docutils literal notranslate"><span class="pre">All</span> <span class="pre">mltply</span></code> in <code class="docutils literal notranslate"><span class="pre">output/CalcTimer.dat</span></code> at the intended process count.
+On the 4×8 lattice, this timer fell from 40.3 s to 28.9 s in a 20-step TPQ
+run on 8 nodes with 8 MPI ranks and 16 threads per rank on each node.
+See <a class="reference external" href="https://github.com/issp-center-dev/HPhi/issues/360">issue #360</a>.</p>
+</section>
 <section id="batched-mpi-communication">
-<h2><span class="section-number">6.2.4. </span>Batched MPI Communication<a class="headerlink" href="#batched-mpi-communication" title="Link to this heading">¶</a></h2>
+<h2><span class="section-number">6.2.5. </span>Batched MPI Communication<a class="headerlink" href="#batched-mpi-communication" title="Link to this heading">¶</a></h2>
 <p>To reduce MPI communication overhead, <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span> groups multiple operations
 that share the same communication partner (origin) into batches:</p>
 <dl class="simple">
@@ -145,7 +193,7 @@ so all processes always agree.</p>
 </section>
 </section>
 <section id="distributed-symmetry-temporary-memory-policy">
-<h2><span class="section-number">6.2.5. </span>Distributed symmetry temporary-memory policy<a class="headerlink" href="#distributed-symmetry-temporary-memory-policy" title="Link to this heading">¶</a></h2>
+<h2><span class="section-number">6.2.6. </span>Distributed symmetry temporary-memory policy<a class="headerlink" href="#distributed-symmetry-temporary-memory-policy" title="Link to this heading">¶</a></h2>
 <p>The distributed symmetry-basis path estimates the per-rank temporary-memory
 peak for basis distribution, representative-directory batches, and
 matrix-vector plan construction. By default, an estimate above 1 GiB per rank
@@ -177,7 +225,7 @@ prints a warning from rank zero. Actual allocation and runtime memory-policy
 checks still apply.</p>
 </section>
 <section id="spinlessfermion-off-diagonal-two-body-green-s-function">
-<h2><span class="section-number">6.2.6. </span>SpinlessFermion Off-diagonal Two-body Green’s Function<a class="headerlink" href="#spinlessfermion-off-diagonal-two-body-green-s-function" title="Link to this heading">¶</a></h2>
+<h2><span class="section-number">6.2.7. </span>SpinlessFermion Off-diagonal Two-body Green’s Function<a class="headerlink" href="#spinlessfermion-off-diagonal-two-body-green-s-function" title="Link to this heading">¶</a></h2>
 <p>For SpinlessFermion,
 <span class="math notranslate nohighlight">\(\langle c^\dagger_i c_j c^\dagger_k c_l \rangle\)</span>
 with inter-process sites is supported in MPI paths for both
@@ -186,7 +234,7 @@ grand-canonical (GC) and canonical calculations.</p>
 keeps fermion-sign evaluation consistent across rank communication.</p>
 </section>
 <section id="behavior-of-mpi-required-tests-ctest">
-<h2><span class="section-number">6.2.7. </span>Behavior of MPI-required Tests (ctest)<a class="headerlink" href="#behavior-of-mpi-required-tests-ctest" title="Link to this heading">¶</a></h2>
+<h2><span class="section-number">6.2.8. </span>Behavior of MPI-required Tests (ctest)<a class="headerlink" href="#behavior-of-mpi-required-tests-ctest" title="Link to this heading">¶</a></h2>
 <p>The following tests require an MPI runtime environment:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">mpi_consistency_*</span></code> (typically <code class="docutils literal notranslate"><span class="pre">-np</span> <span class="pre">&gt;=</span> <span class="pre">2</span></code>)</p></li>
@@ -231,7 +279,7 @@ without a launcher (e.g. Slurm with <code class="docutils literal notranslate"><
 </section>
 </section>
 <section id="fermion-sign">
-<h2><span class="section-number">6.2.8. </span>Fermion Sign<a class="headerlink" href="#fermion-sign" title="Link to this heading">¶</a></h2>
+<h2><span class="section-number">6.2.9. </span>Fermion Sign<a class="headerlink" href="#fermion-sign" title="Link to this heading">¶</a></h2>
 <p>For fermionic systems (Hubbard, SpinlessFermion), the fermion sign arising from
 operator anticommutation must be carefully handled during MPI communication.</p>
 <p>The sign is computed using the <code class="docutils literal notranslate"><span class="pre">SgnBit</span></code> function, which counts the number of
@@ -239,7 +287,7 @@ occupied states between the creation and annihilation operators.
 This sign is pre-computed during initialization and stored with each transfer group.</p>
 </section>
 <section id="process-number-requirements">
-<h2><span class="section-number">6.2.9. </span>Process Number Requirements<a class="headerlink" href="#process-number-requirements" title="Link to this heading">¶</a></h2>
+<h2><span class="section-number">6.2.10. </span>Process Number Requirements<a class="headerlink" href="#process-number-requirements" title="Link to this heading">¶</a></h2>
 <p>The number of MPI processes must satisfy specific constraints:</p>
 <dl class="simple">
 <dt><strong>Hubbard/Kondo models:</strong></dt><dd><p>Process number = <span class="math notranslate nohighlight">\(4^n\)</span> (due to 4 states per site: empty, up, down, double)</p>
@@ -287,12 +335,13 @@ This sign is pre-computed during initialization and stored with each transfer gr
 <li class="toctree-l3"><a class="reference internal" href="#overview">6.2.1. Overview</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#site-classification">6.2.2. Site Classification</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#mpi-communication-patterns">6.2.3. MPI Communication Patterns</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#batched-mpi-communication">6.2.4. Batched MPI Communication</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#distributed-symmetry-temporary-memory-policy">6.2.5. Distributed symmetry temporary-memory policy</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#spinlessfermion-off-diagonal-two-body-green-s-function">6.2.6. SpinlessFermion Off-diagonal Two-body Green’s Function</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#behavior-of-mpi-required-tests-ctest">6.2.7. Behavior of MPI-required Tests (ctest)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#fermion-sign">6.2.8. Fermion Sign</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#process-number-requirements">6.2.9. Process Number Requirements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#site-numbering-for-nearest-neighbor-spin-exchange">6.2.4. Site numbering for nearest-neighbor spin exchange</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#batched-mpi-communication">6.2.5. Batched MPI Communication</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#distributed-symmetry-temporary-memory-policy">6.2.6. Distributed symmetry temporary-memory policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#spinlessfermion-off-diagonal-two-body-green-s-function">6.2.7. SpinlessFermion Off-diagonal Two-body Green’s Function</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#behavior-of-mpi-required-tests-ctest">6.2.8. Behavior of MPI-required Tests (ctest)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fermion-sign">6.2.9. Fermion Sign</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#process-number-requirements">6.2.10. Process Number Requirements</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="openmp_en.html">6.3. OpenMP Parallelization</a></li>
