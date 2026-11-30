@@ -23,6 +23,7 @@ if [ -z "${MPIRUN}" ]; then
   exit 1
 fi
 MPIRUN1=$(printf '%s\n' "${MPIRUN}" | sed 's/-np [0-9][0-9]*/-np 1/; s/-n [0-9][0-9]*/-n 1/')
+[ "${MPIRUN1}" != "${MPIRUN}" ] || { echo "Error: cannot make a 1-process MPIRUN from '${MPIRUN}'." >&2; exit 1; }
 
 rm -rf "${testname}"
 mkdir -p "${testname}"

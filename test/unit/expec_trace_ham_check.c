@@ -1236,6 +1236,7 @@ static void run_csr_mpi_block(void) {
     int **ex = X.Def.ExchangeCoupling;
     double *pex = X.Def.ParaExchangeCoupling;
     unsigned int nex = X.Def.NExchangeCoupling;
+    unsigned int saved_nsitempi;
 
     ok = TraceHamCollect(&X, SIZE_MAX / 2, -1, &full);
     expect_true("filter: full collect", ok == 1);
@@ -1245,6 +1246,9 @@ static void run_csr_mpi_block(void) {
     expect_true("filter: reference collect (bond switched off)", ok == 1);
     expect_true("filter: the bond changes the matrix", csr_max_diff(&full, &ref) > 1e-3);
 
+    /* The filter is active only when some sites are mapped to processes. */
+    saved_nsitempi = X.Def.NsiteMPI;
+    X.Def.NsiteMPI = X.Def.Nsite + 1;
     nproc = 2;
     ok = TraceHamCollect(&X, SIZE_MAX / 2, -1, &flt);
     nproc = saved_nproc;
@@ -1256,6 +1260,7 @@ static void run_csr_mpi_block(void) {
     nproc = 2;
     ok = TraceHamCollect(&X, SIZE_MAX / 2, -1, &flt);
     nproc = saved_nproc;
+    X.Def.NsiteMPI = saved_nsitempi;
     X.Def.ExchangeCoupling[k][1] = site1;
     expect_true("filter: collect with a term on site Nsite", ok == 1);
     if (ok == 1) {

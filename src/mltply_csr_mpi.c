@@ -84,8 +84,7 @@
 /* Test hook (more than one process only): HPHI_MATVEC_CSR_TEST_FAIL_RANK=r
    makes the build on process r count as failed. */
 static int csr_mpi_test_fail_here(void) {
-  const char *env = getenv("HPHI_MATVEC_CSR_TEST_FAIL_RANK");
-  return nproc > 1 && env != NULL && atoi(env) == myrank;
+  return nproc > 1 && CsrTestFailRank() == myrank;
 }
 
 /* HPHI_MATVEC_CSR_DEBUG=1: every process prints its byte counts on stderr. */

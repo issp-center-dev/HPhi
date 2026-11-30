@@ -217,8 +217,7 @@ void MltplyCsrCheckEligible(struct BindStruct *X) {
    count as failed, so the agreement across processes can be tested. With
    more than one process the hook is in CsrMpiBuild(). */
 static int csr_test_fail_here(void) {
-  const char *env = getenv("HPHI_MATVEC_CSR_TEST_FAIL_RANK");
-  return env != NULL && atoi(env) == myrank;
+  return CsrTestFailRank() == myrank;
 }
 
 static void csr_report_fallback(struct BindStruct *X, size_t cap) {
@@ -288,7 +287,15 @@ int MltplyCsrSelfCheck(struct BindStruct *X, double *max_abs_diff, double *prdct
     }
 #ifdef MPI
     if (nproc > 1) {
-      MPI_Allreduce(MPI_IN_PLACE, &dmax, 1, MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD);
+      double red[2];
+      /* MPI_MAX may drop a NaN: make it an infinite difference first. */
+      if (isnan(dmax)) dmax = INFINITY;
+      if (isnan(dprd)) dprd = INFINITY;
+      red[0] = dmax;
+      red[1] = dprd;
+      MPI_Allreduce(MPI_IN_PLACE, red, 2, MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD);
+      dmax = red[0];
+      dprd = red[1];
     }
 #endif
     ok_all = 1;
@@ -394,7 +401,7 @@ int MltplyCsrSetup(struct BindStruct *X) {
 
   /* TraceHamCollect allocates two row arrays of n+1 longs and enumerates the
      Hamiltonian before it compares the full size with cap: skip it when even
-     these arrays exceed the limit. Every process still reaches csr_agree(). */
+     these arrays exceed the limit. */
   n = (long int)X->Check.idim_max;
   if ((size_t)(n + 1) > cap / (2 * sizeof(long int))) {
     ok = 0;

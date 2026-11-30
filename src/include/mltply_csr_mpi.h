@@ -19,6 +19,7 @@
 
 #include <complex.h>
 #include <stddef.h>
+#include <stdlib.h>
 #include "struct.h"
 #ifdef MPI
 #include <mpi.h>
@@ -130,6 +131,20 @@ int CsrMpiInterAllAcross(const struct BindStruct *X, unsigned int i, CsrMpiTerm 
  * buffers) and why a stage failed on stderr, as lines starting "CSRDBG".
  */
 int CsrMpiBuild(struct BindStruct *X, size_t cap_bytes, CsrMpi *M);
+
+/**
+ * Value of the test hook HPHI_MATVEC_CSR_TEST_FAIL_RANK: the rank r, or -1
+ * if the variable is unset, empty or not a full non-negative integer.
+ */
+static inline int CsrTestFailRank(void) {
+  const char *env = getenv("HPHI_MATVEC_CSR_TEST_FAIL_RANK");
+  char *end = NULL;
+  long r;
+  if (env == NULL || *env == '\0') return -1;
+  r = strtol(env, &end, 10);
+  if (*end != '\0' || r < 0 || r > 2147483647L) return -1;
+  return (int)r;
+}
 
 /**
  * tmp_v0 += H tmp_v1 (1-based vectors of this process) with the stored

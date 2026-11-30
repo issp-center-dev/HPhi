@@ -424,8 +424,10 @@ static void trace_filter_restore(struct BindStruct *X, TraceFilter *f) {
   f->active = 0;
 }
 
-/* Returns 1 (lists swapped, or nothing to do with one process), 0 on an
-   allocation failure (X unchanged). */
+/* Returns 1 (lists swapped, or nothing to do: one process, or no site is
+   mapped to a process, i.e. NsiteMPI == Nsite), 0 on an allocation failure
+   (X unchanged). The filter only applies when some sites are mapped to
+   processes. */
 static int trace_filter_install(struct BindStruct *X, TraceFilter *f) {
   struct DefineList *d = &(X->Def);
   unsigned int n_ex = 0, n_pl = 0, n_ph = 0, n_tr = 0, n_ia = 0, n_an = 0, n_nb = 0, i;
@@ -436,7 +438,7 @@ static int trace_filter_install(struct BindStruct *X, TraceFilter *f) {
   int ok;
 
   memset(f, 0, sizeof(*f));
-  if (nproc <= 1) return 1;
+  if (nproc <= 1 || X->Def.NsiteMPI <= X->Def.Nsite) return 1;
 
   ok = trace_filter_real(X, d->NExchangeCoupling, d->ExchangeCoupling,
                          d->ParaExchangeCoupling, 0, 1, &n_ex, &ex, &p_ex);
@@ -538,7 +540,8 @@ static int trace_ham_collect(struct BindStruct *X, size_t cap_bytes,
   iHamSinkMode = HAM_SINK_TRACE_COLLECT;
   hamCollectSink = trace_count_sink;
   if (makeHam(X) != 0) {
-    fprintf(stdoutMPI, "ERROR: ExpecMode 2 Hamiltonian re-enumeration failed\n");
+    fprintf(stderr, "ERROR (rank %d): the stored Hamiltonian could not be built "
+                    "(Hamiltonian re-enumeration failed)\n", myrank);
     trace_restore_sink(prev_mode, prev_hook);
     exitMPI(-1);
   }
@@ -623,7 +626,8 @@ static int trace_ham_collect(struct BindStruct *X, size_t cap_bytes,
   g_overflow = 0; /* trace_fill_sink raises it on a pass-1/pass-2 divergence */
   hamCollectSink = trace_fill_sink;
   if (makeHam(X) != 0) {
-    fprintf(stdoutMPI, "ERROR: ExpecMode 2 Hamiltonian re-enumeration failed\n");
+    fprintf(stderr, "ERROR (rank %d): the stored Hamiltonian could not be built "
+                    "(Hamiltonian re-enumeration failed)\n", myrank);
     trace_restore_sink(prev_mode, prev_hook);
     exitMPI(-1);
   }
