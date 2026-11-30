@@ -807,6 +807,10 @@ set_tests_properties(
 add_hphi_test(spectrum_hubbard_square)
 add_hphi_test(spectrum_kondo_chain)
 add_hphi_test(spectrum_spin_kagome)
+add_test(NAME spectrum_fulldiag_frequency
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_fulldiag_frequency.py $<TARGET_FILE:HPhi>)
+set_tests_properties(spectrum_fulldiag_frequency PROPERTIES
+    LABELS "spectrum;fulldiag" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 120)
 add_hphi_test(spectrum_genspin_ladder)
 add_hphi_test(spectrum_hubbardgc_tri)
 add_hphi_test(spectrum_kondogc_chain)

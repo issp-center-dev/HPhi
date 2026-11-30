@@ -333,6 +333,7 @@ TPQ法で使用するパラメータ
    動的グリーン関数を計算する際の振動数\ :math:`\omega`\ の始点を指定します。
    始点は\ ``OmegaOrg``\ :math:`+`\ ``OmegaMin``\ で与えられます。
    スペース区切りで実部、虚部の順に指定し、虚部がない場合は実数として扱います。
+   :ref:`FullDiagのスペクトル計算 <fulldiag-spectrum>` では、ModParaに ``OmegaMin`` と ``OmegaMax`` の両方が必要です。
 
 -  ``NOmega``
 
