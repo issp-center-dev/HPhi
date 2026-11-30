@@ -102,22 +102,23 @@ compare_numbers() {
 
 # compare_files LABEL DIR_A DIR_B GLOB...: every file of DIR_A/output that
 # matches a GLOB (each GLOB must match at least one) is compared with the
-# file of the same name in DIR_B/output.
+# file of the same name in DIR_B/output. (Its variables are prefixed cf_:
+# compare_numbers sets "label".)
 compare_files() {
-  label="$1"
-  da="$2"
-  db="$3"
+  cf_label="$1"
+  cf_a="$2"
+  cf_b="$3"
   shift 3
   set +f
-  for g in "$@"; do
-    found=0
-    for f in "${da}"/output/${g}; do
-      [ -e "${f}" ] || continue
-      found=1
-      b=$(basename "${f}")
-      compare_numbers "${label} ${b}" "${f}" "${db}/output/${b}"
+  for cf_g in "$@"; do
+    cf_found=0
+    for cf_f in "${cf_a}"/output/${cf_g}; do
+      [ -e "${cf_f}" ] || continue
+      cf_found=1
+      cf_n=$(basename "${cf_f}")
+      compare_numbers "${cf_label} ${cf_n}" "${cf_f}" "${cf_b}/output/${cf_n}"
     done
-    [ "${found}" = 1 ] || { ls "${da}/output" >&2; fail "${label}: no file ${g} in ${da}/output"; }
+    [ "${cf_found}" = 1 ] || { ls "${cf_a}/output" >&2; fail "${cf_label}: no file ${cf_g} in ${cf_a}/output"; }
   done
 }
 

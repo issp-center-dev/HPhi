@@ -20,6 +20,9 @@
 #include <complex.h>
 #include <stddef.h>
 #include "struct.h"
+#ifdef MPI
+#include <mpi.h>
+#endif
 
 /**
  * @file mltply_csr_mpi.h
@@ -42,6 +45,13 @@
  * Since mask != 0, a partner is never the process itself: no element of a
  * partner block belongs to the in-process block.
  *
+ * CsrMpiApply() overlaps the communication with the in-process product: it
+ * posts the receives from every partner, packs and sends this process's
+ * values to every partner, multiplies the in-process block, and then
+ * multiplies each partner block as its values arrive. Each partner has its
+ * own segment of sendbuf and recvbuf, and every request is complete when
+ * CsrMpiApply() returns.
+ *
  * All indices are 0-based; the vectors passed to CsrMpiApply() are 1-based
  * like every other HPhi vector (element i of the block is vector element
  * i + 1).
@@ -62,6 +72,10 @@ typedef struct {
   long int **sendidx;         /* indices (0-based) of this process's vector each partner needs */
   double complex *sendbuf;    /* sum of nsend: packed values for each partner, in partner order */
   double complex *recvbuf;    /* sum of nrecv: values received from each partner, in partner order */
+  long int *sendoff, *recvoff; /* start of each partner's segment in sendbuf / recvbuf */
+#ifdef MPI
+  MPI_Request *req;           /* 2 npart: receives, then sends (CsrMpiApply) */
+#endif
 } CsrMpi;
 
 /**
@@ -119,7 +133,11 @@ int CsrMpiBuild(struct BindStruct *X, size_t cap_bytes, CsrMpi *M);
 /**
  * tmp_v0 += H tmp_v1 (1-based vectors of this process) with the stored
  * matrix. Returns this process's part of <tmp_v1|H|tmp_v1>; the caller sums it
- * over the processes (SumMPI_dc), as MatvecMode 0 does.
+ * over the processes (SumMPI_dc), as MatvecMode 0 does. Collective over the
+ * partners when there is more than one process: every process must call it
+ * the same number of times (also a process without states). The partner
+ * blocks are added in the order their values arrive, so the result can
+ * differ from call to call only by the rounding of the sum.
  */
 double complex CsrMpiApply(const CsrMpi *M, double complex *tmp_v0, double complex *tmp_v1);
 

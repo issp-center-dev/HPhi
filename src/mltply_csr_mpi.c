@@ -78,7 +78,8 @@
 #include "mpi_partner_basis.h"
 #include "mltply_csr_mpi.h"
 
-#define CSR_MPI_TAG 7301
+#define CSR_MPI_TAG 7301       /* pairwise build (blocking) */
+#define CSR_MPI_APPLY_TAG 7302 /* CsrMpiApply (non-blocking; all complete inside) */
 
 /* Test hook (more than one process only): HPHI_MATVEC_CSR_TEST_FAIL_RANK=r
    makes the build on process r count as failed. */
@@ -589,6 +590,8 @@ int CsrMpiBuild(struct BindStruct *X, size_t cap_bytes, CsrMpi *M) {
     need = used;
     if (ok) {
       for (k = 0; k < nmask; k++) {
+        /* One message per partner and direction (MPI counts are int). */
+        if (M->nsend[k] > INT_MAX || M->nrecv[k] > INT_MAX) ok = 0;
         nsend_all += M->nsend[k];
         nrecv_all += M->nrecv[k];
       }
@@ -600,7 +603,22 @@ int CsrMpiBuild(struct BindStruct *X, size_t cap_bytes, CsrMpi *M) {
                                             (size_t)(nsend_all > 0 ? nsend_all : 1));
       M->recvbuf = (double complex *)malloc(sizeof(double complex) *
                                             (size_t)(nrecv_all > 0 ? nrecv_all : 1));
-      if (M->sendbuf == NULL || M->recvbuf == NULL) ok = 0;
+      /* Bookkeeping of the non-blocking exchange (O(npart)). */
+      M->sendoff = (long int *)malloc(sizeof(long int) * (size_t)nmask);
+      M->recvoff = (long int *)malloc(sizeof(long int) * (size_t)nmask);
+      M->req = (MPI_Request *)malloc(sizeof(MPI_Request) * 2 * (size_t)nmask);
+      if (M->sendbuf == NULL || M->recvbuf == NULL || M->sendoff == NULL ||
+          M->recvoff == NULL || M->req == NULL) {
+        ok = 0;
+      } else {
+        long int offs = 0, offr = 0;
+        for (k = 0; k < nmask; k++) {
+          M->sendoff[k] = offs;
+          M->recvoff[k] = offr;
+          offs += M->nsend[k];
+          offr += M->nrecv[k];
+        }
+      }
     }
     if (dbg) fprintf(stderr, "CSRDBG rank=%d buffers need=%zu ok=%d\n", myrank, need, ok);
   }
@@ -643,33 +661,56 @@ static double complex csr_mpi_block(const CsrBlock *b, const double complex *x,
 
 double complex CsrMpiApply(const CsrMpi *M, double complex *tmp_v0, double complex *tmp_v1) {
   double complex prdct;
-
-  /* In-process block A_self: its columns are this process's vector. */
-  prdct = csr_mpi_block(&M->self, tmp_v1 + 1, tmp_v0, tmp_v1);
-
 #ifdef MPI
-  {
-    /* Partner blocks: one blocking pairwise exchange per partner, in the
-       partner order common to all processes. */
-    long int offs = 0, offr = 0;
-    int k;
-    for (k = 0; k < M->npart; k++) {
+  const int np = M->npart;
+  MPI_Request *rreq = NULL, *sreq = NULL;
+  int k;
+
+  if (np > 0) {
+    rreq = M->req;
+    sreq = M->req + np;
+    /* 1. Receives from every partner, each into its own segment of recvbuf
+       (count 0 included, so both sides of every pair post the same
+       messages). */
+    for (k = 0; k < np; k++) {
+      if (MPI_Irecv(M->recvbuf + M->recvoff[k], (int)M->nrecv[k], MPI_DOUBLE_COMPLEX,
+                    M->partner[k], CSR_MPI_APPLY_TAG, MPI_COMM_WORLD, &rreq[k]) != MPI_SUCCESS)
+        exitMPI(-1);
+    }
+    /* 2. Pack this process's values for each partner into its own segment of
+       sendbuf and send them. A segment is not touched again before the
+       Waitall below. */
+    for (k = 0; k < np; k++) {
       const long int ns = M->nsend[k];
       const long int *idx = M->sendidx[k];
-      double complex *sb = M->sendbuf + offs;
-      double complex *rb = M->recvbuf + offr;
-      MPI_Status st;
+      double complex *sb = M->sendbuf + M->sendoff[k];
       long int m;
 #pragma omp parallel for default(none) shared(sb, idx, tmp_v1) firstprivate(ns) private(m)
       for (m = 0; m < ns; m++) sb[m] = tmp_v1[idx[m] + 1];
-      if (MPI_Sendrecv(sb, (int)ns, MPI_DOUBLE_COMPLEX, M->partner[k], CSR_MPI_TAG,
-                       rb, (int)M->nrecv[k], MPI_DOUBLE_COMPLEX, M->partner[k], CSR_MPI_TAG,
-                       MPI_COMM_WORLD, &st) != 0)
+      if (MPI_Isend(sb, (int)ns, MPI_DOUBLE_COMPLEX, M->partner[k], CSR_MPI_APPLY_TAG,
+                    MPI_COMM_WORLD, &sreq[k]) != MPI_SUCCESS)
         exitMPI(-1);
-      prdct += csr_mpi_block(&M->blk[k], rb, tmp_v0, tmp_v1);
-      offs += ns;
-      offr += M->nrecv[k];
     }
+  }
+#endif
+
+  /* 3. In-process block A_self (its columns are this process's vector),
+     while the messages are in flight. */
+  prdct = csr_mpi_block(&M->self, tmp_v1 + 1, tmp_v0, tmp_v1);
+
+#ifdef MPI
+  if (np > 0) {
+    /* 4. Each partner block as soon as its values are there. The blocks are
+       applied one after the other (each one parallel over its rows), so no
+       two threads add to the same element of tmp_v0. */
+    int done;
+    for (done = 0; done < np; done++) {
+      if (MPI_Waitany(np, rreq, &k, MPI_STATUS_IGNORE) != MPI_SUCCESS || k == MPI_UNDEFINED)
+        exitMPI(-1);
+      prdct += csr_mpi_block(&M->blk[k], M->recvbuf + M->recvoff[k], tmp_v0, tmp_v1);
+    }
+    /* 5. Every send is complete before sendbuf is packed again. */
+    if (MPI_Waitall(np, sreq, MPI_STATUSES_IGNORE) != MPI_SUCCESS) exitMPI(-1);
   }
 #endif
   return prdct;
@@ -697,5 +738,10 @@ void CsrMpiFree(CsrMpi *M) {
   free(M->nsend);
   free(M->sendbuf);
   free(M->recvbuf);
+  free(M->sendoff);
+  free(M->recvoff);
+#ifdef MPI
+  free(M->req);
+#endif
   memset(M, 0, sizeof(*M));
 }
