@@ -111,10 +111,12 @@
    **形式 :** 実数(デフォルト値は下記参照)
 
    **説明 :**
-   (TPQ法のみで使用) :math:`l-\mathcal{H}/N_{s}`\ の\ :math:`l`\ 。
+   mTPQ法で使う :math:`l-\mathcal{H}/N_{s}`\ の\ :math:`l`\ 。
    ハミルトニアンの各項の係数の絶対値の総和をサイト数で割ったものがデフォルト値になります。
    cTPQ計算では, ``LargeValue`` は虚時間発展の刻み幅として使われます( :math:`\Delta\tau=1/LargeValue`).
    :math:`\Delta\tau` の定義はアルゴリズムの章を見てください(:ref:`Ch:algorithm`) 。
+   CG法でも、エキスパートモードの入力で対角前処理を有効にすると ``LargeValue`` を使用します。
+   入力の生成後にN体項を追加する場合は :ref:`NBodyInterAllのCG設定 <nbodyinterall_cg>` を参照してください。
 
 *  ``NumAve``
 
