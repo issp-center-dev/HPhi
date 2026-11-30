@@ -1905,6 +1905,12 @@ add_hphi_test(interall_contraction)
 set_tests_properties(interall_contraction PROPERTIES
     LABELS "interall;fulldiag;lobcg;te" TIMEOUT 900)
 
+add_test(NAME interall_manual_example
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/interall_manual_example.py
+        $<TARGET_FILE:HPhi> ${CMAKE_SOURCE_DIR}/doc)
+set_tests_properties(interall_manual_example PROPERTIES
+    LABELS "interall;fulldiag" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 120)
+
 add_hphi_test(interall_diagonal_hermite)
 set_tests_properties(interall_diagonal_hermite PROPERTIES
     LABELS "interall;validation" TIMEOUT 120 ENVIRONMENT "OMP_NUM_THREADS=1")
