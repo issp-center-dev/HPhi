@@ -72,6 +72,7 @@
 #include "expec_trace.h"
 #include "expec_trace_ham.h"
 #include "expec_energy_flct.h"
+#include "mltply_csr_mpi.h"
 #include "CalcTime.h"
 
 /* Globals provided by the linked src/global.c (Ham, list_*, v0/v1, sink hooks,
@@ -1107,6 +1108,170 @@ static void run_energy_plan_report(void) {
               plan.demoted_unsupported_model[TRACE_Q_ENERGY] == 1);
 }
 
+/* ---------------------------------------------------------------------------
+ * MatvecMode 1 over MPI: the in-process block (CsrMpi) and the filter of
+ * TraceHamCollect() that keeps terms on the process bits out of it. Canonical
+ * S=1/2 Spin chain, the model MatvecMode 1 supports over MPI.
+ * --------------------------------------------------------------------------*/
+
+/* Largest |a - b| over two collected CSRs of the same dimension (dense
+   comparison, so the entry order does not matter). */
+static double csr_max_diff(const TraceHamCsr *a, const TraceHamCsr *b) {
+  double complex *da, *db;
+  double m = 0.0;
+  long int n = a->n, i;
+  if (a->n != b->n) return INFINITY;
+  da = csr_to_dense(a);
+  db = csr_to_dense(b);
+  for (i = 0; i < n * n; i++) {
+    double d = cabs(da[i] - db[i]);
+    if (!(d <= m)) m = d;
+  }
+  free(da);
+  free(db);
+  return m;
+}
+
+static void run_csr_mpi_block(void) {
+  struct BindStruct X;
+  CsrMpi M, M2;
+  TraceHamCsr ref, flt, full;
+  long int n, i, j;
+  double complex *x, *w, *y, prdct, prdct_ref;
+  double dmax = 0.0, hmax = 0.0;
+  int saved_nproc = nproc, k, ok;
+
+  fprintf(stderr, "[CsrMpi in-process block: Spin-1/2 L=6]\n");
+  if (chdir(g_base) != 0) { expect_true("csrmpi: chdir", 0); return; }
+  mkdir("csrmpi", 0777);
+  if (chdir("csrmpi") != 0) { expect_true("csrmpi: chdir", 0); return; }
+  if (setup_fixture(&X, "L = 6\nmodel = \"Spin\"\nmethod = \"FullDiag\"\nlattice = \"chain\"\n"
+                        "J = 1.0\n2Sz = 0\n", -1) != 0) {
+    expect_true("csrmpi: setup", 0);
+    return;
+  }
+  n = (long int)X.Check.idim_max;
+  for (i = 1; i <= n; i++)
+    for (j = 1; j <= n; j++)
+      if (cabs(Ham[i][j]) > hmax) hmax = cabs(Ham[i][j]);
+
+  /* ---- Build and multiply. ---- */
+  memset(&M, 0x5A, sizeof(M)); /* the builder must not read M */
+  ok = CsrMpiBuild(&X, SIZE_MAX / 2, &M);
+  expect_true("csrmpi: CsrMpiBuild succeeds", ok == 1);
+  if (ok == 1) {
+  expect_true("csrmpi: no partner block yet (npart == 0)",
+              M.npart == 0 && M.partner == NULL && M.blk == NULL);
+  expect_true("csrmpi: self is n x n", M.self.nrow == n && M.self.ncol == n);
+  expect_true("csrmpi: rowptr[0] == 0 and rowptr[n] == nnz",
+              M.self.rowptr[0] == 0 && M.self.rowptr[n] == M.self.nnz);
+
+  x = (double complex *)calloc((size_t)n + 1, sizeof(double complex));
+  w = (double complex *)calloc((size_t)n + 1, sizeof(double complex));
+  y = (double complex *)calloc((size_t)n + 1, sizeof(double complex));
+  srand(12345);
+  for (i = 1; i <= n; i++) {
+    x[i] = frand_pm1() + frand_pm1() * I;
+    w[i] = frand_pm1() + frand_pm1() * I;
+    y[i] = w[i];
+  }
+  prdct = CsrMpiApply(&M, y, x);
+  prdct_ref = 0.0;
+  for (i = 1; i <= n; i++) {
+    double complex hx = 0.0;
+    for (j = 1; j <= n; j++) hx += Ham[i][j] * x[j];
+    prdct_ref += conj(x[i]) * hx;
+    /* y must be w + H x: the product is added, the diagonal counted once */
+    if (!(cabs(y[i] - (w[i] + hx)) <= dmax)) dmax = cabs(y[i] - (w[i] + hx));
+  }
+  fprintf(stderr, "  max |y - (w + H x)| = %.3e, |prdct diff| = %.3e (max |H_ij| %.3e)\n",
+          dmax, cabs(prdct - prdct_ref), hmax);
+  expect_true("csrmpi: CsrMpiApply adds H x (diagonal once)", dmax <= 1e-12 * (1.0 + hmax));
+  expect_true("csrmpi: CsrMpiApply returns <x|H|x>",
+              cabs(prdct - prdct_ref) <= 1e-12 * (1.0 + hmax) * (double)n);
+  CsrMpiFree(&M);
+  expect_true("csrmpi: CsrMpiFree zeroes M",
+              M.self.rowptr == NULL && M.self.col == NULL && M.self.val == NULL &&
+              M.npart == 0 && M.self.nrow == 0);
+  CsrMpiFree(&M); /* twice is safe */
+  free(x);
+  free(w);
+  free(y);
+  } /* if (ok == 1): the filter checks below run regardless */
+
+  /* ---- Memory limit too small: 0 and M zeroed. ---- */
+  memset(&M2, 0x5A, sizeof(M2));
+  ok = CsrMpiBuild(&X, 64, &M2);
+  expect_true("csrmpi: CsrMpiBuild returns 0 over the limit", ok == 0);
+  expect_true("csrmpi: M zeroed after a failed build",
+              M2.self.rowptr == NULL && M2.self.col == NULL && M2.self.val == NULL &&
+              M2.npart == 0 && M2.partner == NULL && M2.blk == NULL);
+
+  /* ---- Test hook: only with more than one process. ---- */
+  setenv("HPHI_MATVEC_CSR_TEST_FAIL_RANK", "0", 1);
+  ok = CsrMpiBuild(&X, SIZE_MAX / 2, &M2);
+  expect_true("csrmpi: FAIL_RANK hook is off with one process", ok == 1);
+  CsrMpiFree(&M2);
+  nproc = 2;
+  ok = CsrMpiBuild(&X, SIZE_MAX / 2, &M2);
+  nproc = saved_nproc;
+  expect_true("csrmpi: FAIL_RANK hook fails the build on that process", ok == 0);
+  expect_true("csrmpi: M zeroed after the hook",
+              M2.self.rowptr == NULL && M2.self.col == NULL && M2.self.val == NULL);
+  CsrMpiFree(&M2);
+  unsetenv("HPHI_MATVEC_CSR_TEST_FAIL_RANK");
+
+  /* ---- TraceHamCollect filter: with more than one process a term with a
+     site >= Nsite (a process bit) is skipped; terms inside are kept. Move
+     the last exchange bond onto site Nsite: the collected matrix must equal
+     the one with that bond's coupling set to zero. ---- */
+  if (X.Def.NExchangeCoupling == 0) {
+    expect_true("filter: fixture has an exchange term", 0);
+    return;
+  }
+  k = (int)X.Def.NExchangeCoupling - 1;
+  {
+    double J = X.Def.ParaExchangeCoupling[k];
+    int site1 = X.Def.ExchangeCoupling[k][1];
+    int **ex = X.Def.ExchangeCoupling;
+    double *pex = X.Def.ParaExchangeCoupling;
+    unsigned int nex = X.Def.NExchangeCoupling;
+
+    ok = TraceHamCollect(&X, SIZE_MAX / 2, -1, &full);
+    expect_true("filter: full collect", ok == 1);
+    X.Def.ParaExchangeCoupling[k] = 0.0;
+    ok = TraceHamCollect(&X, SIZE_MAX / 2, -1, &ref);
+    X.Def.ParaExchangeCoupling[k] = J;
+    expect_true("filter: reference collect (bond switched off)", ok == 1);
+    expect_true("filter: the bond changes the matrix", csr_max_diff(&full, &ref) > 1e-3);
+
+    nproc = 2;
+    ok = TraceHamCollect(&X, SIZE_MAX / 2, -1, &flt);
+    nproc = saved_nproc;
+    expect_true("filter: in-process terms kept with 2 processes",
+                ok == 1 && csr_max_diff(&full, &flt) <= 1e-13);
+    TraceHamFree(&flt);
+
+    X.Def.ExchangeCoupling[k][1] = (int)X.Def.Nsite;
+    nproc = 2;
+    ok = TraceHamCollect(&X, SIZE_MAX / 2, -1, &flt);
+    nproc = saved_nproc;
+    X.Def.ExchangeCoupling[k][1] = site1;
+    expect_true("filter: collect with a term on site Nsite", ok == 1);
+    if (ok == 1) {
+      double d = csr_max_diff(&ref, &flt);
+      fprintf(stderr, "  max |H(filtered) - H(bond off)| = %.3e\n", d);
+      expect_true("filter: the term on site Nsite is skipped", d <= 1e-13);
+    }
+    expect_true("filter: term lists restored",
+                X.Def.ExchangeCoupling == ex && X.Def.ParaExchangeCoupling == pex &&
+                X.Def.NExchangeCoupling == nex);
+    TraceHamFree(&flt);
+    TraceHamFree(&ref);
+    TraceHamFree(&full);
+  }
+}
+
 int main(int argc, char **argv) {
   stdoutMPI = stdout;
   myrank = 0;
@@ -1237,6 +1402,9 @@ int main(int argc, char **argv) {
   run_cancellation();
   run_energy_sentinel();
   run_kernel_flct_equiv();
+
+  /* ---- MatvecMode 1 over MPI: in-process block, collector filter. ---- */
+  run_csr_mpi_block();
 
   } else {
     fprintf(stderr, "== Parts 1-3 SKIPPED (nproc==%d > 1; single-process only) ==\n",

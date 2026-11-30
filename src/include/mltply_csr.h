@@ -30,13 +30,16 @@
  *
  * The matrix is collected with TraceHamCollect() (expec_trace_ham.c), i.e.
  * by makeHam()'s element enumeration, so it is exactly the matrix FullDiag
- * diagonalizes. Supported: a single process, no symmetry basis, no Boost, CalcType
- * Lanczos, CG, TPQ, cTPQ or FullDiag, CalcSpec none, InputHam 0. Otherwise,
+ * diagonalizes. Supported: no symmetry basis, no Boost, CalcType
+ * Lanczos, CG, TPQ, cTPQ, FullDiag or time-independent TimeEvolution,
+ * CalcSpec none, InputHam 0; with more than one MPI process only the canonical
+ * S=1/2 Spin model without terms across processes, stored per process as a
+ * CsrMpi (mltply_csr_mpi.h). Otherwise,
  * or when the matrix does not fit under the memory limit, the calculation
  * uses on-the-fly multiplication and says so on stdout.
  *
- * Memory limit: HPHI_MATVEC_CSR_MAX_MB (MB) if set, else half of the
- * physical memory.
+ * Memory limit per process: HPHI_MATVEC_CSR_MAX_MB (MB) if set, else half
+ * of the physical memory of the node divided by the processes on it.
  */
 
 /**

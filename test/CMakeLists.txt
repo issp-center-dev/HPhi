@@ -458,6 +458,8 @@ add_hphi_mpi_test(matvec_csr_mpi_fallback exact:4)
 set_tests_properties(matvec_csr_mpi_fallback PROPERTIES LABELS "matvec;mpi;lanczos;memory")
 add_hphi_test(matvec_csr_mpi_selfcheck)
 set_tests_properties(matvec_csr_mpi_selfcheck PROPERTIES LABELS "matvec;lanczos")
+add_hphi_mpi_test(matvec_csr_mpi_selfcheck_np2 exact:2)
+set_tests_properties(matvec_csr_mpi_selfcheck_np2 PROPERTIES LABELS "matvec;mpi;lanczos")
 add_hphi_test(lanczos_hubbardgc_tri)
 add_hphi_test(lanczos_hubbardgc_nbody_interall)
 add_hphi_test(lanczos_hubbardgc_nbodyg)
@@ -961,6 +963,7 @@ add_executable(expec_trace_ham_check unit/expec_trace_ham_check.c
     ${CMAKE_SOURCE_DIR}/src/anomalous_pair.c
     ${CMAKE_SOURCE_DIR}/src/mltply.c
     ${CMAKE_SOURCE_DIR}/src/mltply_csr.c
+    ${CMAKE_SOURCE_DIR}/src/mltply_csr_mpi.c
     ${CMAKE_SOURCE_DIR}/src/mltplyHubbard.c
     ${CMAKE_SOURCE_DIR}/src/mltplyHubbardCore.c
     ${CMAKE_SOURCE_DIR}/src/mltplySpin.c

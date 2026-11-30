@@ -35,14 +35,22 @@
 #include "CalcTime.h"
 #include "expec_trace_ham.h"
 #include "mltply_csr.h"
+#include "mltply_csr_mpi.h"
 #include "mltply.h"
 
 #ifdef MPI
 #include <mpi.h>
 #endif
 
-static TraceHamCsr g_csr;
+static TraceHamCsr g_csr;   /* one process: the whole matrix */
+static CsrMpi g_mpi;        /* several processes: this process's blocks */
+static int g_use_mpi = 0;   /* 1 if the stored matrix is g_mpi */
 static int g_active = 0;
+
+/* Dimension of the stored matrix (rows of this process). */
+static long int csr_stored_dim(void) {
+  return g_use_mpi ? g_mpi.self.nrow : g_csr.n;
+}
 
 /* All processes take the same decision: 1 only if every process has local_ok
    set. Every process must call this the same number of times. */
@@ -198,7 +206,8 @@ void MltplyCsrCheckEligible(struct BindStruct *X) {
 }
 
 /* Test hook: HPHI_MATVEC_CSR_TEST_FAIL_RANK=r makes the build on process r
-   count as failed, so the agreement across processes can be tested. */
+   count as failed, so the agreement across processes can be tested. With
+   more than one process the hook is in CsrMpiBuild(). */
 static int csr_test_fail_here(void) {
   const char *env = getenv("HPHI_MATVEC_CSR_TEST_FAIL_RANK");
   return env != NULL && atoi(env) == myrank;
@@ -223,7 +232,7 @@ static double csr_rand(uint64_t *st) {
 }
 
 int MltplyCsrSelfCheck(struct BindStruct *X, double *max_abs_diff, double *prdct_diff) {
-  const long int n = g_csr.n;
+  const long int n = csr_stored_dim();
   double complex *vin = NULL, *vst = NULL, *vfly = NULL;
   double complex prdct_st, prdct_fly, saved_prdct;
   double dmax = 0.0;
@@ -288,6 +297,50 @@ int MltplyCsrSelfCheck(struct BindStruct *X, double *max_abs_diff, double *prdct
   return ok_all ? 0 : -1;
 }
 
+/* Several processes: build this process's blocks with CsrMpiBuild(); the
+   fallback is agreed over all processes (every process reaches csr_agree()). */
+static void csr_setup_mpi(struct BindStruct *X, size_t cap) {
+  long int n = (long int)X->Check.idim_max, j;
+  int ok;
+  double mb;
+
+  StartTimer(2100);
+  ok = CsrMpiBuild(X, cap, &g_mpi);
+  /* makeHam() sets v0 = v1 = 1; leave them as setmem_large() did. */
+  for (j = 0; j <= n; j++) {
+    v0[j] = 0.0;
+    v1[j] = 0.0;
+  }
+  StopTimer(2100);
+  if (!csr_agree(ok)) {
+    MltplyCsrFree();
+    csr_report_fallback(X, cap);
+    return;
+  }
+  g_use_mpi = 1;
+  g_active = 1;
+  mb = ((double)(g_mpi.self.nrow + 1) * sizeof(long int) +
+        (double)g_mpi.self.nnz * (sizeof(long int) + sizeof(double complex))) / 1048576.0;
+  fprintf(stdoutMPI,
+          "  INFO: MatvecMode 1: Hamiltonian stored as a sparse matrix "
+          "(dimension %ld, %ld nonzeros, %.1f MB).\n",
+          g_mpi.self.nrow, g_mpi.self.nnz, mb);
+}
+
+/* Run the self-check if HPHI_MATVEC_CSR_SELFCHECK=1 (collective). */
+static int csr_selfcheck_if_requested(struct BindStruct *X) {
+  const char *chk = getenv("HPHI_MATVEC_CSR_SELFCHECK");
+  if (chk != NULL && atoi(chk) == 1) {
+    double dmax, dprd;
+    if (MltplyCsrSelfCheck(X, &dmax, &dprd) != 0) return -1;
+    fprintf(stdoutMPI,
+            "  INFO: MatvecMode 1 self-check: max |H v (stored) - H v (on the fly)| = %.3e, "
+            "|prdct difference| = %.3e\n",
+            dmax, dprd);
+  }
+  return 0;
+}
+
 int MltplyCsrSetup(struct BindStruct *X) {
   size_t cap = 0;
   long int n, j;
@@ -297,6 +350,12 @@ int MltplyCsrSetup(struct BindStruct *X) {
   MltplyCsrCheckEligible(X);
   if (X->Def.iMatvecMode != MATVECMODE_CSR) return 0;
   if (csr_memory_limit(&cap) != 0) return -1;
+
+  if (nproc > 1) {
+    csr_setup_mpi(X, cap);
+    if (!g_active) return 0;
+    return csr_selfcheck_if_requested(X);
+  }
 
   /* TraceHamCollect allocates two row arrays of n+1 longs and enumerates the
      Hamiltonian before it compares the full size with cap: skip it when even
@@ -349,25 +408,15 @@ int MltplyCsrSetup(struct BindStruct *X) {
           ((double)(n + 1) * sizeof(long int) +
            (double)g_csr.nnz * (sizeof(long int) + sizeof(double complex))) / 1048576.0);
 
-  {
-    const char *chk = getenv("HPHI_MATVEC_CSR_SELFCHECK");
-    if (chk != NULL && atoi(chk) == 1) {
-      double dmax, dprd;
-      if (MltplyCsrSelfCheck(X, &dmax, &dprd) != 0) return -1;
-      fprintf(stdoutMPI,
-              "  INFO: MatvecMode 1 self-check: max |H v (stored) - H v (on the fly)| = %.3e, "
-              "|prdct difference| = %.3e\n",
-              dmax, dprd);
-    }
-  }
-  return 0;
+  return csr_selfcheck_if_requested(X);
 }
 
 int MltplyCsrActive(long unsigned int i_max) {
-  return g_active && (long int)i_max == g_csr.n;
+  return g_active && (long int)i_max == csr_stored_dim();
 }
 
-double complex MltplyCsrApply(double complex *tmp_v0, double complex *tmp_v1) {
+/* One process: tmp_v0 += H tmp_v1 with the whole stored matrix. */
+static double complex csr_apply_single(double complex *tmp_v0, double complex *tmp_v1) {
   const long int n = g_csr.n;
   const long int *rowptr = g_csr.rowptr;
   const long int *colidx = g_csr.colidx;
@@ -389,7 +438,14 @@ double complex MltplyCsrApply(double complex *tmp_v0, double complex *tmp_v1) {
   return prdct;
 }
 
+double complex MltplyCsrApply(double complex *tmp_v0, double complex *tmp_v1) {
+  if (g_use_mpi) return CsrMpiApply(&g_mpi, tmp_v0, tmp_v1);
+  return csr_apply_single(tmp_v0, tmp_v1);
+}
+
 void MltplyCsrFree(void) {
   TraceHamFree(&g_csr);
+  CsrMpiFree(&g_mpi);
+  g_use_mpi = 0;
   g_active = 0;
 }
