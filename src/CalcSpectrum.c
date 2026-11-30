@@ -185,7 +185,9 @@ static int CalcOneSpectrum(
   fprintf(stdoutMPI, "  End:   Calculating an excited vector.\n\n");
   TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_CalcExcitedStateEnd, "a");
 
-  diagonalcalc(&(X->Bind));
+  if (diagonalcalc(&X->Bind) != 0) {
+    exitMPI(-1);
+  }
 
   fprintf(stdoutMPI, "  Start: Calculating a spectrum.\n\n");
   TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_CalcSpectrumStart, "a");
@@ -706,7 +708,9 @@ static int CalcSpectrumMultiBra(
   TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_CalcExcitedStateEnd, "a");
 
   if (iret == TRUE) {
-    diagonalcalc(&(X->Bind));
+    if (diagonalcalc(&X->Bind) != 0) {
+      exitMPI(-1);
+    }
     StartTimer(6200);
     if (X->Bind.Def.iCalcType == CG) {
       iret = CalcSpectrumByBiCG(X, v0, braList, nBra, v1, vg, Nomega, dcSpectrum, dcomega);
@@ -1192,7 +1196,9 @@ int CalcSpectrum(
     /* Restart path (recalc from saved BiCG data): the excited state is NOT rebuilt
        and off-diagonal (bra) is unsupported here; solve directly. */
     StopTimer(6100);
-    diagonalcalc(&(X->Bind));
+    if (diagonalcalc(&X->Bind) != 0) {
+      exitMPI(-1);
+    }
     fprintf(stdoutMPI, "  Start: Calculating a spectrum.\n\n");
     TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_CalcSpectrumStart, "a");
     StartTimer(6200);

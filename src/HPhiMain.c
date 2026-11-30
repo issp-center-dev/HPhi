@@ -960,7 +960,9 @@ int main(int argc, char* argv[]){
         exitMPI(-2);
       }
       StartTimer(2000);
-      diagonalcalc(&(X.Bind));
+      if (diagonalcalc(&X.Bind) != 0) {
+        exitMPI(-1);
+      }
       StopTimer(2000);
     }
       

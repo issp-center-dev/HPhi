@@ -488,6 +488,10 @@ add_hphi_test_with_srcdir(lanczos_spinless_nbody_interall)
 add_hphi_test_with_srcdir(lanczos_spinless_nbodyg)
 add_hphi_test_with_srcdir(nbody_spinless_validation)
 add_hphi_test_with_srcdir(spinless_interall_diagonal)
+add_test(NAME spinless_ising_diagonal_errors
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/spinless_ising_diagonal_errors.py $<TARGET_FILE:HPhi>)
+set_tests_properties(spinless_ising_diagonal_errors PROPERTIES
+    LABELS "spinless;spectrum;validation" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 120)
 add_hphi_test(interall_large_input)
 # An O(N^2) InterAll reader takes minutes on this input; the indexed one, seconds.
 set_tests_properties(interall_large_input PROPERTIES
