@@ -123,8 +123,9 @@ int CsrMpiInterAllAcross(const struct BindStruct *X, unsigned int i, CsrMpiTerm 
  * cap_bytes (in-process block, partner blocks, index lists and
  * communication buffers together) or an allocation failed (M is then freed
  * and zeroed). Clobbers the global v0 and v1 (makeHam() sets them to 1).
- * Test hook: with more than one process, HPHI_MATVEC_CSR_TEST_FAIL_RANK=r
- * makes the build on process r return 0. HPHI_MATVEC_CSR_DEBUG=1 makes every
+ * Test hook (not a user option): with more than one process,
+ * HPHI_MATVEC_CSR_TEST_FAIL_RANK=r makes the build on process r return 0.
+ * Diagnostic hook (not a user option): HPHI_MATVEC_CSR_DEBUG=1 makes every
  * process print its byte counts (in-process block, each pairwise stage,
  * buffers) and why a stage failed on stderr, as lines starting "CSRDBG".
  */

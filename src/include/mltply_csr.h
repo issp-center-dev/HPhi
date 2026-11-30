@@ -32,19 +32,30 @@
  * by makeHam()'s element enumeration, so it is exactly the matrix FullDiag
  * diagonalizes. Supported: no symmetry basis, no Boost, CalcType
  * Lanczos, CG, TPQ, cTPQ, FullDiag or time-independent TimeEvolution,
- * CalcSpec none, InputHam 0; with more than one MPI process only the canonical
- * S=1/2 Spin model (not FullDiag), stored per process as a CsrMpi
- * (mltply_csr_mpi.h). Otherwise,
- * or when the matrix does not fit under the memory limit, the calculation
- * uses on-the-fly multiplication and says so on stdout.
+ * CalcSpec none, InputHam 0. With more than one MPI process only the canonical
+ * S=1/2 Spin model (not general spin or SpinGC; not FullDiag; terms across
+ * processes limited to Exchange and InterAll spin exchanges) is supported,
+ * stored per process as a CsrMpi (mltply_csr_mpi.h). Otherwise, or when the
+ * matrix does not fit under the memory limit on any process, every process
+ * uses on-the-fly multiplication and says so on stdout (one INFO line).
  *
  * Memory limit per process: HPHI_MATVEC_CSR_MAX_MB (MB) if set, else half
- * of the physical memory of the node divided by the processes on it.
+ * of the physical memory of the node divided by the processes on it. If any
+ * process exceeds it, all processes fall back.
+ *
+ * Environment variables for tests and diagnostics (not user options):
+ * HPHI_MATVEC_CSR_SELFCHECK=1 runs MltplyCsrSelfCheck() after the build;
+ * HPHI_MATVEC_CSR_TEST_FAIL_RANK=r makes the build on process r count as
+ * failed (tests the agreement of the fallback over processes);
+ * HPHI_MATVEC_CSR_DEBUG=1 prints per-process byte counts of the MPI build on
+ * stderr (see mltply_csr_mpi.h).
  */
 
 /**
- * If MatvecMode 1 is requested but the run is not eligible (more than one
- * process, symmetry basis, CalcSpec, InputHam, Boost, other CalcType), print
+ * If MatvecMode 1 is requested but the run is not eligible (symmetry basis,
+ * CalcSpec, InputHam, Boost, time-dependent Hamiltonian, other CalcType; with
+ * more than one process also FullDiag, other models, general spin, or terms
+ * across processes that are not supported), print
  * an INFO line and set X->Def.iMatvecMode to 0. Called from main() before the
  * calculation paths split, and again by MltplyCsrSetup().
  */

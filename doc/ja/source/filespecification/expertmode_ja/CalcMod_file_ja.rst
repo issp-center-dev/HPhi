@@ -507,7 +507,7 @@ CalcModファイル
 
    **形式 :** int型 (デフォルト値 0)
 
-   | **説明 :** (Lanczos, CG, TPQ, cTPQ, FullDiag)
+   | **説明 :** (Lanczos, CG, TPQ, cTPQ, FullDiag, 時間発展)
      ハミルトニアンをベクトルに掛ける方法を指定します。
    | 0: その場で計算します (従来の動作)。掛け算のたびに、ハミルトニアンの
      各項を全ての基底状態に作用させます。
@@ -517,20 +517,52 @@ CalcModファイル
      数が項の作用の回数よりずっと少ないときに速くなります。FullDiag では、
      各固有状態のエネルギーと揺らぎの評価が速くなります。結果は
      ``MatvecMode 0`` と丸め誤差の範囲で同じです。
-   | 条件: 1 プロセス (MPI 並列なし)、対称性の基底 (``TransSym``) を
-     使わない、``Boost`` を使わない、スペクトル計算 (``CalcSpec``) をしない、``InputHam 0``。
-     それ以外のときは ``MatvecMode 0`` で計算し、次の行を出力します。
+   | 条件: 対称性の基底 (``TransSym``) を使わない、``Boost`` を使わない、
+     スペクトル計算 (``CalcSpec``) をしない、``InputHam 0``、ハミルトニアンが
+     時間に依存しない (レーザーや時間依存の項を使う時間発展は対象外)。
+     1 プロセスでは Lanczos, CG, TPQ, cTPQ, FullDiag, 時間発展の全てで
+     使えます。条件を満たさないときは ``MatvecMode 0`` で計算し、
+     次の行を出力します。
    | ``INFO: MatvecMode reverts to 0 (<reason>); using on-the-fly multiplication.``
+   | MPI 並列: 2 プロセス以上では、``MatvecMode 1`` は標準の S=1/2 の
+     ``Spin`` モデル (一般スピンや ``SpinGC`` は不可) で、Lanczos, CG, TPQ,
+     cTPQ, 時間依存の項のない時間発展に使えます。MPI での FullDiag は
+     使えません (全プロセスで ``MatvecMode 0`` になります)。プロセスをまたぐ
+     項は、``Exchange`` と、``InterAll`` のうち Sz を保存するスピン交換の組で、
+     プロセスに分配されたサイトのうち 1 つまたは 2 つに作用するものに
+     対応します。それ以外のプロセスをまたぐ項 (そのようなサイトに作用する
+     ``PairLift``, ``PairHopping``, 一般の transfer, ``NBodyInterAll`` など) は
+     使えません。使えない場合は、全プロセスで ``MatvecMode 0`` で計算し、
+     上の ``INFO`` 行を 1 回出力します。各プロセスは自分の分の行列を持ちます。
+     プロセス内の項のブロックと、ベクトルの要素をやり取りする相手のプロセスごと
+     のブロックです。掛け算では、この通信とプロセス内の積を重ねて行います。
+     相手のブロックは届いた順に足すため、結果の丸め誤差は呼び出しごとに
+     変わることがあります。
    | メモリ: 疎行列は非ゼロ要素 1 つあたり 24 バイト (ほかに 1 行あたり
      8 バイト) を使います。作る途中では、重複をまとめる前の項の作用の回数で
-     ピークが決まります。上限は、環境変数 ``HPHI_MATVEC_CSR_MAX_MB``
-     (MB 単位) が設定されていればその値、なければ物理メモリの半分です。
-     収まらないときは、その場で計算する方法に戻し、次の行を出力します。
+     ピークが決まります。上限はプロセスごとの値で、環境変数
+     ``HPHI_MATVEC_CSR_MAX_MB`` (MB 単位) が設定されていればその値、
+     なければノードの物理メモリの半分をそのノード上のプロセス数で割った値です。
+     MPI では、プロセスのブロック、添字のリスト、通信用バッファを合わせて
+     数えます。1 つでも上限を超える (または確保できない) プロセスがあれば、
+     全プロセスがその場で計算する方法に戻し、次の行を出力します。
    | ``INFO: MatvecMode 1: the stored matrix would exceed the memory limit (... MB) or could not be allocated; using on-the-fly multiplication.``
    | 疎行列を作ったときは、次元、非ゼロ要素の数、大きさを出力します。
    | ``INFO: MatvecMode 1: Hamiltonian stored as a sparse matrix (dimension ..., ... nonzeros, ... MB).``
    | ``CalcTimer.dat`` には、作る時間 (``MatvecMode 1 sparse Hamiltonian build``)
      と積の時間 (``stored sparse matrix-vector product``) が出ます。
+   | 2 プロセス以上のときは、上の行は最初のプロセスの次元、非ゼロ要素の数、
+     大きさで、続けて全プロセスをまとめた次の行を出力します。
+   | ``INFO: MatvecMode 1 over MPI: <n> partner blocks per rank (max), <m> nonzeros in total, <x> MB on the largest process.``
+   | ``<n>`` は 1 プロセスあたりの相手プロセスの数の最大値 (プロセスをまたぐ項が
+     2 つのプロセスをつなぐ違い方ごとに、相手が 1 つ)、``<m>`` は全プロセスの全ブロックの
+     非ゼロ要素の数、``<x>`` は 1 プロセスが持つデータの大きさの最大値です。
+   | 自己検査: 環境変数 ``HPHI_MATVEC_CSR_SELFCHECK=1`` を設定すると、
+     乱数ベクトルに疎行列を掛けた結果と、その場で計算した結果を比べ、
+     ベクトルの差の最大値 (全プロセスでの最大) と期待値 <v|H|v> の差を
+     次の行に出力します。
+   | ``INFO: MatvecMode 1 self-check: max |H v (stored) - H v (on the fly)| = ..., |prdct difference| = ...``
+
 
 
 SpinGCの対称性セクター指定

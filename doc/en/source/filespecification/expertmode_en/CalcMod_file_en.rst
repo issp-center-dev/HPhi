@@ -528,7 +528,7 @@ The parameters correlated with the keywords are as follows.
 
    **Type :** Int (default value: 0)
 
-   | **Description :** (Lanczos, CG, TPQ, cTPQ, FullDiag)
+   | **Description :** (Lanczos, CG, TPQ, cTPQ, FullDiag, time evolution)
      Selects how the Hamiltonian is multiplied to a vector:
    | 0: On the fly (existing behavior). Every term of the Hamiltonian is
      applied to every basis state at each multiplication.
@@ -541,17 +541,41 @@ The parameters correlated with the keywords are as follows.
      FullDiag it speeds up the energy/fluctuation evaluation of every
      eigenstate. The results are the same as for ``MatvecMode 0`` within
      rounding errors.
-   | Conditions: one process (no MPI parallelization), no symmetry basis
-     (``TransSym``), no ``Boost``, no spectrum calculation (``CalcSpec``), and
-     ``InputHam 0``. Otherwise the calculation uses ``MatvecMode 0`` and
-     prints
+   | Conditions: no symmetry basis (``TransSym``), no ``Boost``, no spectrum
+     calculation (``CalcSpec``), ``InputHam 0``, and a time-independent
+     Hamiltonian (time evolution with a laser or time-dependent terms is
+     excluded). With one process, all of Lanczos, CG, TPQ, cTPQ, FullDiag and
+     time evolution are supported. Otherwise the calculation uses
+     ``MatvecMode 0`` and prints
    | ``INFO: MatvecMode reverts to 0 (<reason>); using on-the-fly multiplication.``
+   | MPI parallelization: with more than one process, ``MatvecMode 1`` is
+     supported only for the canonical spin-1/2 ``Spin`` model (not general
+     spin, not ``SpinGC``) with Lanczos, CG, TPQ, cTPQ or time evolution
+     without time-dependent terms. FullDiag over MPI is not supported (it
+     runs with ``MatvecMode 0`` on all processes). Terms that connect basis
+     states on different processes are supported when they are ``Exchange``
+     terms or spin-exchange pairs of ``InterAll`` that conserve Sz and
+     touch one or two of the sites distributed over the processes; other
+     terms across processes (for example ``PairLift``, ``PairHopping``,
+     general transfers or ``NBodyInterAll`` reaching such sites) are not
+     supported. In all unsupported cases the calculation uses
+     ``MatvecMode 0`` on all processes and prints the ``INFO`` line above
+     once. Each process stores its own part of the matrix: the block of
+     terms inside the process and one block for every partner process it
+     exchanges vector elements with. A multiplication overlaps this
+     communication with the in-process product. Rounding of the result can
+     differ from call to call because the partner blocks are added in the
+     order their data arrive.
    | Memory: the stored matrix takes 24 bytes per nonzero element
      (8 bytes per row besides). While it is built, the peak is set by the
-     number of term applications before duplicates are merged. The limit is
-     the environment variable ``HPHI_MATVEC_CSR_MAX_MB`` (in MB) if it is
-     set, and half of the physical memory otherwise. If the matrix would
-     not fit, the calculation uses on-the-fly multiplication and prints
+     number of term applications before duplicates are merged. The limit
+     applies to each process: it is the environment variable
+     ``HPHI_MATVEC_CSR_MAX_MB`` (in MB) if it is set, and otherwise half of
+     the physical memory of the node divided by the number of processes
+     on that node. With MPI the limit covers the process's blocks, index
+     lists and communication buffers. If the matrix would not fit on any
+     one process, or could not be allocated there, all processes use
+     on-the-fly multiplication and print
    | ``INFO: MatvecMode 1: the stored matrix would exceed the memory limit (... MB) or could not be allocated; using on-the-fly multiplication.``
    | When the matrix is stored, HPhi prints its dimension, number of
      nonzero elements and size,
@@ -559,6 +583,22 @@ The parameters correlated with the keywords are as follows.
    | and ``CalcTimer.dat`` shows the build time
      (``MatvecMode 1 sparse Hamiltonian build``) and the time of the
      products (``stored sparse matrix-vector product``).
+   | With more than one process, the line above gives the dimension, the
+     nonzero elements and the size of the first process; a second line
+     summarizes all processes,
+   | ``INFO: MatvecMode 1 over MPI: <n> partner blocks per rank (max), <m> nonzeros in total, <x> MB on the largest process.``
+   | where ``<n>`` is the largest number of partner processes of one process
+     (each distinct way of connecting two processes by a term across
+     processes is one partner), ``<m>`` is the number of nonzero elements of
+     all blocks of all processes, and ``<x>`` is the largest size of the
+     stored data of one process.
+   | Self-check: if the environment variable ``HPHI_MATVEC_CSR_SELFCHECK=1``
+     is set, HPhi multiplies a random vector once with the stored matrix
+     and once on the fly, and prints the largest difference of the
+     resulting vectors over all processes and the difference of the
+     expectation value <v|H|v>,
+   | ``INFO: MatvecMode 1 self-check: max |H v (stored) - H v (on the fly)| = ..., |prdct difference| = ...``
+
 
 
 SpinGC symmetry-sector options
