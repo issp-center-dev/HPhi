@@ -199,4 +199,6 @@ int nproc = 1;
 int myrank = 0;
 int nthreads = 1;
 int iFlgMPIBatch = 1;
+int iFlgMPIBasisCache = 1;
+long unsigned int iBasisGeneration = 0;
 FILE *stdoutMPI = 0;

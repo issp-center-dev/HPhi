@@ -233,6 +233,8 @@ extern long unsigned int g_tj_odd_split_down_mask;
 extern int nproc;//!< Number of processors, defined in InitializeMPI()
 extern int myrank;//!< Process ID, defined in InitializeMPI()
 extern int nthreads;//!< Number of Threads, defined in InitializeMPI()
+extern int iFlgMPIBasisCache;//!< 1: keep basis lists of partner processes (canonical Spin, default), 0: send them with every H|v> (HPHI_MPI_NOBASISCACHE=1), set in InitializeMPI()
+extern long unsigned int iBasisGeneration;//!< incremented by every call of sz(); invalidates data derived from list_1
 extern int iFlgMPIBatch;//!< 1: MPI communication batching ON (default), 0: OFF (HPHI_MPI_NOBATCH=1), set in InitializeMPI()
 extern FILE *stdoutMPI;/**<@brief File pointer to the standard output
                 defined in InitializeMPI()*/
