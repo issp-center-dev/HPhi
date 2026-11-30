@@ -162,15 +162,22 @@ static int csr_terms_across_processes(const struct BindStruct *X) {
 }
 
 /* True if the Hamiltonian depends on time (Time Evolution with a laser or
-   with time-dependent transfer / InterAll tables). */
+   with terms in the time-dependent transfer / InterAll tables). A table of
+   time steps without any term (NTETimeSteps > 0, both maxima 0) only gives
+   the times: CalcByTEM() then adds nothing to the Hamiltonian, which is
+   static. */
 static int csr_time_dependent(const struct BindStruct *X) {
-  return X->Def.NLaser > 0 || X->Def.NTETimeSteps > 0 ||
-         X->Def.NTETransferMax > 0 || X->Def.NTEInterAllMax > 0;
+  return X->Def.NLaser > 0 || X->Def.NTETransferMax > 0 || X->Def.NTEInterAllMax > 0;
 }
 
 /* Why this run cannot use the stored matrix, or NULL if it can. */
 static const char *csr_ineligible(const struct BindStruct *X) {
   if (nproc != 1) {
+    /* FullDiag with several processes is the distributed-solver layout
+       (ScaLAPACK / ELPA: every process holds the whole basis), which the
+       stored matrix does not cover. */
+    if (X->Def.iCalcType == FullDiag)
+      return "MatvecMode 1 over MPI does not support FullDiag";
     if (X->Def.iCalcModel != Spin || X->Def.iFlgGeneralSpin != FALSE)
       return "MatvecMode 1 over MPI supports only the canonical S=1/2 Spin model for now";
     if (X->Def.NsiteMPI > X->Def.Nsite && csr_terms_across_processes(X))
@@ -440,7 +447,24 @@ int MltplyCsrSetup(struct BindStruct *X) {
 }
 
 int MltplyCsrActive(long unsigned int i_max) {
-  return g_active && (long int)i_max == csr_stored_dim();
+  if (!g_active) return 0;
+  if (g_use_mpi) {
+    /* Several processes: g_active is agreed at setup (and switched only
+       together, by the self-check), and CsrMpiApply() exchanges with the
+       partners, so every process must take the stored path. The dimension
+       of this process is fixed for the run; a different one is an internal
+       error, and stopping here (MPI_Abort ends every process) is the only
+       answer that cannot leave the partners waiting in CsrMpiApply(). */
+    if ((long int)i_max != g_mpi.self.nrow) {
+      fprintf(stderr,
+              "Error: MatvecMode 1: H|v> of dimension %lu requested on process %d, "
+              "the stored matrix has dimension %ld.\n",
+              i_max, myrank, g_mpi.self.nrow);
+      exitMPI(-1);
+    }
+    return 1;
+  }
+  return (long int)i_max == g_csr.n;
 }
 
 /* One process: tmp_v0 += H tmp_v1 with the whole stored matrix. */

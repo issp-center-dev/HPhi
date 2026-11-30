@@ -33,8 +33,8 @@
  * diagonalizes. Supported: no symmetry basis, no Boost, CalcType
  * Lanczos, CG, TPQ, cTPQ, FullDiag or time-independent TimeEvolution,
  * CalcSpec none, InputHam 0; with more than one MPI process only the canonical
- * S=1/2 Spin model without terms across processes, stored per process as a
- * CsrMpi (mltply_csr_mpi.h). Otherwise,
+ * S=1/2 Spin model (not FullDiag), stored per process as a CsrMpi
+ * (mltply_csr_mpi.h). Otherwise,
  * or when the matrix does not fit under the memory limit, the calculation
  * uses on-the-fly multiplication and says so on stdout.
  *
@@ -58,7 +58,13 @@ void MltplyCsrCheckEligible(struct BindStruct *X);
  */
 int MltplyCsrSetup(struct BindStruct *X);
 
-/** 1 if a stored matrix of dimension i_max is in use, else 0. */
+/**
+ * 1 if a stored matrix of dimension i_max is in use, else 0. With more than
+ * one process the answer is the same on every process (agreed at setup), and
+ * a dimension that differs from the stored one stops the run on every
+ * process (MPI_Abort) instead of sending one process to the on-the-fly path
+ * while its partners wait in the stored product.
+ */
 int MltplyCsrActive(long unsigned int i_max);
 
 /**
