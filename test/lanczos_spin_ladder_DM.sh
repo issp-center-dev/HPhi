@@ -9,17 +9,17 @@ fi
 mkdir -p lanczos_spinGC_DM/
 cd lanczos_spinGC_DM
 
+# The transverse field flips spins, so the Hamiltonian requires all Sz sectors.
 cat > stan.in <<EOF
 L = 3
 W = 2
-model = "Spin"
+model = "SpinGC"
 method = "Lanczos"
 lattice = "ladder"
 J0 = 1.0
 J1 = 1.0
 D = 1.0
 Gamma = 0.5
-2Sz = 0
 outputmode = "all"
 EOF
 
