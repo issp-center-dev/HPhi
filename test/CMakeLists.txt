@@ -452,6 +452,11 @@ add_hphi_test(lanczos_spin_calchs_minus1)
 add_hphi_test(symmetry_spin_chain_lanczos)
 add_hphi_test(lanczos_spin_ladder_DM)
 add_hphi_test(lanczos_genspin_ladder)
+add_test(NAME spinone_process_summary
+    COMMAND /bin/sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:3
+        python3 ${CMAKE_CURRENT_SOURCE_DIR}/spinone_process_summary.py $<TARGET_FILE:HPhi>)
+set_tests_properties(spinone_process_summary PROPERTIES SKIP_RETURN_CODE 77
+    LABELS "spin;validation" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 120)
 add_hphi_test(lanczos_hubbardgc_tri)
 add_hphi_test(lanczos_hubbardgc_nbody_interall)
 add_hphi_test(lanczos_hubbardgc_nbodyg)
