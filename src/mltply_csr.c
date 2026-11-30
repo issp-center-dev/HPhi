@@ -121,18 +121,20 @@ static int csr_site_across(const struct BindStruct *X, int site) {
   return site >= (int)X->Def.Nsite;
 }
 
-/* True if any off-diagonal term involves a site that is distributed over the
-   processes (index >= the number of in-process sites). The stored matrix of a
-   process holds only terms inside its own block, so for now such inputs fall
-   back to MatvecMode 0. Diagonal terms are fine (list_Diagonal is per
-   process). This is the one place to relax when terms across processes are
-   supported. Only meaningful after CheckMPI() has split the sites. */
+/* True if an off-diagonal term involves a site that is distributed over the
+   processes (index >= the number of in-process sites) in a way the stored
+   matrix does not support yet; such inputs fall back to MatvecMode 0.
+   Supported: Exchange and InterAll spin exchanges with exactly one such site
+   (partner blocks, see mltply_csr_mpi.c). Diagonal terms are fine
+   (list_Diagonal is per process). This is the one place to relax when more
+   terms across processes are supported. Only meaningful after CheckMPI() has
+   split the sites. */
 static int csr_terms_across_processes(const struct BindStruct *X) {
   const struct DefineList *d = &(X->Def);
   unsigned int i, k;
+  CsrMpiOneSite one;
   for (i = 0; i < d->NExchangeCoupling; i++)
-    if (csr_site_across(X, d->ExchangeCoupling[i][0]) ||
-        csr_site_across(X, d->ExchangeCoupling[i][1])) return 1;
+    if (CsrMpiExchangeAcross(X, i, &one) == 2) return 1;
   for (i = 0; i < d->NPairLiftCoupling; i++)
     if (csr_site_across(X, d->PairLiftCoupling[i][0]) ||
         csr_site_across(X, d->PairLiftCoupling[i][1])) return 1;
@@ -144,11 +146,10 @@ static int csr_terms_across_processes(const struct BindStruct *X) {
     if (t[0] == t[2] && t[1] == t[3]) continue; /* diagonal */
     if (csr_site_across(X, t[0]) || csr_site_across(X, t[2])) return 1;
   }
-  for (i = 0; i < d->NInterAll_OffDiagonal; i++) {
-    const int *t = d->InterAll_OffDiagonal[i];
-    if (csr_site_across(X, t[0]) || csr_site_across(X, t[2]) ||
-        csr_site_across(X, t[4]) || csr_site_across(X, t[6])) return 1;
-  }
+  /* Hermitian pairs (i, i + 1), as mltplyHalfSpin() walks them; an odd last
+     row is unsupported if it reaches a process site. */
+  for (i = 0; i < d->NInterAll_OffDiagonal; i += 2)
+    if (CsrMpiInterAllAcross(X, i, &one) == 2) return 1;
   for (i = 0; i < d->NNBodyInterAll_OffDiagonal; i++) {
     unsigned int term = d->NBodyInterAll_OffDiagonalIndex[i];
     unsigned int off = d->NBodyInterAll_Offset[term];
@@ -300,11 +301,12 @@ int MltplyCsrSelfCheck(struct BindStruct *X, double *max_abs_diff, double *prdct
 /* Several processes: build this process's blocks with CsrMpiBuild(); the
    fallback is agreed over all processes (every process reaches csr_agree()). */
 static void csr_setup_mpi(struct BindStruct *X, size_t cap) {
-  long int n = (long int)X->Check.idim_max, j;
-  int ok;
+  long int n = (long int)X->Check.idim_max, j, nnz;
+  int ok, p;
   double mb;
 
   StartTimer(2100);
+  /* Collective: every process calls it. */
   ok = CsrMpiBuild(X, cap, &g_mpi);
   /* makeHam() sets v0 = v1 = 1; leave them as setmem_large() did. */
   for (j = 0; j <= n; j++) {
@@ -319,12 +321,23 @@ static void csr_setup_mpi(struct BindStruct *X, size_t cap) {
   }
   g_use_mpi = 1;
   g_active = 1;
-  mb = ((double)(g_mpi.self.nrow + 1) * sizeof(long int) +
-        (double)g_mpi.self.nnz * (sizeof(long int) + sizeof(double complex))) / 1048576.0;
+  /* Process 0's blocks (in-process and partner blocks, index lists and
+     communication buffers). */
+  nnz = g_mpi.self.nnz;
+  mb = (double)(g_mpi.self.nrow + 1) * sizeof(long int) +
+       (double)g_mpi.self.nnz * (sizeof(long int) + sizeof(double complex));
+  for (p = 0; p < g_mpi.npart; p++) {
+    nnz += g_mpi.blk[p].nnz;
+    mb += (double)(g_mpi.blk[p].nrow + 1) * sizeof(long int) +
+          (double)g_mpi.blk[p].nnz * (sizeof(long int) + sizeof(double complex)) +
+          (double)g_mpi.nsend[p] * (sizeof(long int) + sizeof(double complex)) +
+          (double)g_mpi.nrecv[p] * sizeof(double complex);
+  }
+  mb /= 1048576.0;
   fprintf(stdoutMPI,
           "  INFO: MatvecMode 1: Hamiltonian stored as a sparse matrix "
           "(dimension %ld, %ld nonzeros, %.1f MB).\n",
-          g_mpi.self.nrow, g_mpi.self.nnz, mb);
+          g_mpi.self.nrow, nnz, mb);
 }
 
 /* Run the self-check if HPHI_MATVEC_CSR_SELFCHECK=1 (collective). */
