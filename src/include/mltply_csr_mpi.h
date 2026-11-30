@@ -30,14 +30,17 @@
  *     process's basis states; the diagonal list_Diagonal is in it), and
  *   - blk[p]: one block per partner process partner[p], whose columns index
  *     the packed vector received from that partner.
- * For now the partner blocks hold the off-diagonal terms with exactly one
- * site on the process bits (Exchange and InterAll of the canonical S=1/2
- * Spin model); partner[p] = myrank ^ Tpow[u] for that site u. The partners
- * are ordered by u, which is the same order on every process, so a blocking
- * pairwise exchange in that order cannot deadlock. Every process has the
- * same number of partners (one per distinct u), also when it has no state.
- * Such a term always flips the spin on u, so its partner is never the
- * process itself.
+ * The partner blocks hold the off-diagonal terms with one or two sites on
+ * the process bits (Exchange and InterAll spin exchanges of the canonical
+ * S=1/2 Spin model). A term flips the spins on its process sites, so its
+ * partner is partner = myrank ^ mask with mask = Tpow[u] (one site u) or
+ * Tpow[u1] + Tpow[u2] (two sites); terms with the same mask share one
+ * block. The partners are ordered by ascending mask, which is the same order
+ * on every process, and each stage r <-> r ^ mask is a perfect matching, so
+ * a blocking pairwise exchange in that order cannot deadlock. Every process
+ * has the same partners (one per distinct mask), also when it has no state.
+ * Since mask != 0, a partner is never the process itself: no element of a
+ * partner block belongs to the in-process block.
  *
  * All indices are 0-based; the vectors passed to CsrMpiApply() are 1-based
  * like every other HPhi vector (element i of the block is vector element
@@ -62,35 +65,40 @@ typedef struct {
 } CsrMpi;
 
 /**
- * An off-diagonal term with one site on the process bits, written as
- * child_general_int_spin_MPIsingle() takes it:
- *   J c^dag_{a,s1} c_{a,s2} c^dag_{u,s3} c_{u,s4} + h.c.,
- * a in the process (a < Nsite), u on the process bits (u >= Nsite).
+ * An off-diagonal term with one or two sites on the process bits, written as
+ * MatvecMode 0 passes it to child_general_int_spin_MPIsingle() (two == 0) or
+ * child_general_int_spin_MPIdouble() (two == 1):
+ *   J c^dag_{a,s1} c_{a,s2} c^dag_{u,s3} c_{u,s4} + h.c.
+ * One site: a in the process (a < Nsite), u on the process bits. Two sites:
+ * a and u both on the process bits (a != u). mask is the partner mask.
  */
 typedef struct {
   int a, s1, s2;
   int u, s3, s4;
+  int two;
+  long unsigned int mask;
   double complex J;
-} CsrMpiOneSite;
+} CsrMpiTerm;
 
 /**
  * Classify ExchangeCoupling[i] (canonical S=1/2 Spin, more than one process).
- * Returns the number of its sites on the process bits (0, 1 or 2); for 1 it
- * fills *t as mltplyHalfSpin() passes the term to
- * child_general_int_spin_MPIsingle().
+ * Returns 0 if no site is on the process bits, 1 if one or both are (then
+ * *t is the term as mltplyHalfSpin() passes it), 2 if the term is not
+ * supported (both sites the same process site).
  */
-int CsrMpiExchangeAcross(const struct BindStruct *X, unsigned int i, CsrMpiOneSite *t);
+int CsrMpiExchangeAcross(const struct BindStruct *X, unsigned int i, CsrMpiTerm *t);
 
 /**
  * Classify the Hermitian pair InterAll_OffDiagonal[i], [i + 1] (i even;
  * canonical S=1/2 Spin, more than one process). Returns 0 if no site of the
- * pair is on the process bits, 1 if the pair is a spin exchange with one
- * site there (then *t is the row mltplyHalfSpin() passes to
- * child_general_int_spin_MPIsingle()), and 2 for anything else (two sites on
- * the process bits, or a shape that is not a two-site spin exchange), which
- * the stored matrix does not support.
+ * pair is on the process bits, 1 if the pair is a two-site spin exchange
+ * with one or both sites [0], [4] there (then *t is the row mltplyHalfSpin()
+ * passes to child_general_int_spin_MPIsingle() or _MPIdouble()), and 2 for
+ * anything else (an odd last row, sites [0] and [4] equal, a shape that is
+ * not a two-site spin exchange that conserves Sz), which the stored matrix
+ * does not support.
  */
-int CsrMpiInterAllAcross(const struct BindStruct *X, unsigned int i, CsrMpiOneSite *t);
+int CsrMpiInterAllAcross(const struct BindStruct *X, unsigned int i, CsrMpiTerm *t);
 
 /**
  * Build the stored matrix of this process into M (M is overwritten; it need
@@ -102,7 +110,9 @@ int CsrMpiInterAllAcross(const struct BindStruct *X, unsigned int i, CsrMpiOneSi
  * communication buffers together) or an allocation failed (M is then freed
  * and zeroed). Clobbers the global v0 and v1 (makeHam() sets them to 1).
  * Test hook: with more than one process, HPHI_MATVEC_CSR_TEST_FAIL_RANK=r
- * makes the build on process r return 0.
+ * makes the build on process r return 0. HPHI_MATVEC_CSR_DEBUG=1 makes every
+ * process print its byte counts (in-process block, each pairwise stage,
+ * buffers) and why a stage failed on stderr, as lines starting "CSRDBG".
  */
 int CsrMpiBuild(struct BindStruct *X, size_t cap_bytes, CsrMpi *M);
 

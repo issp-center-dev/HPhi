@@ -21,8 +21,20 @@ set -e
 #   - "e0": 2Sz = -6 (one up spin): the process with both process spins up
 #     has no state (idim_max = 0); a Hund term on sites 0 and 3 lifts the
 #     degeneracy of the one-magnon ground state;
-#   - "two": the chain without the swap (bond 6-7, two process sites), which
-#     must still fall back with the INFO line.
+#   - "two": the chain without the swap (bond 6-7, terms with both sites on
+#     the process bits), and "ia2", its InterAll form; both use the stored
+#     matrix and are checked like the other cases;
+#   - "st": a star, the sites 0..5 bonded only to the process sites 6 and 7
+#     (different couplings for every bond) plus the bond 6-7, 2Sz = -4: the
+#     processes have 15, 6, 6 and 1 states and the partner blocks are larger
+#     than the in-process blocks. It is checked like the other cases, and a
+#     build that fails on one process only, inside the pairwise build of the
+#     partner blocks, is tested on it (see check_stage_failure below). On
+#     "e0" the in-process enumeration of the largest process needs more
+#     memory than its partner blocks, so no limit fails there inside a stage
+#     only.
+# The partner-block line reports 1 partner with 2 processes, 2 with 4
+# processes and the swap, 3 without it.
 # For each eligible case:
 #   - the stored-matrix line appears once and nothing falls back;
 #   - with HPHI_MATVEC_CSR_SELFCHECK=1 |H v (stored) - H v (on the fly)| and
@@ -97,7 +109,7 @@ set_count() {
 }
 
 # make_case DIR TWOSZ VARIANT SWAP: standard-mode input, then def edits.
-#   VARIANT ex | ia | e0;  SWAP 1 swaps site labels 2 and 7.
+#   VARIANT ex | ia | e0 | star;  SWAP 1 swaps site labels 2 and 7.
 make_case() {
   dir="$1"
   mkdir -p "${dir}"
@@ -158,6 +170,29 @@ EOT
       printf '    0     3       0.300000000000000\n' >> "${dir}/hund.def"
       set_count "${dir}/hund.def"
       ;;
+    star)
+      # Sites 0..5 are bonded only to the process sites 6 and 7 (different
+      # couplings for every bond), plus the bond 6-7.
+      for f in exchange.def coulombinter.def hund.def; do
+        head -5 "${dir}/${f}" > "${dir}/${f}.tmp"
+        case "${f}" in
+          exchange.def)
+            awk 'BEGIN { for (a = 0; a < 6; a++) {
+                   printf "%d 6 %.15f\n", a, 0.50 + 0.07 * a
+                   printf "%d 7 %.15f\n", a, 0.45 - 0.04 * a }
+                 printf "6 7 0.6\n" }' >> "${dir}/${f}.tmp" ;;
+          coulombinter.def)
+            awk 'BEGIN { for (a = 0; a < 6; a++) {
+                   printf "%d 6 %.15f\n", a, 0.30 + 0.05 * a
+                   printf "%d 7 %.15f\n", a, 0.25 - 0.03 * a }
+                 printf "6 7 0.4\n" }' >> "${dir}/${f}.tmp" ;;
+          hund.def)
+            printf '0 6 0.10\n3 7 0.15\n' >> "${dir}/${f}.tmp" ;;
+        esac
+        mv "${dir}/${f}.tmp" "${dir}/${f}"
+        set_count "${dir}/${f}"
+      done
+      ;;
   esac
   if [ "$4" = "1" ]; then
     for f in exchange.def coulombinter.def hund.def interall.def greenone.def greentwo.def; do
@@ -212,7 +247,14 @@ check_selfcheck() {
 }
 
 stored="MatvecMode 1: Hamiltonian stored as a sparse matrix"
-across="MatvecMode 1 over MPI does not support terms across processes yet"
+limit="MatvecMode 1: the stored matrix would exceed the memory limit"
+
+# check_partners DIR N: the partner-block line appears once and reports N.
+check_partners() {
+  expect_count "$1/log.txt" "MatvecMode 1 over MPI: .* partner blocks per rank (max)" 1 "$1 partner line"
+  np=$(sed -n 's/.*MatvecMode 1 over MPI: \([0-9]*\) partner blocks per rank (max).*/\1/p' "$1/log.txt")
+  [ "${np}" = "$2" ] || fail "$1: expected $2 partner blocks per rank, got '${np}'"
+}
 
 check_eligible() {
   cs="$1"
@@ -240,11 +282,78 @@ check_eligible() {
   done
 }
 
+# check_stage_failure CASE: a memory limit that every process's in-process
+# block fits but that one process exceeds while it builds a partner block.
+# A run with HPHI_MATVEC_CSR_DEBUG=1 and no limit gives each process's bytes
+# after the in-process block ("self used"), at the largest point of each
+# pairwise stage ("stage need") and with the buffers ("buffers need"). The
+# process r0 with the largest requirement must be unique; the limit is put
+# halfway between max(requirement of every other process, in-process block
+# of r0) and r0's largest stage need. Then r0, and only r0, reports
+# status=limit in a stage, its partners report status=partner, nobody fails
+# in the in-process block, all processes fall back with one INFO line, the
+# run finishes (timeout) and the energy equals MatvecMode 0.
+check_stage_failure() {
+  cs="$1"
+  d0="${cs}_m1dbg"
+  rm -rf "${d0}"
+  cp -r "${cs}" "${d0}"
+  printf 'MatvecMode 1\n' >> "${d0}/calcmod.def"
+  (cd "${d0}" && HPHI_MATVEC_CSR_DEBUG=1 && export HPHI_MATVEC_CSR_DEBUG && run_hphi log.txt timeout 600 ${MPIRUN} "${hphi}" -e namelist.def)
+  expect_count "${d0}/log.txt" "${stored}" 1 "${d0}"
+  expect_count "${d0}/log.txt" "^CSRDBG rank=[0-9]* self used=" "${NP}" "${d0} debug lines"
+  plan=$(awk -v np="${NP}" '
+    /^CSRDBG/ {
+      r = $2; sub(/rank=/, "", r); r += 0
+      for (i = 3; i <= NF; i++) {
+        split($i, kv, "=")
+        if (kv[1] == "used" && $3 == "self") { self[r] = kv[2] + 0; v = kv[2] + 0 }
+        else if (kv[1] == "need") { v = kv[2] + 0; if ($3 ~ /^stage=/ && v > sn[r]) sn[r] = v }
+        else continue
+        if (v > req[r]) req[r] = v
+      }
+    }
+    END {
+      r0 = 0
+      for (r = 1; r < np; r++) if (req[r] > req[r0]) r0 = r
+      m = 0
+      for (r = 0; r < np; r++) if (r != r0 && req[r] > m) m = req[r]
+      if (!(req[r0] > m)) { printf "ERR requirement of process %d is not unique\n", r0; exit }
+      lo = (m > self[r0]) ? m : self[r0]
+      hi = sn[r0]
+      if (!(hi > lo + 8)) { printf "ERR no window: lo %d hi %d\n", lo, hi; exit }
+      printf "%d %d %d %d\n", r0, lo, hi, int((lo + hi) / 2)
+    }' "${d0}/log.txt")
+  echo "${cs} stage failure plan (r0 lo hi cap bytes): ${plan}"
+  case "${plan}" in ERR*|"") cat "${d0}/log.txt" >&2; fail "${cs}: ${plan}" ;; esac
+  set -- ${plan}
+  r0=$1; capb=$4
+  mb=$(awk -v b="${capb}" 'BEGIN { printf "%.12f", (b + 0.5) / 1048576.0 }')
+  d1="${cs}_m1cap"
+  rm -rf "${d1}"
+  cp -r "${cs}" "${d1}"
+  printf 'MatvecMode 1\n' >> "${d1}/calcmod.def"
+  (cd "${d1}" && HPHI_MATVEC_CSR_DEBUG=1 && HPHI_MATVEC_CSR_MAX_MB="${mb}" &&
+     export HPHI_MATVEC_CSR_DEBUG HPHI_MATVEC_CSR_MAX_MB && run_hphi log.txt timeout 600 ${MPIRUN} "${hphi}" -e namelist.def)
+  expect_count "${d1}/log.txt" "^CSRDBG .*status=limit" 1 "${d1}: one process over the limit"
+  expect_count "${d1}/log.txt" "^CSRDBG rank=${r0} stage=[0-9]* .*status=limit" 1 "${d1}: process ${r0} in a stage"
+  n=$(grep -c "^CSRDBG .*status=partner" "${d1}/log.txt" || true)
+  [ "${n}" -ge 1 ] || { cat "${d1}/log.txt" >&2; fail "${d1}: no partner saw the failure"; }
+  expect_count "${d1}/log.txt" "^CSRDBG .* self used=.* ok=0" 0 "${d1}: in-process blocks fit"
+  expect_count "${d1}/log.txt" "${limit}" 1 "${d1}"
+  expect_count "${d1}/log.txt" "${stored}" 0 "${d1}"
+  expect_count "${d1}/log.txt" "MatvecMode 1" 1 "${d1}"
+  grep "^CSRDBG rank=${r0} " "${d1}/log.txt"
+  compare_numbers "${cs} energy after a failure in a stage" "${cs}_m0n/output/zvo_energy.dat" "${d1}/output/zvo_energy.dat"
+}
+
 if [ "${NP}" = "2" ]; then
   make_case ex 0 ex 0
   make_case ia 0 ia 0
   check_eligible ex
   check_eligible ia
+  check_partners ex_m1n 1
+  check_partners ia_m1n 1
 else
   make_case ex 0 ex 1
   make_case ia 0 ia 1
@@ -257,12 +366,18 @@ else
   # (rank 3 has both process spins up, more than the one up spin); the
   # largest is reported.
   expect_count e0_m1n/log.txt "MAX DIMENSION idim_max=6 *$" 1 "e0 sector"
-  solve two 0 n "${MPIRUN}"
-  solve two 1 n "${MPIRUN}"
-  expect_count two_m1n/log.txt "${across}" 1 "two"
-  expect_count two_m1n/log.txt "MatvecMode" 1 "two"
-  expect_count two_m1n/log.txt "${stored}" 0 "two"
-  compare_numbers "two energy" two_m0n/output/zvo_energy.dat two_m1n/output/zvo_energy.dat
+  make_case ia2 0 ia 0
+  check_eligible two
+  check_eligible ia2
+  check_partners ex_m1n 2
+  check_partners ia_m1n 2
+  check_partners e0_m1n 2
+  check_partners two_m1n 3
+  check_partners ia2_m1n 3
+  make_case st -4 star 0
+  check_eligible st
+  check_partners st_m1n 3
+  check_stage_failure st
 fi
 
-echo "MatvecMode 1 with ${NP} MPI processes agrees with on-the-fly H|v> for one-site inter-process terms."
+echo "MatvecMode 1 with ${NP} MPI processes agrees with on-the-fly H|v> for inter-process terms."

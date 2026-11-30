@@ -124,7 +124,7 @@ static int csr_site_across(const struct BindStruct *X, int site) {
 /* True if an off-diagonal term involves a site that is distributed over the
    processes (index >= the number of in-process sites) in a way the stored
    matrix does not support yet; such inputs fall back to MatvecMode 0.
-   Supported: Exchange and InterAll spin exchanges with exactly one such site
+   Supported: Exchange and InterAll spin exchanges with one or two such sites
    (partner blocks, see mltply_csr_mpi.c). Diagonal terms are fine
    (list_Diagonal is per process). This is the one place to relax when more
    terms across processes are supported. Only meaningful after CheckMPI() has
@@ -132,7 +132,7 @@ static int csr_site_across(const struct BindStruct *X, int site) {
 static int csr_terms_across_processes(const struct BindStruct *X) {
   const struct DefineList *d = &(X->Def);
   unsigned int i, k;
-  CsrMpiOneSite one;
+  CsrMpiTerm one;
   for (i = 0; i < d->NExchangeCoupling; i++)
     if (CsrMpiExchangeAcross(X, i, &one) == 2) return 1;
   for (i = 0; i < d->NPairLiftCoupling; i++)
@@ -321,8 +321,8 @@ static void csr_setup_mpi(struct BindStruct *X, size_t cap) {
   }
   g_use_mpi = 1;
   g_active = 1;
-  /* Process 0's blocks (in-process and partner blocks, index lists and
-     communication buffers). */
+  /* This process's blocks (in-process and partner blocks, index lists and
+     communication buffers); the first line reports process 0's. */
   nnz = g_mpi.self.nnz;
   mb = (double)(g_mpi.self.nrow + 1) * sizeof(long int) +
        (double)g_mpi.self.nnz * (sizeof(long int) + sizeof(double complex));
@@ -338,6 +338,21 @@ static void csr_setup_mpi(struct BindStruct *X, size_t cap) {
           "  INFO: MatvecMode 1: Hamiltonian stored as a sparse matrix "
           "(dimension %ld, %ld nonzeros, %.1f MB).\n",
           g_mpi.self.nrow, nnz, mb);
+  {
+    /* Over all processes (collective; every process got here). */
+    int npart = g_mpi.npart;
+    long int nnz_all = nnz;
+    double mb_max = mb;
+#ifdef MPI
+    MPI_Allreduce(MPI_IN_PLACE, &npart, 1, MPI_INT, MPI_MAX, MPI_COMM_WORLD);
+    MPI_Allreduce(MPI_IN_PLACE, &nnz_all, 1, MPI_LONG, MPI_SUM, MPI_COMM_WORLD);
+    MPI_Allreduce(MPI_IN_PLACE, &mb_max, 1, MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD);
+#endif
+    fprintf(stdoutMPI,
+            "  INFO: MatvecMode 1 over MPI: %d partner blocks per rank (max), %ld nonzeros "
+            "in total, %.1f MB on the largest process.\n",
+            npart, nnz_all, mb_max);
+  }
 }
 
 /* Run the self-check if HPHI_MATVEC_CSR_SELFCHECK=1 (collective). */

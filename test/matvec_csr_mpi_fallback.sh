@@ -11,7 +11,9 @@ set -e
 #   (b) HPHI_MATVEC_CSR_TEST_FAIL_RANK=2 (the build fails on process 2 only):
 #       same result as (a);
 #   (c) SpinGC: INFO that only the canonical S=1/2 Spin model is supported;
-#   (e) a term across processes: INFO that such terms are not supported yet;
+#   (e) a term across processes that the stored matrix does not support (an
+#       NBodyInterAll exchange on the process sites 6 and 7): INFO that such
+#       terms are not supported yet;
 #   (d) time evolution with a time-dependent term: INFO, run in MatvecMode 0.
 # Needs MPIRUN with 4 processes (registered as exact:4).
 
@@ -162,7 +164,9 @@ expect_count spingc_m1/log.txt "MatvecMode" 1 "c"
 expect_count spingc_m1/log.txt "${stored}" 0 "c"
 compare_numbers "c energy" spingc_m0/output/zvo_energy.dat spingc_m1/output/zvo_energy.dat
 
-# (e) a Heisenberg chain over all 8 sites: bonds reach the process bits
+# (e) a Heisenberg chain over all 8 sites (its bonds to the process bits are
+# supported) plus an NBodyInterAll exchange on the process sites 6 and 7
+# (not supported)
 make_case ring <<EOF
 model = "Spin"
 method = "Lanczos"
@@ -171,6 +175,16 @@ L = 8
 J = 1.0
 2Sz = 0
 initial_iv = 1
+EOF
+printf '    NBodyInterAll  nbodyinterall.def\n' >> ring/namelist.def
+cat > ring/nbodyinterall.def <<EOF
+========================
+NNBodyInterAll 2
+========================
+========NBodyInterAll===
+========================
+2 6 1 6 0 7 0 7 1 0.2500000000000000 0.0000000000000000
+2 6 0 6 1 7 1 7 0 0.2500000000000000 0.0000000000000000
 EOF
 solve ring 0
 solve ring 1
