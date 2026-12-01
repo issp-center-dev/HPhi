@@ -119,6 +119,35 @@ static int AppendTransfer(unsigned int *count, unsigned int capacity,
   return 0;
 }
 
+/* Each factor is (site, spin_out, site, spin_in). Identical rows have
+ * already been summed. Remove cancelled off-sector terms before the matvec. */
+static int FilterFixedSzTerms(const char *keyword, int factors, unsigned int *count,
+                              int **indices, double complex *values)
+{
+  unsigned int kept = 0;
+  for (unsigned int i = 0; i < *count; ++i) {
+    const int *row = indices[i];
+    long long spin_change = 0;
+    for (int f = 0; f < factors; ++f) {
+      spin_change += (long long)row[4 * f + 1] - row[4 * f + 3];
+    }
+    if (spin_change != 0) {
+      if (values[i] == 0.0) continue;
+      fprintf(stdoutMPI, "Error: %s term does not conserve total Sz:", keyword);
+      for (int j = 0; j < 4 * factors; ++j) fprintf(stdoutMPI, " %d", row[j]);
+      fprintf(stdoutMPI, "\n");
+      return -1;
+    }
+    if (kept != i) {
+      memcpy(indices[kept], row, 4 * factors * sizeof(*row));
+      values[kept] = values[i];
+    }
+    ++kept;
+  }
+  *count = kept;
+  return 0;
+}
+
 int CheckTETransferHermite(struct DefineList *X,
                            const int NTETrans,
                            const int idx);
@@ -1755,6 +1784,11 @@ int ReadDefFileIdxPara(
   double nbody_re=0.0, nbody_im=0.0;
   int anomalous_pair[5];
 
+  /* The model has already been normalized for Ncond and Nup/Ndown.
+   * TransSym checks conservation on the combined Hamiltonian. */
+  const int raw_fixed_sz = !X->iFlgSymmetryBasis &&
+      (X->iCalcModel == Spin || X->iCalcModel == Hubbard ||
+       X->iCalcModel == Kondo || X->iCalcModel == tJ);
   unsigned int iloop=0;
 
   for(iKWidx=KWLocSpin; iKWidx< D_iKWNumDef; iKWidx++){
@@ -2147,6 +2181,11 @@ int ReadDefFileIdxPara(
       }
 
       X->NInterAll = icnt_interall;
+      if (raw_fixed_sz && X->iCalcModel == Spin &&
+          FilterFixedSzTerms("InterAll", 2, &X->NInterAll, X->InterAll, X->ParaInterAll) != 0) {
+        fclose(fp);
+        return ReadDefFileError(defname);
+      }
       X->NInterAll_Diagonal=icnt_diagonal;
       X->NInterAll_OffDiagonal = X->NInterAll-X->NInterAll_Diagonal;
 
@@ -3131,6 +3170,10 @@ int ReadDefFileIdxPara(
   }
 
   if (CheckSpinIndexForTrans(X) == FALSE) return -1;
+  if (raw_fixed_sz && FilterFixedSzTerms("Trans", 1, &X->NTransfer,
+                                         X->GeneralTransfer, X->ParaGeneralTransfer) != 0) {
+    return ReadDefFileError(cFileNameListFile[KWTrans]);
+  }
   if (CheckTransferHermite(X) != 0) {
     fprintf(stdoutMPI, "%s", cErrNonHermiteTransForAll);
     return -1;

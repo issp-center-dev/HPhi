@@ -1909,6 +1909,11 @@ add_hphi_test(interall_contraction)
 set_tests_properties(interall_contraction PROPERTIES
     LABELS "interall;fulldiag;lobcg;te" TIMEOUT 900)
 
+add_test(NAME fixed_sz_term_validation
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/fixed_sz_term_validation.py $<TARGET_FILE:HPhi>)
+set_tests_properties(fixed_sz_term_validation PROPERTIES
+    LABELS "spin;hubbard;kondo;tj;validation" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 120)
+
 add_hphi_test(interall_diagonal_hermite)
 set_tests_properties(interall_diagonal_hermite PROPERTIES
     LABELS "interall;validation" TIMEOUT 120 ENVIRONMENT "OMP_NUM_THREADS=1")
