@@ -127,7 +127,7 @@ static int finalize_lanczos_ritz(struct BindStruct *X,
  *          - X->Def.LanczosEps: Convergence threshold exponent
  *
  * @return 0 on successful convergence
- * @return -1 if max iterations reached without convergence
+ * @return -1 if the iteration fails or reaches the limit without convergence
  * @return -2 if restart file read fails
  *
  * @version 0.1
@@ -198,8 +198,9 @@ int Lanczos_EigenValue(struct BindStruct *X) {
       //Eigenvalues by Lanczos method
       TimeKeeper(X, cFileNameTimeKeep, cLanczos_EigenValueStart, "a");
       StartTimer(4101);
-      mltply(X, v0, v1);
+      iret = mltply(X, v0, v1);
       StopTimer(4101);
+      if (iret != 0) return -1;
       stp = 1;
       TimeKeeperWithStep(X, cFileNameTimeKeep, cLanczos_EigenValueStep, "a", stp);
 
@@ -285,8 +286,9 @@ int Lanczos_EigenValue(struct BindStruct *X) {
       }
 
       StartTimer(4101);
-      mltply(X, v0, v1);
+      iret = mltply(X, v0, v1);
       StopTimer(4101);
+      if (iret != 0) return -1;
       TimeKeeperWithStep(X, cFileNameTimeKeep, cLanczos_EigenValueStep, "a", stp);
       alpha1 = creal(X->Large.prdct);
       if (!isfinite(alpha1)) {
@@ -468,7 +470,7 @@ int Lanczos_EigenValue(struct BindStruct *X) {
  * @param tmp_v1 [in, out] A temporary vector to calculate triangular matrix components.
  * @param liLanczos_step [in] The max iteration step.
  * @version 1.2
- * @return TRUE
+ * @return TRUE on success, FALSE if a Hamiltonian-vector product fails.
  * @author Kazuyoshi Yoshimi (The University of Tokyo)
  */
 int Lanczos_GetTridiagonalMatrixComponents(
@@ -506,7 +508,7 @@ int Lanczos_GetTridiagonalMatrixComponents(
       v1[i] = tmp_v1[i];
     }
     stp = 0;
-    mltply(X, v0, tmp_v1);
+    if (mltply(X, v0, tmp_v1) != 0) return FALSE;
     TimeKeeperWithStep(X, cFileNameTimeKeep, c_Lanczos_SpectrumStep, "a", stp);
     alpha1 = creal(X->Large.prdct);// alpha = v^{\dag}*H*v
     _alpha[1] = alpha1;
@@ -542,7 +544,7 @@ int Lanczos_GetTridiagonalMatrixComponents(
       v1[i] = temp2;
     }
 
-    mltply(X, v0, v1);
+    if (mltply(X, v0, v1) != 0) return FALSE;
     TimeKeeperWithStep(X, cFileNameTimeKeep, c_Lanczos_SpectrumStep, "a", stp);
     alpha1 = creal(X->Large.prdct);
     _alpha[stp] = alpha1;
