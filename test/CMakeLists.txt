@@ -416,6 +416,10 @@ add_test(
 )
 add_hphi_test(calchs2_unsupported_reject)
 add_hphi_test(threebody_calcmodel_validation)
+add_test(NAME fixed_body_green_indices
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/fixed_body_green_indices.py $<TARGET_FILE:HPhi>)
+set_tests_properties(fixed_body_green_indices PROPERTIES
+    LABELS "correlation;validation" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 120)
 add_hphi_test(lanczos_small_dimension_regression)
 add_hphi_test(symmetry_spin_chain_validation)
 add_hphi_test(symmetry_spin_chain_standard_generation)
