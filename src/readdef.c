@@ -2023,6 +2023,11 @@ int ReadDefFileIdxPara(
 
     case KWIsing:
       /*ising.def--------------------------------------*/
+      if (X->iCalcModel == SpinlessFermion || X->iCalcModel == SpinlessFermionGC) {
+        fprintf(stdoutMPI, "Ising is not active in SpinlessFermion/SpinlessFermionGC.\n");
+        fclose(fp);
+        return -1;
+      }
       if(X->NIsingCoupling>0){
         while(fgetsMPI(ctmp2,256,fp) != NULL){
           if(idx==X->NIsingCoupling){
