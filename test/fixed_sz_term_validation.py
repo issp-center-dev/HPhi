@@ -21,7 +21,7 @@ def hermitian_pair(*operators, amplitude=0.3):
             for order in (operators, operators[::-1])]
 
 
-def check(name, model, sector, spins, keyword, rows, energy=None):
+def check(name, model, sector, spins, keyword, rows, energy=None, diagnostic=None):
     path = root / name
     path.mkdir()
     (path / "calcmod.def").write_text(f"CalcType 3\nCalcModel {model}\n")
@@ -38,7 +38,8 @@ def check(name, model, sector, spins, keyword, rows, energy=None):
     (path / "run.log").write_text(proc.stdout)
     output = path / "output/zvo_energy.dat"
     if energy is None:
-        diagnostic = f"{keyword} term does not conserve total Sz"
+        if diagnostic is None:
+            diagnostic = f"{keyword} term does not conserve total Sz"
         if proc.returncode == 0 or diagnostic not in proc.stdout or output.exists():
             raise RuntimeError(f"{name}: expected input rejection\n{proc.stdout}")
     else:
@@ -69,6 +70,15 @@ check("spin-unequal-changes", 1, "2Sz 0\n", (2, 2), "InterAll", unequal)
 local_flip = hermitian_pair((0, 1), (0, 0))
 check("spin-trans-fixed", 1, "2Sz 0\n", (1, 1), "Trans", local_flip)
 check("spin-trans-gc", 4, "", (1, 1), "Trans", local_flip, -0.3)
+
+# Only spin indices 0, 1 and 2 exist on a spin-1 site. Validate the
+# original indices even when the coefficients of a spin flip sum to zero.
+for spin, energy in ((2, -0.3), (3, None)):
+    operators = ((0, spin), (0, 0))
+    cancelled = hermitian_pair(*operators) + hermitian_pair(*operators, amplitude=-0.3)
+    diagonal = (0, 1, 0, 1, 0.3, 0)
+    check(f"spin-one-cancelled-index-{spin}", 1, "2Sz 0\n", (2, 2), "Trans",
+          cancelled + [diagonal], energy, diagnostic="Spin index is incorrect for transfers")
 
 # One itinerant fermion. A Kondo site also carries one localized spin.
 # Outside fixed Sz, flipping either spin gives a lowest eigenvalue of -0.3.

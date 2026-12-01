@@ -1902,11 +1902,6 @@ int ReadDefFileIdxPara(
       }
       
       X->NTransfer = icnt_trans;
-      if (raw_fixed_sz && FilterFixedSzTerms("Trans", 1, &X->NTransfer,
-                                             X->GeneralTransfer, X->ParaGeneralTransfer) != 0) {
-        fclose(fp);
-        return ReadDefFileError(defname);
-      }
       
       /* Finalize after InterAll has contributed its one-body contractions. */
       break;
@@ -3170,6 +3165,10 @@ int ReadDefFileIdxPara(
   }
 
   if (CheckSpinIndexForTrans(X) == FALSE) return -1;
+  if (raw_fixed_sz && FilterFixedSzTerms("Trans", 1, &X->NTransfer,
+                                         X->GeneralTransfer, X->ParaGeneralTransfer) != 0) {
+    return ReadDefFileError(cFileNameListFile[KWTrans]);
+  }
   if (CheckTransferHermite(X) != 0) {
     fprintf(stdoutMPI, "%s", cErrNonHermiteTransForAll);
     return -1;
