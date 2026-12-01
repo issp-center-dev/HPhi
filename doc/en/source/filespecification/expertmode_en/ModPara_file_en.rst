@@ -265,6 +265,15 @@ Lanczos method
 CG method
 ~~~~~~~~~
 
+*  ``PreCG``
+
+   **Type :** Int (0 or 1, default 0)
+
+   **Description :** Set to 1 to enable diagonal preconditioning in
+   LOBPCG, or 0 to disable it. With preconditioning enabled,
+   ``LargeValue`` sets the energy scale per site used in the shift.
+   See :ref:`CG calculations with added N-body terms <nbodyinterall_cg>`.
+
 *  ``exct``
 
    **Type :** Int (positive integer)
