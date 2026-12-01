@@ -55,6 +55,24 @@ NNBodyInterAll 3
 2 0 0 0 0 1 1 1 1 0.5 0.0
 </pre></div>
 </div>
+<section id="ncg">
+<span id="nbodyinterall-cg"></span><h2>N体項を追加してCG法で計算する場合<a class="headerlink" href="#ncg" title="Link to this heading">¶</a></h2>
+<p>スタンダードモードは、デフォルトでは <code class="docutils literal notranslate"><span class="pre">stan.in</span></code> に含まれる相互作用から
+<code class="docutils literal notranslate"><span class="pre">LargeValue</span></code> を見積もります。生成後にN体項を追加すると、ハミルトニアン全体に対して
+見積もりが小さすぎたり、ゼロのままだったりする場合があります。
+<code class="docutils literal notranslate"><span class="pre">PreCG</span> <span class="pre">1</span></code> と <code class="docutils literal notranslate"><span class="pre">LargeValue</span> <span class="pre">0</span></code> を組み合わせると、LOBPCGが収束しないことがあります。</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">stan.in</span></code> で <code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">&quot;CG&quot;</span></code> を指定し、<code class="docutils literal notranslate"><span class="pre">HPhi</span> <span class="pre">-sdry</span> <span class="pre">stan.in</span></code> で
+エキスパートモードの入力ファイルを生成します。</p></li>
+<li><p>N体項を <code class="docutils literal notranslate"><span class="pre">nbodyinterall.def</span></code> に記述し、<code class="docutils literal notranslate"><span class="pre">namelist.def</span></code> に
+<code class="docutils literal notranslate"><span class="pre">NBodyInterAll</span> <span class="pre">nbodyinterall.def</span></code> の1行を追加します。</p></li>
+<li><p>前処理を使わない場合は、<code class="docutils literal notranslate"><span class="pre">modpara.def</span></code> に <code class="docutils literal notranslate"><span class="pre">PreCG</span> <span class="pre">0</span></code> を指定します（デフォルト）。
+前処理を使う場合は <code class="docutils literal notranslate"><span class="pre">PreCG</span> <span class="pre">1</span></code> とし、追加した項を含むハミルトニアン全体に
+見合う正のエネルギースケール（1サイトあたり）を <code class="docutils literal notranslate"><span class="pre">LargeValue</span></code> に指定します。</p></li>
+<li><p>編集したファイルを使って <code class="docutils literal notranslate"><span class="pre">HPhi</span> <span class="pre">-e</span> <span class="pre">namelist.def</span></code> を実行します。
+スタンダードモードで再生成すると編集内容が上書きされます。</p></li>
+</ol>
+</section>
 <section id="id1">
 <h2>ファイル形式<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
 <p>以下のように行数に応じ異なる形式をとります。</p>

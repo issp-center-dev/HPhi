@@ -124,13 +124,15 @@ Parameters for the numerical condition
 
    **Type :** Double (the default value is provided below)
 
-   **Description :** (Only for TPQ) :math:`l` as :math:`(l-{\mathcal H}/N_{s})`
-   is used in the mTPQ calculation. Usually, the largest eigenvalue of
-   the Hamiltonian is used as :math:`l`. Thus, the default value of
-   :math:`l` is taken as the summation of the absolute values of each
-   coefficient in the Hamiltonian divided by the number of sites.
+   **Description :** In mTPQ this is :math:`l` in
+   :math:`l-{\mathcal H}/N_s`, an energy scale per site. Standard mode
+   estimates the default from the sum of the magnitudes of the Hamiltonian
+   coefficients divided by the number of sites.
    In the cTPQ calculation, ``LargeValue`` is used as :math:`\Delta\tau=1/LargeValue`.
    The definition of :math:`\Delta\tau` is explained in :ref:`Ch:algorithm`.
+   The CG method also uses ``LargeValue`` when diagonal preconditioning is
+   enabled in the expert-mode input. For N-body terms added after input
+   generation, see :ref:`the CG settings for NBodyInterAll <nbodyinterall_cg>`.
 
 *  ``NumAve``
 

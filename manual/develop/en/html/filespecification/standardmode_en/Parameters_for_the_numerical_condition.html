@@ -138,13 +138,15 @@ becomes the ground state.</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">LargeValue</span></code></p>
 <p><strong>Type :</strong> Double (the default value is provided below)</p>
-<p><strong>Description :</strong> (Only for TPQ) <span class="math notranslate nohighlight">\(l\)</span> as <span class="math notranslate nohighlight">\((l-{\mathcal H}/N_{s})\)</span>
-is used in the mTPQ calculation. Usually, the largest eigenvalue of
-the Hamiltonian is used as <span class="math notranslate nohighlight">\(l\)</span>. Thus, the default value of
-<span class="math notranslate nohighlight">\(l\)</span> is taken as the summation of the absolute values of each
-coefficient in the Hamiltonian divided by the number of sites.
+<p><strong>Description :</strong> In mTPQ this is <span class="math notranslate nohighlight">\(l\)</span> in
+<span class="math notranslate nohighlight">\(l-{\mathcal H}/N_s\)</span>, an energy scale per site. Standard mode
+estimates the default from the sum of the magnitudes of the Hamiltonian
+coefficients divided by the number of sites.
 In the cTPQ calculation, <code class="docutils literal notranslate"><span class="pre">LargeValue</span></code> is used as <span class="math notranslate nohighlight">\(\Delta\tau=1/LargeValue\)</span>.
-The definition of <span class="math notranslate nohighlight">\(\Delta\tau\)</span> is explained in <a class="reference internal" href="../../algorithm/al-index.html#ch-algorithm"><span class="std std-ref">Algorithm</span></a>.</p>
+The definition of <span class="math notranslate nohighlight">\(\Delta\tau\)</span> is explained in <a class="reference internal" href="../../algorithm/al-index.html#ch-algorithm"><span class="std std-ref">Algorithm</span></a>.
+The CG method also uses <code class="docutils literal notranslate"><span class="pre">LargeValue</span></code> when diagonal preconditioning is
+enabled in the expert-mode input. For N-body terms added after input
+generation, see <a class="reference internal" href="../expertmode_en/NBodyInterAll_file_en.html#nbodyinterall-cg"><span class="std std-ref">the CG settings for NBodyInterAll</span></a>.</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">NumAve</span></code></p>
 <p><strong>Type :</strong> Positive integer (default value: <code class="docutils literal notranslate"><span class="pre">5</span></code>)</p>

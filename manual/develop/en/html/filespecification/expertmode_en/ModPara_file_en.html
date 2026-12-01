@@ -249,6 +249,13 @@ and a first excited state when <code class="docutils literal notranslate"><span 
 <section id="cg-method">
 <h2>CG method<a class="headerlink" href="#cg-method" title="Link to this heading">¶</a></h2>
 <ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">PreCG</span></code></p>
+<p><strong>Type :</strong> Int (0 or 1, default 0)</p>
+<p><strong>Description :</strong> Set to 1 to enable diagonal preconditioning in
+LOBPCG, or 0 to disable it. With preconditioning enabled,
+<code class="docutils literal notranslate"><span class="pre">LargeValue</span></code> sets the energy scale per site used in the shift.
+See <a class="reference internal" href="NBodyInterAll_file_en.html#nbodyinterall-cg"><span class="std std-ref">CG calculations with added N-body terms</span></a>.</p>
+</li>
 <li><p><code class="docutils literal notranslate"><span class="pre">exct</span></code></p>
 <p><strong>Type :</strong> Int (positive integer)</p>
 <p><strong>Description :</strong> The number of eigenvectors is specified.</p>

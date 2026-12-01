@@ -55,6 +55,25 @@ NNBodyInterAll 3
 2 0 0 0 0 1 1 1 1 0.5 0.0
 </pre></div>
 </div>
+<section id="cg-calculations-with-added-n-body-terms">
+<span id="nbodyinterall-cg"></span><h2>CG calculations with added N-body terms<a class="headerlink" href="#cg-calculations-with-added-n-body-terms" title="Link to this heading">¶</a></h2>
+<p>By default, standard mode estimates <code class="docutils literal notranslate"><span class="pre">LargeValue</span></code> from the interactions
+in <code class="docutils literal notranslate"><span class="pre">stan.in</span></code>. If you add N-body terms to the generated files, the
+estimate can be too small or even zero for the full Hamiltonian.
+Using <code class="docutils literal notranslate"><span class="pre">PreCG</span> <span class="pre">1</span></code> with <code class="docutils literal notranslate"><span class="pre">LargeValue</span> <span class="pre">0</span></code> can prevent LOBPCG from converging.</p>
+<ol class="arabic simple">
+<li><p>Set <code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">&quot;CG&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">stan.in</span></code> and generate the expert-mode files
+with <code class="docutils literal notranslate"><span class="pre">HPhi</span> <span class="pre">-sdry</span> <span class="pre">stan.in</span></code>.</p></li>
+<li><p>Write the N-body terms in <code class="docutils literal notranslate"><span class="pre">nbodyinterall.def</span></code> and add the line
+<code class="docutils literal notranslate"><span class="pre">NBodyInterAll</span> <span class="pre">nbodyinterall.def</span></code> to <code class="docutils literal notranslate"><span class="pre">namelist.def</span></code>.</p></li>
+<li><p>In <code class="docutils literal notranslate"><span class="pre">modpara.def</span></code>, use <code class="docutils literal notranslate"><span class="pre">PreCG</span> <span class="pre">0</span></code> (the default) for CG without
+preconditioning. To enable preconditioning, set <code class="docutils literal notranslate"><span class="pre">PreCG</span> <span class="pre">1</span></code>
+and set <code class="docutils literal notranslate"><span class="pre">LargeValue</span></code> to a positive energy scale per site appropriate
+for the full Hamiltonian, including the added terms.</p></li>
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">HPhi</span> <span class="pre">-e</span> <span class="pre">namelist.def</span></code> with the edited files. Running standard
+mode again regenerates the files and overwrites the edits.</p></li>
+</ol>
+</section>
 <section id="file-format">
 <span id="file-format-nbodyinterall"></span><h2>File format<a class="headerlink" href="#file-format" title="Link to this heading">¶</a></h2>
 <ul class="simple">

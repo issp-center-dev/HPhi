@@ -216,6 +216,13 @@ legacy Lanczosリスタートでは、<code class="docutils literal notranslate"
 <section id="cg">
 <h2>CG法で使用するパラメータ<a class="headerlink" href="#cg" title="Link to this heading">¶</a></h2>
 <ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">PreCG</span></code></p>
+<p><strong>形式 :</strong> int型（0または1、デフォルトは0）</p>
+<p><strong>説明 :</strong> 1でLOBPCGの対角前処理を有効にし、0で無効にします。
+有効な場合は、シフトに使うサイトあたりのエネルギースケールを
+<code class="docutils literal notranslate"><span class="pre">LargeValue</span></code> で指定します。
+<a class="reference internal" href="NBodyInterAll_file_ja.html#nbodyinterall-cg"><span class="std std-ref">N体項を追加してCG法で計算する場合</span></a> を参照してください。</p>
+</li>
 <li><p><code class="docutils literal notranslate"><span class="pre">exct</span></code></p>
 <p><strong>形式 :</strong> int型 (自然数)</p>
 <p><strong>説明 :</strong> 求める固有ベクトルの本数を指定します。</p>
