@@ -67,6 +67,13 @@ for twice_s in (1, 2):
 unequal = hermitian_pair((0, 2), (0, 0), (1, 0), (1, 1))
 check("spin-unequal-changes", 1, "2Sz 0\n", (2, 2), "InterAll", unequal)
 
+# For spin 1/2 the same-site square vanishes; fixed-Sz input rejects its
+# indices. The same-site product S+ S- is a valid projector.
+square = hermitian_pair((0, 0), (0, 1), (0, 0), (0, 1))
+check("spin-half-same-site-square", 1, "2Sz 0\n", (1, 1), "InterAll", square)
+projector = (0, 0, 0, 1, 0, 1, 0, 0, -0.3, 0)
+check("spin-half-same-site-projector", 1, "2Sz 0\n", (1, 1), "InterAll", [projector], -0.3)
+
 local_flip = hermitian_pair((0, 1), (0, 0))
 check("spin-trans-fixed", 1, "2Sz 0\n", (1, 1), "Trans", local_flip)
 check("spin-trans-gc", 4, "", (1, 1), "Trans", local_flip, -0.3)

@@ -152,8 +152,14 @@ Use rules
 *  A program is terminated when the conditions :math:`i=j` and
    :math:`k=l` are not satisfied for the spin model.
 
-*  A program is terminated when the components of the on-site
-   interactions are double counted.
+*  HPhi adds the coefficients of rows with the same site and spin indices
+   in the same order. For a ``Spin`` calculation at fixed total :math:`S^z`
+   without ``TransSym``, each row with a nonzero summed coefficient must satisfy
+   :math:`\sigma_1+\sigma_3=\sigma_2+\sigma_4`.
+   For spin 1/2, omit the same-site products :math:`(S_i^+)^2` and
+   :math:`(S_i^-)^2` because they are zero. The same-site product
+   :math:`S_i^+ S_i^-` is a valid diagonal projector. For a Hamiltonian
+   with nonzero terms that change total :math:`S^z`, use ``SpinGC`` and omit ``2Sz``.
 
 *  A program is terminated when [int01] is different
    from the total number of generalized two-body interactions defined in
