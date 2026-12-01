@@ -1,5 +1,8 @@
 var NAVTREEINDEX13 =
 {
+"structDefineList.html#af26d0e477bb666f009625a2c5531661b":[9,0,10,199],
+"structDefineList.html#af372c92b1568ed0bc19e2454076b6536":[9,0,10,123],
+"structDefineList.html#af68333a432a614152ea2a2f3b7caf843":[9,0,10,31],
 "structDefineList.html#af746986c155b96c5130ad704f54d0b47":[9,0,10,104],
 "structDefineList.html#af88b66d8b0ce99c9a7fc55c612d0ff79":[9,0,10,137],
 "structDefineList.html#afb0fb56d5d02820791901e094e6202b3":[9,0,10,20],
@@ -246,8 +249,5 @@ var NAVTREEINDEX13 =
 "structRestartVectorInfo.html#ae99e6a76d9c97195d731b2eac9be542f":[9,0,46,7],
 "structRestartVectorInfo.html#aeb0dd0e0023daa7c8d89c4f9fbb2743e":[9,0,46,5],
 "structSectorShift.html":[9,0,47],
-"structSectorShift.html#a3ed6a84216b8e2557b40dff91b30e8bb":[9,0,47,2],
-"structSectorShift.html#a8dfaa39a50d2a06f6831a9b6512dd2cd":[9,0,47,0],
-"structSectorShift.html#a971f102f37a62c84b8a8491ac7dd50e8":[9,0,47,1],
-"structSectorShift.html#aa865583c0e1978af2d166f4de8828729":[9,0,47,3]
+"structSectorShift.html#a3ed6a84216b8e2557b40dff91b30e8bb":[9,0,47,2]
 };

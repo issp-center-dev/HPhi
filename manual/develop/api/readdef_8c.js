@@ -42,6 +42,7 @@ var readdef_8c =
     [ "ReadDefFileError", "readdef_8c.html#a21479192d729f0d76654f014b63b6d7a", null ],
     [ "ReadDefFileIdxPara", "readdef_8c.html#a052f987ad0a4602ab76d31af1c257e30", null ],
     [ "ReadDefFileNInt", "readdef_8c.html#a17c76a94fb506b26d2c69919ff9d5cd1", null ],
+    [ "ReadFixedBodyG", "readdef_8c.html#ad068fea2bd156fa4633f8f604c9c3007", null ],
     [ "ReadNBodyLineMPI", "readdef_8c.html#ad4445a89630876c584204987fadaceec", null ],
     [ "ResetInteractionNum", "readdef_8c.html#a4eaefb0cf68dd2e8cb6cc64b831d67da", null ],
     [ "ResolveSolver", "readdef_8c.html#a8b5690ffb749c6877cdbcc44422c6882", null ],

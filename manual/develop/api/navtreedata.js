@@ -150,16 +150,16 @@ var NAVTREEINDEX =
 "hamstore_8h.html#ace4c8d4321aa37aaa352c81fb44817eb",
 "mltplyMPIBatched_8h.html#ae75430e963f9c905755bb977dbc99e7e",
 "mltplySpinCore_8h.html#a4618456b39b189651e59e53b36d03bdc",
-"nbody__interall_8h.html#ad6740df54518a20e38a5a0ee5914b97c",
-"restart__checkpoint_8c.html#a5eb8349e8e9388af734034713ef50e92",
-"structCanonicalColumnContext.html#aab9dd5cc6e302ef12baf2235ecec2656",
-"structDefineList.html#af746986c155b96c5130ad704f54d0b47",
-"structSectorShift.html#abd127373d1588ea2f6ba21fa00a4faa1",
-"structSymmetryMatvecPlan.html#adb067c5e8713054cc2d04b3e088b2d8e",
-"structUnresolvedRowContext.html",
-"symmetry__directory_8c.html#aa988b2edd4933d279a8611cb62d6e00f",
-"symmetry__matvec__plan_8h.html#a87a0fc2196bed941578ad1478f35f58b",
-"sz_8c.html#a6b08e0fd9e16a6ea84c201abe54ec187"
+"nbody__interall_8h.html#aab23d376b0972153aa8c392ce15bfcf4",
+"restart__checkpoint_8c.html#a450c4620f19cace07a33abd60afb0e5f",
+"structBoostList.html#ac63f24ab60a54d00aef412eef3290e62",
+"structDefineList.html#af26d0e477bb666f009625a2c5531661b",
+"structSectorShift.html#a8dfaa39a50d2a06f6831a9b6512dd2cd",
+"structSymmetryMatvecPlan.html#abe86b64be0390368456ef36c7ca7088b",
+"structTraceMap.html#a10369a1a035ee1a772451767df11261b",
+"symmetry__directory_8c.html#a948b692921976314e73851d37bded2fd",
+"symmetry__matvec__plan_8h.html#a81e862e329583c1e247ba44490c9ef23",
+"sz_8c.html#a3d5b0dc8fddb3173e1a79da43df165fd"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

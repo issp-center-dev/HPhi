@@ -1,5 +1,8 @@
 var NAVTREEINDEX14 =
 {
+"structSectorShift.html#a8dfaa39a50d2a06f6831a9b6512dd2cd":[9,0,47,0],
+"structSectorShift.html#a971f102f37a62c84b8a8491ac7dd50e8":[9,0,47,1],
+"structSectorShift.html#aa865583c0e1978af2d166f4de8828729":[9,0,47,3],
 "structSectorShift.html#abd127373d1588ea2f6ba21fa00a4faa1":[9,0,47,5],
 "structSectorShift.html#ac6245c3550d3d0e3b188aefafcc106f3":[9,0,47,4],
 "structStateBuffers.html":[9,0,48],
@@ -246,8 +249,5 @@ var NAVTREEINDEX14 =
 "structSymmetryMatvecPlan.html#a995d17f32c1e5d657854c4668809e9b2":[9,0,70,19],
 "structSymmetryMatvecPlan.html#aa81ba65370c79618652557f1e2e13a45":[9,0,70,1],
 "structSymmetryMatvecPlan.html#aa89b5bd01d7ddaade23f3ade48f0b1e1":[9,0,70,13],
-"structSymmetryMatvecPlan.html#ab7f7315ea0a6126682f29ff91a0535fa":[9,0,70,28],
-"structSymmetryMatvecPlan.html#abe86b64be0390368456ef36c7ca7088b":[9,0,70,23],
-"structSymmetryMatvecPlan.html#ad48d46790fd9ca227b4b9388069d9be0":[9,0,70,6],
-"structSymmetryMatvecPlan.html#ad49f6d1c102d9f36c18e9ea21ca3cf0c":[9,0,70,25]
+"structSymmetryMatvecPlan.html#ab7f7315ea0a6126682f29ff91a0535fa":[9,0,70,28]
 };

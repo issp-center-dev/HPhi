@@ -1,5 +1,8 @@
 var NAVTREEINDEX18 =
 {
+"symmetry__matvec__plan_8h.html#a81e862e329583c1e247ba44490c9ef23":[10,0,1,106,9],
+"symmetry__matvec__plan_8h.html#a81fd8b8bfbc524c5e996aac83d74fa2c":[10,0,1,106,20],
+"symmetry__matvec__plan_8h.html#a8331c430c7115be8a32ecfe51e747468":[10,0,1,106,15],
 "symmetry__matvec__plan_8h.html#a87a0fc2196bed941578ad1478f35f58b":[10,0,1,106,14],
 "symmetry__matvec__plan_8h.html#a8bff573bcd104eb486e68b4d88ef5db2":[10,0,1,106,26],
 "symmetry__matvec__plan_8h.html#aa279c7799042513650d2b4147fe0b862":[10,0,1,106,24],
@@ -246,8 +249,5 @@ var NAVTREEINDEX18 =
 "sz_8c.html#a2b4e7fdb842deb784b3e536ec3db0ddd":[10,0,109,29],
 "sz_8c.html#a2fa21cbf09237d6848f4a146b69d9ca8":[10,0,109,7],
 "sz_8c.html#a33aab3ddcf11d1105b6e92c9bdf90185":[10,0,109,31],
-"sz_8c.html#a3b2473bd4c393581e69d975e0ff7a4a8":[10,0,109,23],
-"sz_8c.html#a3d5b0dc8fddb3173e1a79da43df165fd":[10,0,109,33],
-"sz_8c.html#a3e6424552c6fdb1bb90792ed119adad8":[10,0,109,5],
-"sz_8c.html#a48c67d4a851d6f3f5dc4350864d609b0":[10,0,109,13]
+"sz_8c.html#a3b2473bd4c393581e69d975e0ff7a4a8":[10,0,109,23]
 };

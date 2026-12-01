@@ -1,5 +1,8 @@
 var NAVTREEINDEX15 =
 {
+"structSymmetryMatvecPlan.html#abe86b64be0390368456ef36c7ca7088b":[9,0,70,23],
+"structSymmetryMatvecPlan.html#ad48d46790fd9ca227b4b9388069d9be0":[9,0,70,6],
+"structSymmetryMatvecPlan.html#ad49f6d1c102d9f36c18e9ea21ca3cf0c":[9,0,70,25],
 "structSymmetryMatvecPlan.html#adb067c5e8713054cc2d04b3e088b2d8e":[9,0,70,18],
 "structSymmetryMatvecPlan.html#adc6b63b81d22c4c7d361ba4042cdbe05":[9,0,70,26],
 "structSymmetryMatvecPlan.html#ae7353afe34bd6a7fd7e9227496d036de":[9,0,70,15],
@@ -246,8 +249,5 @@ var NAVTREEINDEX15 =
 "structTraceHamCsr.html#ad178cd053b8a0fbec5ce329a46a73044":[9,0,103,1],
 "structTraceHamCsr.html#af81d95028535536c5adf37c07d736373":[9,0,103,5],
 "structTraceMap.html":[9,0,104],
-"structTraceMap.html#a05df7d0e28aa5e36242eb6af77993d80":[9,0,104,1],
-"structTraceMap.html#a10369a1a035ee1a772451767df11261b":[9,0,104,2],
-"structTraceMap.html#a44740dd9c2ddce7ed7131f35e3617332":[9,0,104,0],
-"structTraceMap.html#ab4e577038330880653c50b455d5f2f3b":[9,0,104,3]
+"structTraceMap.html#a05df7d0e28aa5e36242eb6af77993d80":[9,0,104,1]
 };
