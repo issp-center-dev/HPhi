@@ -145,7 +145,12 @@ NInterAll      36
 また、エルミート共役の形式は<span class="math notranslate nohighlight">\(I_{ijkl\sigma_1\sigma_2\sigma_3\sigma_4}c_{i\sigma_1}^{\dagger}c_{j\sigma_2}c_{k\sigma_3}^{\dagger}c_{l\sigma_4}\)</span>に対して、<span class="math notranslate nohighlight">\(I_{lkji\sigma_4\sigma_3\sigma_2\sigma_1}\)</span>
 <span class="math notranslate nohighlight">\(c_{l\sigma_4}^{\dagger}c_{k\sigma_3}c_{j\sigma_2}^{\dagger}c_{i\sigma_1}\)</span>を満たすように入力してください。</p></li>
 <li><p>スピンに関して計算する場合、<span class="math notranslate nohighlight">\(i=j, k=l\)</span>を満たさないペアが存在するとエラー終了します。</p></li>
-<li><p>成分が重複して指定された場合にはエラー終了します。</p></li>
+<li><p>サイトとスピンの添字が同じ順序で並ぶ行は、係数を合算します。
+<code class="docutils literal notranslate"><span class="pre">TransSym</span></code> を使わず全 <span class="math notranslate nohighlight">\(S^z\)</span> を固定する <code class="docutils literal notranslate"><span class="pre">Spin</span></code> 計算では、
+合算後の係数がゼロでない各行で <span class="math notranslate nohighlight">\(\sigma_1+\sigma_3=\sigma_2+\sigma_4\)</span> を満たす必要があります。
+スピン1/2では、同一サイトの <span class="math notranslate nohighlight">\((S_i^+)^2\)</span> と <span class="math notranslate nohighlight">\((S_i^-)^2\)</span> はゼロなので入力から省いてください。
+同一サイトの <span class="math notranslate nohighlight">\(S_i^+ S_i^-\)</span> は対角射影として指定できます。
+全 <span class="math notranslate nohighlight">\(S^z\)</span> を変える非ゼロの項を含む模型には <code class="docutils literal notranslate"><span class="pre">SpinGC</span></code> を使い、<code class="docutils literal notranslate"><span class="pre">2Sz</span></code> を省略してください。</p></li>
 <li><p><span class="math notranslate nohighlight">\([\)</span>int01<span class="math notranslate nohighlight">\(]\)</span>と定義されているInterAllの総数が異なる場合はエラー終了します。</p></li>
 <li><p><span class="math notranslate nohighlight">\([\)</span>int02<span class="math notranslate nohighlight">\(]\)</span>-<span class="math notranslate nohighlight">\([\)</span>int09<span class="math notranslate nohighlight">\(]\)</span>を指定する際、範囲外の整数を指定した場合はエラー終了します。</p></li>
 </ul>

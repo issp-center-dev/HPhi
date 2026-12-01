@@ -24,6 +24,7 @@ var readdef_8c =
     [ "CompareInterAllDiagonalImag", "readdef_8c.html#a3018b538a9d930c3b34223ebf02e6008", null ],
     [ "CompareInterAllKey", "readdef_8c.html#a8087c6a898a7605067aeadf4f0dfd610", null ],
     [ "CompareInterAllRowOrder", "readdef_8c.html#a6e086e864b1d53aec380c0b4a36d3078", null ],
+    [ "FilterFixedSzTerms", "readdef_8c.html#a2da103e639a481ae32b6ef027adfd8e5", null ],
     [ "GetDiagonalInterAll", "readdef_8c.html#ac5a8a45ecec5aa4484c187a2ba130f5f", null ],
     [ "GetDiagonalInterAll_simple", "readdef_8c.html#a4e63d701b6b58ee5af0f3843a4ab49e2", null ],
     [ "GetFileName", "readdef_8c.html#a500b57266b13cf3bc4a89f222179a03d", null ],

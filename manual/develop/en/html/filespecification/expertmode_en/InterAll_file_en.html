@@ -154,8 +154,14 @@ should be inputted as
 <span class="math notranslate nohighlight">\(c_{l\sigma_4}^{\dagger}c_{k\sigma_3}c_{j\sigma_2}^{\dagger}c_{i\sigma_1}\)</span>.</p></li>
 <li><p>A program is terminated when the conditions <span class="math notranslate nohighlight">\(i=j\)</span> and
 <span class="math notranslate nohighlight">\(k=l\)</span> are not satisfied for the spin model.</p></li>
-<li><p>A program is terminated when the components of the on-site
-interactions are double counted.</p></li>
+<li><p>HPhi adds the coefficients of rows with the same site and spin indices
+in the same order. For a <code class="docutils literal notranslate"><span class="pre">Spin</span></code> calculation at fixed total <span class="math notranslate nohighlight">\(S^z\)</span>
+without <code class="docutils literal notranslate"><span class="pre">TransSym</span></code>, each row with a nonzero summed coefficient must satisfy
+<span class="math notranslate nohighlight">\(\sigma_1+\sigma_3=\sigma_2+\sigma_4\)</span>.
+For spin 1/2, omit the same-site products <span class="math notranslate nohighlight">\((S_i^+)^2\)</span> and
+<span class="math notranslate nohighlight">\((S_i^-)^2\)</span> because they are zero. The same-site product
+<span class="math notranslate nohighlight">\(S_i^+ S_i^-\)</span> is a valid diagonal projector. For a Hamiltonian
+with nonzero terms that change total <span class="math notranslate nohighlight">\(S^z\)</span>, use <code class="docutils literal notranslate"><span class="pre">SpinGC</span></code> and omit <code class="docutils literal notranslate"><span class="pre">2Sz</span></code>.</p></li>
 <li><p>A program is terminated when [int01] is different
 from the total number of generalized two-body interactions defined in
 this file.</p></li>

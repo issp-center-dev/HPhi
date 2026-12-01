@@ -145,6 +145,7 @@ Data Structures</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a9c290f33f322794591f865f0d7b193cb" id="r_a9c290f33f322794591f865f0d7b193cb"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9c290f33f322794591f865f0d7b193cb">AppendTransfer</a> (unsigned int *count, unsigned int capacity, int **indices, double complex *values, int i, int s, int j, int t, double complex value)</td></tr>
+<tr class="memitem:a2da103e639a481ae32b6ef027adfd8e5" id="r_a2da103e639a481ae32b6ef027adfd8e5"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2da103e639a481ae32b6ef027adfd8e5">FilterFixedSzTerms</a> (const char *keyword, int factors, unsigned int *count, int **indices, double complex *values)</td></tr>
 <tr class="memitem:ad02e48ecbd23d4f69614884ed9e9fc48" id="r_ad02e48ecbd23d4f69614884ed9e9fc48"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad02e48ecbd23d4f69614884ed9e9fc48">CheckTETransferHermite</a> (struct <a class="el" href="structDefineList.html">DefineList</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, const int NTETransfer, const int idx)</td></tr>
 <tr class="memdesc:ad02e48ecbd23d4f69614884ed9e9fc48"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check Hermite for TETransfer integrals.  <br /></td></tr>
 <tr class="memitem:a300468b1c2263be5c41488ca752dcabe" id="r_a300468b1c2263be5c41488ca752dcabe"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a300468b1c2263be5c41488ca752dcabe">CheckInterAllCondition</a> (int iCalcModel, int Nsite, int iFlgGeneralSpin, int iFlgSymmetryBasis, int *iLocInfo, int isite1, int isigma1, int isite2, int isigma2, int isite3, int isigma3, int isite4, int isigma4)</td></tr>
@@ -301,7 +302,7 @@ Variables</h2></td></tr>
 
 <p class="reference">References <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03956">ArrangeInterAllOffDiagonal()</a>, and <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03999">ArrangeInterAllOffDiagonal()</a>, and <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -354,11 +355,11 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03955">3955</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03998">3998</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
 <p class="reference">References <a class="el" href="readdef_8c_source.html#l00100">AppendTransfer()</a>, <a class="el" href="ErrorMessage_8c_source.html#l00088">cErrNonConservedInterAll</a>, <a class="el" href="DefCommon_8h_source.html#l00044">Hubbard</a>, <a class="el" href="DefCommon_8h_source.html#l00047">HubbardGC</a>, <a class="el" href="DefCommon_8h_source.html#l00050">HubbardNConserved</a>, <a class="el" href="DefCommon_8h_source.html#l00046">Kondo</a>, <a class="el" href="DefCommon_8h_source.html#l00049">KondoGC</a>, <a class="el" href="DefCommon_8h_source.html#l00056">KondoNConserved</a>, <a class="el" href="DefCommon_8h_source.html#l00045">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00048">SpinGC</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, <a class="el" href="DefCommon_8h_source.html#l00053">tJ</a>, <a class="el" href="DefCommon_8h_source.html#l00054">tJGC</a>, and <a class="el" href="DefCommon_8h_source.html#l00055">tJNConserved</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -419,11 +420,11 @@ Variables</h2></td></tr>
 <dd>
 Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04158">4158</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04201">4201</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
 <p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00091">cErrIncorrectFormatForKondoInt</a>, <a class="el" href="global_8h_source.html#l00031">ITINERANT</a>, and <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04511">CheckInterAllCondition()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04554">CheckInterAllCondition()</a>.</p>
 
 </div>
 </div>
@@ -478,11 +479,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dd>
 Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04130">4130</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04173">4173</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
 <p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00096">cWarningIncorrectFormatForSpin</a>, and <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04511">CheckInterAllCondition()</a>, and <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04554">CheckInterAllCondition()</a>, and <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -567,11 +568,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dd>
 Takahiro Misawa (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04360">4360</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04403">4403</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
 <p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00099">cErrIncorrectSpinIndexForInter</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, and <a class="el" href="global_8h_source.html#l00026">TRUE</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04511">CheckInterAllCondition()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04554">CheckInterAllCondition()</a>.</p>
 
 </div>
 </div>
@@ -678,11 +679,11 @@ Takahiro Misawa (The University of Tokyo) </dd></dl>
 <dl class="section version"><dt>Version</dt><dd>2.2 </dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04511">4511</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04554">4554</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="readdef_8c_source.html#l04159">CheckFormatForKondoInt()</a>, <a class="el" href="readdef_8c_source.html#l04131">CheckFormatForSpinInt()</a>, <a class="el" href="readdef_8c_source.html#l04361">CheckGeneralSpinIndexForInterAll()</a>, <a class="el" href="readdef_8c_source.html#l03206">CheckQuadSite()</a>, <a class="el" href="DefCommon_8h_source.html#l00046">Kondo</a>, <a class="el" href="DefCommon_8h_source.html#l00049">KondoGC</a>, <a class="el" href="DefCommon_8h_source.html#l00056">KondoNConserved</a>, <a class="el" href="DefCommon_8h_source.html#l00045">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00048">SpinGC</a>, <a class="el" href="DefCommon_8h_source.html#l00051">SpinlessFermion</a>, <a class="el" href="DefCommon_8h_source.html#l00052">SpinlessFermionGC</a>, and <a class="el" href="global_8h_source.html#l00026">TRUE</a>.</p>
+<p class="reference">References <a class="el" href="readdef_8c_source.html#l04202">CheckFormatForKondoInt()</a>, <a class="el" href="readdef_8c_source.html#l04174">CheckFormatForSpinInt()</a>, <a class="el" href="readdef_8c_source.html#l04404">CheckGeneralSpinIndexForInterAll()</a>, <a class="el" href="readdef_8c_source.html#l03249">CheckQuadSite()</a>, <a class="el" href="DefCommon_8h_source.html#l00046">Kondo</a>, <a class="el" href="DefCommon_8h_source.html#l00049">KondoGC</a>, <a class="el" href="DefCommon_8h_source.html#l00056">KondoNConserved</a>, <a class="el" href="DefCommon_8h_source.html#l00045">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00048">SpinGC</a>, <a class="el" href="DefCommon_8h_source.html#l00051">SpinlessFermion</a>, <a class="el" href="DefCommon_8h_source.html#l00052">SpinlessFermionGC</a>, and <a class="el" href="global_8h_source.html#l00026">TRUE</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -718,11 +719,11 @@ Takahiro Misawa (The University of Tokyo) </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03842">3842</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03885">3885</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00090">cErrNonHermiteInterAllDiagonal</a>, <a class="el" href="readdef_8c_source.html#l03817">CompareInterAllDiagonalImag()</a>, <a class="el" href="global_8c_source.html#l00190">eps_CheckImag0</a>, <a class="el" href="readdef_8c_source.html#l03813">InterAllDiagonalImag::idx</a>, <a class="el" href="readdef_8c_source.html#l03814">InterAllDiagonalImag::im</a>, <a class="el" href="readdef_8c_source.html#l03827">SetInterAllDiagonalImag()</a>, and <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>.</p>
+<p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00090">cErrNonHermiteInterAllDiagonal</a>, <a class="el" href="readdef_8c_source.html#l03860">CompareInterAllDiagonalImag()</a>, <a class="el" href="global_8c_source.html#l00190">eps_CheckImag0</a>, <a class="el" href="readdef_8c_source.html#l03856">InterAllDiagonalImag::idx</a>, <a class="el" href="readdef_8c_source.html#l03857">InterAllDiagonalImag::im</a>, <a class="el" href="readdef_8c_source.html#l03870">SetInterAllDiagonalImag()</a>, and <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03880">GetDiagonalInterAll_simple()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03923">GetDiagonalInterAll_simple()</a>.</p>
 
 </div>
 </div>
@@ -791,7 +792,7 @@ Takahiro Misawa (The University of Tokyo) </dd></dl>
 <dd>
 Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03369">3369</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03412">3412</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
 <p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00087">cErrNonHermiteInterAll</a>, <a class="el" href="global_8c_source.html#l00190">eps_CheckImag0</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="DefCommon_8h_source.html#l00046">Kondo</a>, <a class="el" href="DefCommon_8h_source.html#l00049">KondoGC</a>, <a class="el" href="DefCommon_8h_source.html#l00045">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00048">SpinGC</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, and <a class="el" href="global_8h_source.html#l00026">TRUE</a>.</p>
 
@@ -836,11 +837,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03538">3538</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03581">3581</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00087">cErrNonHermiteInterAll</a>, <a class="el" href="readdef_8c_source.html#l03530">CompareInterAllKey()</a>, <a class="el" href="readdef_8c_source.html#l03518">CompareInterAllRowOrder()</a>, <a class="el" href="global_8c_source.html#l00190">eps_CheckImag0</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="readdef_8c_source.html#l03514">sInterAllRowsForSort</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, and <a class="el" href="global_8h_source.html#l00026">TRUE</a>.</p>
+<p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00087">cErrNonHermiteInterAll</a>, <a class="el" href="readdef_8c_source.html#l03573">CompareInterAllKey()</a>, <a class="el" href="readdef_8c_source.html#l03561">CompareInterAllRowOrder()</a>, <a class="el" href="global_8c_source.html#l00190">eps_CheckImag0</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="readdef_8c_source.html#l03557">sInterAllRowsForSort</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, and <a class="el" href="global_8h_source.html#l00026">TRUE</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -895,11 +896,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dd>
 Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00211">211</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00240">240</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="readdef_8c_source.html#l04448">CheckWords()</a>, and <a class="el" href="readdef_8h_source.html#l00019">D_CharTmpReadDef</a>.</p>
+<p class="reference">References <a class="el" href="readdef_8c_source.html#l04491">CheckWords()</a>, and <a class="el" href="readdef_8h_source.html#l00019">D_CharTmpReadDef</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00638">GetFileName()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00667">GetFileName()</a>.</p>
 
 </div>
 </div>
@@ -933,11 +934,11 @@ FALSE Indecies of localizes spin is incorrect </dd></dl>
 <dd>
 Takahiro Misawa (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04214">4214</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04257">4257</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="readdef_8c_source.html#l04421">CheckTotal2Sz()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="DefCommon_8h_source.html#l00044">Hubbard</a>, <a class="el" href="DefCommon_8h_source.html#l00047">HubbardGC</a>, <a class="el" href="DefCommon_8h_source.html#l00050">HubbardNConserved</a>, <a class="el" href="global_8h_source.html#l00031">ITINERANT</a>, <a class="el" href="DefCommon_8h_source.html#l00046">Kondo</a>, <a class="el" href="DefCommon_8h_source.html#l00049">KondoGC</a>, <a class="el" href="DefCommon_8h_source.html#l00056">KondoNConserved</a>, <a class="el" href="global_8h_source.html#l00032">LOCSPIN</a>, <a class="el" href="DefCommon_8h_source.html#l00045">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00048">SpinGC</a>, <a class="el" href="DefCommon_8h_source.html#l00051">SpinlessFermion</a>, <a class="el" href="DefCommon_8h_source.html#l00052">SpinlessFermionGC</a>, <a class="el" href="DefCommon_8h_source.html#l00053">tJ</a>, <a class="el" href="DefCommon_8h_source.html#l00054">tJGC</a>, <a class="el" href="DefCommon_8h_source.html#l00055">tJNConserved</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="readdef_8c_source.html#l04464">CheckTotal2Sz()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="DefCommon_8h_source.html#l00044">Hubbard</a>, <a class="el" href="DefCommon_8h_source.html#l00047">HubbardGC</a>, <a class="el" href="DefCommon_8h_source.html#l00050">HubbardNConserved</a>, <a class="el" href="global_8h_source.html#l00031">ITINERANT</a>, <a class="el" href="DefCommon_8h_source.html#l00046">Kondo</a>, <a class="el" href="DefCommon_8h_source.html#l00049">KondoGC</a>, <a class="el" href="DefCommon_8h_source.html#l00056">KondoNConserved</a>, <a class="el" href="global_8h_source.html#l00032">LOCSPIN</a>, <a class="el" href="DefCommon_8h_source.html#l00045">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00048">SpinGC</a>, <a class="el" href="DefCommon_8h_source.html#l00051">SpinlessFermion</a>, <a class="el" href="DefCommon_8h_source.html#l00052">SpinlessFermionGC</a>, <a class="el" href="DefCommon_8h_source.html#l00053">tJ</a>, <a class="el" href="DefCommon_8h_source.html#l00054">tJGC</a>, <a class="el" href="DefCommon_8h_source.html#l00055">tJNConserved</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -986,11 +987,11 @@ Takahiro Misawa (The University of Tokyo) </dd></dl>
 <dd>
 Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03178">3178</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03221">3221</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="readdef_8c_source.html#l03158">CheckSite()</a>.</p>
+<p class="reference">References <a class="el" href="readdef_8c_source.html#l03201">CheckSite()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03206">CheckQuadSite()</a>, and <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03249">CheckQuadSite()</a>, and <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -1051,11 +1052,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dd>
 Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03206">3206</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03249">3249</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="readdef_8c_source.html#l03178">CheckPairSite()</a>.</p>
+<p class="reference">References <a class="el" href="readdef_8c_source.html#l03221">CheckPairSite()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04511">CheckInterAllCondition()</a>, and <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04554">CheckInterAllCondition()</a>, and <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -1098,9 +1099,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dd>
 Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03158">3158</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03201">3201</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03178">CheckPairSite()</a>, <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l00483">ValidateSingleExcitationRow()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03221">CheckPairSite()</a>, <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l00483">ValidateSingleExcitationRow()</a>.</p>
 
 </div>
 </div>
@@ -1138,11 +1139,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dd>
 Takahiro Misawa (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04387">4387</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04430">4430</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
 <p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00100">cErrIncorrectSpinIndexForTrans</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -1187,11 +1188,11 @@ Takahiro Misawa (The University of Tokyo) </dd></dl>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04679">4679</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04722">4722</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00085">cErrNonHermiteTrans</a>, <a class="el" href="global_8c_source.html#l00190">eps_CheckImag0</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="setmemory_8c_source.html#l00152">free_i_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00138">i_2d_allocate()</a>, <a class="el" href="readdef_8c_source.html#l03813">InterAllDiagonalImag::idx</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00085">cErrNonHermiteTrans</a>, <a class="el" href="global_8c_source.html#l00190">eps_CheckImag0</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="setmemory_8c_source.html#l00152">free_i_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00138">i_2d_allocate()</a>, <a class="el" href="readdef_8c_source.html#l03856">InterAllDiagonalImag::idx</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -1229,11 +1230,11 @@ Takahiro Misawa (The University of Tokyo) </dd></dl>
 <dd>
 Takahiro Misawa (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04420">4420</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04463">4463</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04215">CheckLocSpin()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04258">CheckLocSpin()</a>.</p>
 
 </div>
 </div>
@@ -1272,11 +1273,11 @@ Takahiro Misawa (The University of Tokyo) </dd></dl>
 <dd>
 Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03234">3234</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03277">3277</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
 <p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00085">cErrNonHermiteTrans</a>, <a class="el" href="global_8c_source.html#l00190">eps_CheckImag0</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -1311,9 +1312,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dl class="section version"><dt>Version</dt><dd>1.1.0 </dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04448">4448</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04491">4491</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00211">CheckKW()</a>, <a class="el" href="readdef_8c_source.html#l04064">JudgeDefType()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00016">read_header_count()</a>, <a class="el" href="readdef_8c_source.html#l00395">ReadcalcmodFile()</a>, and <a class="el" href="readdef_8c_source.html#l00860">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00240">CheckKW()</a>, <a class="el" href="readdef_8c_source.html#l04107">JudgeDefType()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00016">read_header_count()</a>, <a class="el" href="readdef_8c_source.html#l00424">ReadcalcmodFile()</a>, and <a class="el" href="readdef_8c_source.html#l00889">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -1344,11 +1345,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03817">3817</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03860">3860</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="readdef_8c_source.html#l03813">InterAllDiagonalImag::idx</a>.</p>
+<p class="reference">References <a class="el" href="readdef_8c_source.html#l03856">InterAllDiagonalImag::idx</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03842">CheckInterAllDiagonalReal()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03885">CheckInterAllDiagonalReal()</a>.</p>
 
 </div>
 </div>
@@ -1379,9 +1380,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03530">3530</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03573">3573</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03539">CheckInterAllHermite_simple()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03582">CheckInterAllHermite_simple()</a>.</p>
 
 </div>
 </div>
@@ -1412,11 +1413,61 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03518">3518</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03561">3561</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="readdef_8c_source.html#l03514">sInterAllRowsForSort</a>.</p>
+<p class="reference">References <a class="el" href="readdef_8c_source.html#l03557">sInterAllRowsForSort</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03539">CheckInterAllHermite_simple()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03582">CheckInterAllHermite_simple()</a>.</p>
+
+</div>
+</div>
+<a id="a2da103e639a481ae32b6ef027adfd8e5" name="a2da103e639a481ae32b6ef027adfd8e5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2da103e639a481ae32b6ef027adfd8e5">&#9670;&#160;</a></span>FilterFixedSzTerms()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int FilterFixedSzTerms </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>keyword</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>factors</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned int *</td>          <td class="paramname"><span class="paramname"><em>count</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int **</td>          <td class="paramname"><span class="paramname"><em>indices</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double complex *</td>          <td class="paramname"><span class="paramname"><em>values</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00124">124</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+
+<p class="reference">References <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -1517,7 +1568,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dl class="section version"><dt>Version</dt><dd>2.1 </dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03669">3669</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03712">3712</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
 <p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00088">cErrNonConservedInterAll</a>, <a class="el" href="DefCommon_8h_source.html#l00044">Hubbard</a>, <a class="el" href="DefCommon_8h_source.html#l00047">HubbardGC</a>, <a class="el" href="DefCommon_8h_source.html#l00050">HubbardNConserved</a>, <a class="el" href="DefCommon_8h_source.html#l00046">Kondo</a>, <a class="el" href="DefCommon_8h_source.html#l00049">KondoGC</a>, <a class="el" href="DefCommon_8h_source.html#l00056">KondoNConserved</a>, <a class="el" href="DefCommon_8h_source.html#l00045">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00048">SpinGC</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, <a class="el" href="DefCommon_8h_source.html#l00053">tJ</a>, <a class="el" href="DefCommon_8h_source.html#l00054">tJGC</a>, and <a class="el" href="DefCommon_8h_source.html#l00055">tJNConserved</a>.</p>
 
@@ -1592,11 +1643,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03879">3879</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03922">3922</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="readdef_8c_source.html#l03842">CheckInterAllDiagonalReal()</a>.</p>
+<p class="reference">References <a class="el" href="readdef_8c_source.html#l03885">CheckInterAllDiagonalReal()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -1639,11 +1690,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dd>
 Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00638">638</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00667">667</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00078">cErrKW</a>, <a class="el" href="ErrorMessage_8c_source.html#l00081">cErrKW_InCorPair</a>, <a class="el" href="ErrorMessage_8c_source.html#l00080">cErrKW_Same</a>, <a class="el" href="ErrorMessage_8c_source.html#l00079">cErrKW_ShowList</a>, <a class="el" href="readdef_8c_source.html#l00211">CheckKW()</a>, <a class="el" href="readdef_8c_source.html#l00056">cKWListOfFileNameList</a>, <a class="el" href="readdef_8h_source.html#l00019">D_CharTmpReadDef</a>, <a class="el" href="readdef_8c_source.html#l00091">D_iKWNumDef</a>, <a class="el" href="wrapperMPI_8c_source.html#l00324">fgetsMPIAllowComments()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00242">fopenMPI()</a>, <a class="el" href="readdef_8c_source.html#l00169">ReadDefFileError()</a>, and <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>.</p>
+<p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00078">cErrKW</a>, <a class="el" href="ErrorMessage_8c_source.html#l00081">cErrKW_InCorPair</a>, <a class="el" href="ErrorMessage_8c_source.html#l00080">cErrKW_Same</a>, <a class="el" href="ErrorMessage_8c_source.html#l00079">cErrKW_ShowList</a>, <a class="el" href="readdef_8c_source.html#l00240">CheckKW()</a>, <a class="el" href="readdef_8c_source.html#l00056">cKWListOfFileNameList</a>, <a class="el" href="readdef_8h_source.html#l00019">D_CharTmpReadDef</a>, <a class="el" href="readdef_8c_source.html#l00091">D_iKWNumDef</a>, <a class="el" href="wrapperMPI_8c_source.html#l00324">fgetsMPIAllowComments()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00242">fopenMPI()</a>, <a class="el" href="readdef_8c_source.html#l00198">ReadDefFileError()</a>, and <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00860">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00889">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -1682,7 +1733,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04479">4479</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04522">4522</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
 <p class="reference">References <a class="el" href="readdef_8c_source.html#l00096">cFileNameListFile</a>.</p>
 
@@ -1736,11 +1787,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dd>
 Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00244">244</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00273">273</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
 <p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00040">cErrDefFileFormat</a>, and <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00395">ReadcalcmodFile()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00424">ReadcalcmodFile()</a>.</p>
 
 </div>
 </div>
@@ -1771,11 +1822,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dd>
 Takahiro Misawa (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04299">4299</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04342">4342</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
 <p class="reference">References <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00860">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00889">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -1882,11 +1933,11 @@ Takahiro Misawa (The University of Tokyo) </dd></dl>
 <dd>
 1 Interaction is diagonal </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04603">4603</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04646">4646</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="readdef_8c_source.html#l04556">InterAllRowHash()</a>, <a class="el" href="readdef_8c_source.html#l00143">InterAllRowIndex::mask</a>, and <a class="el" href="readdef_8c_source.html#l00142">InterAllRowIndex::slot</a>.</p>
+<p class="reference">References <a class="el" href="readdef_8c_source.html#l04599">InterAllRowHash()</a>, <a class="el" href="readdef_8c_source.html#l00172">InterAllRowIndex::mask</a>, and <a class="el" href="readdef_8c_source.html#l00171">InterAllRowIndex::slot</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -1913,9 +1964,9 @@ Takahiro Misawa (The University of Tokyo) </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04556">4556</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04599">4599</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04603">InputInterAllInfo()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04646">InputInterAllInfo()</a>.</p>
 
 </div>
 </div>
@@ -1942,11 +1993,11 @@ Takahiro Misawa (The University of Tokyo) </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04579">4579</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04622">4622</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="readdef_8c_source.html#l00142">InterAllRowIndex::slot</a>.</p>
+<p class="reference">References <a class="el" href="readdef_8c_source.html#l00171">InterAllRowIndex::slot</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -1979,11 +2030,11 @@ Takahiro Misawa (The University of Tokyo) </dd></dl>
 
 <p>Allocate an empty row index for up to <code class="param">capacity</code> InterAll rows. The table has at least twice as many slots as rows, so probing stays short. </p>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04568">4568</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04611">4611</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="readdef_8c_source.html#l00143">InterAllRowIndex::mask</a>, and <a class="el" href="readdef_8c_source.html#l00142">InterAllRowIndex::slot</a>.</p>
+<p class="reference">References <a class="el" href="readdef_8c_source.html#l00172">InterAllRowIndex::mask</a>, and <a class="el" href="readdef_8c_source.html#l00171">InterAllRowIndex::slot</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -2010,9 +2061,9 @@ Takahiro Misawa (The University of Tokyo) </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00713">713</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00742">742</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00720">ReadNBodyLineMPI()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00749">ReadNBodyLineMPI()</a>.</p>
 
 </div>
 </div>
@@ -2061,9 +2112,9 @@ Takahiro Misawa (The University of Tokyo) </dd></dl>
 <dd>
 Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04063">4063</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04106">4106</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="readdef_8c_source.html#l04448">CheckWords()</a>, <a class="el" href="readdef_8h_source.html#l00026">EXPERT_MODE</a>, <a class="el" href="version_8c_source.html#l00033">GetGitHash()</a>, <a class="el" href="version_8h_source.html#l00026">HPHI_VERSION_MAJOR</a>, <a class="el" href="version_8h_source.html#l00027">HPHI_VERSION_MINOR</a>, <a class="el" href="version_8h_source.html#l00028">HPHI_VERSION_PATCH</a>, <a class="el" href="readdef_8h_source.html#l00028">STANDARD_DRY_MODE</a>, <a class="el" href="readdef_8h_source.html#l00027">STANDARD_MODE</a>, and <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>.</p>
+<p class="reference">References <a class="el" href="readdef_8c_source.html#l04491">CheckWords()</a>, <a class="el" href="readdef_8h_source.html#l00026">EXPERT_MODE</a>, <a class="el" href="version_8c_source.html#l00033">GetGitHash()</a>, <a class="el" href="version_8h_source.html#l00026">HPHI_VERSION_MAJOR</a>, <a class="el" href="version_8h_source.html#l00027">HPHI_VERSION_MINOR</a>, <a class="el" href="version_8h_source.html#l00028">HPHI_VERSION_PATCH</a>, <a class="el" href="readdef_8h_source.html#l00028">STANDARD_DRY_MODE</a>, <a class="el" href="readdef_8h_source.html#l00027">STANDARD_MODE</a>, and <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00767">main()</a>.</p>
 
@@ -2096,11 +2147,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00824">824</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00853">853</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
 <p class="reference">References <a class="el" href="DefCommon_8h_source.html#l00050">HubbardNConserved</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00386">model</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, <a class="el" href="DefCommon_8h_source.html#l00053">tJ</a>, <a class="el" href="DefCommon_8h_source.html#l00055">tJNConserved</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00860">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00889">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -2143,11 +2194,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dd>
 Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00395">395</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00424">424</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="DefCommon_8h_source.html#l00081">CALCSPEC_NOT</a>, <a class="el" href="ErrorMessage_8c_source.html#l00046">cErrCalcEigenVec</a>, <a class="el" href="ErrorMessage_8c_source.html#l00051">cErrCalcModel</a>, <a class="el" href="ErrorMessage_8c_source.html#l00043">cErrCalcType</a>, <a class="el" href="ErrorMessage_8c_source.html#l00055">cErrCUDA</a>, <a class="el" href="ErrorMessage_8c_source.html#l00042">cErrDefFileParam</a>, <a class="el" href="ErrorMessage_8c_source.html#l00066">cErrExpecMode</a>, <a class="el" href="ErrorMessage_8c_source.html#l00052">cErrFiniteTemp</a>, <a class="el" href="ErrorMessage_8c_source.html#l00049">cErrInputHam</a>, <a class="el" href="ErrorMessage_8c_source.html#l00050">cErrInputOutputHam</a>, <a class="el" href="ErrorMessage_8c_source.html#l00045">cErrOutputGreenFormat</a>, <a class="el" href="ErrorMessage_8c_source.html#l00047">cErrOutputHam</a>, <a class="el" href="ErrorMessage_8c_source.html#l00048">cErrOutputHamForFullDiag</a>, <a class="el" href="ErrorMessage_8c_source.html#l00044">cErrOutputMode</a>, <a class="el" href="ErrorMessage_8c_source.html#l00054">cErrRestart</a>, <a class="el" href="ErrorMessage_8c_source.html#l00053">cErrSetIniVec</a>, <a class="el" href="ErrorMessage_8c_source.html#l00065">cErrSpectrumFullDiagSolver</a>, <a class="el" href="readdef_8c_source.html#l04448">CheckWords()</a>, <a class="el" href="ErrorMessage_8c_source.html#l00061">cWarnScaLAPACKDep</a>, <a class="el" href="readdef_8h_source.html#l00020">D_CharKWDMAX</a>, <a class="el" href="readdef_8h_source.html#l00019">D_CharTmpReadDef</a>, <a class="el" href="DefCommon_8h_source.html#l00038">EXPECMODE_SERIAL</a>, <a class="el" href="wrapperMPI_8c_source.html#l00312">fgetsMPI()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00242">fopenMPI()</a>, <a class="el" href="DefCommon_8h_source.html#l00024">FullDiag</a>, <a class="el" href="readdef_8c_source.html#l00244">GetKWWithIdx()</a>, <a class="el" href="DefCommon_8h_source.html#l00050">HubbardNConserved</a>, <a class="el" href="DefCommon_8h_source.html#l00056">KondoNConserved</a>, <a class="el" href="global_8c_source.html#l00198">nproc</a>, <a class="el" href="DefCommon_8h_source.html#l00075">NUM_CALCEIGENVEC</a>, <a class="el" href="DefCommon_8h_source.html#l00043">NUM_CALCMODEL</a>, <a class="el" href="DefCommon_8h_source.html#l00021">NUM_CALCTYPE</a>, <a class="el" href="DefCommon_8h_source.html#l00037">NUM_EXPECMODE</a>, <a class="el" href="DefCommon_8h_source.html#l00071">NUM_INPUTHAM</a>, <a class="el" href="DefCommon_8h_source.html#l00064">NUM_OUTPUTGREENFORMAT</a>, <a class="el" href="DefCommon_8h_source.html#l00068">NUM_OUTPUTHAM</a>, <a class="el" href="DefCommon_8h_source.html#l00059">NUM_OUTPUTMODE</a>, <a class="el" href="DefCommon_8h_source.html#l00089">NUM_RESTART</a>, <a class="el" href="DefCommon_8h_source.html#l00074">NUM_SETINITAILVEC</a>, <a class="el" href="DefCommon_8h_source.html#l00065">OUTPUTGREENFORMAT_SPLIT</a>, <a class="el" href="readdef_8c_source.html#l00169">ReadDefFileError()</a>, <a class="el" href="readdef_8c_source.html#l00284">ResolveSolver()</a>, <a class="el" href="DefCommon_8h_source.html#l00034">SOLVER_ELPA</a>, <a class="el" href="DefCommon_8h_source.html#l00032">SOLVER_SCALAPACK</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, <a class="el" href="DefCommon_8h_source.html#l00055">tJNConserved</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="readdef_8c_source.html#l00187">ValidateValue()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="DefCommon_8h_source.html#l00081">CALCSPEC_NOT</a>, <a class="el" href="ErrorMessage_8c_source.html#l00046">cErrCalcEigenVec</a>, <a class="el" href="ErrorMessage_8c_source.html#l00051">cErrCalcModel</a>, <a class="el" href="ErrorMessage_8c_source.html#l00043">cErrCalcType</a>, <a class="el" href="ErrorMessage_8c_source.html#l00055">cErrCUDA</a>, <a class="el" href="ErrorMessage_8c_source.html#l00042">cErrDefFileParam</a>, <a class="el" href="ErrorMessage_8c_source.html#l00066">cErrExpecMode</a>, <a class="el" href="ErrorMessage_8c_source.html#l00052">cErrFiniteTemp</a>, <a class="el" href="ErrorMessage_8c_source.html#l00049">cErrInputHam</a>, <a class="el" href="ErrorMessage_8c_source.html#l00050">cErrInputOutputHam</a>, <a class="el" href="ErrorMessage_8c_source.html#l00045">cErrOutputGreenFormat</a>, <a class="el" href="ErrorMessage_8c_source.html#l00047">cErrOutputHam</a>, <a class="el" href="ErrorMessage_8c_source.html#l00048">cErrOutputHamForFullDiag</a>, <a class="el" href="ErrorMessage_8c_source.html#l00044">cErrOutputMode</a>, <a class="el" href="ErrorMessage_8c_source.html#l00054">cErrRestart</a>, <a class="el" href="ErrorMessage_8c_source.html#l00053">cErrSetIniVec</a>, <a class="el" href="ErrorMessage_8c_source.html#l00065">cErrSpectrumFullDiagSolver</a>, <a class="el" href="readdef_8c_source.html#l04491">CheckWords()</a>, <a class="el" href="ErrorMessage_8c_source.html#l00061">cWarnScaLAPACKDep</a>, <a class="el" href="readdef_8h_source.html#l00020">D_CharKWDMAX</a>, <a class="el" href="readdef_8h_source.html#l00019">D_CharTmpReadDef</a>, <a class="el" href="DefCommon_8h_source.html#l00038">EXPECMODE_SERIAL</a>, <a class="el" href="wrapperMPI_8c_source.html#l00312">fgetsMPI()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00242">fopenMPI()</a>, <a class="el" href="DefCommon_8h_source.html#l00024">FullDiag</a>, <a class="el" href="readdef_8c_source.html#l00273">GetKWWithIdx()</a>, <a class="el" href="DefCommon_8h_source.html#l00050">HubbardNConserved</a>, <a class="el" href="DefCommon_8h_source.html#l00056">KondoNConserved</a>, <a class="el" href="global_8c_source.html#l00198">nproc</a>, <a class="el" href="DefCommon_8h_source.html#l00075">NUM_CALCEIGENVEC</a>, <a class="el" href="DefCommon_8h_source.html#l00043">NUM_CALCMODEL</a>, <a class="el" href="DefCommon_8h_source.html#l00021">NUM_CALCTYPE</a>, <a class="el" href="DefCommon_8h_source.html#l00037">NUM_EXPECMODE</a>, <a class="el" href="DefCommon_8h_source.html#l00071">NUM_INPUTHAM</a>, <a class="el" href="DefCommon_8h_source.html#l00064">NUM_OUTPUTGREENFORMAT</a>, <a class="el" href="DefCommon_8h_source.html#l00068">NUM_OUTPUTHAM</a>, <a class="el" href="DefCommon_8h_source.html#l00059">NUM_OUTPUTMODE</a>, <a class="el" href="DefCommon_8h_source.html#l00089">NUM_RESTART</a>, <a class="el" href="DefCommon_8h_source.html#l00074">NUM_SETINITAILVEC</a>, <a class="el" href="DefCommon_8h_source.html#l00065">OUTPUTGREENFORMAT_SPLIT</a>, <a class="el" href="readdef_8c_source.html#l00198">ReadDefFileError()</a>, <a class="el" href="readdef_8c_source.html#l00313">ResolveSolver()</a>, <a class="el" href="DefCommon_8h_source.html#l00034">SOLVER_ELPA</a>, <a class="el" href="DefCommon_8h_source.html#l00032">SOLVER_SCALAPACK</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, <a class="el" href="DefCommon_8h_source.html#l00055">tJNConserved</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="readdef_8c_source.html#l00216">ValidateValue()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00860">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00889">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -2178,11 +2229,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dd>
 Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00169">169</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00198">198</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
 <p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00039">cErrReadDefFile</a>, and <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00638">GetFileName()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00016">read_header_count()</a>, <a class="el" href="readdef_8c_source.html#l00395">ReadcalcmodFile()</a>, <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>, <a class="el" href="readdef_8c_source.html#l00860">ReadDefFileNInt()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00168">ReadTransSymFile()</a>, and <a class="el" href="symmetry__basis__io_8c_source.html#l00034">ReadTransSymNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00667">GetFileName()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00016">read_header_count()</a>, <a class="el" href="readdef_8c_source.html#l00424">ReadcalcmodFile()</a>, <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>, <a class="el" href="readdef_8c_source.html#l00889">ReadDefFileNInt()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00168">ReadTransSymFile()</a>, and <a class="el" href="symmetry__basis__io_8c_source.html#l00034">ReadTransSymNInt()</a>.</p>
 
 </div>
 </div>
@@ -2225,9 +2276,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dd>
 Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l01724">1724</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l01753">1753</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="readdef_8c_source.html#l00100">AppendTransfer()</a>, <a class="el" href="readdef_8c_source.html#l03956">ArrangeInterAllOffDiagonal()</a>, <a class="el" href="struct_8h_source.html#l00534">BoostList::arrayJ</a>, <a class="el" href="ErrorMessage_8c_source.html#l00092">cErrIncorrectFormatForKondoTrans</a>, <a class="el" href="ErrorMessage_8c_source.html#l00098">cErrIncorrectFormatInter</a>, <a class="el" href="ErrorMessage_8c_source.html#l00089">cErrNonHermiteInterAllForAll</a>, <a class="el" href="ErrorMessage_8c_source.html#l00085">cErrNonHermiteTrans</a>, <a class="el" href="ErrorMessage_8c_source.html#l00086">cErrNonHermiteTransForAll</a>, <a class="el" href="readdef_8c_source.html#l00096">cFileNameListFile</a>, <a class="el" href="anomalous__pair_8c_source.html#l00181">CheckAnomalousTermHermitePairs()</a>, <a class="el" href="readdef_8c_source.html#l04131">CheckFormatForSpinInt()</a>, <a class="el" href="readdef_8c_source.html#l04511">CheckInterAllCondition()</a>, <a class="el" href="readdef_8c_source.html#l03539">CheckInterAllHermite_simple()</a>, <a class="el" href="readdef_8c_source.html#l04215">CheckLocSpin()</a>, <a class="el" href="nbody__correlation_8c_source.html#l00384">CheckNBodyGHubbardConservation()</a>, <a class="el" href="nbody__correlation_8c_source.html#l00359">CheckNBodyGSpinConservation()</a>, <a class="el" href="nbody__interall_8c_source.html#l00472">CheckNBodyInterAllHermitePairs()</a>, <a class="el" href="nbody__interall_8c_source.html#l00408">CheckNBodyInterAllHubbardConservation()</a>, <a class="el" href="nbody__interall_8c_source.html#l00384">CheckNBodyInterAllSpinConservation()</a>, <a class="el" href="readdef_8c_source.html#l03178">CheckPairSite()</a>, <a class="el" href="readdef_8c_source.html#l03178">CheckPairSite()</a>, <a class="el" href="readdef_8c_source.html#l03206">CheckQuadSite()</a>, <a class="el" href="readdef_8c_source.html#l03158">CheckSite()</a>, <a class="el" href="readdef_8c_source.html#l04388">CheckSpinIndexForTrans()</a>, <a class="el" href="readdef_8c_source.html#l04680">CheckTETransferHermite()</a>, <a class="el" href="readdef_8c_source.html#l03235">CheckTransferHermite()</a>, <a class="el" href="nbody__interall_8c_source.html#l00436">ClassifyNBodyInterAllTerms()</a>, <a class="el" href="LogMessage_8c_source.html#l00027">cReadFileNamelist</a>, <a class="el" href="ErrorMessage_8c_source.html#l00097">cWarningIncorrectFormatForSpin2</a>, <a class="el" href="readdef_8h_source.html#l00019">D_CharTmpReadDef</a>, <a class="el" href="readdef_8h_source.html#l00018">D_FileNameMaxReadDef</a>, <a class="el" href="readdef_8c_source.html#l00091">D_iKWNumDef</a>, <a class="el" href="global_8c_source.html#l00190">eps_CheckImag0</a>, <a class="el" href="wrapperMPI_8c_source.html#l00221">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="wrapperMPI_8c_source.html#l00312">fgetsMPI()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00242">fopenMPI()</a>, <a class="el" href="readdef_8c_source.html#l03880">GetDiagonalInterAll_simple()</a>, <a class="el" href="readdef_8h_source.html#l00023">IgnoreLinesInDef</a>, <a class="el" href="readdef_8c_source.html#l04603">InputInterAllInfo()</a>, <a class="el" href="readdef_8c_source.html#l04579">InterAllRowIndexFree()</a>, <a class="el" href="readdef_8c_source.html#l04568">InterAllRowIndexInit()</a>, <a class="el" href="global_8h_source.html#l00031">ITINERANT</a>, <a class="el" href="DefCommon_8h_source.html#l00046">Kondo</a>, <a class="el" href="readdef_8h_source.html#l00063">KWAnomalousG</a>, <a class="el" href="readdef_8h_source.html#l00062">KWAnomalousTerm</a>, <a class="el" href="readdef_8h_source.html#l00047">KWBoost</a>, <a class="el" href="readdef_8h_source.html#l00038">KWCoulombInter</a>, <a class="el" href="readdef_8h_source.html#l00037">KWCoulombIntra</a>, <a class="el" href="readdef_8h_source.html#l00041">KWExchange</a>, <a class="el" href="readdef_8h_source.html#l00055">KWFourBodyG</a>, <a class="el" href="readdef_8h_source.html#l00039">KWHund</a>, <a class="el" href="readdef_8h_source.html#l00042">KWInterAll</a>, <a class="el" href="readdef_8h_source.html#l00046">KWIsing</a>, <a class="el" href="readdef_8h_source.html#l00051">KWLaser</a>, <a class="el" href="readdef_8h_source.html#l00035">KWLocSpin</a>, <a class="el" href="readdef_8h_source.html#l00061">KWNBodyG</a>, <a class="el" href="readdef_8h_source.html#l00060">KWNBodyInterAll</a>, <a class="el" href="readdef_8h_source.html#l00043">KWOneBodyG</a>, <a class="el" href="readdef_8h_source.html#l00049">KWPairExcitation</a>, <a class="el" href="readdef_8h_source.html#l00059">KWPairExcitationBra</a>, <a class="el" href="readdef_8h_source.html#l00040">KWPairHop</a>, <a class="el" href="readdef_8h_source.html#l00045">KWPairLift</a>, <a class="el" href="readdef_8h_source.html#l00048">KWSingleExcitation</a>, <a class="el" href="readdef_8h_source.html#l00058">KWSingleExcitationBra</a>, <a class="el" href="readdef_8h_source.html#l00056">KWSixBodyG</a>, <a class="el" href="readdef_8h_source.html#l00050">KWSpectrumVec</a>, <a class="el" href="readdef_8h_source.html#l00052">KWTEOneBody</a>, <a class="el" href="readdef_8h_source.html#l00053">KWTETwoBody</a>, <a class="el" href="readdef_8h_source.html#l00054">KWThreeBodyG</a>, <a class="el" href="readdef_8h_source.html#l00036">KWTrans</a>, <a class="el" href="readdef_8h_source.html#l00064">KWTransSym</a>, <a class="el" href="readdef_8h_source.html#l00044">KWTwoBodyG</a>, <a class="el" href="struct_8h_source.html#l00537">BoostList::list_6spin_pair</a>, <a class="el" href="struct_8h_source.html#l00536">BoostList::list_6spin_star</a>, <a class="el" href="nbody__correlation_8c_source.html#l00274">NormalizeNBodyGTerms()</a>, <a class="el" href="nbody__interall_8c_source.html#l00307">NormalizeNBodyInterAllTerms()</a>, <a class="el" href="struct_8h_source.html#l00531">BoostList::num_pivot</a>, <a class="el" href="struct_8h_source.html#l00533">BoostList::NumarrayJ</a>, <a class="el" href="anomalous__pair_8c_source.html#l00088">ParseAnomalousGLine()</a>, <a class="el" href="anomalous__pair_8c_source.html#l00063">ParseAnomalousTermLine()</a>, <a class="el" href="nbody__correlation_8c_source.html#l00056">ParseNBodyGLine()</a>, <a class="el" href="nbody__interall_8c_source.html#l00069">ParseNBodyInterAllLine()</a>, <a class="el" href="struct_8h_source.html#l00529">BoostList::R0</a>, <a class="el" href="readdef_8c_source.html#l00169">ReadDefFileError()</a>, <a class="el" href="readdef_8c_source.html#l00720">ReadNBodyLineMPI()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00168">ReadTransSymFile()</a>, <a class="el" href="readdef_8c_source.html#l04283">ResetInteractionNum()</a>, <a class="el" href="DefCommon_8h_source.html#l00045">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00048">SpinGC</a>, <a class="el" href="DefCommon_8h_source.html#l00051">SpinlessFermion</a>, <a class="el" href="DefCommon_8h_source.html#l00052">SpinlessFermionGC</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, <a class="el" href="DefCommon_8h_source.html#l00026">TimeEvolution</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="anomalous__pair_8c_source.html#l00176">ValidateAnomalousGScope()</a>, <a class="el" href="anomalous__pair_8c_source.html#l00165">ValidateAnomalousTermScope()</a>, <a class="el" href="nbody__correlation_8c_source.html#l00178">ValidateNBodyGScope()</a>, <a class="el" href="nbody__interall_8c_source.html#l00207">ValidateNBodyInterAllScope()</a>, <a class="el" href="struct_8h_source.html#l00535">BoostList::vecB</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="readdef_8c_source.html#l00100">AppendTransfer()</a>, <a class="el" href="readdef_8c_source.html#l03999">ArrangeInterAllOffDiagonal()</a>, <a class="el" href="struct_8h_source.html#l00534">BoostList::arrayJ</a>, <a class="el" href="ErrorMessage_8c_source.html#l00092">cErrIncorrectFormatForKondoTrans</a>, <a class="el" href="ErrorMessage_8c_source.html#l00098">cErrIncorrectFormatInter</a>, <a class="el" href="ErrorMessage_8c_source.html#l00089">cErrNonHermiteInterAllForAll</a>, <a class="el" href="ErrorMessage_8c_source.html#l00085">cErrNonHermiteTrans</a>, <a class="el" href="ErrorMessage_8c_source.html#l00086">cErrNonHermiteTransForAll</a>, <a class="el" href="readdef_8c_source.html#l00096">cFileNameListFile</a>, <a class="el" href="anomalous__pair_8c_source.html#l00181">CheckAnomalousTermHermitePairs()</a>, <a class="el" href="readdef_8c_source.html#l04174">CheckFormatForSpinInt()</a>, <a class="el" href="readdef_8c_source.html#l04554">CheckInterAllCondition()</a>, <a class="el" href="readdef_8c_source.html#l03582">CheckInterAllHermite_simple()</a>, <a class="el" href="readdef_8c_source.html#l04258">CheckLocSpin()</a>, <a class="el" href="nbody__correlation_8c_source.html#l00384">CheckNBodyGHubbardConservation()</a>, <a class="el" href="nbody__correlation_8c_source.html#l00359">CheckNBodyGSpinConservation()</a>, <a class="el" href="nbody__interall_8c_source.html#l00472">CheckNBodyInterAllHermitePairs()</a>, <a class="el" href="nbody__interall_8c_source.html#l00408">CheckNBodyInterAllHubbardConservation()</a>, <a class="el" href="nbody__interall_8c_source.html#l00384">CheckNBodyInterAllSpinConservation()</a>, <a class="el" href="readdef_8c_source.html#l03221">CheckPairSite()</a>, <a class="el" href="readdef_8c_source.html#l03221">CheckPairSite()</a>, <a class="el" href="readdef_8c_source.html#l03249">CheckQuadSite()</a>, <a class="el" href="readdef_8c_source.html#l03201">CheckSite()</a>, <a class="el" href="readdef_8c_source.html#l04431">CheckSpinIndexForTrans()</a>, <a class="el" href="readdef_8c_source.html#l04723">CheckTETransferHermite()</a>, <a class="el" href="readdef_8c_source.html#l03278">CheckTransferHermite()</a>, <a class="el" href="nbody__interall_8c_source.html#l00436">ClassifyNBodyInterAllTerms()</a>, <a class="el" href="LogMessage_8c_source.html#l00027">cReadFileNamelist</a>, <a class="el" href="ErrorMessage_8c_source.html#l00097">cWarningIncorrectFormatForSpin2</a>, <a class="el" href="readdef_8h_source.html#l00019">D_CharTmpReadDef</a>, <a class="el" href="readdef_8h_source.html#l00018">D_FileNameMaxReadDef</a>, <a class="el" href="readdef_8c_source.html#l00091">D_iKWNumDef</a>, <a class="el" href="global_8c_source.html#l00190">eps_CheckImag0</a>, <a class="el" href="wrapperMPI_8c_source.html#l00221">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="wrapperMPI_8c_source.html#l00312">fgetsMPI()</a>, <a class="el" href="readdef_8c_source.html#l00124">FilterFixedSzTerms()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00242">fopenMPI()</a>, <a class="el" href="readdef_8c_source.html#l03923">GetDiagonalInterAll_simple()</a>, <a class="el" href="DefCommon_8h_source.html#l00044">Hubbard</a>, <a class="el" href="readdef_8h_source.html#l00023">IgnoreLinesInDef</a>, <a class="el" href="readdef_8c_source.html#l04646">InputInterAllInfo()</a>, <a class="el" href="readdef_8c_source.html#l04622">InterAllRowIndexFree()</a>, <a class="el" href="readdef_8c_source.html#l04611">InterAllRowIndexInit()</a>, <a class="el" href="global_8h_source.html#l00031">ITINERANT</a>, <a class="el" href="DefCommon_8h_source.html#l00046">Kondo</a>, <a class="el" href="readdef_8h_source.html#l00063">KWAnomalousG</a>, <a class="el" href="readdef_8h_source.html#l00062">KWAnomalousTerm</a>, <a class="el" href="readdef_8h_source.html#l00047">KWBoost</a>, <a class="el" href="readdef_8h_source.html#l00038">KWCoulombInter</a>, <a class="el" href="readdef_8h_source.html#l00037">KWCoulombIntra</a>, <a class="el" href="readdef_8h_source.html#l00041">KWExchange</a>, <a class="el" href="readdef_8h_source.html#l00055">KWFourBodyG</a>, <a class="el" href="readdef_8h_source.html#l00039">KWHund</a>, <a class="el" href="readdef_8h_source.html#l00042">KWInterAll</a>, <a class="el" href="readdef_8h_source.html#l00046">KWIsing</a>, <a class="el" href="readdef_8h_source.html#l00051">KWLaser</a>, <a class="el" href="readdef_8h_source.html#l00035">KWLocSpin</a>, <a class="el" href="readdef_8h_source.html#l00061">KWNBodyG</a>, <a class="el" href="readdef_8h_source.html#l00060">KWNBodyInterAll</a>, <a class="el" href="readdef_8h_source.html#l00043">KWOneBodyG</a>, <a class="el" href="readdef_8h_source.html#l00049">KWPairExcitation</a>, <a class="el" href="readdef_8h_source.html#l00059">KWPairExcitationBra</a>, <a class="el" href="readdef_8h_source.html#l00040">KWPairHop</a>, <a class="el" href="readdef_8h_source.html#l00045">KWPairLift</a>, <a class="el" href="readdef_8h_source.html#l00048">KWSingleExcitation</a>, <a class="el" href="readdef_8h_source.html#l00058">KWSingleExcitationBra</a>, <a class="el" href="readdef_8h_source.html#l00056">KWSixBodyG</a>, <a class="el" href="readdef_8h_source.html#l00050">KWSpectrumVec</a>, <a class="el" href="readdef_8h_source.html#l00052">KWTEOneBody</a>, <a class="el" href="readdef_8h_source.html#l00053">KWTETwoBody</a>, <a class="el" href="readdef_8h_source.html#l00054">KWThreeBodyG</a>, <a class="el" href="readdef_8h_source.html#l00036">KWTrans</a>, <a class="el" href="readdef_8h_source.html#l00064">KWTransSym</a>, <a class="el" href="readdef_8h_source.html#l00044">KWTwoBodyG</a>, <a class="el" href="struct_8h_source.html#l00537">BoostList::list_6spin_pair</a>, <a class="el" href="struct_8h_source.html#l00536">BoostList::list_6spin_star</a>, <a class="el" href="nbody__correlation_8c_source.html#l00274">NormalizeNBodyGTerms()</a>, <a class="el" href="nbody__interall_8c_source.html#l00307">NormalizeNBodyInterAllTerms()</a>, <a class="el" href="struct_8h_source.html#l00531">BoostList::num_pivot</a>, <a class="el" href="struct_8h_source.html#l00533">BoostList::NumarrayJ</a>, <a class="el" href="anomalous__pair_8c_source.html#l00088">ParseAnomalousGLine()</a>, <a class="el" href="anomalous__pair_8c_source.html#l00063">ParseAnomalousTermLine()</a>, <a class="el" href="nbody__correlation_8c_source.html#l00056">ParseNBodyGLine()</a>, <a class="el" href="nbody__interall_8c_source.html#l00069">ParseNBodyInterAllLine()</a>, <a class="el" href="struct_8h_source.html#l00529">BoostList::R0</a>, <a class="el" href="readdef_8c_source.html#l00198">ReadDefFileError()</a>, <a class="el" href="readdef_8c_source.html#l00749">ReadNBodyLineMPI()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00168">ReadTransSymFile()</a>, <a class="el" href="readdef_8c_source.html#l04326">ResetInteractionNum()</a>, <a class="el" href="DefCommon_8h_source.html#l00045">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00048">SpinGC</a>, <a class="el" href="DefCommon_8h_source.html#l00051">SpinlessFermion</a>, <a class="el" href="DefCommon_8h_source.html#l00052">SpinlessFermionGC</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, <a class="el" href="DefCommon_8h_source.html#l00026">TimeEvolution</a>, <a class="el" href="DefCommon_8h_source.html#l00053">tJ</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="anomalous__pair_8c_source.html#l00176">ValidateAnomalousGScope()</a>, <a class="el" href="anomalous__pair_8c_source.html#l00165">ValidateAnomalousTermScope()</a>, <a class="el" href="nbody__correlation_8c_source.html#l00178">ValidateNBodyGScope()</a>, <a class="el" href="nbody__interall_8c_source.html#l00207">ValidateNBodyInterAllScope()</a>, <a class="el" href="struct_8h_source.html#l00535">BoostList::vecB</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00767">main()</a>.</p>
 
@@ -2282,9 +2333,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <p>Read header (1 line).</p>
 <p>Read lines.</p>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00860">860</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00889">889</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00060">cErrElpaHamIO</a>, <a class="el" href="ErrorMessage_8c_source.html#l00071">cErrExpecInterval</a>, <a class="el" href="ErrorMessage_8c_source.html#l00084">cErrIncorrectDef</a>, <a class="el" href="ErrorMessage_8c_source.html#l00073">cErrLanczos_eps</a>, <a class="el" href="ErrorMessage_8c_source.html#l00072">cErrLanczos_max</a>, <a class="el" href="ErrorMessage_8c_source.html#l00074">cErrLanczosExct</a>, <a class="el" href="ErrorMessage_8c_source.html#l00075">cErrLanczosTarget</a>, <a class="el" href="ErrorMessage_8c_source.html#l00083">cErrMakeDef</a>, <a class="el" href="ErrorMessage_8c_source.html#l00068">cErrNcond</a>, <a class="el" href="ErrorMessage_8c_source.html#l00041">cErrNLoc</a>, <a class="el" href="ErrorMessage_8c_source.html#l00069">cErrNsite</a>, <a class="el" href="ErrorMessage_8c_source.html#l00070">cErrNumAve</a>, <a class="el" href="readdef_8c_source.html#l00096">cFileNameListFile</a>, <a class="el" href="readdef_8c_source.html#l04448">CheckWords()</a>, <a class="el" href="readdef_8c_source.html#l00056">cKWListOfFileNameList</a>, <a class="el" href="LogMessage_8c_source.html#l00028">cReadFile</a>, <a class="el" href="LogMessage_8c_source.html#l00027">cReadFileNamelist</a>, <a class="el" href="readdef_8h_source.html#l00019">D_CharTmpReadDef</a>, <a class="el" href="readdef_8h_source.html#l00018">D_FileNameMaxReadDef</a>, <a class="el" href="readdef_8c_source.html#l00091">D_iKWNumDef</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="wrapperMPI_8c_source.html#l00312">fgetsMPI()</a>, <a class="el" href="struct_8h_source.html#l00528">BoostList::flgBoost</a>, <a class="el" href="wrapperMPI_8c_source.html#l00242">fopenMPI()</a>, <a class="el" href="DefCommon_8h_source.html#l00024">FullDiag</a>, <a class="el" href="readdef_8c_source.html#l00638">GetFileName()</a>, <a class="el" href="DefCommon_8h_source.html#l00044">Hubbard</a>, <a class="el" href="DefCommon_8h_source.html#l00047">HubbardGC</a>, <a class="el" href="DefCommon_8h_source.html#l00050">HubbardNConserved</a>, <a class="el" href="readdef_8c_source.html#l04300">InitializeInteractionNum()</a>, <a class="el" href="struct_8h_source.html#l00532">BoostList::ishift_nspin</a>, <a class="el" href="DefCommon_8h_source.html#l00046">Kondo</a>, <a class="el" href="DefCommon_8h_source.html#l00049">KondoGC</a>, <a class="el" href="DefCommon_8h_source.html#l00056">KondoNConserved</a>, <a class="el" href="readdef_8h_source.html#l00063">KWAnomalousG</a>, <a class="el" href="readdef_8h_source.html#l00062">KWAnomalousTerm</a>, <a class="el" href="readdef_8h_source.html#l00047">KWBoost</a>, <a class="el" href="readdef_8h_source.html#l00033">KWCalcMod</a>, <a class="el" href="readdef_8h_source.html#l00038">KWCoulombInter</a>, <a class="el" href="readdef_8h_source.html#l00037">KWCoulombIntra</a>, <a class="el" href="readdef_8h_source.html#l00041">KWExchange</a>, <a class="el" href="readdef_8h_source.html#l00055">KWFourBodyG</a>, <a class="el" href="readdef_8h_source.html#l00039">KWHund</a>, <a class="el" href="readdef_8h_source.html#l00042">KWInterAll</a>, <a class="el" href="readdef_8h_source.html#l00057">KWInvTemp</a>, <a class="el" href="readdef_8h_source.html#l00046">KWIsing</a>, <a class="el" href="readdef_8h_source.html#l00051">KWLaser</a>, <a class="el" href="readdef_8h_source.html#l00035">KWLocSpin</a>, <a class="el" href="readdef_8h_source.html#l00034">KWModPara</a>, <a class="el" href="readdef_8h_source.html#l00061">KWNBodyG</a>, <a class="el" href="readdef_8h_source.html#l00060">KWNBodyInterAll</a>, <a class="el" href="readdef_8h_source.html#l00043">KWOneBodyG</a>, <a class="el" href="readdef_8h_source.html#l00049">KWPairExcitation</a>, <a class="el" href="readdef_8h_source.html#l00059">KWPairExcitationBra</a>, <a class="el" href="readdef_8h_source.html#l00040">KWPairHop</a>, <a class="el" href="readdef_8h_source.html#l00045">KWPairLift</a>, <a class="el" href="readdef_8h_source.html#l00048">KWSingleExcitation</a>, <a class="el" href="readdef_8h_source.html#l00058">KWSingleExcitationBra</a>, <a class="el" href="readdef_8h_source.html#l00056">KWSixBodyG</a>, <a class="el" href="readdef_8h_source.html#l00050">KWSpectrumVec</a>, <a class="el" href="readdef_8h_source.html#l00052">KWTEOneBody</a>, <a class="el" href="readdef_8h_source.html#l00053">KWTETwoBody</a>, <a class="el" href="readdef_8h_source.html#l00054">KWThreeBodyG</a>, <a class="el" href="readdef_8h_source.html#l00036">KWTrans</a>, <a class="el" href="readdef_8h_source.html#l00064">KWTransSym</a>, <a class="el" href="readdef_8h_source.html#l00044">KWTwoBodyG</a>, <a class="el" href="global_8c_source.html#l00159">LargeValue</a>, <a class="el" href="readdef_8c_source.html#l00824">normalize_symmetry_fixed_n()</a>, <a class="el" href="symmetry__kondo_8c_source.html#l00046">NormalizeSymmetryKondoQuantumNumbers()</a>, <a class="el" href="global_8c_source.html#l00198">nproc</a>, <a class="el" href="struct_8h_source.html#l00531">BoostList::num_pivot</a>, <a class="el" href="struct_8h_source.html#l00533">BoostList::NumarrayJ</a>, <a class="el" href="global_8c_source.html#l00160">NumAve</a>, <a class="el" href="nbody__correlation_8c_source.html#l00056">ParseNBodyGLine()</a>, <a class="el" href="nbody__interall_8c_source.html#l00069">ParseNBodyInterAllLine()</a>, <a class="el" href="struct_8h_source.html#l00529">BoostList::R0</a>, <a class="el" href="readdef_8c_source.html#l00395">ReadcalcmodFile()</a>, <a class="el" href="readdef_8c_source.html#l00169">ReadDefFileError()</a>, <a class="el" href="readdef_8c_source.html#l00720">ReadNBodyLineMPI()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00034">ReadTransSymNInt()</a>, <a class="el" href="readdef_8c_source.html#l00795">SetRestartIdentity()</a>, <a class="el" href="DefCommon_8h_source.html#l00034">SOLVER_ELPA</a>, <a class="el" href="DefCommon_8h_source.html#l00045">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00048">SpinGC</a>, <a class="el" href="DefCommon_8h_source.html#l00051">SpinlessFermion</a>, <a class="el" href="DefCommon_8h_source.html#l00052">SpinlessFermionGC</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, <a class="el" href="DefCommon_8h_source.html#l00026">TimeEvolution</a>, <a class="el" href="DefCommon_8h_source.html#l00053">tJ</a>, <a class="el" href="DefCommon_8h_source.html#l00054">tJGC</a>, <a class="el" href="DefCommon_8h_source.html#l00055">tJNConserved</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="readdef_8c_source.html#l00807">ValidateRestartKeys()</a>, <a class="el" href="readdef_8c_source.html#l00187">ValidateValue()</a>, <a class="el" href="struct_8h_source.html#l00530">BoostList::W0</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00060">cErrElpaHamIO</a>, <a class="el" href="ErrorMessage_8c_source.html#l00071">cErrExpecInterval</a>, <a class="el" href="ErrorMessage_8c_source.html#l00084">cErrIncorrectDef</a>, <a class="el" href="ErrorMessage_8c_source.html#l00073">cErrLanczos_eps</a>, <a class="el" href="ErrorMessage_8c_source.html#l00072">cErrLanczos_max</a>, <a class="el" href="ErrorMessage_8c_source.html#l00074">cErrLanczosExct</a>, <a class="el" href="ErrorMessage_8c_source.html#l00075">cErrLanczosTarget</a>, <a class="el" href="ErrorMessage_8c_source.html#l00083">cErrMakeDef</a>, <a class="el" href="ErrorMessage_8c_source.html#l00068">cErrNcond</a>, <a class="el" href="ErrorMessage_8c_source.html#l00041">cErrNLoc</a>, <a class="el" href="ErrorMessage_8c_source.html#l00069">cErrNsite</a>, <a class="el" href="ErrorMessage_8c_source.html#l00070">cErrNumAve</a>, <a class="el" href="readdef_8c_source.html#l00096">cFileNameListFile</a>, <a class="el" href="readdef_8c_source.html#l04491">CheckWords()</a>, <a class="el" href="readdef_8c_source.html#l00056">cKWListOfFileNameList</a>, <a class="el" href="LogMessage_8c_source.html#l00028">cReadFile</a>, <a class="el" href="LogMessage_8c_source.html#l00027">cReadFileNamelist</a>, <a class="el" href="readdef_8h_source.html#l00019">D_CharTmpReadDef</a>, <a class="el" href="readdef_8h_source.html#l00018">D_FileNameMaxReadDef</a>, <a class="el" href="readdef_8c_source.html#l00091">D_iKWNumDef</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="wrapperMPI_8c_source.html#l00312">fgetsMPI()</a>, <a class="el" href="struct_8h_source.html#l00528">BoostList::flgBoost</a>, <a class="el" href="wrapperMPI_8c_source.html#l00242">fopenMPI()</a>, <a class="el" href="DefCommon_8h_source.html#l00024">FullDiag</a>, <a class="el" href="readdef_8c_source.html#l00667">GetFileName()</a>, <a class="el" href="DefCommon_8h_source.html#l00044">Hubbard</a>, <a class="el" href="DefCommon_8h_source.html#l00047">HubbardGC</a>, <a class="el" href="DefCommon_8h_source.html#l00050">HubbardNConserved</a>, <a class="el" href="readdef_8c_source.html#l04343">InitializeInteractionNum()</a>, <a class="el" href="struct_8h_source.html#l00532">BoostList::ishift_nspin</a>, <a class="el" href="DefCommon_8h_source.html#l00046">Kondo</a>, <a class="el" href="DefCommon_8h_source.html#l00049">KondoGC</a>, <a class="el" href="DefCommon_8h_source.html#l00056">KondoNConserved</a>, <a class="el" href="readdef_8h_source.html#l00063">KWAnomalousG</a>, <a class="el" href="readdef_8h_source.html#l00062">KWAnomalousTerm</a>, <a class="el" href="readdef_8h_source.html#l00047">KWBoost</a>, <a class="el" href="readdef_8h_source.html#l00033">KWCalcMod</a>, <a class="el" href="readdef_8h_source.html#l00038">KWCoulombInter</a>, <a class="el" href="readdef_8h_source.html#l00037">KWCoulombIntra</a>, <a class="el" href="readdef_8h_source.html#l00041">KWExchange</a>, <a class="el" href="readdef_8h_source.html#l00055">KWFourBodyG</a>, <a class="el" href="readdef_8h_source.html#l00039">KWHund</a>, <a class="el" href="readdef_8h_source.html#l00042">KWInterAll</a>, <a class="el" href="readdef_8h_source.html#l00057">KWInvTemp</a>, <a class="el" href="readdef_8h_source.html#l00046">KWIsing</a>, <a class="el" href="readdef_8h_source.html#l00051">KWLaser</a>, <a class="el" href="readdef_8h_source.html#l00035">KWLocSpin</a>, <a class="el" href="readdef_8h_source.html#l00034">KWModPara</a>, <a class="el" href="readdef_8h_source.html#l00061">KWNBodyG</a>, <a class="el" href="readdef_8h_source.html#l00060">KWNBodyInterAll</a>, <a class="el" href="readdef_8h_source.html#l00043">KWOneBodyG</a>, <a class="el" href="readdef_8h_source.html#l00049">KWPairExcitation</a>, <a class="el" href="readdef_8h_source.html#l00059">KWPairExcitationBra</a>, <a class="el" href="readdef_8h_source.html#l00040">KWPairHop</a>, <a class="el" href="readdef_8h_source.html#l00045">KWPairLift</a>, <a class="el" href="readdef_8h_source.html#l00048">KWSingleExcitation</a>, <a class="el" href="readdef_8h_source.html#l00058">KWSingleExcitationBra</a>, <a class="el" href="readdef_8h_source.html#l00056">KWSixBodyG</a>, <a class="el" href="readdef_8h_source.html#l00050">KWSpectrumVec</a>, <a class="el" href="readdef_8h_source.html#l00052">KWTEOneBody</a>, <a class="el" href="readdef_8h_source.html#l00053">KWTETwoBody</a>, <a class="el" href="readdef_8h_source.html#l00054">KWThreeBodyG</a>, <a class="el" href="readdef_8h_source.html#l00036">KWTrans</a>, <a class="el" href="readdef_8h_source.html#l00064">KWTransSym</a>, <a class="el" href="readdef_8h_source.html#l00044">KWTwoBodyG</a>, <a class="el" href="global_8c_source.html#l00159">LargeValue</a>, <a class="el" href="readdef_8c_source.html#l00853">normalize_symmetry_fixed_n()</a>, <a class="el" href="symmetry__kondo_8c_source.html#l00046">NormalizeSymmetryKondoQuantumNumbers()</a>, <a class="el" href="global_8c_source.html#l00198">nproc</a>, <a class="el" href="struct_8h_source.html#l00531">BoostList::num_pivot</a>, <a class="el" href="struct_8h_source.html#l00533">BoostList::NumarrayJ</a>, <a class="el" href="global_8c_source.html#l00160">NumAve</a>, <a class="el" href="nbody__correlation_8c_source.html#l00056">ParseNBodyGLine()</a>, <a class="el" href="nbody__interall_8c_source.html#l00069">ParseNBodyInterAllLine()</a>, <a class="el" href="struct_8h_source.html#l00529">BoostList::R0</a>, <a class="el" href="readdef_8c_source.html#l00424">ReadcalcmodFile()</a>, <a class="el" href="readdef_8c_source.html#l00198">ReadDefFileError()</a>, <a class="el" href="readdef_8c_source.html#l00749">ReadNBodyLineMPI()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00034">ReadTransSymNInt()</a>, <a class="el" href="readdef_8c_source.html#l00824">SetRestartIdentity()</a>, <a class="el" href="DefCommon_8h_source.html#l00034">SOLVER_ELPA</a>, <a class="el" href="DefCommon_8h_source.html#l00045">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00048">SpinGC</a>, <a class="el" href="DefCommon_8h_source.html#l00051">SpinlessFermion</a>, <a class="el" href="DefCommon_8h_source.html#l00052">SpinlessFermionGC</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, <a class="el" href="DefCommon_8h_source.html#l00026">TimeEvolution</a>, <a class="el" href="DefCommon_8h_source.html#l00053">tJ</a>, <a class="el" href="DefCommon_8h_source.html#l00054">tJGC</a>, <a class="el" href="DefCommon_8h_source.html#l00055">tJNConserved</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="readdef_8c_source.html#l00836">ValidateRestartKeys()</a>, <a class="el" href="readdef_8c_source.html#l00216">ValidateValue()</a>, <a class="el" href="struct_8h_source.html#l00530">BoostList::W0</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00767">main()</a>.</p>
 
@@ -2317,11 +2368,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00720">720</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00749">749</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00221">exitMPI()</a>, <a class="el" href="readdef_8c_source.html#l00713">IsSkippableNBodyLine()</a>, <a class="el" href="global_8c_source.html#l00199">myrank</a>, and <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>.</p>
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00221">exitMPI()</a>, <a class="el" href="readdef_8c_source.html#l00742">IsSkippableNBodyLine()</a>, <a class="el" href="global_8c_source.html#l00199">myrank</a>, and <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>, and <a class="el" href="readdef_8c_source.html#l00860">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>, and <a class="el" href="readdef_8c_source.html#l00889">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -2352,11 +2403,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dd>
 Takahiro Misawa (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04282">4282</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04325">4325</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
 <p class="reference">References <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -2389,11 +2440,11 @@ Takahiro Misawa (The University of Tokyo) </dd></dl>
 
 <p>Resolve the FullDiag solver backend from the Solver keyword and legacy keywords (ScaLAPACK, NGPU), following the precedence table in docs/superpowers/specs/2026-07-10-elpa-fulldiag-design.md section 2. On return X-&gt;iSolver is one of SOLVER_*, and X-&gt;iNGPU has its solver-dependent default applied when NGPU was not explicitly given. </p>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00284">284</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00313">313</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00055">cErrCUDA</a>, <a class="el" href="ErrorMessage_8c_source.html#l00059">cErrElpaGPUBuild</a>, <a class="el" href="ErrorMessage_8c_source.html#l00056">cErrSolver</a>, <a class="el" href="ErrorMessage_8c_source.html#l00058">cErrSolverBuild</a>, <a class="el" href="ErrorMessage_8c_source.html#l00057">cErrSolverCalcType</a>, <a class="el" href="ErrorMessage_8c_source.html#l00062">cWarnScaLAPACKCalcType</a>, <a class="el" href="ErrorMessage_8c_source.html#l00063">cWarnSolverConflict</a>, <a class="el" href="DefCommon_8h_source.html#l00024">FullDiag</a>, <a class="el" href="DefCommon_8h_source.html#l00030">NUM_SOLVER</a>, <a class="el" href="DefCommon_8h_source.html#l00034">SOLVER_ELPA</a>, <a class="el" href="DefCommon_8h_source.html#l00031">SOLVER_LAPACK</a>, <a class="el" href="DefCommon_8h_source.html#l00033">SOLVER_MAGMA</a>, <a class="el" href="DefCommon_8h_source.html#l00032">SOLVER_SCALAPACK</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, <a class="el" href="readdef_8c_source.html#l00187">ValidateValue()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00055">cErrCUDA</a>, <a class="el" href="ErrorMessage_8c_source.html#l00059">cErrElpaGPUBuild</a>, <a class="el" href="ErrorMessage_8c_source.html#l00056">cErrSolver</a>, <a class="el" href="ErrorMessage_8c_source.html#l00058">cErrSolverBuild</a>, <a class="el" href="ErrorMessage_8c_source.html#l00057">cErrSolverCalcType</a>, <a class="el" href="ErrorMessage_8c_source.html#l00062">cWarnScaLAPACKCalcType</a>, <a class="el" href="ErrorMessage_8c_source.html#l00063">cWarnSolverConflict</a>, <a class="el" href="DefCommon_8h_source.html#l00024">FullDiag</a>, <a class="el" href="DefCommon_8h_source.html#l00030">NUM_SOLVER</a>, <a class="el" href="DefCommon_8h_source.html#l00034">SOLVER_ELPA</a>, <a class="el" href="DefCommon_8h_source.html#l00031">SOLVER_LAPACK</a>, <a class="el" href="DefCommon_8h_source.html#l00033">SOLVER_MAGMA</a>, <a class="el" href="DefCommon_8h_source.html#l00032">SOLVER_SCALAPACK</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, <a class="el" href="readdef_8c_source.html#l00216">ValidateValue()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00395">ReadcalcmodFile()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00424">ReadcalcmodFile()</a>.</p>
 
 </div>
 </div>
@@ -2424,7 +2475,7 @@ Takahiro Misawa (The University of Tokyo) </dd></dl>
 <dd>
 Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04188">4188</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l04231">4231</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8c_source.html#l00186">eps</a>, <a class="el" href="global_8c_source.html#l00187">eps_CG</a>, <a class="el" href="global_8c_source.html#l00189">eps_Energy</a>, <a class="el" href="global_8c_source.html#l00188">eps_Lanczos</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
@@ -2479,11 +2530,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03827">3827</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03870">3870</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">References <a class="el" href="readdef_8c_source.html#l03813">InterAllDiagonalImag::idx</a>, and <a class="el" href="readdef_8c_source.html#l03814">InterAllDiagonalImag::im</a>.</p>
+<p class="reference">References <a class="el" href="readdef_8c_source.html#l03856">InterAllDiagonalImag::idx</a>, and <a class="el" href="readdef_8c_source.html#l03857">InterAllDiagonalImag::im</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03842">CheckInterAllDiagonalReal()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03885">CheckInterAllDiagonalReal()</a>.</p>
 
 </div>
 </div>
@@ -2502,11 +2553,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00795">795</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00824">824</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
 <p class="reference">References <a class="el" href="DefCommon_8h_source.html#l00044">Hubbard</a>, <a class="el" href="DefCommon_8h_source.html#l00050">HubbardNConserved</a>, <a class="el" href="DefCommon_8h_source.html#l00046">Kondo</a>, <a class="el" href="DefCommon_8h_source.html#l00056">KondoNConserved</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00386">model</a>, <a class="el" href="DefCommon_8h_source.html#l00045">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00051">SpinlessFermion</a>, <a class="el" href="DefCommon_8h_source.html#l00053">tJ</a>, <a class="el" href="DefCommon_8h_source.html#l00055">tJNConserved</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00860">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00889">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -2525,11 +2576,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00807">807</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00836">836</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
 <p class="reference">References <a class="el" href="DefCommon_8h_source.html#l00092">RESTART_INOUT</a>, <a class="el" href="DefCommon_8h_source.html#l00091">RESTART_OUT</a>, <a class="el" href="global_8c_source.html#l00202">stdoutMPI</a>, <a class="el" href="DefCommon_8h_source.html#l00026">TimeEvolution</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00860">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00889">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -2578,9 +2629,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dd>
 Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00187">187</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00216">216</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00395">ReadcalcmodFile()</a>, <a class="el" href="readdef_8c_source.html#l00860">ReadDefFileNInt()</a>, and <a class="el" href="readdef_8c_source.html#l00284">ResolveSolver()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00424">ReadcalcmodFile()</a>, <a class="el" href="readdef_8c_source.html#l00889">ReadDefFileNInt()</a>, and <a class="el" href="readdef_8c_source.html#l00313">ResolveSolver()</a>.</p>
 
 </div>
 </div>
@@ -2608,7 +2659,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00096">96</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04479">GetFileNameByKW()</a>, <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>, and <a class="el" href="readdef_8c_source.html#l00860">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04522">GetFileNameByKW()</a>, <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>, and <a class="el" href="readdef_8c_source.html#l00889">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -2635,7 +2686,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00056">56</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00638">GetFileName()</a>, and <a class="el" href="readdef_8c_source.html#l00860">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00667">GetFileName()</a>, and <a class="el" href="readdef_8c_source.html#l00889">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -2653,7 +2704,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l00091">91</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00638">GetFileName()</a>, <a class="el" href="readdef_8c_source.html#l01724">ReadDefFileIdxPara()</a>, and <a class="el" href="readdef_8c_source.html#l00860">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00667">GetFileName()</a>, <a class="el" href="readdef_8c_source.html#l01753">ReadDefFileIdxPara()</a>, and <a class="el" href="readdef_8c_source.html#l00889">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -2677,9 +2728,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03514">3514</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="readdef_8c_source.html#l03557">3557</a> of file <a class="el" href="readdef_8c_source.html">readdef.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03539">CheckInterAllHermite_simple()</a>, and <a class="el" href="readdef_8c_source.html#l03518">CompareInterAllRowOrder()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03582">CheckInterAllHermite_simple()</a>, and <a class="el" href="readdef_8c_source.html#l03561">CompareInterAllRowOrder()</a>.</p>
 
 </div>
 </div>
