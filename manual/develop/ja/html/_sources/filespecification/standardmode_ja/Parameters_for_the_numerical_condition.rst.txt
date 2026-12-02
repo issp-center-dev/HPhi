@@ -11,6 +11,15 @@
    スピン模型での局在スピンの大きさ\ :math:`S`\ の2倍を指定します。 (例/
    :math:`1/2`\ スピンならば\ ``1``)
 
+*  ``Solver``, ``ExpecMode``
+
+   ``method = "FullDiag"`` のとき、``Solver`` は対角化バックエンド（0 LAPACK、
+   1 ScaLAPACK、2 MAGMA、3 ELPA）、``ExpecMode`` は物理量の計算法（0 逐次、
+   1 固有状態ごとの並列、2 トレース）を指定します。モード1・2はScaLAPACKかELPAを
+   必要とし、1プロセス実行ではモード0になります。例えばScaLAPACKビルドでは
+   ``Solver = 1`` と ``ExpecMode = 1`` を指定できます。省略時は既存のバックエンド
+   選択規則を使い、物理量はモード0で計算します。詳細は :ref:`Subsec:calcmod` を参照してください。
+
 *  ``Restart``
 
    **形式 :** 文字列(\ ``"None"``, ``"Restart_out"``, ``"Restart_in"``,

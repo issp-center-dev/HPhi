@@ -42,6 +42,15 @@
 <p><strong>Description :</strong> The <span class="math notranslate nohighlight">\(2 S\)</span> at each site in the localized spin
 system is specified. (E.g. <code class="docutils literal notranslate"><span class="pre">1</span></code> for the <span class="math notranslate nohighlight">\(1/2\)</span> system)</p>
 </li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Solver</span></code>, <code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code></p>
+<p>For <code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">&quot;FullDiag&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">Solver</span></code> selects the diagonalization
+backend (0 LAPACK, 1 ScaLAPACK, 2 MAGMA, 3 ELPA). <code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code>
+selects the observable kernel (0 serial, 1 state-parallel, 2 trace).
+Modes 1 and 2 require ScaLAPACK or ELPA and use mode 0 on one process.
+For example, use <code class="docutils literal notranslate"><span class="pre">Solver</span> <span class="pre">=</span> <span class="pre">1</span></code> and <code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">=</span> <span class="pre">1</span></code> with a
+ScaLAPACK build. Omitting the keywords keeps the existing backend
+selection and the default observable mode 0. See <a class="reference internal" href="../expertmode_en/CalcMod_file_en.html#subsec-calcmod"><span class="std std-ref">CalcMod file</span></a>.</p>
+</li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Restart</span></code></p>
 <p><strong>Type :</strong> String (choose from <code class="docutils literal notranslate"><span class="pre">&quot;None&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;Restart_out&quot;</span></code>,
 <code class="docutils literal notranslate"><span class="pre">&quot;Restart_in&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;Restart&quot;</span></code>. <code class="docutils literal notranslate"><span class="pre">&quot;None&quot;</span></code> as a default)</p>

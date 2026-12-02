@@ -44,6 +44,14 @@
 スピン模型での局在スピンの大きさ<span class="math notranslate nohighlight">\(S\)</span>の2倍を指定します。 (例/
 <span class="math notranslate nohighlight">\(1/2\)</span>スピンならば<code class="docutils literal notranslate"><span class="pre">1</span></code>)</p>
 </li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Solver</span></code>, <code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">&quot;FullDiag&quot;</span></code> のとき、<code class="docutils literal notranslate"><span class="pre">Solver</span></code> は対角化バックエンド（0 LAPACK、
+1 ScaLAPACK、2 MAGMA、3 ELPA）、<code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code> は物理量の計算法（0 逐次、
+1 固有状態ごとの並列、2 トレース）を指定します。モード1・2はScaLAPACKかELPAを
+必要とし、1プロセス実行ではモード0になります。例えばScaLAPACKビルドでは
+<code class="docutils literal notranslate"><span class="pre">Solver</span> <span class="pre">=</span> <span class="pre">1</span></code> と <code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">=</span> <span class="pre">1</span></code> を指定できます。省略時は既存のバックエンド
+選択規則を使い、物理量はモード0で計算します。詳細は <a class="reference internal" href="../expertmode_ja/CalcMod_file_ja.html#subsec-calcmod"><span class="std std-ref">CalcModファイル</span></a> を参照してください。</p>
+</li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Restart</span></code></p>
 <p><strong>形式 :</strong> 文字列(<code class="docutils literal notranslate"><span class="pre">&quot;None&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;Restart_out&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;Restart_in&quot;</span></code>,
 <code class="docutils literal notranslate"><span class="pre">&quot;Restart&quot;</span></code>のいずれか。デフォルトは<code class="docutils literal notranslate"><span class="pre">&quot;None&quot;</span></code>)</p>

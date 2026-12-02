@@ -273,19 +273,12 @@ CalcModファイル
 
        mpiexec -np 4 HPhi -e namelist.def
 
-   | **スタンダードモードから使用する場合:** スタンダードモードの入力
-     ファイルは ``Solver``/``ExpecMode`` キーワードを受け付けません。
-     ``HPhi -sdry stan.in`` で一度エキスパートモード用ファイル一式を生成し、
-     生成された ``calcmod.def`` に上記キーワードを追記した上で、上と同様に
-     **エキスパートモード (**\ ``-e``\ **) として実行してください**
-     (スタンダードモード ``-s`` で実行すると def ファイルが再生成され、
-     編集内容は反映されません)。同じ理由で、``stan.in`` を変更して
-     ``HPhi -sdry`` を再実行すると ``calcmod.def`` は上書きされ追記した
-     キーワードは失われるため、再度追記が必要です。``stan.in`` に旧
-     キーワード (``Scalapack``/``NGPU``) を書いていた場合は、生成された
-     ``calcmod.def`` の該当行を削除して ``Solver`` で指定し直すことを
-     推奨します。並列アルゴリズムの詳細とバックエンド間の速度比較は
-     :ref:`Sec:ParallelFullDiag` を参照してください。
+   スタンダードモードで上の例を使うには、FullDiagの入力に ``Solver = 3`` と
+   ``ExpecMode = 2`` を加え、必要なプロセス数で ``HPhi -s stan.in`` を実行します。
+   ``HPhi -sdry stan.in`` で生成された ``calcmod.def`` を確認できます。
+   旧キーワード ``Scalapack`` を併記した場合も、``Solver`` がバックエンドを指定します。
+   対応するバックエンドでGPU数を指定するには ``NGPU`` を使います。並列アルゴリズムと
+   バックエンドの速度比較は :ref:`Sec:ParallelFullDiag` を参照してください。
 
 -  ``Scalapack``
 

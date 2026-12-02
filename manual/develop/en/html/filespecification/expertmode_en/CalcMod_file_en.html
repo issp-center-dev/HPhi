@@ -298,21 +298,13 @@ ExpecMode    2
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>mpiexec -np 4 HPhi -e namelist.def
 </pre></div>
 </div>
-<div class="line-block">
-<div class="line"><strong>Usage from standard mode:</strong> the standard-mode input file does not
-accept the <code class="docutils literal notranslate"><span class="pre">Solver</span></code>/<code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code> keywords. Generate the expert-mode
-files once with <code class="docutils literal notranslate"><span class="pre">HPhi</span> <span class="pre">-sdry</span> <span class="pre">stan.in</span></code>, append the keywords to the
-generated <code class="docutils literal notranslate"><span class="pre">calcmod.def</span></code>, and <strong>run in expert mode (</strong><code class="docutils literal notranslate"><span class="pre">-e</span></code><strong>)</strong>
-as above (running in standard mode <code class="docutils literal notranslate"><span class="pre">-s</span></code> regenerates the def files,
-so the edits would not take effect). For the same reason, re-running
-<code class="docutils literal notranslate"><span class="pre">HPhi</span> <span class="pre">-sdry</span></code> after changing <code class="docutils literal notranslate"><span class="pre">stan.in</span></code> overwrites <code class="docutils literal notranslate"><span class="pre">calcmod.def</span></code>
-and discards the appended keywords, so they must be appended again.
-If <code class="docutils literal notranslate"><span class="pre">stan.in</span></code> contained the legacy <code class="docutils literal notranslate"><span class="pre">Scalapack</span></code>/<code class="docutils literal notranslate"><span class="pre">NGPU</span></code> keywords,
-we recommend removing those lines from the generated <code class="docutils literal notranslate"><span class="pre">calcmod.def</span></code>
-and specifying <code class="docutils literal notranslate"><span class="pre">Solver</span></code> instead.
-See <a class="reference internal" href="../../technical/parallel_fulldiag_en.html#sec-parallelfulldiag"><span class="std std-ref">Parallel full diagonalization</span></a> for the parallel algorithms and a
-performance comparison of the backends.</div>
-</div>
+<p>In Standard mode, add <code class="docutils literal notranslate"><span class="pre">Solver</span> <span class="pre">=</span> <span class="pre">3</span></code> and <code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">=</span> <span class="pre">2</span></code> to the
+FullDiag input for the example above. Run <code class="docutils literal notranslate"><span class="pre">HPhi</span> <span class="pre">-s</span> <span class="pre">stan.in</span></code> with
+the desired process count, or inspect the generated <code class="docutils literal notranslate"><span class="pre">calcmod.def</span></code>
+with <code class="docutils literal notranslate"><span class="pre">HPhi</span> <span class="pre">-sdry</span> <span class="pre">stan.in</span></code>. An explicit <code class="docutils literal notranslate"><span class="pre">Solver</span></code> selects the
+backend even when the legacy <code class="docutils literal notranslate"><span class="pre">Scalapack</span></code> option is present. <code class="docutils literal notranslate"><span class="pre">NGPU</span></code>
+sets the device count where supported. See <a class="reference internal" href="../../technical/parallel_fulldiag_en.html#sec-parallelfulldiag"><span class="std std-ref">Parallel full diagonalization</span></a>
+for the parallel algorithms and backend comparison.</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Scalapack</span></code></p>
 <p><strong>Type :</strong> Int (default value: 0)</p>
