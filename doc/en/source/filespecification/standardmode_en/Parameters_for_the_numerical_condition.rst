@@ -10,6 +10,16 @@ Parameters for the numerical condition
    **Description :** The :math:`2 S` at each site in the localized spin
    system is specified. (E.g. ``1`` for the :math:`1/2` system)
 
+*  ``Solver``, ``ExpecMode``
+
+   For ``method = "FullDiag"``, ``Solver`` selects the diagonalization
+   backend (0 LAPACK, 1 ScaLAPACK, 2 MAGMA, 3 ELPA). ``ExpecMode``
+   selects the observable kernel (0 serial, 1 state-parallel, 2 trace).
+   Modes 1 and 2 require ScaLAPACK or ELPA and use mode 0 on one process.
+   For example, use ``Solver = 1`` and ``ExpecMode = 1`` with a
+   ScaLAPACK build. Omitting the keywords keeps the existing backend
+   selection and the default observable mode 0. See :ref:`Subsec:calcmod`.
+
 *  ``Restart``
 
    **Type :** String (choose from ``"None"``, ``"Restart_out"``,
