@@ -391,6 +391,9 @@ Calculating dynamical Green’s functions
    separated by a space, and if there is no imaginary part, a real part
    of the frequency is only given.
 
+   For a :ref:`FullDiag spectrum <fulldiag-spectrum>`, both ``OmegaMin``
+   and ``OmegaMax`` must be present in ModPara.
+
 *  ``NOmega``
 
    **Type :** Int

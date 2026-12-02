@@ -45,37 +45,36 @@
 <ul class="simple">
 <li><p>##_rank_$$.dat</p></li>
 </ul>
-<p>##はSpectrumVecで指定されるヘッダ、$$はランク番号を表します。また、&amp;&amp;はTPQ時のサンプリングの番号を表します。</p>
+<p>## はnamelistの <code class="docutils literal notranslate"><span class="pre">SpectrumVec</span></code> で指定した接頭辞、$$ はランク番号です。</p>
+</section>
+<section id="fulldiag1">
+<span id="fulldiag-spectrum"></span><h2>FullDiagの1つの固有状態からスペクトルを求める<a class="headerlink" href="#fulldiag1" title="Link to this heading">¶</a></h2>
+<ol class="arabic simple">
+<li><p>1プロセスのLAPACK（<code class="docutils literal notranslate"><span class="pre">CalcType</span> <span class="pre">2</span></code>、<code class="docutils literal notranslate"><span class="pre">Solver</span> <span class="pre">0</span></code>）で、CalcModに
+<code class="docutils literal notranslate"><span class="pre">OutputEigenVec</span> <span class="pre">1</span></code> と <code class="docutils literal notranslate"><span class="pre">CalcSpec</span> <span class="pre">0</span></code> を指定します。出力名が既定値の場合、
+基底状態のベクトルは <code class="docutils literal notranslate"><span class="pre">output/zvo_eigenvec_0_rank_0.dat</span></code> に保存されます。</p></li>
+<li><p>同じハミルトニアンでCalcModを <code class="docutils literal notranslate"><span class="pre">CalcSpec</span> <span class="pre">1</span></code> に変更します。namelistに
+<code class="docutils literal notranslate"><span class="pre">SpectrumVec</span> <span class="pre">zvo_eigenvec_0</span></code> と、測定する演算子の <code class="docutils literal notranslate"><span class="pre">PairExcitation</span></code> または
+<code class="docutils literal notranslate"><span class="pre">SingleExcitation</span></code> ファイルを指定します。接頭辞の末尾の番号を変えると、
+保存した別の固有状態を選択できます。</p></li>
+<li><p>ModParaに <code class="docutils literal notranslate"><span class="pre">OmegaMin</span></code> と <code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code> の両方を指定し、<code class="docutils literal notranslate"><span class="pre">NOmega</span></code> で周波数点の数を決めます。
+選んだ固有状態を励起エネルギーの基準にするには、その固有エネルギーを <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code> の実部、
+幅を虚部に指定します。例えば <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span> <span class="pre">-0.75</span> <span class="pre">0.1</span></code>、<code class="docutils literal notranslate"><span class="pre">OmegaMin</span> <span class="pre">0</span></code>、
+<code class="docutils literal notranslate"><span class="pre">OmegaMax</span> <span class="pre">2</span></code>、<code class="docutils literal notranslate"><span class="pre">NOmega</span> <span class="pre">4</span></code> で、相対周波数は0、0.5、1、1.5です。</p></li>
+</ol>
+<p>固有状態の計算とスペクトルの計算で各1回、<code class="docutils literal notranslate"><span class="pre">HPhi</span> <span class="pre">-e</span> <span class="pre">namelist.def</span></code> を実行します。
+結果は <code class="docutils literal notranslate"><span class="pre">output/zvo_DynamicalGreen.dat</span></code> に出力されます。Standardモードでは初回に
+<code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">&quot;FullDiag&quot;</span></code> と <code class="docutils literal notranslate"><span class="pre">EigenVecIO</span> <span class="pre">=</span> <span class="pre">&quot;out&quot;</span></code>、2回目に <code class="docutils literal notranslate"><span class="pre">CalcSpec</span> <span class="pre">=</span> <span class="pre">&quot;Normal&quot;</span></code>
+と計算したい <code class="docutils literal notranslate"><span class="pre">SpectrumType</span></code> を指定します。Standardモードが生成するModParaには周波数の両端が入ります。</p>
 </section>
 <section id="id2">
 <h2>ファイル形式<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
-<ul class="simple">
-<li><p>1行目：<span class="math notranslate nohighlight">\([\)</span>int01<span class="math notranslate nohighlight">\(]\)</span></p></li>
-<li><p>2行目：<span class="math notranslate nohighlight">\([\)</span>int02<span class="math notranslate nohighlight">\(]\)</span></p></li>
-<li><p>2行目-:
-<span class="math notranslate nohighlight">\([\)</span>double01<span class="math notranslate nohighlight">\(]\)</span>  <span class="math notranslate nohighlight">\([\)</span>double02<span class="math notranslate nohighlight">\(]\)</span></p></li>
-</ul>
-</section>
-<section id="id3">
-<h2>パラメータ<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h2>
-<ul>
-<li><p><span class="math notranslate nohighlight">\([\)</span>int01<span class="math notranslate nohighlight">\(]\)</span></p>
-<p><strong>形式 :</strong> int型</p>
-<p><strong>説明 :</strong> 計算対象のヒルベルト空間数を指定する整数。</p>
-</li>
-<li><p><span class="math notranslate nohighlight">\([\)</span>int02<span class="math notranslate nohighlight">\(]\)</span></p>
-<p><strong>形式 :</strong> int型</p>
-<p><strong>説明 :</strong>
-計算に要したステップ数を表します。Lanczos法ではLanczosステップ数、TPQ法ではハミルトニアンを乗算した回数を記載します。</p>
-</li>
-<li><p><span class="math notranslate nohighlight">\([\)</span>double01<span class="math notranslate nohighlight">\(]\)</span>, <span class="math notranslate nohighlight">\([\)</span>double02<span class="math notranslate nohighlight">\(]\)</span></p>
-<p><strong>形式 :</strong> double型</p>
-<div class="line-block">
-<div class="line"><strong>説明 :</strong> 入力するベクトルの値を表します。</div>
-<div class="line"><span class="math notranslate nohighlight">\([\)</span>double01<span class="math notranslate nohighlight">\(]\)</span>が実部、<span class="math notranslate nohighlight">\([\)</span>double02<span class="math notranslate nohighlight">\(]\)</span>が虚部を表します。</div>
-</div>
-</li>
-</ul>
+<p>スペクトル計算では <a class="reference internal" href="../outputfiles_ja/eigenvec_ja.html#subsec-eigenvec"><span class="std std-ref">eigenvec.dat</span></a> と同じバイナリ形式を、次の順序で読み込みます。</p>
+<ol class="arabic simple">
+<li><p>保存時のステップ数（<code class="docutils literal notranslate"><span class="pre">int</span></code>、FullDiagでは0）。</p></li>
+<li><p>ベクトルの次元 <span class="math notranslate nohighlight">\(D\)</span> （<code class="docutils literal notranslate"><span class="pre">unsigned</span> <span class="pre">long</span> <span class="pre">int</span></code>）。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">complex</span> <span class="pre">double</span></code> 型の <span class="math notranslate nohighlight">\(D+1\)</span> 個の値。要素1から <span class="math notranslate nohighlight">\(D\)</span> が固有ベクトルの成分で、要素0は未使用です。</p></li>
+</ol>
 </section>
 </section>
 

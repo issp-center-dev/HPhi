@@ -12,6 +12,7 @@
     <script src="../../_static/documentation_options.js?v=b11cb048"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="OneBodyTE File" href="OneBodyTE_File_en.html" />
@@ -43,39 +44,43 @@ format (binary type) are as follows.</p>
 <ul class="simple">
 <li><p>##_rank_$$.dat</p></li>
 </ul>
-<p>## is the name of the head indicated by the key word <code class="docutils literal notranslate"><span class="pre">SpectrumVec</span></code> in
-the <code class="docutils literal notranslate"><span class="pre">CalcMod</span></code> file, and $$ is the number of the rank.</p>
+<p>## is the prefix given by <code class="docutils literal notranslate"><span class="pre">SpectrumVec</span></code> in the namelist, and $$ is the
+rank number.</p>
 </section>
-<section id="file-format">
-<span id="file-format-17"></span><h2>File format<a class="headerlink" href="#file-format" title="Link to this heading">¶</a></h2>
-<ul class="simple">
-<li><p>Line 1: [int01]</p></li>
-<li><p>Line 2: [int02]</p></li>
-<li><p>Lines 3 -:
-[double01]  [double02].</p></li>
-</ul>
+<section id="spectrum-of-one-fulldiag-eigenstate">
+<span id="fulldiag-spectrum"></span><h2>Spectrum of one FullDiag eigenstate<a class="headerlink" href="#spectrum-of-one-fulldiag-eigenstate" title="Link to this heading">¶</a></h2>
+<ol class="arabic simple">
+<li><p>In a single-process LAPACK run (<code class="docutils literal notranslate"><span class="pre">CalcType</span> <span class="pre">2</span></code>, <code class="docutils literal notranslate"><span class="pre">Solver</span> <span class="pre">0</span></code>), set
+<code class="docutils literal notranslate"><span class="pre">OutputEigenVec</span> <span class="pre">1</span></code> and <code class="docutils literal notranslate"><span class="pre">CalcSpec</span> <span class="pre">0</span></code> in CalcMod. For the default
+output prefix the ground-state vector is <code class="docutils literal notranslate"><span class="pre">output/zvo_eigenvec_0_rank_0.dat</span></code>.</p></li>
+<li><p>Keep the Hamiltonian and set <code class="docutils literal notranslate"><span class="pre">CalcSpec</span> <span class="pre">1</span></code> in CalcMod. In the
+namelist, add <code class="docutils literal notranslate"><span class="pre">SpectrumVec</span> <span class="pre">zvo_eigenvec_0</span></code> and the desired
+<code class="docutils literal notranslate"><span class="pre">PairExcitation</span></code> or <code class="docutils literal notranslate"><span class="pre">SingleExcitation</span></code> file. A different saved
+eigenstate can be selected by changing the index in the prefix.</p></li>
+<li><p>In ModPara, specify both <code class="docutils literal notranslate"><span class="pre">OmegaMin</span></code> and <code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code>, and set
+<code class="docutils literal notranslate"><span class="pre">NOmega</span></code> to the number of frequencies. To measure excitation
+energies from the selected eigenstate, use its energy as the real
+part of <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code> and the broadening as the imaginary part. For
+example, <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span> <span class="pre">-0.75</span> <span class="pre">0.1</span></code> with <code class="docutils literal notranslate"><span class="pre">OmegaMin</span> <span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">OmegaMax</span> <span class="pre">2</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">NOmega</span> <span class="pre">4</span></code> samples offsets 0, 0.5, 1, and 1.5.</p></li>
+</ol>
+<p>Run <code class="docutils literal notranslate"><span class="pre">HPhi</span> <span class="pre">-e</span> <span class="pre">namelist.def</span></code> once to save the eigenvectors and once to compute the spectrum.
+The spectrum is written to <code class="docutils literal notranslate"><span class="pre">output/zvo_DynamicalGreen.dat</span></code>. In Standard
+mode, use <code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">&quot;FullDiag&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">EigenVecIO</span> <span class="pre">=</span> <span class="pre">&quot;out&quot;</span></code> for the first
+run, then <code class="docutils literal notranslate"><span class="pre">CalcSpec</span> <span class="pre">=</span> <span class="pre">&quot;Normal&quot;</span></code> and the desired <code class="docutils literal notranslate"><span class="pre">SpectrumType</span></code> for
+the second. Standard mode supplies the frequency bounds in the generated
+ModPara file.</p>
 </section>
-<section id="parameters">
-<span id="parameters-17"></span><h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading">¶</a></h2>
-<ul>
-<li><p>[int01]</p>
-<p><strong>Type :</strong> Int</p>
-<p><strong>Description :</strong> The total number of the targets of the Hilbert
-spaces.</p>
-</li>
-<li><p>[int02]</p>
-<p><strong>Type :</strong> Int</p>
-<p><strong>Description :</strong> The number of Lanczos or TPQ steps.</p>
-</li>
-<li><p>[double01], [double02]</p>
-<p><strong>Type :</strong> double</p>
-<div class="line-block">
-<div class="line"><strong>Description :</strong> The coefficient value of the input vector.</div>
-<div class="line">[double01] is a real part and
-[double02] is an imaginary part.</div>
-</div>
-</li>
-</ul>
+<section id="binary-file-format">
+<span id="parameters-17"></span><span id="file-format-17"></span><h2>Binary file format<a class="headerlink" href="#binary-file-format" title="Link to this heading">¶</a></h2>
+<p>The spectrum reader expects the fields of <a class="reference internal" href="../outputfiles_en/eigenvec_en.html#subsec-eigenvec"><span class="std std-ref">eigenvec.dat</span></a>
+in the following order.</p>
+<ol class="arabic simple">
+<li><p>The saved step (<code class="docutils literal notranslate"><span class="pre">int</span></code>, zero for FullDiag).</p></li>
+<li><p>The vector dimension <span class="math notranslate nohighlight">\(D\)</span> (<code class="docutils literal notranslate"><span class="pre">unsigned</span> <span class="pre">long</span> <span class="pre">int</span></code>).</p></li>
+<li><p><span class="math notranslate nohighlight">\(D+1\)</span> values of type <code class="docutils literal notranslate"><span class="pre">complex</span> <span class="pre">double</span></code>. The coefficients occupy
+elements 1 through <span class="math notranslate nohighlight">\(D\)</span> and element 0 is unused.</p></li>
+</ol>
 </section>
 </section>
 
