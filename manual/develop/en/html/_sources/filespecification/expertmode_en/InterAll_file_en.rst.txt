@@ -13,7 +13,10 @@ integrals :math:`I_{ijkl\sigma_1\sigma_2\sigma_3\sigma_4}`,
    {\mathcal H}+=\sum_{i,j,k,l}\sum_{\sigma_1,\sigma_2, \sigma_3, \sigma_4}
    I_{ijkl\sigma_1\sigma_2\sigma_3\sigma_4}c_{i\sigma_1}^{\dagger}c_{j\sigma_2}c_{k\sigma_3}^{\dagger}c_{l\sigma_4}.
 
-For the off-diagonal component, be sure to provide a pair of i1 sigma1 i2 sigma2 i3 sigma3 i4 sigma4 and i4 sigma4 i3 sigma3 i2 sigma2 i1 sigma1.
+For each off-diagonal term, read the eight indices as four (site, spin)
+pairs ``A B C D``. Write its Hermitian conjugate as ``D C B A`` and
+conjugate the coefficient (keep its real part and reverse the sign of its
+imaginary part).
 For spin, the conditions :math:`i=j` and :math:`k=l` must be satisfied.
 
 Fermionic terms are interpreted in the operator order written above. For
@@ -40,34 +43,42 @@ The same rule applies to each ``TETwoBody`` time slice.
    Inputs already rewritten as spin-preserving bilinears plus the explicit
    one-body contraction remain valid.
 
-An example of the file format is as follows.
+.. note::
+
+   HPhi v3.6.0 and later require this reversed order. Some v3.5.x
+   spin-exchange inputs used ``B A D C`` for the conjugate when the two
+   factors acted on separate sites. To migrate such a pair, change its
+   conjugate row to ``D C B A`` and keep that row's conjugated coefficient.
+
+This six-site spin-1/2 example specifies three independent Heisenberg bonds
+with :math:`J=1` on sites (0, 1), (2, 3), and (4, 5). For a single
+two-site bond, set ``NInterAll`` to 6 and keep the first six data rows.
 
 ::
 
     ====================== 
-    NInterAll      36  
+    NInterAll      18
     ====================== 
     ========zInterAll===== 
     ====================== 
     0    0    0    1    1    1    1    0   0.50  0.0
-    0    1    0    0    1    0    1    1   0.50  0.0
+    1    0    1    1    0    1    0    0   0.50  0.0
     0    0    0    0    1    0    1    0   0.25  0.0
     0    0    0    0    1    1    1    1  -0.25  0.0
     0    1    0    1    1    0    1    0  -0.25  0.0
     0    1    0    1    1    1    1    1   0.25  0.0
     2    0    2    1    3    1    3    0   0.50  0.0
-    2    1    2    0    3    0    3    1   0.50  0.0
+    3    0    3    1    2    1    2    0   0.50  0.0
     2    0    2    0    3    0    3    0   0.25  0.0
     2    0    2    0    3    1    3    1  -0.25  0.0
     2    1    2    1    3    0    3    0  -0.25  0.0
     2    1    2    1    3    1    3    1   0.25  0.0
     4    0    4    1    5    1    5    0   0.50  0.0
-    4    1    4    0    5    0    5    1   0.50  0.0
+    5    0    5    1    4    1    4    0   0.50  0.0
     4    0    4    0    5    0    5    0   0.25  0.0
     4    0    4    0    5    1    5    1  -0.25  0.0
     4    1    4    1    5    0    5    0  -0.25  0.0
     4    1    4    1    5    1    5    1   0.25  0.0
-    ...
 
 .. _file_format_5:
 

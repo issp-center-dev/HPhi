@@ -42,7 +42,8 @@
 <span class="eqno">(4.13)<a class="headerlink" href="#equation-filespecification-expertmode-ja-interall-file-ja-0" title="Link to this equation">¶</a></span>\[\mathcal{H}+=\sum_{i,j,k,l}\sum_{\sigma_1,\sigma_2, \sigma_3, \sigma_4}
 I_{ijkl\sigma_1\sigma_2\sigma_3\sigma_4}c_{i\sigma_1}^{\dagger}c_{j\sigma_2}c_{k\sigma_3}^{\dagger}c_{l\sigma_4}\]</div>
 <p>なお、スピンに関して計算する場合には、<span class="math notranslate nohighlight">\(i=j, k=l\)</span>となるよう設定してください。
-また、オフダイアゴナル成分については、i1 sigma1 i2 sigma2 i3 sigma3 i4 sigma4 とi4 sigma4 i3 sigma3 i2 sigma2 i1 sigma1 のペアを必ず用意するようにしてください。</p>
+非対角項の8個の添字を、サイト番号とスピン番号の4組 <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">B</span> <span class="pre">C</span> <span class="pre">D</span></code> として読みます。
+そのエルミート共役の行では4組を <code class="docutils literal notranslate"><span class="pre">D</span> <span class="pre">C</span> <span class="pre">B</span> <span class="pre">A</span></code> の順に並べ、係数の実部はそのまま、虚部の符号を反転します。</p>
 <p>フェルミオンの項は、上式に書かれた演算子の順序で解釈します。
 <span class="math notranslate nohighlight">\(\sigma\ne\tau\)</span> のスピン交換型の積を並べ替える際には、縮約による一体項も含まれます。</p>
 <div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-interall-file-ja-1">
@@ -59,31 +60,38 @@ Transferのハミルトニアンには全体にマイナス符号が付くため
 該当する計算は再計算が必要です。古いsolver checkpointから継続しても、過去の計算結果は補正されません。
 スピン保存のbilinearの積と縮約一体項へ既に書き換えた入力は、そのまま使用できます。</p>
 </div>
-<p>以下にファイル例を記載します。</p>
+<div class="admonition note">
+<p class="admonition-title">注釈</p>
+<p>HPhi v3.6.0以降では、この逆順の共役行が必要です。v3.5系のスピン交換の入力には、
+2つの因子が別々のサイトに作用するとき、共役行を <code class="docutils literal notranslate"><span class="pre">B</span> <span class="pre">A</span> <span class="pre">D</span> <span class="pre">C</span></code> の順に書いたものがあります。
+この形式から移行するには、共役行の係数を保ち、その添字の組を <code class="docutils literal notranslate"><span class="pre">D</span> <span class="pre">C</span> <span class="pre">B</span> <span class="pre">A</span></code> の順に並べます。</p>
+</div>
+<p>次の例は、スピン1/2の6サイト系で、サイト対 (0, 1)、(2, 3)、(4, 5) に
+<span class="math notranslate nohighlight">\(J=1\)</span> の独立なハイゼンベルク結合を指定します。2サイトの結合だけを使う場合は、
+<code class="docutils literal notranslate"><span class="pre">NInterAll</span></code> を6にして、先頭のデータ6行を使います。</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>======================
-NInterAll      36
+NInterAll      18
 ======================
 ========zInterAll=====
 ======================
 0    0    0    1    1    1    1    0   0.50  0.0
-0    1    0    0    1    0    1    1   0.50  0.0
+1    0    1    1    0    1    0    0   0.50  0.0
 0    0    0    0    1    0    1    0   0.25  0.0
 0    0    0    0    1    1    1    1  -0.25  0.0
 0    1    0    1    1    0    1    0  -0.25  0.0
 0    1    0    1    1    1    1    1   0.25  0.0
 2    0    2    1    3    1    3    0   0.50  0.0
-2    1    2    0    3    0    3    1   0.50  0.0
+3    0    3    1    2    1    2    0   0.50  0.0
 2    0    2    0    3    0    3    0   0.25  0.0
 2    0    2    0    3    1    3    1  -0.25  0.0
 2    1    2    1    3    0    3    0  -0.25  0.0
 2    1    2    1    3    1    3    1   0.25  0.0
 4    0    4    1    5    1    5    0   0.50  0.0
-4    1    4    0    5    0    5    1   0.50  0.0
+5    0    5    1    4    1    4    0   0.50  0.0
 4    0    4    0    5    0    5    0   0.25  0.0
 4    0    4    0    5    1    5    1  -0.25  0.0
 4    1    4    1    5    0    5    0  -0.25  0.0
 4    1    4    1    5    1    5    1   0.25  0.0
-…
 </pre></div>
 </div>
 <section id="id1">
