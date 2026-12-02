@@ -151,6 +151,15 @@ Use rules
 
 *  Headers cannot be omitted.
 
+*  For ``SpinlessFermion`` and ``SpinlessFermionGC``, set all spin indices
+   to 0. Without ``TransSym``, ``InterAll`` accepts diagonal products such
+   as :math:`n_i n_j`. For an off-diagonal product, use
+   :ref:`NBodyInterAll <Subsec:nbodyinterall>`: prefix the row with ``2``
+   and place its Hermitian conjugate on the next row, also prefixed with
+   ``2``. This alternative is unavailable in time evolution. With
+   ``TransSym``, symmetry-compatible off-diagonal ``InterAll`` pairs are
+   supported directly.
+
 *  Since the Hamiltonian must be Hermitian, the relation
    :math:`I_{ijkl\sigma_1\sigma_2\sigma_3\sigma_4}=I_{lkji\sigma_4\sigma_3\sigma_2\sigma_1}^{\dagger}`
    must be satisfied. A program is terminated when this relation is

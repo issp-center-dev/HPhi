@@ -522,6 +522,10 @@ add_hphi_test(fulldiag_backend_requirements)
 set_tests_properties(fulldiag_backend_requirements PROPERTIES
     LABELS "fulldiag;validation" TIMEOUT 60)
 add_hphi_test_with_srcdir(lanczos_spinless_calchs0)
+add_test(NAME spinless_interall_scope
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/spinless_interall_scope.py $<TARGET_FILE:HPhi>)
+set_tests_properties(spinless_interall_scope PROPERTIES
+    LABELS "spinless;interall;validation" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 120)
 add_hphi_test_with_srcdir(spinless_onebody_sigma_validation)
 add_hphi_test_with_srcdir(spinless_onebody_offdiag_compare)
 add_hphi_test_with_srcdir(green_output_format)

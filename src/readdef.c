@@ -2208,6 +2208,20 @@ int ReadDefFileIdxPara(
           ) != 0) {
             icnt_diagonal += 1;
           }
+          if (icnt_interall > icnt_diagonal && !X->iFlgSymmetryBasis &&
+              (X->iCalcModel == SpinlessFermion || X->iCalcModel == SpinlessFermionGC)) {
+            fprintf(stdoutMPI,
+                    "Error: %s, InterAll data row %u: off-diagonal InterAll is unsupported "
+                    "for %s without TransSym.\n"
+                    "  Use NBodyInterAll with N=2 for this term (except in TimeEvolution).\n"
+                    "  Input: %s",
+                    defname, idx + 1,
+                    X->iCalcModel == SpinlessFermion ? "SpinlessFermion" : "SpinlessFermionGC",
+                    ctmp2);
+            InterAllRowIndexFree(&interall_index);
+            fclose(fp);
+            return -1;
+          }
           idx++;
         }
         InterAllRowIndexFree(&interall_index);

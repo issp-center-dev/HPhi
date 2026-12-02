@@ -92,8 +92,12 @@ CalcModファイル
      Hubbard模型で粒子数保存・\ :math:`S_z`\ 非保存を選択する場合は、粒子数のみを指定することで計算が可能となります。
    | :math:`t`-:math:`J`\ 模型(9, 10)は fermion
      Hubbard模型と同じく ``NCond`` / ``2Sz`` で保存量を選択します(カノニカル(9)で ``NCond`` のみを指定すると全電子数保存、``NCond`` と ``2Sz`` の両方を指定すると\ :math:`S_z`\ も保存)。二重占有した状態はヒルベルト空間から除外されます(各サイトの局所次元は空・上・下の3)。これらはエキスパートモードでのみ利用可能です。なお MPI 並列のプロセス数は、局所次元が3であっても fermion Hubbard模型と同じく4のべき乗(\ **3のべき乗ではありません**\ )です。これは内部表現が1サイトあたり4状態を保持するためです。
-   | スピンレスフェルミオン模型では、Trans(ホッピング項)とCoulombInter(サイト間相互作用)のみが有効です。
-     CoulombIntra, Hund, Exchange, PairHopはスピン自由度がないため使用できません。
+   | スピンレスフェルミオン模型（7、8）では、``Trans`` （ホッピング）、``CoulombInter``
+     （サイト間密度相互作用）、:ref:`InterAll <Subsec:interall>` の対角項が使えます。
+     ``TransSym`` を使わない場合、非対角な二体項は :ref:`NBodyInterAll <Subsec:nbodyinterall>`
+     で ``N=2`` として指定します。``TransSym`` を使う場合は、対称性を満たす非対角項を
+     ``InterAll`` で直接指定できます。時間発展では ``NBodyInterAll`` は使用できません。
+     CoulombIntra、Hund、Exchange、PairHopにはスピン自由度が必要です。
 
 -  ``CalcEigenVec``
 
