@@ -1318,7 +1318,11 @@ int SetOmega
     return TRUE;
   }
   else{
-    if (X->iCalcType == Lanczos || X->iCalcType == FullDiag) {
+    if (X->iCalcType == FullDiag) {
+      fprintf(stdoutMPI, "Error: FullDiag spectra require both OmegaMin and OmegaMax in ModPara.\n");
+      return FALSE;
+    }
+    if (X->iCalcType == Lanczos) {
       sprintf(sdt, cFileNameLanczosStep, X->CDataFileHead);
       childfopenMPI(sdt, "r", &fp);
       if (fp == NULL) {
@@ -1352,7 +1356,7 @@ int SetOmega
         fprintf(stdoutMPI, "Error: Lanczos step must be greater than 4 for using spectrum calculation.\n");
         return FALSE;
       }
-    }/*if (X->iCalcType == Lanczos || X->iCalcType == FullDiag)*/
+    }
     else
     {
       sprintf(sdt, cFileNameEnergy_Lanczos, X->CDataFileHead);
