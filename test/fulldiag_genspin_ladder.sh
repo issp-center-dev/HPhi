@@ -1,7 +1,7 @@
 #!/bin/sh -e
 
-mkdir -p fulldiag_genspin_ladder
-cd fulldiag_genspin_ladder
+work=$(mktemp -d ./fulldiag_genspin_ladder.XXXXXX)
+cd "$work"
 
 cat > stan.in <<EOF
 L = 2
@@ -66,8 +66,29 @@ cat > reference.dat <<EOF
   10.500000   0.000000   0.000000  30.000000   0.000000
   13.500000   0.000000   0.000000  42.000000   0.000000
 EOF
-paste output/zvo_phys_Nup2_Ndown2.dat reference.dat > paste.dat
+paste output/zvo_phys_2Sz0.dat reference.dat > paste.dat
 diff=`awk 'BEGIN{diff=0.0} NR>1{diff+=sqrt(($1-$6)*($1-$6))} END{printf "%8.6f", diff}' paste.dat`
 test "${diff}" = "0.000000"
 
-exit $?
+# On a spin-1 triangle, |2Sz|=4 exceeds the number of sites.
+# Each sector has energies 0, 0, 3 and every state has Sz=2Sz/2.
+for sector in 4 -4; do
+  cat > triangle.in <<EOF
+model = "Spin"
+method = "FullDiag"
+lattice = "chain"
+L = 3
+2S = 2
+2Sz = $sector
+J = 1
+CDataFileHead = "triangle"
+EOF
+  if ! ../../src/HPhi -s triangle.in > "triangle-$sector.log" 2>&1; then
+    cat "triangle-$sector.log"
+    exit 1
+  fi
+  awk -v sector="$sector" '
+    NR > 1 && ($3 != sector / 2 || $1 != (NR == 4 ? 3 : 0)) { bad = 1 }
+    END { exit (bad || NR != 4) }
+  ' "output/triangle_phys_2Sz${sector}.dat"
+done

@@ -24,12 +24,16 @@ phys.dat
 File name
 ~~~~~~~~~
 
-*  Canonical ensemble: ##_phys_Nup_$$Ndown%%.dat
+The prefix ``<head>`` is set by ``CDataFileHead`` in the ModPara file.
 
-*  Grand canonical ensemble: ##_phys.dat.
-
-##, $$, and %% indicate [string02], Nup, and Ndown defined in a ModPara
-file, respectively.
+*  In the canonical ``Spin`` model with a local spin greater than 1/2,
+   the name is ``<head>_phys_2Sz<2Sz>.dat``. The suffix gives twice the
+   total magnetization of the full system, including its sign. For example,
+   ``2Sz = -4`` gives ``zvo_phys_2Sz-4.dat`` with the default prefix.
+   Earlier versions used the ``Nup``/``Ndown`` pattern for these sectors.
+*  Spin-1/2 and the other canonical models use
+   ``<head>_phys_Nup<Nup>_Ndown<Ndown>.dat``.
+*  Grand canonical models use ``<head>_phys.dat``.
 
 .. _file_format_38:
 
