@@ -126,9 +126,13 @@ available only in the expert mode. Note that for MPI runs the number of
 processes must nevertheless be a power of four, the same as for the
 Fermion Hubbard model (<strong>not</strong> a power of three), because the internal
 representation keeps four states per site.</p>
-<p>For the spinless fermion model, only Trans (hopping) and CoulombInter
-(inter-site interaction) terms are valid. CoulombIntra, Hund, Exchange,
-and PairHop cannot be used since there are no spin degrees of freedom.</p>
+<p>Spinless fermions (7, 8) accept <code class="docutils literal notranslate"><span class="pre">Trans</span></code> (hopping), <code class="docutils literal notranslate"><span class="pre">CoulombInter</span></code>
+(intersite density interactions), and diagonal <a class="reference internal" href="InterAll_file_en.html#subsec-interall"><span class="std std-ref">InterAll</span></a>
+terms. Without <code class="docutils literal notranslate"><span class="pre">TransSym</span></code>, specify off-diagonal two-body products using
+<a class="reference internal" href="NBodyInterAll_file_en.html#subsec-nbodyinterall"><span class="std std-ref">NBodyInterAll</span></a> with <code class="docutils literal notranslate"><span class="pre">N=2</span></code>. With <code class="docutils literal notranslate"><span class="pre">TransSym</span></code>,
+symmetry-compatible off-diagonal <code class="docutils literal notranslate"><span class="pre">InterAll</span></code> terms are supported directly.
+<code class="docutils literal notranslate"><span class="pre">NBodyInterAll</span></code> is unavailable in time evolution. CoulombIntra, Hund,
+Exchange, and PairHop require spin degrees of freedom.</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">CalcEigenVec</span></code></p>
 <p><strong>Type :</strong> Int (default value: 0)</p>

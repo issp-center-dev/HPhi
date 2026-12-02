@@ -155,6 +155,14 @@ two-body interactions.</p>
 <span id="use-rules-5"></span><h2>Use rules<a class="headerlink" href="#use-rules" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p>Headers cannot be omitted.</p></li>
+<li><p>For <code class="docutils literal notranslate"><span class="pre">SpinlessFermion</span></code> and <code class="docutils literal notranslate"><span class="pre">SpinlessFermionGC</span></code>, set all spin indices
+to 0. Without <code class="docutils literal notranslate"><span class="pre">TransSym</span></code>, <code class="docutils literal notranslate"><span class="pre">InterAll</span></code> accepts diagonal products such
+as <span class="math notranslate nohighlight">\(n_i n_j\)</span>. For an off-diagonal product, use
+<a class="reference internal" href="NBodyInterAll_file_en.html#subsec-nbodyinterall"><span class="std std-ref">NBodyInterAll</span></a>: prefix the row with <code class="docutils literal notranslate"><span class="pre">2</span></code>
+and place its Hermitian conjugate on the next row, also prefixed with
+<code class="docutils literal notranslate"><span class="pre">2</span></code>. This alternative is unavailable in time evolution. With
+<code class="docutils literal notranslate"><span class="pre">TransSym</span></code>, symmetry-compatible off-diagonal <code class="docutils literal notranslate"><span class="pre">InterAll</span></code> pairs are
+supported directly.</p></li>
 <li><p>Since the Hamiltonian must be Hermitian, the relation
 <span class="math notranslate nohighlight">\(I_{ijkl\sigma_1\sigma_2\sigma_3\sigma_4}=I_{lkji\sigma_4\sigma_3\sigma_2\sigma_1}^{\dagger}\)</span>
 must be satisfied. A program is terminated when this relation is

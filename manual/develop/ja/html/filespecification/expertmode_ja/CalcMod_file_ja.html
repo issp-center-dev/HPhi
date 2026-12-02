@@ -116,8 +116,12 @@ Hubbard模型(グランドカノニカル：粒子数・<span class="math notran
 Hubbard模型で粒子数保存・<span class="math notranslate nohighlight">\(S_z\)</span>非保存を選択する場合は、粒子数のみを指定することで計算が可能となります。</div>
 <div class="line"><span class="math notranslate nohighlight">\(t\)</span>-<span class="math notranslate nohighlight">\(J\)</span>模型(9, 10)は fermion
 Hubbard模型と同じく <code class="docutils literal notranslate"><span class="pre">NCond</span></code> / <code class="docutils literal notranslate"><span class="pre">2Sz</span></code> で保存量を選択します(カノニカル(9)で <code class="docutils literal notranslate"><span class="pre">NCond</span></code> のみを指定すると全電子数保存、<code class="docutils literal notranslate"><span class="pre">NCond</span></code> と <code class="docutils literal notranslate"><span class="pre">2Sz</span></code> の両方を指定すると<span class="math notranslate nohighlight">\(S_z\)</span>も保存)。二重占有した状態はヒルベルト空間から除外されます(各サイトの局所次元は空・上・下の3)。これらはエキスパートモードでのみ利用可能です。なお MPI 並列のプロセス数は、局所次元が3であっても fermion Hubbard模型と同じく4のべき乗(<strong>3のべき乗ではありません</strong>)です。これは内部表現が1サイトあたり4状態を保持するためです。</div>
-<div class="line">スピンレスフェルミオン模型では、Trans(ホッピング項)とCoulombInter(サイト間相互作用)のみが有効です。
-CoulombIntra, Hund, Exchange, PairHopはスピン自由度がないため使用できません。</div>
+<div class="line">スピンレスフェルミオン模型（7、8）では、<code class="docutils literal notranslate"><span class="pre">Trans</span></code> （ホッピング）、<code class="docutils literal notranslate"><span class="pre">CoulombInter</span></code>
+（サイト間密度相互作用）、<a class="reference internal" href="InterAll_file_ja.html#subsec-interall"><span class="std std-ref">InterAll</span></a> の対角項が使えます。
+<code class="docutils literal notranslate"><span class="pre">TransSym</span></code> を使わない場合、非対角な二体項は <a class="reference internal" href="NBodyInterAll_file_ja.html#subsec-nbodyinterall"><span class="std std-ref">NBodyInterAll</span></a>
+で <code class="docutils literal notranslate"><span class="pre">N=2</span></code> として指定します。<code class="docutils literal notranslate"><span class="pre">TransSym</span></code> を使う場合は、対称性を満たす非対角項を
+<code class="docutils literal notranslate"><span class="pre">InterAll</span></code> で直接指定できます。時間発展では <code class="docutils literal notranslate"><span class="pre">NBodyInterAll</span></code> は使用できません。
+CoulombIntra、Hund、Exchange、PairHopにはスピン自由度が必要です。</div>
 </div>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">CalcEigenVec</span></code></p>

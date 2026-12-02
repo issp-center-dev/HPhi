@@ -149,6 +149,11 @@ NInterAll      18
 <p>本ファイルを使用するにあたってのルールは以下の通りです。</p>
 <ul class="simple">
 <li><p>行数固定で読み込みを行う為、ヘッダの省略はできません。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SpinlessFermion</span></code> と <code class="docutils literal notranslate"><span class="pre">SpinlessFermionGC</span></code> では、スピン添字はすべて0です。
+<code class="docutils literal notranslate"><span class="pre">TransSym</span></code> を使わない場合、<code class="docutils literal notranslate"><span class="pre">InterAll</span></code> では <span class="math notranslate nohighlight">\(n_i n_j\)</span> などの対角項が使えます。
+非対角項は <a class="reference internal" href="NBodyInterAll_file_ja.html#subsec-nbodyinterall"><span class="std std-ref">NBodyInterAll</span></a> に各行の先頭に <code class="docutils literal notranslate"><span class="pre">2</span></code> を付けて記述し、
+直後の行に同じく <code class="docutils literal notranslate"><span class="pre">2</span></code> を付けたエルミート共役の項を置きます。時間発展ではこの方法は使用できません。
+<code class="docutils literal notranslate"><span class="pre">TransSym</span></code> を使う場合は、対称性を満たす非対角な共役ペアを <code class="docutils literal notranslate"><span class="pre">InterAll</span></code> で直接指定できます。</p></li>
 <li><p>Hamiltonianがエルミートという制限から<span class="math notranslate nohighlight">\(I_{ijkl\sigma_1\sigma_2\sigma_3\sigma_4}=I_{lkji\sigma_4\sigma_3\sigma_2\sigma_1}^{\dagger}\)</span>の関係を満たす必要があります。上記の関係が成立しない場合にはエラー終了します。
 また、エルミート共役の形式は<span class="math notranslate nohighlight">\(I_{ijkl\sigma_1\sigma_2\sigma_3\sigma_4}c_{i\sigma_1}^{\dagger}c_{j\sigma_2}c_{k\sigma_3}^{\dagger}c_{l\sigma_4}\)</span>に対して、<span class="math notranslate nohighlight">\(I_{lkji\sigma_4\sigma_3\sigma_2\sigma_1}\)</span>
 <span class="math notranslate nohighlight">\(c_{l\sigma_4}^{\dagger}c_{k\sigma_3}c_{j\sigma_2}^{\dagger}c_{i\sigma_1}\)</span>を満たすように入力してください。</p></li>
