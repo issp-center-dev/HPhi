@@ -32,20 +32,28 @@ int output(struct BindStruct *X) {
   i_max = X->Check.idim_max;
 
   if (X->Def.iCalcType == FullDiag) {
+    int length;
     switch (X->Def.iCalcModel) {
       case Spin:
+        if (X->Def.iFlgGeneralSpin == TRUE) {
+          length = snprintf(sdt, sizeof(sdt), cFileNamePhys_FullDiag_GeneralSpin,
+                            X->Def.CDataFileHead, X->Def.Total2SzMPI);
+          break;
+        }
+        /* fall through */
       case Hubbard:
       case tJ:
       case Kondo:
       case SpinlessFermion: /* canonical: Nup=Ncond, Ndown=0 (readdef.c) */
-        sprintf(sdt, cFileNamePhys_FullDiag, X->Def.CDataFileHead, X->Def.Nup, X->Def.Ndown);
+        length = snprintf(sdt, sizeof(sdt), cFileNamePhys_FullDiag,
+                          X->Def.CDataFileHead, X->Def.Nup, X->Def.Ndown);
         break;
       case SpinGC:
       case HubbardGC:
       case KondoGC:
       case tJGC:
       case SpinlessFermionGC:
-        sprintf(sdt, cFileNamePhys_FullDiag_GC, X->Def.CDataFileHead);
+        length = snprintf(sdt, sizeof(sdt), cFileNamePhys_FullDiag_GC, X->Def.CDataFileHead);
         break;
       default:
         /* Leaving sdt uninitialized here would open a garbage filename and
@@ -56,6 +64,10 @@ int output(struct BindStruct *X) {
                 "Error: output(): no FullDiag phys-output filename rule for "
                 "CalcModel %d.\n", X->Def.iCalcModel);
         return -1;
+    }
+    if (length < 0 || (size_t)length >= sizeof(sdt)) {
+      fprintf(stdoutMPI, "Error: cannot format the FullDiag phys-output filename.\n");
+      return -1;
     }
     if (childfopenMPI(sdt, "w", &fp) != 0) {
       return -1;
