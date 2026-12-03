@@ -987,6 +987,7 @@ add_executable(expec_trace_ham_check unit/expec_trace_ham_check.c
     ${CMAKE_SOURCE_DIR}/src/mltplyMPISpinCore.c
     ${CMAKE_SOURCE_DIR}/src/mltplyMPISpinlessFermion.c
     ${CMAKE_SOURCE_DIR}/src/mltplyMPIBatched.c
+    ${CMAKE_SOURCE_DIR}/src/mpi_partner_basis.c
     ${CMAKE_SOURCE_DIR}/src/mltplyMPIBoost.c
     ${CMAKE_SOURCE_DIR}/src/rearray_interactions.c
     ${CMAKE_SOURCE_DIR}/src/HPhiTrans.c
@@ -1308,6 +1309,10 @@ set_tests_properties(restart_ctpq_contract
 add_hphi_test_with_srcdir(precheck_modes)
 set_tests_properties(precheck_modes PROPERTIES LABELS "validation")
 
+add_test(NAME spin_partner_basis_output_comparison
+    COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/test_compare_spin_partner_basis.py)
+set_tests_properties(spin_partner_basis_output_comparison PROPERTIES LABELS "unit;spin")
+
 add_hphi_test(restart_input_validation)
 set_tests_properties(
     restart_input_validation
@@ -1360,6 +1365,7 @@ if(MPI_FOUND)
     add_hphi_mpi_test(mpi_consistency_hubbard min:2)
     add_hphi_mpi_test(mpi_consistency_hubbardgc min:2)
     add_hphi_mpi_test(mpi_consistency_spin min:2)
+    add_hphi_mpi_test(mpi_spin_partner_basis exact:4)
     add_hphi_mpi_test(mpi_consistency_spingc min:2)
     add_hphi_mpi_test(mpi_consistency_kondo min:2)
     add_hphi_mpi_test(mpi_consistency_kondo_nconserved_cg exact:4)
@@ -1421,7 +1427,7 @@ if(MPI_FOUND)
         PROPERTIES LABELS "mpi;consistency;hubbard")
     set_tests_properties(
         mpi_consistency_spin mpi_consistency_spingc mpi_consistency_te_spin
-        mpi_consistency_threebody_generalspin
+        mpi_consistency_threebody_generalspin mpi_spin_partner_basis
         PROPERTIES LABELS "mpi;consistency;spin")
     set_tests_properties(
         mpi_nbody_interall_spingc mpi_nbodyg_spingc

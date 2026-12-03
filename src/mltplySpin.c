@@ -168,6 +168,7 @@ General on-site term
 #include "mltplyMPISpinCore.h"
 #include "mltplyMPIBoost.h"
 #include "mltplyMPIBatched.h"
+#include "mpi_partner_basis.h"
 #include "nbody_interall.h"
 
 #ifdef MPI
@@ -217,6 +218,8 @@ int mltplyHalfSpin(
   int idx=0;
 
   StartTimer(400);
+  /* Collective: receive the basis lists of partner processes once per basis */
+  PartnerBasisPrepare(X);
   /**
   Transfer absorbed in Diagonal term.
   InterAll

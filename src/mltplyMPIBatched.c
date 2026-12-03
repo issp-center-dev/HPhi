@@ -42,6 +42,7 @@
 #include "wrapperMPI.h"
 #include "mltplyMPIHubbardCore.h"
 #include "mltplyMPIBatched.h"
+#include "mpi_partner_basis.h"
 
 /* Returns 1 if MPI communication batching is enabled, 0 if disabled
    (HPHI_MPI_NOBATCH=1). Available in both MPI and non-MPI builds. */
@@ -2658,20 +2659,25 @@ double complex X_child_general_int_spin_MPIsingle_batched(
     unsigned long int idim_max_buf, j, ioff;
     int ierr, t;
     MPI_Status statusMPI;
+    const long unsigned int *l1b;
     double complex dam_pr = 0.0;
 
     if (group == NULL || group->num_terms == 0) return 0.0;
 
-    // Exchange dimensions, list_1, and wavefunction
-    ierr = MPI_Sendrecv(&X->Check.idim_max, 1, MPI_UNSIGNED_LONG, group->origin, 0,
-                        &idim_max_buf, 1, MPI_UNSIGNED_LONG, group->origin, 0,
-                        MPI_COMM_WORLD, &statusMPI);
-    if (ierr != 0) exitMPI(-1);
+    // Basis list of the partner: kept in memory, or exchanged with the wavefunction
+    l1b = PartnerBasisList(X, group->origin, &idim_max_buf);
+    if (l1b == NULL) {
+        ierr = MPI_Sendrecv(&X->Check.idim_max, 1, MPI_UNSIGNED_LONG, group->origin, 0,
+                            &idim_max_buf, 1, MPI_UNSIGNED_LONG, group->origin, 0,
+                            MPI_COMM_WORLD, &statusMPI);
+        if (ierr != 0) exitMPI(-1);
 
-    ierr = MPI_Sendrecv(list_1, X->Check.idim_max + 1, MPI_UNSIGNED_LONG, group->origin, 0,
-                        list_1buf, idim_max_buf + 1, MPI_UNSIGNED_LONG, group->origin, 0,
-                        MPI_COMM_WORLD, &statusMPI);
-    if (ierr != 0) exitMPI(-1);
+        ierr = MPI_Sendrecv(list_1, X->Check.idim_max + 1, MPI_UNSIGNED_LONG, group->origin, 0,
+                            list_1buf, idim_max_buf + 1, MPI_UNSIGNED_LONG, group->origin, 0,
+                            MPI_COMM_WORLD, &statusMPI);
+        if (ierr != 0) exitMPI(-1);
+        l1b = list_1buf;
+    }
 
     ierr = MPI_Sendrecv(tmp_v1, X->Check.idim_max + 1, MPI_DOUBLE_COMPLEX, group->origin, 0,
                         v1buf, idim_max_buf + 1, MPI_DOUBLE_COMPLEX, group->origin, 0,
@@ -2691,9 +2697,9 @@ double complex X_child_general_int_spin_MPIsingle_batched(
 #pragma omp parallel for default(none) reduction(+:dam_pr) \
     private(j, ioff) \
     firstprivate(idim_max_buf, Jint, mask1, state1check, X) \
-    shared(list_1buf, list_2_1, list_2_2, v1buf, tmp_v1, tmp_v0)
+    shared(l1b, list_2_1, list_2_2, v1buf, tmp_v1, tmp_v0)
             for (j = 1; j <= idim_max_buf; j++) {
-                unsigned long int list_1_j = list_1buf[j];
+                unsigned long int list_1_j = l1b[j];
                 unsigned long int ibit_tmp_1 = list_1_j & mask1;
                 if ((ibit_tmp_1 == 0 && state1check == 0) ||
                     (ibit_tmp_1 != 0 && state1check == 1)) {
@@ -2714,9 +2720,9 @@ double complex X_child_general_int_spin_MPIsingle_batched(
 #pragma omp parallel for default(none) reduction(+:dam_pr) \
     private(j, ioff) \
     firstprivate(idim_max_buf, Jint, mask1, state1check, X) \
-    shared(list_1buf, list_2_1, list_2_2, v1buf, tmp_v1, tmp_v0)
+    shared(l1b, list_2_1, list_2_2, v1buf, tmp_v1, tmp_v0)
             for (j = 1; j <= idim_max_buf; j++) {
-                unsigned long int list_1_j = list_1buf[j];
+                unsigned long int list_1_j = l1b[j];
                 unsigned long int ibit_tmp_1 = list_1_j & mask1;
                 if ((ibit_tmp_1 == 0 && state1check == 0) ||
                     (ibit_tmp_1 != 0 && state1check == 1)) {

@@ -142,8 +142,11 @@ void InitializeMPI(int argc, char *argv[]){
   if (myrank == 0) {
     const char *e = getenv("HPHI_MPI_NOBATCH");
     iFlgMPIBatch = (e != NULL && atoi(e) != 0) ? 0 : 1;
+    e = getenv("HPHI_MPI_NOBASISCACHE");
+    iFlgMPIBasisCache = (e != NULL && atoi(e) != 0) ? 0 : 1;
   }
   MPI_Bcast(&iFlgMPIBatch, 1, MPI_INT, 0, MPI_COMM_WORLD);
+  MPI_Bcast(&iFlgMPIBasisCache, 1, MPI_INT, 0, MPI_COMM_WORLD);
 #else
   nproc = 1;
   myrank = 0;
