@@ -415,12 +415,12 @@ firstprivate(i_max,X,Asum,Adiff,isite1,isite2, tmp_V) private(j,tmp_off) shared(
     {
 #pragma omp for
       for (j = 1; j <= i_max; j++) 
-        dam_pr += GC_CisAjt(j, tmp_v0, tmp_v1, X, isite2, isite1, Asum, Adiff, tmp_V, &tmp_off);
+        dam_pr += GC_CisAjt(j, tmp_v0, tmp_v1, X, isite1, isite2, Asum, Adiff, tmp_V, &tmp_off) * tmp_V;
 
       if (X->Large.mode != M_CORR) {
 #pragma omp for
         for (j = 1; j <= i_max; j++) 
-          dam_pr += GC_CisAjt(j, tmp_v0, tmp_v1, X, isite1, isite2, Asum, Adiff, tmp_V, &tmp_off);
+          dam_pr += GC_CisAjt(j, tmp_v0, tmp_v1, X, isite2, isite1, Asum, Adiff, conj(tmp_V), &tmp_off) * conj(tmp_V);
       }/*if (X->Large.mode != M_CORR)*/
     }/*End of paralle region*/
     return dam_pr;
@@ -622,7 +622,7 @@ double complex child_GC_CisAjtCkuAlv_Hubbard_MPI(
 #pragma omp parallel for default(none) reduction(+:dam_pr) private(j, tmp_off) \
 firstprivate(i_max, tmp_V, X, isite1, isite4, Adiff) shared(tmp_v1, tmp_v0)
       for (j = 1; j <= i_max; j++) 
-        dam_pr += GC_CisAjt(j - 1, tmp_v0, tmp_v1, X, isite1, isite4, (isite1 + isite4), Adiff, tmp_V, &tmp_off);
+        dam_pr += GC_CisAjt(j, tmp_v0, tmp_v1, X, isite1, isite4, (isite1 + isite4), Adiff, tmp_V, &tmp_off) * tmp_V;
       
       //calc -CisAku njv
       dam_pr -= child_GC_CisAjtCkuAku_Hubbard_MPI(org_isite1, org_ispin1, org_isite4, org_ispin4, 
@@ -631,7 +631,7 @@ firstprivate(i_max, tmp_V, X, isite1, isite4, Adiff) shared(tmp_v1, tmp_v0)
 #pragma omp parallel for default(none) reduction(+:dam_pr) private(j, tmp_off) \
 firstprivate(i_max, tmp_V, X, isite1, isite4, Adiff) shared(tmp_v1, tmp_v0)
         for (j = 1; j <= i_max; j++) 
-          dam_pr += GC_CisAjt(j - 1, tmp_v0, tmp_v1, X, isite4, isite1, (isite1 + isite4), Adiff, tmp_V, &tmp_off);
+          dam_pr += GC_CisAjt(j, tmp_v0, tmp_v1, X, isite4, isite1, (isite1 + isite4), Adiff, conj(tmp_V), &tmp_off) * conj(tmp_V);
         
         //calc -njvCkuAis
         dam_pr -= child_GC_CisAisCjtAku_Hubbard_MPI(org_isite2, org_ispin2, org_isite4, org_ispin4,
@@ -639,12 +639,10 @@ firstprivate(i_max, tmp_V, X, isite1, isite4, Adiff) shared(tmp_v1, tmp_v0)
       }/*if (X->Large.mode != M_CORR)*/
     }/*if (isite2 == isite3)*/
     else {// CisAjtCkuAis = -CisAisCkuAjt: i is in PE
-      dam_pr = -child_GC_CisAisCjtAku_Hubbard_MPI(org_isite1, org_ispin1, org_isite3, org_ispin3,
-                                                    org_isite2, org_ispin2, tmp_V, X, tmp_v0, tmp_v1);
-      if (X->Large.mode != M_CORR) { //for hermite
-        dam_pr += -child_GC_CisAisCjtAku_Hubbard_MPI(org_isite1, org_ispin1, org_isite2, org_ispin2,
-                                                       org_isite3, org_ispin3, tmp_V, X, tmp_v0, tmp_v1);
-      }/*if (X->Large.mode != M_CORR)*/
+      //Unless mode == M_CORR, the call below includes the Hermitian counterpart.
+      //The sign goes into the coefficient, as the call also updates tmp_v0.
+      dam_pr = child_GC_CisAisCjtAku_Hubbard_MPI(org_isite1, org_ispin1, org_isite3, org_ispin3,
+                                                    org_isite2, org_ispin2, -tmp_V, X, tmp_v0, tmp_v1);
     }/*if (isite2 != isite3)*/
     return dam_pr;
   }//myrank =origin
@@ -988,7 +986,7 @@ double complex child_CisAjtCkuAlv_Hubbard_MPI(
 #pragma omp parallel for default(none) reduction(+:dam_pr) private(j, tmp_off) \
 firstprivate(i_max, tmp_V, X, isite1, isite4, Adiff) shared(tmp_v1, tmp_v0, list_1)
       for (j = 1; j <= i_max; j++)
-        dam_pr += CisAjt(j, tmp_v0, tmp_v1, X, isite1, isite4, (isite1 + isite4), Adiff, tmp_V);
+        dam_pr += CisAjt(j, tmp_v0, tmp_v1, X, isite1, isite4, (isite1 + isite4), Adiff, tmp_V) * tmp_V;
       
       //calc -CisAku njv
       dam_pr -= child_CisAjtCkuAku_Hubbard_MPI(org_isite1, org_ispin1, org_isite4, org_ispin4,
@@ -998,18 +996,16 @@ firstprivate(i_max, tmp_V, X, isite1, isite4, Adiff) shared(tmp_v1, tmp_v0, list
 #pragma omp parallel for default(none) reduction(+:dam_pr) private(j, tmp_off) \
 firstprivate(i_max, tmp_V, X, isite1, isite4, Adiff) shared(tmp_v1, tmp_v0)
         for (j = 1; j <= i_max; j++) 
-          dam_pr += CisAjt(j, tmp_v0, tmp_v1, X, isite4, isite1, (isite1 + isite4), Adiff, tmp_V);
+          dam_pr += CisAjt(j, tmp_v0, tmp_v1, X, isite4, isite1, (isite1 + isite4), Adiff, conj(tmp_V)) * conj(tmp_V);
                 
         //calc -njvCkuAis
         dam_pr -= child_CisAisCjtAku_Hubbard_MPI(org_isite2, org_ispin2, org_isite4, org_ispin4, org_isite1, org_ispin1, tmp_V, X, tmp_v0, tmp_v1);
       }/*if (X->Large.mode != M_CORR)*/
     }/*if (isite2 == isite3)*/
     else {// CisAjtCkuAis = -CisAisCkuAjt: i is in PE
-      dam_pr = -child_CisAisCjtAku_Hubbard_MPI(org_isite1, org_ispin1, org_isite3, org_ispin3, org_isite2, org_ispin2, tmp_V, X, tmp_v0, tmp_v1);
-
-      if (X->Large.mode != M_CORR) //for hermite: CisAkuCjtAis=-CisAisCjtAku
-        dam_pr = -child_CisAisCjtAku_Hubbard_MPI(org_isite1, org_ispin1, org_isite2, org_ispin2,
-                                                   org_isite3, org_ispin3, tmp_V, X, tmp_v0, tmp_v1);    
+      //Unless mode == M_CORR, the call below includes the Hermitian counterpart.
+      //The sign goes into the coefficient, as the call also updates tmp_v0.
+      dam_pr = child_CisAisCjtAku_Hubbard_MPI(org_isite1, org_ispin1, org_isite3, org_ispin3, org_isite2, org_ispin2, -tmp_V, X, tmp_v0, tmp_v1);
     }/*if (isite2 != isite3)*/
     return dam_pr;
   }//myrank =origin
@@ -1198,12 +1194,12 @@ firstprivate(i_max, Asum, Adiff, isite1, isite2, tmp_V, X) private(j) shared(tmp
     {
 #pragma omp for
       for (j = 1; j <= i_max; j++)
-        dam_pr += CisAjt(j, tmp_v0, tmp_v1, X, isite1, isite2, Asum, Adiff, tmp_V);
+        dam_pr += CisAjt(j, tmp_v0, tmp_v1, X, isite1, isite2, Asum, Adiff, tmp_V) * tmp_V;
 
       if (X->Large.mode != M_CORR) {
 #pragma omp for
         for (j = 1; j <= i_max; j++)
-          dam_pr += CisAjt(j, tmp_v0, tmp_v1, X, isite2, isite1, Asum, Adiff, tmp_V);
+          dam_pr += CisAjt(j, tmp_v0, tmp_v1, X, isite2, isite1, Asum, Adiff, conj(tmp_V)) * conj(tmp_V);
       }/*if (X->Large.mode != M_CORR)*/
     }/*End of parallel region*/
     return dam_pr;

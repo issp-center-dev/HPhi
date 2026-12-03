@@ -1378,6 +1378,7 @@ if(MPI_FOUND)
     add_hphi_mpi_test(mpi_nobatch_equivalence_mpidouble exact:16)
     add_hphi_mpi_test(mpi_nobatch_equivalence_interall exact:4)
     add_hphi_mpi_test(mpi_nobatch_equivalence_interall_selfterm exact:4)
+    add_hphi_mpi_test(mpi_consistency_interall_selfterm exact:4)
     add_hphi_mpi_test(mpi_nobatch_equivalence_pairlift exact:4)
     add_hphi_mpi_test_with_srcdir(mpi_nobatch_equivalence_spinless exact:4)
     add_hphi_mpi_test(mpi_nbody_interall_spingc exact:4)
@@ -1412,6 +1413,7 @@ if(MPI_FOUND)
         PROPERTIES LABELS "mpi;nobatch")
     set_tests_properties(
         mpi_consistency_hubbard mpi_consistency_hubbardgc mpi_consistency_te_hubbard
+        mpi_consistency_interall_selfterm
         mpi_consistency_te_hubbardgc_twobody mpi_consistency_te_hubbard_twobody
         mpi_nbody_interall_hubbardgc mpi_nbodyg_hubbardgc
         mpi_anomalous_hubbardgc
