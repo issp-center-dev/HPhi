@@ -43,6 +43,8 @@ var searchData=
   ['mltplyspinless_2eh_40',['mltplySpinless.h',['../mltplySpinless_8h.html',1,'']]],
   ['mltplyspinsym_2ec_41',['mltplySpinSym.c',['../mltplySpinSym_8c.html',1,'']]],
   ['mltplyspinsym_2eh_42',['mltplySpinSym.h',['../mltplySpinSym_8h.html',1,'']]],
-  ['multiply_2ec_43',['Multiply.c',['../Multiply_8c.html',1,'']]],
-  ['multiply_2eh_44',['Multiply.h',['../Multiply_8h.html',1,'']]]
+  ['mpi_5fpartner_5fbasis_2ec_43',['mpi_partner_basis.c',['../mpi__partner__basis_8c.html',1,'']]],
+  ['mpi_5fpartner_5fbasis_2eh_44',['mpi_partner_basis.h',['../mpi__partner__basis_8h.html',1,'']]],
+  ['multiply_2ec_45',['Multiply.c',['../Multiply_8c.html',1,'']]],
+  ['multiply_2eh_46',['Multiply.h',['../Multiply_8h.html',1,'']]]
 ];

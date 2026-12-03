@@ -63,6 +63,7 @@ var files_dup =
     [ "mltplySpinCore.c", "mltplySpinCore_8c.html", "mltplySpinCore_8c" ],
     [ "mltplySpinless.c", "mltplySpinless_8c.html", "mltplySpinless_8c" ],
     [ "mltplySpinSym.c", "mltplySpinSym_8c.html", "mltplySpinSym_8c" ],
+    [ "mpi_partner_basis.c", "mpi__partner__basis_8c.html", "mpi__partner__basis_8c" ],
     [ "Multiply.c", "Multiply_8c.html", "Multiply_8c" ],
     [ "nbody_correlation.c", "nbody__correlation_8c.html", "nbody__correlation_8c" ],
     [ "nbody_interall.c", "nbody__interall_8c.html", "nbody__interall_8c" ],

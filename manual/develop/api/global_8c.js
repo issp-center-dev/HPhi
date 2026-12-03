@@ -112,6 +112,8 @@ var global_8c =
     [ "HamColEnd", "global_8c.html#aa6c381afcd5507467f72aad4fb6467b6", null ],
     [ "hamCollectSink", "global_8c.html#a60537e096bd9b93e14bb4b8805b2e38e", null ],
     [ "HamPanelLd", "global_8c.html#a00b395372bc258741d2f2455bf951abb", null ],
+    [ "iBasisGeneration", "global_8c.html#a580abe2eb5eea9f78ea7e9f86ee9550a", null ],
+    [ "iFlgMPIBasisCache", "global_8c.html#a0478be2f20658adfa40fccd2bf1f0884", null ],
     [ "iFlgMPIBatch", "global_8c.html#a8f45ad9444be8ad5e6a7ff66c8c8c5db", null ],
     [ "iHamPanelActive", "global_8c.html#a780b60b666159b4b52d234701a4a14bd", null ],
     [ "iHamSinkMode", "global_8c.html#a2f8deae182568cb7518359510e745d52", null ],

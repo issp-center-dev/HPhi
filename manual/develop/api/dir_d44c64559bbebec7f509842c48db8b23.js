@@ -71,6 +71,7 @@ var dir_d44c64559bbebec7f509842c48db8b23 =
     [ "mltplySpinCore.h", "mltplySpinCore_8h.html", "mltplySpinCore_8h" ],
     [ "mltplySpinless.h", "mltplySpinless_8h.html", "mltplySpinless_8h" ],
     [ "mltplySpinSym.h", "mltplySpinSym_8h.html", "mltplySpinSym_8h" ],
+    [ "mpi_partner_basis.h", "mpi__partner__basis_8h.html", "mpi__partner__basis_8h" ],
     [ "Multiply.h", "Multiply_8h.html", "Multiply_8h" ],
     [ "nbody_correlation.h", "nbody__correlation_8h.html", "nbody__correlation_8h" ],
     [ "nbody_interall.h", "nbody__interall_8h.html", "nbody__interall_8h" ],
