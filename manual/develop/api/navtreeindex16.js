@@ -1,5 +1,7 @@
 var NAVTREEINDEX16 =
 {
+"structTraceCap.html#afd76de1c3f08f4839ce265739ab45d87":[9,0,100,0],
+"structTraceEnt.html":[9,0,101],
 "structTraceEnt.html#a4007ace2cf0f2e37919ce42028ef7756":[9,0,101,1],
 "structTraceEnt.html#a712c31f800db598fff40b582ec153dcb":[9,0,101,0],
 "structTraceExecutionPlan.html":[9,0,102],
@@ -247,7 +249,5 @@ var NAVTREEINDEX16 =
 "symmetry__diagonal_8c.html":[10,0,94],
 "symmetry__diagonal_8c.html#a5b6003a5105b5cbaae27790f388f3d84":[10,0,94,3],
 "symmetry__diagonal_8c.html#aa102f210ff274f577ec7b7c53fbe505a":[10,0,94,2],
-"symmetry__diagonal_8c.html#aaa4048e02639c3d2de094f410a18e996":[10,0,94,1],
-"symmetry__diagonal_8c_source.html":[10,0,94],
-"symmetry__diagonal_8h.html":[10,0,1,100]
+"symmetry__diagonal_8c.html#aaa4048e02639c3d2de094f410a18e996":[10,0,94,1]
 };

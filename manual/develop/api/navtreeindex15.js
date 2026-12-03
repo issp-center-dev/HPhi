@@ -1,5 +1,7 @@
 var NAVTREEINDEX15 =
 {
+"structSymmetryMatvecBlockView.html#af590e17bd448ac283e033c691ee9963a":[9,0,69,5],
+"structSymmetryMatvecPlan.html":[9,0,70],
 "structSymmetryMatvecPlan.html#a03dfabdaeb341bbb29320b30f74f46b7":[9,0,70,10],
 "structSymmetryMatvecPlan.html#a04fb50e9b1b3356a50e3e14d1af9758d":[9,0,70,0],
 "structSymmetryMatvecPlan.html#a05bcb289c2c357dc9ac4f9953cdca2d0":[9,0,70,21],
@@ -247,7 +249,5 @@ var NAVTREEINDEX15 =
 "structTimeKeepStruct.html#abb4d510ac3897933e41b1d6610d5807d":[9,0,98,2],
 "structTraceCap.html":[9,0,100],
 "structTraceCap.html#add664dbae90dffb314c43878dd9d8ab8":[9,0,100,1],
-"structTraceCap.html#aec24ac02e82f1585b6a41c95a3b64dc8":[9,0,100,2],
-"structTraceCap.html#afd76de1c3f08f4839ce265739ab45d87":[9,0,100,0],
-"structTraceEnt.html":[9,0,101]
+"structTraceCap.html#aec24ac02e82f1585b6a41c95a3b64dc8":[9,0,100,2]
 };

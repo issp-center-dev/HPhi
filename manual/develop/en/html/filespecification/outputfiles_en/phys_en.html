@@ -52,12 +52,17 @@ follows.</div>
 </div>
 <section id="file-name">
 <span id="file-name-14"></span><h2>File name<a class="headerlink" href="#file-name" title="Link to this heading">¶</a></h2>
+<p>The prefix <code class="docutils literal notranslate"><span class="pre">&lt;head&gt;</span></code> is set by <code class="docutils literal notranslate"><span class="pre">CDataFileHead</span></code> in the ModPara file.</p>
 <ul class="simple">
-<li><p>Canonical ensemble: ##_phys_Nup_$$Ndown%%.dat</p></li>
-<li><p>Grand canonical ensemble: ##_phys.dat.</p></li>
+<li><p>In the canonical <code class="docutils literal notranslate"><span class="pre">Spin</span></code> model with a local spin greater than 1/2,
+the name is <code class="docutils literal notranslate"><span class="pre">&lt;head&gt;_phys_2Sz&lt;2Sz&gt;.dat</span></code>. The suffix gives twice the
+total magnetization of the full system, including its sign. For example,
+<code class="docutils literal notranslate"><span class="pre">2Sz</span> <span class="pre">=</span> <span class="pre">-4</span></code> gives <code class="docutils literal notranslate"><span class="pre">zvo_phys_2Sz-4.dat</span></code> with the default prefix.
+Earlier versions used the <code class="docutils literal notranslate"><span class="pre">Nup</span></code>/<code class="docutils literal notranslate"><span class="pre">Ndown</span></code> pattern for these sectors.</p></li>
+<li><p>Spin-1/2 and the other canonical models use
+<code class="docutils literal notranslate"><span class="pre">&lt;head&gt;_phys_Nup&lt;Nup&gt;_Ndown&lt;Ndown&gt;.dat</span></code>.</p></li>
+<li><p>Grand canonical models use <code class="docutils literal notranslate"><span class="pre">&lt;head&gt;_phys.dat</span></code>.</p></li>
 </ul>
-<p>##, $$, and %% indicate [string02], Nup, and Ndown defined in a ModPara
-file, respectively.</p>
 </section>
 <section id="file-format">
 <span id="file-format-38"></span><h2>File format<a class="headerlink" href="#file-format" title="Link to this heading">¶</a></h2>

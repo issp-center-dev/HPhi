@@ -50,11 +50,15 @@
 </div>
 <section id="id1">
 <h2>ファイル名<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">&lt;head&gt;</span></code> は ModPara ファイルの <code class="docutils literal notranslate"><span class="pre">CDataFileHead</span></code> で指定する接頭辞です。</p>
 <ul class="simple">
-<li><p>カノニカル: ##_phys_Nup_$$Ndown%%.dat</p></li>
-<li><p>グランドカノニカル: ##_phys.dat</p></li>
+<li><p>カノニカルな <code class="docutils literal notranslate"><span class="pre">Spin</span></code> 模型で局所スピンが 1/2 を超えるサイトがある場合は、
+<code class="docutils literal notranslate"><span class="pre">&lt;head&gt;_phys_2Sz&lt;2Sz&gt;.dat</span></code> になります。末尾は系全体の磁化を2倍した値です。
+例えば <code class="docutils literal notranslate"><span class="pre">2Sz</span> <span class="pre">=</span> <span class="pre">-4</span></code> のとき、既定の接頭辞では <code class="docutils literal notranslate"><span class="pre">zvo_phys_2Sz-4.dat</span></code> となります。
+以前の版は、これらのセクターでも <code class="docutils literal notranslate"><span class="pre">Nup</span></code> と <code class="docutils literal notranslate"><span class="pre">Ndown</span></code> を使った名前を出力していました。</p></li>
+<li><p>スピン1/2と他のカノニカル模型では <code class="docutils literal notranslate"><span class="pre">&lt;head&gt;_phys_Nup&lt;Nup&gt;_Ndown&lt;Ndown&gt;.dat</span></code> です。</p></li>
+<li><p>グランドカノニカル模型では <code class="docutils literal notranslate"><span class="pre">&lt;head&gt;_phys.dat</span></code> です。</p></li>
 </ul>
-<p>##はModParaファイル内の[string02]で指定されるヘッダ、$$はNup、%%はNdownを表します。</p>
 </section>
 <section id="id2">
 <h2>ファイル形式<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>

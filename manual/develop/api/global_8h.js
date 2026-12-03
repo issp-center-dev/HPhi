@@ -87,6 +87,7 @@ var global_8h =
     [ "cFileNameOutputVector", "global_8h.html#ac03136d3a9635031fbcad0b0331458d4", null ],
     [ "cFileNamePhys_FullDiag", "global_8h.html#aef4eadd082d736f9a2bf428fc1f3447b", null ],
     [ "cFileNamePhys_FullDiag_GC", "global_8h.html#a57906b940facbac6518c17e3eb653765", null ],
+    [ "cFileNamePhys_FullDiag_GeneralSpin", "global_8h.html#a5fe50ae22b7cd9d078eb221d097aebef", null ],
     [ "cFileNamePhys_FullDiag_Ham", "global_8h.html#aaaf912994205177d54302bb87cb1e6e4", null ],
     [ "cFileNameRestartManifest", "global_8h.html#a40ed6c415d73775c34e9b9f633f4afba", null ],
     [ "cFileNameRestartVector", "global_8h.html#a259b6e1e84cdc57caf2a4a4697e1a1b7", null ],
