@@ -38,7 +38,10 @@
   <section id="pairexcitation">
 <span id="subsec-pairexcitation"></span><h1>PairExcitation指定ファイル<a class="headerlink" href="#pairexcitation" title="Link to this heading">¶</a></h1>
 <p>二体励起状態を作成するための演算子<span class="math notranslate nohighlight">\(c_{i\sigma_1}c_{j\sigma_2}^{\dagger}(c_{i\sigma_1}^{\dagger}c_{j\sigma_2})\)</span>を定義します。なお、<span class="math notranslate nohighlight">\(c_{i\sigma_1}c_{j\sigma_2}^{\dagger}\)</span>と<span class="math notranslate nohighlight">\(c_{i\sigma_1}^{\dagger}c_{j\sigma_2}\)</span>を混同することは出来ません。また、<span class="math notranslate nohighlight">\(S_z\)</span>保存の系に対しては<span class="math notranslate nohighlight">\(\sigma_1=\sigma_2\)</span>とする必要があります。
-以下にファイル例を記載します。</p>
+通常基底の tJ・Kondo 模型で <code class="docutils literal notranslate"><span class="pre">Ncond</span></code> のみを指定した場合、密度演算子、
+向きのあるホッピング演算子、スピン反転演算子は元と同じ粒子数の基底に作用します。
+tJ 模型では二重占有を除き、Kondo 模型では局在スピンサイトの占有数を1に保ちます。</p>
+<p>以下にファイル例を記載します。</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>===============================
 NPair         24
 ===============================

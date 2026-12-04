@@ -120,6 +120,11 @@ Use rules
    exactly the format described here; set ``0`` is this ``SingleExcitation`` file
    given in the namelist.
 
+   In the Hubbard model with only ``Ncond`` fixed, a ket or bra set may
+   combine up- and down-spin creation operators. It may also combine
+   annihilation operators of both spins. All sets in a run must reach
+   the same particle-number sector, either :math:`N+1` or :math:`N-1`.
+
 .. raw:: latex
 
    \newpage

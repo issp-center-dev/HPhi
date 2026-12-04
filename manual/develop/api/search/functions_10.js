@@ -82,5 +82,5 @@ var searchData=
   ['restartworddouble_79',['RestartWordDouble',['../restart__checkpoint_8h.html#a418e0e04a2857d03c42c08401faffa11',1,'RestartWordDouble(uint64_t word):&#160;restart_digest.c'],['../restart__digest_8c.html#a418e0e04a2857d03c42c08401faffa11',1,'RestartWordDouble(uint64_t word):&#160;restart_digest.c']]],
   ['restartwriteunit_80',['RestartWriteUnit',['../restart__checkpoint_8h.html#a73da2c394d9c3b225598725763c53a44',1,'RestartWriteUnit(struct BindStruct *X, const struct RestartUnit *unit, double complex *const *const *vectors, const struct RestartVectorInfo *infos, uint64_t flags):&#160;restart_checkpoint.c'],['../restart__checkpoint_8c.html#a73da2c394d9c3b225598725763c53a44',1,'RestartWriteUnit(struct BindStruct *X, const struct RestartUnit *unit, double complex *const *const *vectors, const struct RestartVectorInfo *infos, uint64_t flags):&#160;restart_checkpoint.c']]],
   ['root_5fload_81',['root_load',['../restart__manifest__io_8c.html#a4a7d2f2640d12a9e0d751b11ad6bc440',1,'restart_manifest_io.c']]],
-  ['runmultiopfinitetloop_82',['RunMultiOpFiniteTLoop',['../CalcSpectrum_8c.html#a86eb240ab99d02a8efd39e9814b45d62',1,'CalcSpectrum.c']]]
+  ['runmultiopfinitetloop_82',['RunMultiOpFiniteTLoop',['../CalcSpectrum_8c.html#a9d984bc128874ce66d78471a30458489',1,'CalcSpectrum.c']]]
 ];

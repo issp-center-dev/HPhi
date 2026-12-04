@@ -111,7 +111,7 @@ of <span class="math notranslate nohighlight">\(c_{i\sigma_1} (c_{i\sigma_1} ^{\
 </section>
 <section id="use-rules">
 <span id="use-rules-15"></span><h2>Use rules<a class="headerlink" href="#use-rules" title="Link to this heading">¶</a></h2>
-<ul class="simple">
+<ul>
 <li><p>Headers cannot be omitted.</p></li>
 <li><p>A program is terminated when the components of the single excitation
 operators are double counted.</p></li>
@@ -128,7 +128,12 @@ the range of the defined values.</p></li>
 <code class="docutils literal notranslate"><span class="pre">1</span></code> … <span class="math notranslate nohighlight">\((M-1)\)</span> are read from files named <code class="docutils literal notranslate"><span class="pre">single_ex_1.def</span></code> …
 <code class="docutils literal notranslate"><span class="pre">single_ex_</span></code><span class="math notranslate nohighlight">\((M-1)\)</span><code class="docutils literal notranslate"><span class="pre">.def</span></code> in the run directory. These files use
 exactly the format described here; set <code class="docutils literal notranslate"><span class="pre">0</span></code> is this <code class="docutils literal notranslate"><span class="pre">SingleExcitation</span></code> file
-given in the namelist.</p></li>
+given in the namelist.</p>
+<p>In the Hubbard model with only <code class="docutils literal notranslate"><span class="pre">Ncond</span></code> fixed, a ket or bra set may
+combine up- and down-spin creation operators. It may also combine
+annihilation operators of both spins. All sets in a run must reach
+the same particle-number sector, either <span class="math notranslate nohighlight">\(N+1\)</span> or <span class="math notranslate nohighlight">\(N-1\)</span>.</p>
+</li>
 </ul>
 </section>
 </section>
