@@ -1,4 +1,4 @@
-"""Regressions for reported tJ Sz and spinless particle number.
+"""Regressions for reported fermion Sz and spinless particle number.
 
 Lanczos is used only to exercise its Sz output path. Independent Fock-space
 matrices check the energy and saved-vector residual; other cases use CG.
@@ -120,6 +120,50 @@ def tj_case(twosz, sector):
     assert abs(actual - twosz / 2) < 1e-12, (path, actual, twosz)
 
 
+def raw_fermion_sz(name, model, ncond, localized, projected):
+    # The four on-site spinors have energies +/- field and <Sz>=0.3 in
+    # their lower state. Unequal fields select a unique ground state.
+    fields = [1.1, 1.4, 1.8, 2.3]
+    path = ROOT / name
+    path.mkdir()
+    names = "CalcMod calc.def\nModPara mod.def\nLocSpin loc.def\nTrans trans.def\n"
+    (path / "sym.def").write_text(names)
+    (path / "calc.def").write_text(f"CalcType 0\nCalcModel {model}\nCalcEigenVec 1\nOutputEigenVec 1\n")
+    params = "Nsite 4\nLanczos_max 400\nLanczosEps 20\nexct 1\ninitial_iv -1\nLanczosTarget 2\nPreCG 0\n"
+    if ncond is not None:
+        params += f"Ncond {ncond}\n"
+    (path / "mod.def").write_text("====\nModel_Parameters 0\n====\n====\n====\n"
+                                  "CDataFileHead zvo\nCParaFileHead zqp\n====\n" + params)
+    definition(path, "loc.def", [(i, int(i < localized)) for i in range(4)], localized, "NlocalSpin")
+    rows = []
+    for site, field in enumerate(fields):
+        rows.extend([(site, 0, site, 0, .6*field, 0), (site, 1, site, 1, -.6*field, 0),
+                     (site, 0, site, 1, 0, -.8*field), (site, 1, site, 0, 0, .8*field)])
+    definition(path, "trans.def", rows, key="NTransfer")
+    run(path, sector=False)
+
+    # The localized sites are singly occupied. The remaining particles
+    # occupy the lowest available conduction spinors.
+    itinerant = len(fields) - localized if ncond is None else ncond
+    occupied = fields[:localized] + sorted(fields[localized:], reverse=True)[:itinerant]
+    data = (path / "output/zvo_energy.dat").read_text()
+    energy = float(re.search(r"^\s*Energy\s+(\S+)", data, re.M)[1])
+    actual = float(re.search(r"^\s*Sz\s+(\S+)", data, re.M)[1])
+    np.testing.assert_allclose(energy, -sum(occupied), atol=1e-7, rtol=0)
+    np.testing.assert_allclose(actual, .3*len(occupied), atol=1e-7, rtol=0)
+    magnetization = []
+    for word in range(4**len(fields)):
+        sites = [(word >> (2*i)) & 3 for i in range(len(fields))]
+        if any(s not in (1, 2) for s in sites[:localized]) or (projected and 3 in sites):
+            continue
+        if ncond is not None and word.bit_count() != ncond + localized:
+            continue
+        magnetization.append(.5 * (sites.count(1) - sites.count(2)))
+    weights = abs(legacy_vector(path))**2
+    np.testing.assert_allclose(sum(weights), 1, atol=1e-10, rtol=0)
+    np.testing.assert_allclose(actual, weights @ magnetization, atol=1e-10, rtol=0)
+
+
 def spinless_case(name, sector, *, canonical=False, parity=0, pairs=False):
     case = GCCase("SpinlessFermionGC", 8, parity, 1)
     pairing = pair_rows(case.model, case.sites) if pairs else None
@@ -174,6 +218,11 @@ def spinless_case(name, sector, *, canonical=False, parity=0, pairs=False):
 if MODE == "tj_sz":
     cases = [(f"{s}/{sector}", lambda s=s, sector=sector: tj_case(s, sector))
              for s in (2, -2, 0) for sector in (False, True)]
+elif MODE == "fermion_sz":
+    models = [("HubbardN", 0, 2, 0, False), ("tJN", 9, 2, 0, True),
+              ("KondoN", 2, 1, 1, False), ("HubbardGC", 3, None, 0, False),
+              ("tJGC", 10, None, 0, True), ("KondoGC", 5, None, 1, False)]
+    cases = [(model[0], lambda model=model: raw_fermion_sz(*model)) for model in models]
 elif MODE == "spinless_number":
     cases = [(name, lambda name=name, sector=sector, options=options:
               spinless_case(name, sector, **options))

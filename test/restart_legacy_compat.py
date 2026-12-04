@@ -218,6 +218,28 @@ def spectrum_legacy_restart():
     coarse = rc.rows(saved, "zvo_DynamicalGreen.dat")
     assert np.max(np.abs(coarse - expected)) > 1e-7
 
+    # A saved n-row tridiagonal has n diagonal entries and n-1 internal links.
+    # Its final beta is the residual of the last Lanczos step.
+    short = clone(saved, "spectrum_short_tridiagonal")
+    rc.set_key(short, "calcmod.def", "CalcSpec", 2)
+    diagonal = np.array([-0.8, 0.25, 0.7, -0.1])
+    beta = np.array([0.5, 0.75, 0.2, 0.4])
+    norm = 1.25
+    # The zero-broadening grid includes a diagonal entry at a regular point
+    # of the full resolvent. Also check an exactly decoupled trailing block.
+    for n, eta, links in [(1, .3, beta), (2, .3, beta), (4, .3, beta),
+                          (3, 0, beta), (3, 0, [0.5, 0, 0.4])]:
+        rc.set_key(short, "modpara.def", "OmegaMin", f"0.25 {eta}")
+        rc.set_key(short, "modpara.def", "OmegaMax", f"2.0 {eta}")
+        rows = "".join(f"{a} {b}\n" for a, b in zip(diagonal[:n], links))
+        (short / "output/zvo_TMComponents.dat").write_text(f"{n}\n{norm}\n" + rows)
+        rc.run(short, f"resolvent-{n}")
+        matrix = np.diag(diagonal[:n]) + np.diag(links[:n-1], 1) + np.diag(links[:n-1], -1)
+        for x, y, real, imag in rc.rows(short, "zvo_DynamicalGreen.dat"):
+            resolvent = np.linalg.solve(complex(x, y) * np.eye(n) - matrix, np.eye(n)[:, 0])
+            np.testing.assert_allclose(complex(real, imag), norm**2 * resolvent[0],
+                                       rtol=1e-9, atol=1e-9)
+
     for mode, value in (("restart_in", 4), ("restart", 5)):
         continued = clone(saved, "spectrum_calcspec{}".format(value))
         rc.set_key(continued, "calcmod.def", "CalcSpec", value)
