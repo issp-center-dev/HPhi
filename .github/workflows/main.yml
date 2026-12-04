@@ -167,7 +167,7 @@ jobs:
       - name: brew
         if: ${{ runner.os == 'macOS' }}
         run: |
-          brew install openmpi scalapack
+          brew install openmpi scalapack libomp
 
       - name: Setup Python
         uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
@@ -179,50 +179,75 @@ jobs:
           python3 -m pip install numpy
 
       - name: make workspace
-        run: cmake -E make_directory ${{runner.workspace}}/build
+        run: cmake -E make_directory ${{ runner.temp }}/hphi-ctest-build
 
       - name: cmake
-        working-directory: ${{runner.workspace}}/build
+        working-directory: ${{ runner.temp }}/hphi-ctest-build
         shell: bash
         run: |
-          if [ ${{ runner.os }} = "macOS" ] ; then
+          omp_args=()
+          if [ "${{ runner.os }}" = "macOS" ]; then
             export FC=gfortran-15
+            omp_prefix=$(brew --prefix libomp)
+            omp_args=("-DOpenMP_C_FLAGS=-Xpreprocessor -fopenmp -I$omp_prefix/include"
+                      "-DOpenMP_C_LIB_NAMES=omp"
+                      "-DOpenMP_omp_LIBRARY=$omp_prefix/lib/libomp.dylib")
           fi
           cmake -DCMAKE_VERBOSE_MAKEFILE=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
-            -DMPIEXEC_PREFLAGS=--oversubscribe $GITHUB_WORKSPACE
+            -DMPIEXEC_PREFLAGS=--oversubscribe "${omp_args[@]}" "$GITHUB_WORKSPACE"
 
       - name: build
-        working-directory: ${{runner.workspace}}/build
+        working-directory: ${{ runner.temp }}/hphi-ctest-build
         shell: bash
         run: cmake --build ./ -j4
 
+      - name: Build and check Clang OpenMP on Linux
+        if: ${{ runner.os == 'Linux' && matrix.mpisize == 1 && matrix.ompsize == 1 }}
+        env:
+          CC: clang-18
+          OMP_NUM_THREADS: 2
+          MPIRUN: mpiexec --oversubscribe -np 2
+        run: |
+          sudo apt install -y clang-18 libomp-18-dev
+          cmake -S "$GITHUB_WORKSPACE" -B "$RUNNER_TEMP/hphi-clang" \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DMPIEXEC_PREFLAGS=--oversubscribe
+          cmake --build "$RUNNER_TEMP/hphi-clang" -j4
+          ctest --test-dir "$RUNNER_TEMP/hphi-clang" --output-on-failure --no-tests=error \
+            -R '^(exitmpi_abort_grace_mpi|green_partial_merge_check|unittest_restart_checkpoint_mpi)$'
+
+      - name: Run HPhi from a relocated installation
+        if: ${{ matrix.mpisize == 1 && matrix.ompsize == 1 }}
+        env:
+          OMP_NUM_THREADS: 2
+        run: sh "$GITHUB_WORKSPACE/test/relocated_install.sh" "${{ runner.temp }}/hphi-ctest-build"
+
       - name: ctest (mpisize=1, exclude mpi consistency/batching)
         if: ${{ matrix.mpisize == 1 }}
-        working-directory: ${{runner.workspace}}/build
+        working-directory: ${{ runner.temp }}/hphi-ctest-build
         shell: bash
         run: ctest -V -LE "consistency|batching"
 
       - name: ctest (mpisize=3/9, spin-1 tests only)
         if: ${{ matrix.mpisize == 3 || matrix.mpisize == 9 }}
-        working-directory: ${{runner.workspace}}/build
+        working-directory: ${{ runner.temp }}/hphi-ctest-build
         shell: bash
         run: ctest -V -R "spinone|threebody_generalspin"
 
       - name: ctest (mpisize=4, baseline)
         if: ${{ matrix.mpisize == 4 }}
-        working-directory: ${{runner.workspace}}/build
+        working-directory: ${{ runner.temp }}/hphi-ctest-build
         shell: bash
         run: ctest -V -E spinone -LE "consistency|batching"
 
       - name: ctest (mpisize=4, mpi consistency)
         if: ${{ matrix.mpisize == 4 }}
-        working-directory: ${{runner.workspace}}/build
+        working-directory: ${{ runner.temp }}/hphi-ctest-build
         shell: bash
         run: ctest -V -L consistency
 
       - name: ctest (mpisize=16, baseline)
         if: ${{ matrix.mpisize == 16 }}
-        working-directory: ${{runner.workspace}}/build
+        working-directory: ${{ runner.temp }}/hphi-ctest-build
         shell: bash
         # The NConserved, fermion GC and spin-flip TPQ/cTPQ/TE suites are
         # pre-release np16 checks; their continuation smoke stays in the
@@ -231,6 +256,6 @@ jobs:
 
       - name: ctest (mpisize=16, mpi batching)
         if: ${{ matrix.mpisize == 16 }}
-        working-directory: ${{runner.workspace}}/build
+        working-directory: ${{ runner.temp }}/hphi-ctest-build
         shell: bash
         run: ctest -V -L batching
