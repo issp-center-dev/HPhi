@@ -850,6 +850,11 @@ add_test(NAME spectrum_hubbard_pair_direction
             python3 ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_hubbard_pair_direction.py $<TARGET_FILE:HPhi>)
 set_tests_properties(spectrum_hubbard_pair_direction PROPERTIES
     LABELS "spectrum;hubbard" SKIP_RETURN_CODE 77 TIMEOUT 180)
+add_test(NAME spectrum_nconserved_mixed
+    COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:4
+            python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_nconserved_mixed.py $<TARGET_FILE:HPhi>)
+set_tests_properties(spectrum_nconserved_mixed PROPERTIES
+    LABELS "spectrum;hubbard;offdiag" SKIP_RETURN_CODE 77 TIMEOUT 180)
 add_hphi_test(spectrum_spin_offdiag_szsz)
 add_hphi_test(spectrum_spingc_offdiag_szsz)
 add_hphi_test(spectrum_offdiag_invalid_reject)
