@@ -11,7 +11,7 @@ var mltplyMPIHubbardCore_8h =
     [ "child_CisAisCjtAjt_Hubbard_MPI", "mltplyMPIHubbardCore_8h.html#af0facc9f8c4f831450bd613751a784e6", null ],
     [ "child_CisAisCjtAku_Hubbard_MPI", "mltplyMPIHubbardCore_8h.html#a6982bcab00cc82b36b0460da4ec9c767", null ],
     [ "child_CisAjt_MPIdouble", "mltplyMPIHubbardCore_8h.html#ab0340439381e92bed52e4ea448d44a62", null ],
-    [ "child_CisAjt_MPIsingle", "mltplyMPIHubbardCore_8h.html#a18d040bbc95fb50a0320779334c18856", null ],
+    [ "child_CisAjt_MPIsingle", "mltplyMPIHubbardCore_8h.html#ae74e097579563d3896d4ac4b97547d10", null ],
     [ "child_CisAjtCkuAku_Hubbard_MPI", "mltplyMPIHubbardCore_8h.html#a83e98ae3ddd808f1d94ed8096640cadf", null ],
     [ "child_CisAjtCkuAlv_Hubbard_MPI", "mltplyMPIHubbardCore_8h.html#aa5f08c7f311c6e0dfd6488fe7ac56f00", null ],
     [ "child_GC_Ajt_MPI", "mltplyMPIHubbardCore_8h.html#a70d6e1c992ec878c2c8ec3e8128e21ed", null ],
