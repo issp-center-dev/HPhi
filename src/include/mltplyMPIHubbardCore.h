@@ -238,19 +238,19 @@ double complex child_CisAjt_MPIdouble
 
 double complex child_CisAjt_MPIsingle
 (
- int org_isite1,
- int org_ispin1,
- int org_isite2,
- int org_ispin2,
- double complex tmp_trans,
+ int create_site,
+ int create_spin,
+ int annihilate_site,
+ int annihilate_spin,
+ double complex coefficient,
  struct BindStruct *X,
- double complex *tmp_v0,
- double complex *tmp_v1,
- double complex *v1buf,
- long unsigned int *list_1_org,
- long unsigned int *list_1buf_org,
- long unsigned int *list_2_1_target,
- long unsigned int *list_2_2_target
+ double complex *output,
+ const double complex *input,
+ double complex *source_buf,
+ const unsigned long *source_list,
+ unsigned long *list_buf,
+ unsigned long *target_list_2_1,
+ unsigned long *target_list_2_2
  );
 
 

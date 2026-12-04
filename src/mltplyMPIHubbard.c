@@ -613,91 +613,61 @@ double complex child_general_hopp_MPIsingle(
 #endif
 }/*double complex general_hopp_MPIsingle*/
 /**
-@brief Hopping term in Hubbard (Kondo) + Canonical ensemble
-  When only site2 is in the inter process region.
-@return @f$\langle v_1|{\hat H}_{\rm this}|v_1\rangle@f$
-@author Mitsuaki Kawamura (The University of Tokyo)
-*/
+ * Apply one directed c^dagger_i c_j to a spectrum vector when exactly
+ * one orbital is inter-process. The source and target bases can differ.
+ */
 double complex child_CisAjt_MPIsingle(
-  int org_isite1,//!<[in] Site 1
-  int org_ispin1,//!<[in] Spin 1
-  int org_isite2,//!<[in] Site 2
-  int org_ispin2,//!<[in] Spin 2
-  double complex tmp_trans,//!<[in] Hopping integral
-  struct BindStruct *X,//!<[inout]
-  double complex *tmp_v0,//!<[out] Result v0 = H v1
-  double complex *tmp_v1,//!<[in] v0 = H v1
-  double complex *v1buf,//!<[in] Buffer for sendrecv of wavefunction
-  long unsigned int *list_1_org,//!<[in] Similler to ::list_1
-  long unsigned int *list_1buf_org,//!<[in] Similler to ::list_1buf
-  long unsigned int *list_2_1_target,//!<[in] ???
-  long unsigned int *list_2_2_target//!<[in] ???
-){
+  int create_site, int create_spin, int annihilate_site, int annihilate_spin,
+  double complex coefficient, struct BindStruct *X, double complex *output,
+  const double complex *input, double complex *source_buf,
+  const unsigned long *source_list, unsigned long *list_buf,
+  unsigned long *target_list_2_1, unsigned long *target_list_2_2)
+{
 #ifdef MPI
-  int mask2, state2, ierr, origin, bit2diff, Fsgn;
-  unsigned long int mask1, state1, idim_max_buf, j, state1check, bit1diff, ioff, jreal;
-  MPI_Status statusMPI;
-  double complex trans, dmv;
-  /*
-    Prepare index in the inter PE
-  */
-  mask2 = (int)X->Def.Tpow[2 * org_isite2+org_ispin2];
-  bit2diff = mask2 - 1;
-  origin = myrank ^ mask2;
-
-  state2 = origin & mask2;
-
-  SgnBit((unsigned long int) (origin & bit2diff), &Fsgn); // Fermion sign
-
-  ierr = MPI_Sendrecv(&X->Check.idim_maxOrg, 1, MPI_UNSIGNED_LONG, origin, 0,
-                      &idim_max_buf,         1, MPI_UNSIGNED_LONG, origin, 0,
-                      MPI_COMM_WORLD, &statusMPI);
-  if (ierr != 0) exitMPI(-1);
-  ierr = MPI_Sendrecv(list_1_org, X->Check.idim_maxOrg + 1, MPI_UNSIGNED_LONG, origin, 0,
-                      list_1buf_org,      idim_max_buf + 1, MPI_UNSIGNED_LONG, origin, 0,
-                      MPI_COMM_WORLD, &statusMPI);
-  if (ierr != 0) exitMPI(-1);
-  ierr = MPI_Sendrecv(tmp_v1, X->Check.idim_maxOrg + 1, MPI_DOUBLE_COMPLEX, origin, 0,
-                      v1buf,          idim_max_buf + 1, MPI_DOUBLE_COMPLEX, origin, 0,
-                      MPI_COMM_WORLD, &statusMPI);
-  if (ierr != 0) exitMPI(-1);
-  /*
-    Index in the intra PE
-  */
-  mask1 = X->Def.Tpow[2 * org_isite1 + org_ispin1];
-  if (state2 == mask2) {
-    trans = -(double) Fsgn * tmp_trans;
-    state1check = 0;
+  const int create_inter = (unsigned int)create_site >= X->Def.Nsite;
+  const int create_orb = 2 * create_site + create_spin;
+  const int annihilate_orb = 2 * annihilate_site + annihilate_spin;
+  const unsigned long local_mask = X->Def.Tpow[create_inter ? annihilate_orb : create_orb];
+  const int rank_mask = (int)X->Def.Tpow[create_inter ? create_orb : annihilate_orb];
+  const int origin = myrank ^ rank_mask;
+  const int raw_gc = X->Def.iCalcModel == HubbardGC;
+  const unsigned long local_dim = X->Check.idim_maxOrg;
+  unsigned long source_dim;
+  if (MPI_Sendrecv(&local_dim, 1, MPI_UNSIGNED_LONG, origin, 0,
+                   &source_dim, 1, MPI_UNSIGNED_LONG, origin, 0,
+                   MPI_COMM_WORLD, MPI_STATUS_IGNORE) != MPI_SUCCESS) exitMPI(-1);
+  if (!raw_gc) {
+    if (MPI_Sendrecv(source_list + 1, local_dim, MPI_UNSIGNED_LONG, origin, 0,
+                     list_buf + 1, source_dim, MPI_UNSIGNED_LONG, origin, 0,
+                     MPI_COMM_WORLD, MPI_STATUS_IGNORE) != MPI_SUCCESS) exitMPI(-1);
   }
-  else if (state2 == 0) {
-    state1check = mask1;
-    trans = -(double) Fsgn * conj(tmp_trans);
+  if (MPI_Sendrecv(input + 1, local_dim, MPI_DOUBLE_COMPLEX, origin, 0,
+                   source_buf + 1, source_dim, MPI_DOUBLE_COMPLEX, origin, 0,
+                   MPI_COMM_WORLD, MPI_STATUS_IGNORE) != MPI_SUCCESS) exitMPI(-1);
+
+  /* Partners must finish exchanging data even when this direction is blocked. */
+  if (((origin & rank_mask) != 0) == create_inter || X->Check.idim_max == 0) return 1;
+  /* The orbitals between the endpoints lie below the rank bit and above the local bit. */
+  int rank_sign;
+  SgnBit((unsigned long)origin & (rank_mask - 1), &rank_sign);
+  const unsigned long above_local = 2 * (X->Def.Tpow[2 * X->Def.Nsite - 1] - local_mask);
+#pragma omp parallel for
+  for (unsigned long j = 1; j <= source_dim; ++j) {
+    const unsigned long word = raw_gc ? j - 1 : list_buf[j];
+    if (((word & local_mask) != 0) != create_inter) continue;
+    const unsigned long target_word = word ^ local_mask;
+    unsigned long target = target_word + 1;
+    if (!raw_gc) {
+      if (!GetOffComp(target_list_2_1, target_list_2_2, target_word,
+                      X->Large.irght, X->Large.ilft, X->Large.ihfbit, &target)) continue;
+      if (target == 0 || target > X->Check.idim_max || list_1[target] != target_word) continue;
+    }
+    int local_sign;
+    SgnBit(word & above_local, &local_sign);
+    output[target] += rank_sign * local_sign * coefficient * source_buf[j];
   }
-  else return 0;
-
-  bit1diff = X->Def.Tpow[2 * X->Def.Nsite - 1] * 2 - mask1 * 2;
-
-  if (X->Large.mode == M_MLTPLY|| X->Large.mode == M_CALCSPEC) {
-#pragma omp parallel for default(none) private(j, dmv, Fsgn, ioff, jreal, state1) \
-  firstprivate(idim_max_buf, trans, X, mask1, state1check, bit1diff,list_2_1_target, list_2_2_target, list_1buf_org, list_1) shared(v1buf, tmp_v0)
-    for (j = 1; j <= idim_max_buf; j++) {
-      jreal = list_1buf_org[j];
-      state1 = jreal & mask1;
-      if (state1 == state1check) {
-        SgnBit(jreal & bit1diff, &Fsgn);
-        if (GetOffComp(list_2_1_target, list_2_2_target, jreal ^ mask1,
-                   X->Large.irght, X->Large.ilft, X->Large.ihfbit, &ioff) != TRUE) {
-          continue;
-        }
-        dmv = (double) Fsgn * trans * v1buf[j];
-        tmp_v0[ioff] += dmv;
-      }/*if (state1 == state1check)*/
-    }/*for (j = 1; j <= idim_max_buf; j++)*/
-  }/*if (X->Large.mode == M_MLTPLY|| X->Large.mode == M_CALCSPEC)*/
-  else return 0;
-
   return 1;
 #else
-  return 0.0;
+  return 0;
 #endif
-}/*double complex general_hopp_MPIsingle*/
+}
