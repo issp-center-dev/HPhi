@@ -98,33 +98,37 @@ int outputHam(struct BindStruct *X){
   long int j=0;
   long int imax = X->Check.idim_max;
   long int ihermite=0;
-  char cHeader[256];
   FILE *fp;
   char sdt[D_FileNameMax];
-
-#pragma omp parallel for default(none) reduction(+:ihermite) firstprivate(imax) private(i, j) shared(Ham)
-  for (i=1; i<=imax; i++){
-    for (j=1; j<=i; j++){
-      if(cabs(Ham[i][j])>1.0e-13){
-        ihermite += 1;
-      }
-    }
-  }
-
-  strcpy(cHeader, "%%MatrixMarket matrix coordinate complex hermitian\n");
-  sprintf(sdt,cFileNamePhys_FullDiag_Ham, X->Def.CDataFileHead);
-  if(childfopenMPI(sdt,"w",&fp)!=0){
+  int length = snprintf(sdt, sizeof(sdt), cFileNamePhys_FullDiag_Ham, X->Def.CDataFileHead);
+  if (length < 0 || (size_t)length >= sizeof(sdt) - strlen(cParentOutputFolder)) {
+    fprintf(stdoutMPI, "Error: Hamiltonian output filename is too long.\n");
     return -1;
   }
-  fprintf(fp, "%s", cHeader);
-  fprintf(fp, "%ld %ld %ld \n", imax, imax, ihermite);
-  for (i=1; i<=imax; i++){
-    for (j=1; j<=i; j++){
-      if(cabs(Ham[i][j])>1.0e-13){
-        fprintf(fp, "%ld %ld %lf %lf\n",i,j,creal(Ham[i][j]),cimag(Ham[i][j]));
+  int failed = 0;
+  if (myrank == 0) {
+    if (childfopenMPI(sdt, "w", &fp) != 0) failed = 1;
+  }
+  if (SumMPI_i(failed) != 0) return -1;
+
+  if (myrank == 0) {
+#pragma omp parallel for default(none) reduction(+:ihermite) firstprivate(imax) private(i, j) shared(Ham)
+    for (i = 1; i <= imax; ++i) {
+      for (j = 1; j <= i; ++j) {
+        if (Ham[i][j] != 0.0) ++ihermite;
       }
     }
+    fputs("%%MatrixMarket matrix coordinate complex hermitian\n", fp);
+    fprintf(fp, "%ld %ld %ld\n", imax, imax, ihermite);
+    for (i = 1; i <= imax && !ferror(fp); ++i) {
+      for (j = 1; j <= i; ++j) {
+        if (Ham[i][j] != 0.0)
+          fprintf(fp, "%ld %ld %.17g %.17g\n", i, j, creal(Ham[i][j]), cimag(Ham[i][j]));
+      }
+    }
+    failed = ferror(fp) != 0;
+    if (fclose(fp) != 0) failed = 1;
+    if (failed) fprintf(stdoutMPI, "Error: could not write Hamiltonian file %s.\n", sdt);
   }
-  fclose(fp);
-  return 0;
+  return SumMPI_i(failed) == 0 ? 0 : -1;
 }
