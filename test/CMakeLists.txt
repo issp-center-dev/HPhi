@@ -453,6 +453,11 @@ add_hphi_mpi_test(kondogc_mpi_localspin_reject min:4)
 set_tests_properties(kondogc_mpi_localspin_reject PROPERTIES
     LABELS "kondo;mpi;validation")
 add_hphi_test(lanczos_spin_calchs_minus1)
+add_test(NAME fixed_sector_basis
+    COMMAND /bin/sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:2
+            python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/fixed_sector_mpi.py $<TARGET_FILE:HPhi> basis)
+set_tests_properties(fixed_sector_basis PROPERTIES LABELS "basis;spin;spinless"
+    ENVIRONMENT "OMP_NUM_THREADS=1" SKIP_RETURN_CODE 77 TIMEOUT 180)
 add_hphi_test(symmetry_spin_chain_lanczos)
 add_hphi_test(lanczos_spin_ladder_DM)
 add_hphi_test(lanczos_genspin_ladder)
@@ -822,6 +827,14 @@ set_tests_properties(
 # Spectrum
 #
 add_hphi_test(spectrum_hubbard_square)
+add_test(NAME spectrum_spin_half_flip
+    COMMAND /bin/sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:2
+            python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/fixed_sector_mpi.py $<TARGET_FILE:HPhi> 2)
+add_test(NAME spectrum_spinone_flip
+    COMMAND /bin/sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:3
+            python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/fixed_sector_mpi.py $<TARGET_FILE:HPhi> 3)
+set_tests_properties(spectrum_spin_half_flip spectrum_spinone_flip PROPERTIES LABELS "spin;spectrum"
+    ENVIRONMENT "OMP_NUM_THREADS=1" SKIP_RETURN_CODE 77 TIMEOUT 120)
 add_hphi_test(spectrum_kondo_chain)
 add_hphi_test(spectrum_spin_kagome)
 add_test(NAME spectrum_fulldiag_frequency
