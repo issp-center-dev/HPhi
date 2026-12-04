@@ -4,6 +4,8 @@
 #include <limits.h>
 #include <math.h>
 #include <stdarg.h>
+#include <ctype.h>
+#include "input.h"
 #include "Common.h"
 #include "CalcTime.h"
 #include "symmetry_basis.h"
@@ -483,6 +485,7 @@ static int blank(const char *text)
 struct MatrixReader {
   FILE *fp;
   const char *path;
+  int sector;
   unsigned long line;
   char text[LINE_LENGTH];
 };
@@ -513,7 +516,8 @@ static int read_line(struct MatrixReader *reader)
 static void reader_error(const struct MatrixReader *reader, const char *format, ...)
 {
   va_list args;
-  fprintf(stdoutMPI, "Error: sector Hamiltonian file %s line %lu: ", reader->path, reader->line);
+  fprintf(stdoutMPI, "Error: %sHamiltonian file %s line %lu: ",
+          reader->sector ? "sector " : "", reader->path, reader->line);
   va_start(args, format);
   vfprintf(stdoutMPI, format, args);
   va_end(args);
@@ -569,13 +573,32 @@ static int parse_metadata(const struct MatrixReader *reader, char *entry,
   return invalid ? -1 : 0;
 }
 
+/* Raw Matrix Market input also accepts the banner printed in older
+ * manuals and the whitespace and case variations allowed for the type. */
+static int raw_banner(char *text)
+{
+  char *fields[5];
+  for (char *p = text; *p != '\0'; ++p) *p = (char)tolower((unsigned char)*p);
+  return split_tokens(text, fields, 5) == 5 &&
+         (strcmp(fields[0], "%%matrixmarket") == 0 || strcmp(fields[0], "%%%%matrixmarket") == 0) &&
+         strcmp(fields[1], "matrix") == 0 && strcmp(fields[2], "coordinate") == 0 &&
+         strcmp(fields[3], "complex") == 0 && strcmp(fields[4], "hermitian") == 0;
+}
+
+static int raw_comment_or_blank(const char *text)
+{
+  text += strspn(text, " \t");
+  return *text == '\0' || *text == '%' || *text == '#';
+}
+
 /* Root only: the first line, the HPHI keys and the dimension line. */
 static int read_matrix_header(struct MatrixReader *reader, uint64_t *words, uint64_t *dims)
 {
   char *tokens[3];
   unsigned long seen = 0;
   int status = read_line(reader);
-  if (status != 1 || strcmp(reader->text, MATRIX_HEADER) != 0) {
+  if (status != 1 || (reader->sector ? strcmp(reader->text, MATRIX_HEADER) != 0
+                                     : !raw_banner(reader->text))) {
     reader_error(reader, "first line must be %s", MATRIX_HEADER);
     return -1;
   }
@@ -589,13 +612,17 @@ static int read_matrix_header(struct MatrixReader *reader, uint64_t *words, uint
       unreadable_line(reader);
       return -1;
     }
+    if (!reader->sector) {
+      if (raw_comment_or_blank(reader->text)) continue;
+      break;
+    }
     if (blank(reader->text)) continue;
     if (reader->text[0] != '%') break;
     if (strncmp(reader->text, METADATA_PREFIX, strlen(METADATA_PREFIX)) == 0 &&
         parse_metadata(reader, reader->text + strlen(METADATA_PREFIX), words, &seen) != 0)
       return -1;
   }
-  for (int key = 0; key < REQUIRED_KEYS; ++key) {
+  for (int key = 0; reader->sector && key < REQUIRED_KEYS; ++key) {
     if (seen & (1UL << key)) continue;
     fprintf(stdoutMPI, "Error: sector Hamiltonian file %s: missing metadata key %s.\n",
             reader->path, required_keys[key]);
@@ -611,10 +638,9 @@ static int read_matrix_header(struct MatrixReader *reader, uint64_t *words, uint
 
 /* Root only: the basis identity and the dimension line of the file. */
 static int check_matrix_header(const struct MatrixReader *reader, const uint64_t *words,
-                               const uint64_t *expected, const uint64_t *dims)
+                               const uint64_t *expected, const uint64_t *dims, uint64_t dim)
 {
-  uint64_t dim = expected[9];
-  for (int field = 0; field < IDENTITY_WORDS; ++field) {
+  for (int field = 0; reader->sector && field < IDENTITY_WORDS; ++field) {
     char found[32], wanted[32];
     if (words[field] == expected[field]) continue;
     format_identity_value(field, words[field], found, sizeof(found));
@@ -625,8 +651,8 @@ static int check_matrix_header(const struct MatrixReader *reader, const uint64_t
     return -1;
   }
   if (dims[0] != dim || dims[1] != dim) {
-    reader_error(reader, "matrix %" PRIu64 " x %" PRIu64 " does not match sector dimension %" PRIu64,
-                 dims[0], dims[1], dim);
+    reader_error(reader, "matrix %" PRIu64 " x %" PRIu64 " does not match %sdimension %" PRIu64,
+                 dims[0], dims[1], reader->sector ? "sector " : "", dim);
     return -1;
   }
   if (dims[2] > dim * (dim + 1) / 2) {
@@ -642,10 +668,12 @@ static int read_record(struct MatrixReader *reader, uint64_t dim, uint64_t read,
                        uint64_t *index, double *value)
 {
   char *tokens[4];
-  int status = read_line(reader);
+  int status;
+  do {
+    status = read_line(reader);
+  } while (status == 1 && !reader->sector && raw_comment_or_blank(reader->text));
   if (status == 0) {
-    fprintf(stdoutMPI, "Error: sector Hamiltonian file %s: fewer records than declared "
-            "(%" PRIu64 " of %" PRIu64 ").\n", reader->path, read, nnz);
+    reader_error(reader, "fewer records than declared (%" PRIu64 " of %" PRIu64 ")", read, nnz);
     return -1;
   }
   if (status < 0) {
@@ -662,7 +690,7 @@ static int read_record(struct MatrixReader *reader, uint64_t dim, uint64_t read,
     reader_error(reader, "index out of range (%" PRIu64 ",%" PRIu64 ")", index[0], index[1]);
     return -1;
   }
-  if (index[1] > index[0]) {
+  if (reader->sector && index[1] > index[0]) {
     reader_error(reader, "upper-triangle record (%" PRIu64 ",%" PRIu64 "); write row >= column only",
                  index[0], index[1]);
     return -1;
@@ -675,6 +703,14 @@ static int read_record(struct MatrixReader *reader, uint64_t dim, uint64_t read,
     reader_error(reader, "nonzero diagonal imaginary part");
     return -1;
   }
+  /* Legacy raw files may supply the upper triangle. Store and check
+   * duplicates in lower-triangle coordinates in either case. */
+  if (index[1] > index[0]) {
+    uint64_t col = index[0];
+    index[0] = index[1];
+    index[1] = col;
+    value[1] = -value[1];
+  }
   return 0;
 }
 
@@ -683,6 +719,7 @@ static int read_trailer(struct MatrixReader *reader, uint64_t nnz)
 {
   int status;
   while ((status = read_line(reader)) == 1) {
+    if (!reader->sector && raw_comment_or_blank(reader->text)) continue;
     if (blank(reader->text) ||
         (reader->text[0] == '%' &&
          strncmp(reader->text, METADATA_PREFIX, strlen(METADATA_PREFIX)) != 0)) continue;
@@ -751,7 +788,7 @@ static int apply_chunk(unsigned long dim, unsigned long chunk_columns, unsigned 
       unsigned char mask = (unsigned char)(1u << (bit & 7));
       if (seen[bit >> 3] & mask) {
         if (!duplicate)
-          fprintf(stderr, "Error: rank %d sector Hamiltonian record (%lu,%lu) is duplicated.\n",
+          fprintf(stderr, "Error: rank %d Hamiltonian record (%lu,%lu) is duplicated.\n",
                   myrank, row, col);
         duplicate = 1;
         continue;
@@ -763,29 +800,18 @@ static int apply_chunk(unsigned long dim, unsigned long chunk_columns, unsigned 
   return duplicate;
 }
 
-int InputSymmetryHamiltonian(const struct BindStruct *X,
-    struct SymmetryHamiltonianInfo *info)
+int ReadFullDiagHamiltonianMatrix(const char *path, unsigned long dim,
+                                  const uint64_t *sector_identity)
 {
-  struct SymmetryHamiltonianIdentity identity;
-  struct MatrixReader reader;
-  char path[D_FileNameMax];
-  uint64_t words[IDENTITY_WORDS] = {0}, expected[IDENTITY_WORDS], dims[3] = {0, 0, 0};
+  struct MatrixReader reader = {.path = path, .sector = sector_identity != NULL};
+  uint64_t words[IDENTITY_WORDS] = {0}, dims[3] = {0};
   uint64_t *index = NULL;
   double *value = NULL;
   unsigned char *seen = NULL;
-  unsigned long dim, chunk_columns;
+  unsigned long chunk_columns;
   int status = -1, failed;
-  StartTimer(5800);
-  memset(&reader, 0, sizeof(reader));
-  failed = X == NULL || info == NULL || matrix_path(&X->Def, 0, path, sizeof(path)) != 0;
-  if (SumMPI_i(failed) != 0) {
-    fprintf(stdoutMPI, "Error: invalid sector Hamiltonian input arguments or path.\n");
-    goto done;
-  }
-  if (BuildSymmetryHamiltonianIdentity(X, &identity) != 0) goto done;
-  dim = X->Sym->dim;
-  if (SumMPI_i(validate_storage(dim) != 0) != 0) {
-    fprintf(stdoutMPI, "Error: sector Hamiltonian storage does not match the FullDiag sector dimension.\n");
+  if (SumMPI_i(dim == 0 || dim > INT_MAX || validate_storage(dim) != 0) != 0) {
+    fprintf(stdoutMPI, "Error: invalid FullDiag Hamiltonian storage or dimension.\n");
     goto done;
   }
   chunk_columns = (dim + (unsigned long)nproc - 1) / (unsigned long)nproc;
@@ -797,21 +823,19 @@ int InputSymmetryHamiltonian(const struct BindStruct *X,
   index = malloc(2 * RECORD_CHUNK * sizeof(*index));
   value = malloc(2 * RECORD_CHUNK * sizeof(*value));
   if (SumMPI_i(seen == NULL || index == NULL || value == NULL) != 0) {
-    fprintf(stdoutMPI, "Error: sector Hamiltonian input buffer allocation failed.\n");
+    fprintf(stdoutMPI, "Error: Hamiltonian input buffer allocation failed.\n");
     goto done;
   }
   clear_storage(dim);
-  pack_identity(&identity, expected);
   failed = 0;
   if (myrank == 0) {
-    reader.path = path;
     reader.fp = fopen(path, "r");
     if (reader.fp == NULL) {
-      fprintf(stdoutMPI, "Error: could not open sector Hamiltonian input %s.\n", path);
+      fprintf(stdoutMPI, "Error: could not open %sHamiltonian input %s.\n", reader.sector ? "sector " : "", path);
       failed = 1;
     } else {
       failed = read_matrix_header(&reader, words, dims) != 0 ||
-               check_matrix_header(&reader, words, expected, dims) != 0;
+               check_matrix_header(&reader, words, sector_identity, dims, dim) != 0;
     }
   }
   if (SumMPI_i(failed) != 0) goto done;
@@ -831,7 +855,7 @@ int InputSymmetryHamiltonian(const struct BindStruct *X,
     failed = share_chunk(share, index, value) != 0;
     if (SumMPI_i(failed || share[0] != 0) != 0) goto done;
     if (SumMPI_i(apply_chunk(dim, chunk_columns, seen, index, value, share[1])) != 0) {
-      fprintf(stdoutMPI, "Error: sector Hamiltonian file %s has a duplicated record.\n", path);
+      fprintf(stdoutMPI, "Error: %sHamiltonian file %s has a duplicated record.\n", reader.sector ? "sector " : "", path);
       goto done;
     }
     read += (uint64_t)share[1];
@@ -839,18 +863,36 @@ int InputSymmetryHamiltonian(const struct BindStruct *X,
   failed = 0;
   if (myrank == 0) {
     failed = read_trailer(&reader, dims[2]) != 0;
-    if (fclose(reader.fp) != 0) failed = 1;
+    if (fclose(reader.fp) != 0) {
+      reader_error(&reader, "could not close input");
+      failed = 1;
+    }
     reader.fp = NULL;
   }
   if (SumMPI_i(failed) != 0) goto done;
-  /* The lower triangle and its conjugate are stored: canonicalize and hash. */
-  if (PrepareSymmetryHamiltonian(X, 1, info) != 0) goto done;
   status = 0;
 done:
   if (reader.fp != NULL) fclose(reader.fp);
   free(seen);
   free(index);
   free(value);
+  return status;
+}
+
+int InputSymmetryHamiltonian(const struct BindStruct *X, struct SymmetryHamiltonianInfo *info)
+{
+  char path[D_FileNameMax];
+  struct SymmetryHamiltonianIdentity identity;
+  uint64_t expected[IDENTITY_WORDS];
+  int status = -1;
+  StartTimer(5800);
+  if (SumMPI_i(X == NULL || info == NULL || matrix_path(&X->Def, 0, path, sizeof(path)) != 0) != 0) {
+    fprintf(stdoutMPI, "Error: invalid sector Hamiltonian input arguments or path.\n");
+  } else if (BuildSymmetryHamiltonianIdentity(X, &identity) == 0) {
+    pack_identity(&identity, expected);
+    if (ReadFullDiagHamiltonianMatrix(path, X->Sym->dim, expected) == 0)
+      status = PrepareSymmetryHamiltonian(X, 1, info);
+  }
   StopTimer(5800);
   return status;
 }

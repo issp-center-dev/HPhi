@@ -1023,7 +1023,6 @@ add_executable(expec_trace_ham_check unit/expec_trace_ham_check.c
     ${CMAKE_SOURCE_DIR}/src/version.c
     ${CMAKE_SOURCE_DIR}/src/sz.c
     ${CMAKE_SOURCE_DIR}/src/xsetmem.c
-    ${CMAKE_SOURCE_DIR}/src/input.c
     ${CMAKE_SOURCE_DIR}/src/output.c
     ${CMAKE_SOURCE_DIR}/src/output_list.c
     ${CMAKE_SOURCE_DIR}/src/nbody_correlation.c
