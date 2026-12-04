@@ -297,9 +297,9 @@ CG method
 
    **Type :** Int (positive integer)
 
-   **Description :** For ``method="CG"``, the calculation finishes when
-   the 2-norm of the residual vector becomes smaller than
-   :math:`10^{- \verb|LanczosEps|/2}`.
+   **Description :** CG checks the largest residual against an
+   energy-scaled threshold. For the formula and a worked example, see
+   :ref:`cg-correlation-convergence`.
 
  
 

@@ -55,8 +55,9 @@ The convergence thresholds are specified in the ``ModPara`` input file:
   the iteration is judged to have converged when the relative error
   between an eigenvalue and that of the previous step becomes smaller
   than :math:`10^{- {\tt LanczosEps}}` (default: ``LanczosEps = 14``).
-  For ``method="CG"``, the calculation finishes when the 2-norm of the
-  residual vector becomes smaller than :math:`10^{- {\tt LanczosEps}/2}`.
+  CG compares the largest residual norm of the requested states with an
+  energy-scaled threshold. See :ref:`cg-correlation-convergence` for the
+  criterion and a comparison of state-resolved observables.
 
 ``LanczosTarget``
   Integer giving the target eigenvalue used to judge convergence
@@ -77,6 +78,13 @@ Validation and Testing
 - Hermiticity of the Hamiltonian
 - Conservation of particle number and :math:`S_z`
 - Consistency between different calculation methods
+
+The distributed halo matrix-vector test compares repeated applications of the
+same plan bit for bit for a fixed executable, input vector, MPI and OpenMP
+configuration, and summation order. An independently evaluated sum can differ
+in its last bits when the compiler contracts a multiply and add. CG restart
+comparisons allow rounding in the printed residual and separately check the final
+energies from the energy file.
 
 Recommendations
 ---------------
