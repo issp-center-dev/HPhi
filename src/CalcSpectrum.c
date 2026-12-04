@@ -25,6 +25,7 @@
 #include "ExcitationSectorShift.h"
 #include "wrapperMPI.h"
 #include "FileIO.h"
+#include "input.h"
 #include "./common/setmemory.h"
 #include "readdef.h"
 #include "sz.h"
@@ -143,6 +144,10 @@ static int CalcOneSpectrum(
 
   dnorm = NormMPI_dc(X->Bind.Check.idim_max, v0);
   if (fabs(dnorm) < pow(10.0, -15)) {
+    /* A zero response skips diagonalization, but still requires the
+       requested input matrix to exist and match the excitation sector. */
+    if (X->Bind.Def.iCalcType == FullDiag && X->Bind.Def.iInputHam &&
+        inputHam(&X->Bind) != 0) return FALSE;
     fprintf(stderr, "Warning: Norm of an excited vector becomes 0.\n");
     for (i = 0; i < Nomega; i++) dcSpectrum[i] = 0;
     TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_CalcExcitedStateEnd, "a");

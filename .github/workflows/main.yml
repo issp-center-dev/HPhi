@@ -67,6 +67,13 @@ jobs:
               -R '^fulldiag_spinless_backends$'
           done
 
+      - name: Raw FullDiag matrix import and export (2 ranks)
+        env:
+          MPIRUN: mpiexec --oversubscribe -np 2
+        run: |
+          ctest --test-dir "$RUNNER_TEMP/hphi-elpa-build" --output-on-failure --no-tests=error \
+            -R '^fulldiag_raw_matrix_scalapack$'
+
       - name: Fermion GC sector FullDiag backends with pairs (2 ranks)
         env:
           MPIRUN: mpiexec --oversubscribe -np 2

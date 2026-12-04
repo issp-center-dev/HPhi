@@ -210,7 +210,20 @@ int expec_energy_flct(struct BindStruct *X){
     nCalcExpec=5302;
   }
   StartTimer(nCalcExpec);
-  int matvec_status = mltply(X, v0, v1); // v0+=H*v1
+  int matvec_status = 0;
+  if (X->Def.iCalcType == FullDiag && X->Def.iInputHam) {
+    /* Raw FullDiag keeps the imported dense matrix on each rank.
+       lapack_diag packs it at index 0; the observable vectors start at 1. */
+#pragma omp parallel for default(none) shared(Ham, v0, v1) firstprivate(i_max)
+    for (unsigned long row = 0; row < i_max; ++row) {
+      double complex value = 0.0;
+      for (unsigned long col = 0; col < i_max; ++col)
+        value += Ham[row][col] * v1[col + 1];
+      v0[row + 1] = value;
+    }
+  } else {
+    matvec_status = mltply(X, v0, v1);
+  }
   StopTimer(nCalcExpec);
   if (matvec_status != 0) return -1;
 /* switch -> SpinGCBoost */

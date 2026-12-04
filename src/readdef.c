@@ -620,6 +620,13 @@ int ReadcalcmodFile(
      SOLVER_SCALAPACK with nproc==1 is fine: lapack_diag() falls back to the
      replicated ZHEEVall()/L_vec path in that case. */
   if (X->iCalcType == FullDiag && X->iFlgCalcSpec != CALCSPEC_NOT) {
+    /* The Lehmann solver reads an excited vector and diagonalizes the
+       Hamiltonian directly. It has no Krylov restart data to read or save. */
+    if (X->iFlgCalcSpec != RECALC_NOT) {
+      fprintf(stdoutMPI, "Error: FullDiag spectra require CalcSpec=1 and an input eigenvector. "
+              "CalcSpec=%d requests Krylov restart data.\n", X->iFlgCalcSpec);
+      return -1;
+    }
     if (X->iSolver == SOLVER_ELPA ||
         (X->iSolver == SOLVER_SCALAPACK && nproc > 1)) {
       fprintf(stdoutMPI, cErrSpectrumFullDiagSolver, defname, X->iSolver);
