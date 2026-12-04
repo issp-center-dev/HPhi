@@ -124,7 +124,6 @@ $(function(){initNavTree('output_8h.html','',''); });
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:ac374eec41d2f3fc839286a068a4d4d90" id="r_ac374eec41d2f3fc839286a068a4d4d90"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac374eec41d2f3fc839286a068a4d4d90">output</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>)</td></tr>
-<tr class="memdesc:ac374eec41d2f3fc839286a068a4d4d90"><td class="mdescLeft">&#160;</td><td class="mdescRight">output function for FullDiag mode  <br /></td></tr>
 <tr class="memitem:a19e886f16b5648a225810fc8c29c2841" id="r_a19e886f16b5648a225810fc8c29c2841"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a19e886f16b5648a225810fc8c29c2841">outputHam</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>)</td></tr>
 <tr class="memdesc:a19e886f16b5648a225810fc8c29c2841"><td class="mdescLeft">&#160;</td><td class="mdescRight">output Hamiltonian only used for FullDiag mode  <br /></td></tr>
 </table>
@@ -144,24 +143,9 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>output function for FullDiag mode </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">X</td><td>Struct to get information about file header names, dimension of hirbert space, calc type, physical quantities. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="retval"><dt>Return values</dt><dd>
-  <table class="retval">
-    <tr><td class="paramname">0</td><td>normally finished. </td></tr>
-    <tr><td class="paramname">-1</td><td>abnormally finished. </td></tr>
-  </table>
-  </dd>
-</dl>
+<p class="definition">Definition at line <a class="el" href="output_8c_source.html#l00090">90</a> of file <a class="el" href="output_8c_source.html">output.c</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="output_8c_source.html#l00027">27</a> of file <a class="el" href="output_8c_source.html">output.c</a>.</p>
-
-<p class="reference">References <a class="el" href="global_8c_source.html#l00109">cFileNamePhys_FullDiag</a>, <a class="el" href="global_8c_source.html#l00111">cFileNamePhys_FullDiag_GC</a>, <a class="el" href="global_8c_source.html#l00110">cFileNamePhys_FullDiag_GeneralSpin</a>, <a class="el" href="FileIO_8c_source.html#l00027">childfopenMPI()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="DefCommon_8h_source.html#l00024">FullDiag</a>, <a class="el" href="DefCommon_8h_source.html#l00044">Hubbard</a>, <a class="el" href="DefCommon_8h_source.html#l00047">HubbardGC</a>, <a class="el" href="DefCommon_8h_source.html#l00046">Kondo</a>, <a class="el" href="DefCommon_8h_source.html#l00049">KondoGC</a>, <a class="el" href="DefCommon_8h_source.html#l00045">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00048">SpinGC</a>, <a class="el" href="DefCommon_8h_source.html#l00051">SpinlessFermion</a>, <a class="el" href="DefCommon_8h_source.html#l00052">SpinlessFermionGC</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="DefCommon_8h_source.html#l00053">tJ</a>, <a class="el" href="DefCommon_8h_source.html#l00054">tJGC</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="DefCommon_8h_source.html#l00024">FullDiag</a>, <a class="el" href="global_8c_source.html#l00201">myrank</a>, <a class="el" href="global_8c_source.html#l00206">stdoutMPI</a>, <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>, <a class="el" href="output_8c_source.html#l00022">write_full_diag_observables()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00673">ApplySpinlessOneBody()</a>, <a class="el" href="symmetry__matvec__plan_8c_source.html#l00325">BuildSymmetryUnresolvedMatvecBlock()</a>, <a class="el" href="CalcByFullDiag_8c_source.html#l00033">CalcByFullDiag()</a>, <a class="el" href="mltplyMPIHubbardCore_8h.html#aa75433739ab440051ac2bc23e628ff30">CheckBit_PairPE()</a>, <a class="el" href="mltplyMPIHubbard_8c_source.html#l00619">child_CisAjt_MPIsingle()</a>, and <a class="el" href="PairExSpinless_8c_source.html#l00020">GetPairExcitedState_SpinlessFermion()</a>.</p>
 
@@ -198,9 +182,9 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="output_8c_source.html#l00096">96</a> of file <a class="el" href="output_8c_source.html">output.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="output_8c_source.html#l00105">105</a> of file <a class="el" href="output_8c_source.html">output.c</a>.</p>
 
-<p class="reference">References <a class="el" href="global_8c_source.html#l00126">cFileNamePhys_FullDiag_Ham</a>, <a class="el" href="FileIO_8c_source.html#l00027">childfopenMPI()</a>, <a class="el" href="global_8c_source.html#l00020">cParentOutputFolder</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="global_8c_source.html#l00168">Ham</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="global_8c_source.html#l00127">cFileNamePhys_FullDiag_Ham</a>, <a class="el" href="FileIO_8c_source.html#l00027">childfopenMPI()</a>, <a class="el" href="global_8c_source.html#l00020">cParentOutputFolder</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="global_8c_source.html#l00169">Ham</a>, <a class="el" href="global_8c_source.html#l00201">myrank</a>, <a class="el" href="global_8c_source.html#l00206">stdoutMPI</a>, <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="CalcByFullDiag_8c_source.html#l00033">CalcByFullDiag()</a>.</p>
 

@@ -1,5 +1,8 @@
 var NAVTREEINDEX12 =
 {
+"splash_8h.html#aeeeeb5165d303f10bfa7b87c1a27f5df":[10,0,1,92,0],
+"splash_8h_source.html":[10,0,1,92],
+"structBiCGVectorDiag.html":[9,0,0],
 "structBiCGVectorDiag.html#a66beb63000e738d2b0137f11b295d51d":[9,0,0,0],
 "structBiCGVectorDiag.html#a6fef026efd995bc4117a37d2cea8faec":[9,0,0,2],
 "structBiCGVectorDiag.html#aa39871656ab5216a061b85c68bb2f79d":[9,0,0,3],
@@ -246,8 +249,5 @@ var NAVTREEINDEX12 =
 "structDefineList.html#ad4a5b703754c42b775d2d4c83af3cf5f":[9,0,10,71],
 "structDefineList.html#ad5072954406b0a593fcd63274f2f7fac":[9,0,10,165],
 "structDefineList.html#ad51b15968e7d7f3c64eb3c599d5a4c22":[9,0,10,185],
-"structDefineList.html#ad53fd12177711593489e11f26004ec12":[9,0,10,177],
-"structDefineList.html#ad55536e74e1f681179a3bb9a18fc4611":[9,0,10,86],
-"structDefineList.html#ad5e8872cb5fff4eebf3e8b8f1c42ec8e":[9,0,10,170],
-"structDefineList.html#ad60b3e75def64fc7dbdcd484236419eb":[9,0,10,154]
+"structDefineList.html#ad53fd12177711593489e11f26004ec12":[9,0,10,177]
 };

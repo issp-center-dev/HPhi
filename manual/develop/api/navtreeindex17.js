@@ -1,5 +1,8 @@
 var NAVTREEINDEX17 =
 {
+"symmetry__correlation_8h.html#a5098410c0d81fab5dff2c88b906d4b04":[10,0,1,99,4],
+"symmetry__correlation_8h.html#a60b2e9d6dce4fe236b8abc151ecd41d2":[10,0,1,99,2],
+"symmetry__correlation_8h_source.html":[10,0,1,99],
 "symmetry__diagonal_8c.html":[10,0,94],
 "symmetry__diagonal_8c.html#a5b6003a5105b5cbaae27790f388f3d84":[10,0,94,3],
 "symmetry__diagonal_8c.html#aa102f210ff274f577ec7b7c53fbe505a":[10,0,94,2],
@@ -246,8 +249,5 @@ var NAVTREEINDEX17 =
 "symmetry__matvec__plan_8c.html#a8ae5be3e06e03c5f504cc12682675cd7":[10,0,101,35],
 "symmetry__matvec__plan_8c.html#a8bff573bcd104eb486e68b4d88ef5db2":[10,0,101,55],
 "symmetry__matvec__plan_8c.html#a8d65d9e66344dd6d4c77a618713c54e4":[10,0,101,38],
-"symmetry__matvec__plan_8c.html#a90882fafe4fb3487baa640f947e306e0":[10,0,101,26],
-"symmetry__matvec__plan_8c.html#a9326422b02e9f0ed46cf15b337d0debd":[10,0,101,49],
-"symmetry__matvec__plan_8c.html#a96ed1175dda74cb15e0ad863e371aa34":[10,0,101,50],
-"symmetry__matvec__plan_8c.html#aa279c7799042513650d2b4147fe0b862":[10,0,101,53]
+"symmetry__matvec__plan_8c.html#a90882fafe4fb3487baa640f947e306e0":[10,0,101,26]
 };

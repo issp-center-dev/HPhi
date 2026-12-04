@@ -5,19 +5,15 @@
 phys.dat
 --------
 
-| (For the FullDiag method) This file is outputted to show the physical
-  values calculated by the FullDiag method. The data are outputted in
-  descending order for energies. An example of the file format is as
-  follows.
+FullDiag writes one row per eigenstate in ascending order of energy.
+For example, a four-site Hubbard chain with eight electrons,
+``2Sz=0``, hopping ``t=1`` and on-site interaction ``U=2`` has one state.
+All four sites are doubly occupied, so its energy is 8.
 
 ::
 
-     <H>         <N>        <Sz>       <S2>       <D> 
-      -4.814170   0.000000   0.000000  -0.000000   0.590568
-      -3.796850   0.000000   0.000000   1.333333   0.423804
-     ...
-     14.489622   0.000000   0.000000   0.000000   2.550240
-     14.852520   0.000000   0.000000   0.000000   2.329157
+       <H>        <N>        <Sz>       <S2>       <D>
+     8.000000   8.000000   0.000000   0.000000   4.000000
 
 .. _file_name_14:
 
@@ -31,7 +27,13 @@ The prefix ``<head>`` is set by ``CDataFileHead`` in the ModPara file.
    total magnetization of the full system, including its sign. For example,
    ``2Sz = -4`` gives ``zvo_phys_2Sz-4.dat`` with the default prefix.
    Earlier versions used the ``Nup``/``Ndown`` pattern for these sectors.
-*  Spin-1/2 and the other canonical models use
+*  For Hubbard, tJ and Kondo with only the particle number fixed, the name
+   is ``<head>_phys_Ncond<Ncond>.dat``. The suffix is the input ``Ncond``,
+   the number of itinerant electrons. For example, ``Ncond=2`` gives
+   ``zvo_phys_Ncond2.dat`` with the default prefix. Earlier versions used
+   ``<head>_phys_Nup0_Ndown0.dat`` for every such filling.
+*  Spin-1/2 at fixed magnetization, spinful fermions at fixed particle
+   number and magnetization, and canonical spinless fermions use
    ``<head>_phys_Nup<Nup>_Ndown<Ndown>.dat``.
 *  Grand canonical models use ``<head>_phys.dat``.
 
@@ -62,7 +64,8 @@ Parameters
    **Type :** Double
 
    **Description :** The total number of particles
-   :math:`\langle {n}\rangle`.
+   :math:`\langle {n}\rangle`. Spin models count one particle per site.
+   Kondo models include one per localized spin in addition to the itinerant electrons.
 
 *  [double03]
 
@@ -82,9 +85,8 @@ Parameters
 
    **Type :** Double
 
-   **Description :** The expected value of doublon,
-   :math:`\frac{1}{N_s} \sum_{i}\langle n_{i\uparrow}n_{i\downarrow}\rangle`
-   (:math:`N_{s}` is the total number of sites).
+   **Description :** The expected total number of doubly occupied sites,
+   :math:`\sum_i \langle n_{i\uparrow} n_{i\downarrow} \rangle`.
 
 .. raw:: latex
 
