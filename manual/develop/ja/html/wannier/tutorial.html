@@ -304,6 +304,10 @@ $<span class="w"> </span>calc_j3d<span class="w"> </span>&lt;<span class="w"> </
 <p>これにより, RESPACKによって出力されたホッピング等のファイルが,
 Wannier90の形式で <code class="docutils literal notranslate"><span class="pre">dir-model</span></code> ディレクトリに格納される.
 (RESPACKのバージョン20190227 以前では,  <code class="docutils literal notranslate"><span class="pre">dir-mvmc</span></code> ディレクトリ)</p>
+<p>RESPACK の生の出力を変換する場合は、<code class="docutils literal notranslate"><span class="pre">dir-wan</span></code>、<code class="docutils literal notranslate"><span class="pre">dir-wfn</span></code>、<code class="docutils literal notranslate"><span class="pre">dir-intW</span></code>、
+<code class="docutils literal notranslate"><span class="pre">dir-intJ</span></code> があるディレクトリで、インストール済みの <code class="docutils literal notranslate"><span class="pre">respack2wan90.py</span> <span class="pre">zvo</span></code> を実行する。
+Python 3.9 以降と、その Python に対応する NumPy 1.26.x または 2.x を使用する。
+<code class="docutils literal notranslate"><span class="pre">zvo_hr.dat</span></code>、<code class="docutils literal notranslate"><span class="pre">zvo_ur.dat</span></code>、<code class="docutils literal notranslate"><span class="pre">zvo_jr.dat</span></code>、<code class="docutils literal notranslate"><span class="pre">zvo_geom.dat</span></code> が生成される。</p>
 </section>
 <section id="hphi-mvmc">
 <h2>HPhi/mVMCによるモデル計算<a class="headerlink" href="#hphi-mvmc" title="Link to this heading">¶</a></h2>

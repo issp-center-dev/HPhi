@@ -305,6 +305,10 @@ $<span class="w"> </span>calc_j3d<span class="w"> </span>&lt;<span class="w"> </
 <p>After finishing calculations, the files are outputted in <code class="docutils literal notranslate"><span class="pre">dir-model</span></code> folder.
 The format of these files is Wannier90 format and the data such as the hopping integrals are written.
 (If you use the old version of RESPACK (20190226), the folder name is  <code class="docutils literal notranslate"><span class="pre">dir-mvmc</span></code> .)</p>
+<p>To convert raw RESPACK output yourself, run the installed <code class="docutils literal notranslate"><span class="pre">respack2wan90.py</span> <span class="pre">zvo</span></code>
+in the directory containing <code class="docutils literal notranslate"><span class="pre">dir-wan</span></code>, <code class="docutils literal notranslate"><span class="pre">dir-wfn</span></code>, <code class="docutils literal notranslate"><span class="pre">dir-intW</span></code>, and <code class="docutils literal notranslate"><span class="pre">dir-intJ</span></code>.
+The converter uses Python 3.9 or later with a compatible NumPy 1.26.x or 2.x.
+It writes <code class="docutils literal notranslate"><span class="pre">zvo_hr.dat</span></code>, <code class="docutils literal notranslate"><span class="pre">zvo_ur.dat</span></code>, <code class="docutils literal notranslate"><span class="pre">zvo_jr.dat</span></code>, and <code class="docutils literal notranslate"><span class="pre">zvo_geom.dat</span></code>.</p>
 </section>
 <section id="quantum-lattice-mode-for-hphi-mvmc">
 <h2>Quantum lattice mode for HPhi/mVMC<a class="headerlink" href="#quantum-lattice-mode-for-hphi-mvmc" title="Link to this heading">¶</a></h2>

@@ -96,7 +96,11 @@ J = 1
 results are output in <strong>output/SS_rand*.dat</strong>.
 By using the python script <strong>(samples/tutorial_2.1/AveSSrand.py)</strong>,
 you can obtain the temperature dependence of
-physical quantities such as the energy and the specific heat.</p>
+physical quantities such as the energy and the specific heat.
+Pass <code class="docutils literal notranslate"><span class="pre">-n</span></code> to select the number of samples (default 5). Each file from
+<code class="docutils literal notranslate"><span class="pre">SS_rand0.dat</span></code> through the last requested sample must contain the same
+sequence of steps. If a sample is missing or incomplete, the script reports
+the filename and stops before writing the average.</p>
 <p>Then, you can obtain <strong>ave_TPQ.dat</strong> as follows</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span># temperature T    err of T  Energy E    error of E  specific heat C  err of C
 30.17747           0.02022   -0.35489    0.04044     0.00264          8.1126-05
