@@ -1,3 +1,4 @@
+#!/bin/sh
 set -e
 
-python3 ./solution.py $1
+python3 ./solution.py "$1"

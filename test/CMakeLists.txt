@@ -396,6 +396,9 @@ add_hphi_test_with_srcdir(version_option)
 add_hphi_test_with_srcdir(dist_archive_failure)
 add_test(NAME packaged_tools COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/packaged_tools.py)
 set_tests_properties(packaged_tools PROPERTIES LABELS "unit;tools")
+add_test(NAME tutorial_driver
+    COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/tutorial_driver.py $<TARGET_FILE:HPhi>)
+set_tests_properties(tutorial_driver PROPERTIES LABELS "tools;tutorial" ENVIRONMENT "OMP_NUM_THREADS=1")
 add_test(
     NAME version_git_hash
     COMMAND ${CMAKE_SOURCE_DIR}/test/version_git_hash.sh ${CMAKE_SOURCE_DIR} ${CMAKE_COMMAND}

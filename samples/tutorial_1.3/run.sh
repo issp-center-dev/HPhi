@@ -1,2 +1,3 @@
 #!/bin/sh
-$1 -s stan1.in
+set -e
+"$1" -s stan1.in
