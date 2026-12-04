@@ -748,6 +748,7 @@ static int CalcSpectrumMultiBra(
 /// \retval FALSE allocation, file-read, eigenstate-count, or sector-mismatch failure.
 static int RunMultiOpFiniteTLoop(
   struct EDMainCalStruct *X,
+  int sectorModel,
   double complex *v1Org,
   int Nomega,
   double complex *dcSpectrum,
@@ -802,7 +803,7 @@ static int RunMultiOpFiniteTLoop(
      without a known matching shift. HubbardGC is safe because its shift is valid and zero. */
   if (nop > 1) {
     SectorShift sh0 = GetExcitationOperatorSetShift(
-      X->Bind.Def.iCalcModel, X->Bind.Def.iFlgGeneralSpin, FALSE, op0_ops, op0_N);
+      sectorModel, X->Bind.Def.iFlgGeneralSpin, FALSE, op0_ops, op0_N);
     if (sh0.valid != TRUE) {
       fprintf(stderr, "Error: SpectrumNumOp>1 cannot validate the excited Hilbert sector "
                       "for this model/operator set.\n");
@@ -816,14 +817,9 @@ static int RunMultiOpFiniteTLoop(
           iret = FALSE; break;
         }
         SectorShift sh = GetExcitationOperatorSetShift(
-          X->Bind.Def.iCalcModel, X->Bind.Def.iFlgGeneralSpin, FALSE, set_ops[op], set_N[op]);
-        /* When 2Sz is not conserved (HubbardNConserved -- MakeExcitedList has reset iCalcModel
-           back to Hubbard, but iFlgSzConserved stays FALSE), the sector is labelled by Ne only;
-           operators of either spin land in the same Ne+-1 space, so compare dNe alone. */
-        int sz_free = (X->Bind.Def.iFlgSzConserved == FALSE);
+          sectorModel, X->Bind.Def.iFlgGeneralSpin, FALSE, set_ops[op], set_N[op]);
         if (sh.valid == FALSE || sh.dNe != sh0.dNe ||
-            (!sz_free && (sh.dNup != sh0.dNup ||
-                          sh.dNdown != sh0.dNdown || sh.dTotal2Sz != sh0.dTotal2Sz))) {
+            sh.dNup != sh0.dNup || sh.dNdown != sh0.dNdown || sh.dTotal2Sz != sh0.dTotal2Sz) {
           fprintf(stderr, "Error: operator set %d maps to a different Hilbert sector than set 0; "
                           "all operators in one SpectrumNumOp run must share the sector.\n", op);
           iret = FALSE; break;
@@ -834,8 +830,8 @@ static int RunMultiOpFiniteTLoop(
 
   /* Load the bra operator sets for Stage-3 multi-bra (one ket solve projected onto nBra bras).
      Set 0 is the namelist SingleExcitationBra; sets 1.. come from single_ex_bra_<b>.def. Every
-     bra must map to the SAME excited sector as ket set 0 (one-body c_i/c_j on the same spin) —
-     the single sector MakeExcitedList built the excited lists for. */
+     bra must map to the same excited sector as ket set 0, the sector whose
+     basis was built by MakeExcitedList. */
   if (iret == TRUE && nBra > 1) {
     bra_N    = (unsigned int *)    malloc(sizeof(unsigned int)     * nBra);
     bra_ops  = (int ***)           malloc(sizeof(int **)           * nBra);
@@ -846,7 +842,7 @@ static int RunMultiOpFiniteTLoop(
     }
     else {
       SectorShift sh0 = GetExcitationOperatorSetShift(
-        X->Bind.Def.iCalcModel, X->Bind.Def.iFlgGeneralSpin, FALSE, op0_ops, op0_N);
+        sectorModel, X->Bind.Def.iFlgGeneralSpin, FALSE, op0_ops, op0_N);
       bra_N[0]    = X->Bind.Def.NSingleExcitationOperatorBra;
       bra_ops[0]  = X->Bind.Def.SingleExcitationOperatorBra;
       bra_para[0] = X->Bind.Def.ParaSingleExcitationOperatorBra;
@@ -873,13 +869,9 @@ static int RunMultiOpFiniteTLoop(
           }
         }
         SectorShift sh = GetExcitationOperatorSetShift(
-          X->Bind.Def.iCalcModel, X->Bind.Def.iFlgGeneralSpin, FALSE, bra_ops[b], bra_N[b]);
-        /* 2Sz-free (HubbardNConserved): the sector is Ne-only, so both spins share it; compare
-           dNe alone (see the matching ket cross-operator check above). */
-        int sz_free = (X->Bind.Def.iFlgSzConserved == FALSE);
+          sectorModel, X->Bind.Def.iFlgGeneralSpin, FALSE, bra_ops[b], bra_N[b]);
         if (sh.valid == FALSE || sh.dNe != sh0.dNe ||
-            (!sz_free && (sh.dNup != sh0.dNup ||
-                          sh.dNdown != sh0.dNdown || sh.dTotal2Sz != sh0.dTotal2Sz))) {
+            sh.dNup != sh0.dNup || sh.dNdown != sh0.dNdown || sh.dTotal2Sz != sh0.dTotal2Sz) {
           fprintf(stderr, "Error: bra set %d maps to a different excited sector than ket set 0; "
                           "all bras must share the ket's sector.\n", b);
           iret = FALSE; break;
@@ -968,6 +960,9 @@ int CalcSpectrum(
                  ) {
     unsigned long int i;
     int iFlagListModified = FALSE;
+    /* MakeExcitedList normalizes NConserved models for operator application.
+       Validate every operator set with the model that selected the original basis. */
+    const int sectorModel = X->Bind.Def.iCalcModel;
     double dnorm = 0.0;
     int iret = TRUE;
     int bAlreadyOutput = FALSE; /* TRUE once the eigenstate loop has written its own per-idx output */
@@ -1102,7 +1097,6 @@ int CalcSpectrum(
     int braSingle = (X->Bind.Def.NSingleExcitationOperatorBra > 0);
     int braPair   = (X->Bind.Def.NPairExcitationOperatorBra > 0);
     int isGeneralSpin = X->Bind.Def.iFlgGeneralSpin;
-    int iCalcModel = X->Bind.Def.iCalcModel;
     SectorShift ketShift, braShift;
     if (X->Bind.Def.iCalcType != CG) {
       fprintf(stderr, "Error: off-diagonal (bra) spectrum requires method=\"CG\".\n");
@@ -1121,14 +1115,14 @@ int CalcSpectrum(
       exitMPI(-1);
     }
     if (ketSingle) {
-      ketShift = GetExcitationOperatorSetShift(iCalcModel, isGeneralSpin, FALSE,
+      ketShift = GetExcitationOperatorSetShift(sectorModel, isGeneralSpin, FALSE,
                    X->Bind.Def.SingleExcitationOperator, X->Bind.Def.NSingleExcitationOperator);
-      braShift = GetExcitationOperatorSetShift(iCalcModel, isGeneralSpin, FALSE,
+      braShift = GetExcitationOperatorSetShift(sectorModel, isGeneralSpin, FALSE,
                    X->Bind.Def.SingleExcitationOperatorBra, X->Bind.Def.NSingleExcitationOperatorBra);
     } else {
-      ketShift = GetExcitationOperatorSetShift(iCalcModel, isGeneralSpin, TRUE,
+      ketShift = GetExcitationOperatorSetShift(sectorModel, isGeneralSpin, TRUE,
                    X->Bind.Def.PairExcitationOperator, X->Bind.Def.NPairExcitationOperator);
-      braShift = GetExcitationOperatorSetShift(iCalcModel, isGeneralSpin, TRUE,
+      braShift = GetExcitationOperatorSetShift(sectorModel, isGeneralSpin, TRUE,
                    X->Bind.Def.PairExcitationOperatorBra, X->Bind.Def.NPairExcitationOperatorBra);
     }
     if (ketShift.valid == FALSE) {
@@ -1179,7 +1173,7 @@ int CalcSpectrum(
                 X->Bind.Def.iSpectrumLoopExct, nop_print);
         TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_InputEigenVectorStart, "a");
         StopTimer(6100);
-        iret = RunMultiOpFiniteTLoop(X, v1Org, Nomega, dcSpectrum, dcomega);
+        iret = RunMultiOpFiniteTLoop(X, sectorModel, v1Org, Nomega, dcSpectrum, dcomega);
         StopTimer(6101);
         TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_InputEigenVectorEnd, "a");
         bAlreadyOutput = TRUE; /* the loop wrote one file per (eigenstate, operator); skip the single output below */
@@ -1391,7 +1385,7 @@ int SetOmega
 /// \brief Make the lists for the excited state; list_1, list_2_1 and list_2_2 (for canonical ensemble).
 /// The original lists before the excitation are given by list_xxx_org
 /// \param X [in, out] Struct to get and give information to make the lists for the excited state.\n
-/// Output: iCalcModel (From HubbardNConserved to Hubbard), {Ne, Nup, Ndown, Nsite, Total2Sz} (update for MPI)
+/// Output: iCalcModel for the excited-state kernels, {Ne, Nup, Ndown, Nsite, Total2Sz} (update for MPI)
 ///
 /// \param iFlgListModifed [out] If the list is modified due to the excitation, the value becomes TRUE(1), otherwise FALSE(0).
 /// \retval -1 fail to make lists.
@@ -1434,6 +1428,7 @@ int MakeExcitedList(
             case HubbardNConserved:
             case HubbardGC:
             case KondoGC:
+            case KondoNConserved:
             case tJNConserved:
             case tJGC:
                 break;
@@ -1588,8 +1583,13 @@ int MakeExcitedList(
         return FALSE;
     }
 
-    if(X->Def.iCalcModel==HubbardNConserved){
-        X->Def.iCalcModel=Hubbard;
+    /* The basis lists now encode the particle-number constraint. Use the
+       corresponding Hamiltonian and pair-operator kernels on these lists. */
+    if (X->Def.iCalcModel == HubbardNConserved) {
+        X->Def.iCalcModel = Hubbard;
+    } else if (X->Def.NPairExcitationOperator > 0) {
+        if (X->Def.iCalcModel == tJNConserved) X->Def.iCalcModel = tJ;
+        if (X->Def.iCalcModel == KondoNConserved) X->Def.iCalcModel = Kondo;
     }
 
 #ifdef _DEBUG

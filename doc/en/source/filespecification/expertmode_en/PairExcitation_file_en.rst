@@ -11,7 +11,12 @@ are defined. The type of pair excitation operators
 (:math:`c_{i\sigma_1}c_{j\sigma_2}^{\dagger}` or
 :math:`c_{i\sigma_1}^{\dagger}c_{j\sigma_2}`) must be same in the input
 file. In the :math:`S_z` conserved system, :math:`\sigma_1` must be
-equal to :math:`\sigma_2`. An example of the file format is as follows.
+equal to :math:`\sigma_2`. In a raw tJ or Kondo calculation with only
+``Ncond`` fixed, densities and directed hopping or spin-flip operators act
+within the same particle-number sector. The tJ basis excludes double occupancy
+and a Kondo local-spin site remains singly occupied.
+
+An example of the file format is as follows.
 
 ::
 
