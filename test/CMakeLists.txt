@@ -389,6 +389,8 @@ add_hphi_mpi_test(spinless_number_output pow:2)
 set_tests_properties(spinless_number_output PROPERTIES LABELS "spinless;lobcg;validation" TIMEOUT 300)
 add_hphi_test_with_srcdir(version_option)
 add_hphi_test_with_srcdir(dist_archive_failure)
+add_test(NAME packaged_tools COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/packaged_tools.py)
+set_tests_properties(packaged_tools PROPERTIES LABELS "unit;tools")
 add_test(
     NAME version_git_hash
     COMMAND ${CMAKE_SOURCE_DIR}/test/version_git_hash.sh ${CMAKE_SOURCE_DIR} ${CMAKE_COMMAND}
