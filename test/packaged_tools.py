@@ -68,5 +68,42 @@ class PackagedTools(unittest.TestCase):
             self.assertEqual(output.read_bytes(), original)
 
 
+
+    def test_wannier_geometry(self):
+        lattice = [
+            " Lattice Vectors (Ang)",
+            " a_1 2.0 0.0 0.0", " a_2 1.0 1.0 0.0", " a_3 0.0 0.0 1.0",
+            " Reciprocal-Space Vectors (Ang^-1)",
+            " b_1 3.141592654 -3.141592654 0", " b_2 0 6.283185307 0", " b_3 0 0 6.283185307",
+            " |  Number of Wannier Functions               : 2 |",
+            " Initial State", " WF centre and spread 1 ( 9.0, 9.0, 9.0 ) 0.0",
+            " Final State",
+            " WF centre and spread 1 ( 1.5, 0.5, -0.25 ) 0.0",
+            " WF centre and spread 2 ( -1.0, 1.0, 0.75 ) 0.0",
+        ]
+        script = ROOT / "tool/wout2geom.sh"
+        original = self.work / "boron.wout"
+        original.write_text("\n".join(lattice) + "\n")
+        direct = self.run_tool("sh", script, original)
+        self.assertEqual(direct.returncode, 0, direct.stderr)
+        rows = direct.stdout.splitlines()
+        self.assertEqual(rows[:4], ["2.0 0.0 0.0", "1.0 1.0 0.0", "0.0 0.0 1.0", "2"])
+        np.testing.assert_allclose(np.loadtxt(rows[4:]), [[0, 0.5, 0.5, -0.25], [1, -1, 1, 0.75]])
+        renamed = self.work / "different name.wout"
+        original.rename(renamed)
+        original.write_text(" Lattice Vectors (Ang)\n a_1 99 0 0\n")
+        result = self.run_tool("sh", script, renamed)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, direct.stdout)
+
+        for row in (lattice[2], lattice[6], lattice[-1]):
+            with self.subTest(missing=row):
+                renamed.write_text("\n".join(line for line in lattice if line != row) + "\n")
+                result = self.run_tool("sh", script, renamed)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(renamed.name, result.stderr)
+                self.assertEqual(result.stdout, "")
+
+
 if __name__ == "__main__":
     unittest.main()
