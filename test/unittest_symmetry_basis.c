@@ -1440,7 +1440,7 @@ static void assert_complex_close(double complex got,
                                  double tol,
                                  const char *label)
 {
-  if (cabs(got - expected) > tol) {
+  if (!(cabs(got - expected) <= tol)) {
     fprintf(stderr, "%s: got %.16e%+.16ei expected %.16e%+.16ei\n",
             label, creal(got), cimag(got), creal(expected), cimag(expected));
     exit(1);
@@ -4897,14 +4897,17 @@ static void assert_c4_distributed_solver_plan(
   assert_int_eq(mltplySpinSym(X, output, input), 0, label);
   for (local_row = 0UL;
        local_row < reference_local_dim; local_row++) {
-    assert_complex_bitwise(
-        output[local_row + 1UL],
-        expected[local_row + 1UL],
-        "distributed halo Hv is bitwise exact");
+    /* The independent CSR sum may use a different FMA contraction. */
+    assert_complex_close(
+        output[local_row + 1UL], expected[local_row + 1UL],
+        1.0e-13 * fmax(1.0, cabs(expected[local_row + 1UL])),
+        "distributed halo Hv agrees with the CSR sum");
   }
   assert_complex_close(
       X->Large.prdct, expected_prdct, 1.0e-13,
       "distributed halo local prdct");
+  /* Identical plan, input and execution layout must reproduce the first Hv. */
+  memcpy(expected, output, vector_count * sizeof(*output));
   memset(output, 0, vector_count * sizeof(*output));
   X->Large.prdct = 0.0;
   assert_int_eq(mltplySpinSym(X, output, input), 0,

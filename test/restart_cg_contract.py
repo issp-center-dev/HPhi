@@ -23,9 +23,17 @@ def energies(path):
 
 def same_history(a, b):
     assert a.shape == b.shape, (a.shape, b.shape)
+    assert np.isfinite(a).all() and np.isfinite(b).all(), "non-finite CG history"
     np.testing.assert_array_equal(a[:, 0], b[:, 0])
     np.testing.assert_allclose(a[:, 3:], b[:, 3:], rtol=0, atol=1e-9)     # Ritz values
-    np.testing.assert_allclose(a[:, 1], b[:, 1], rtol=1e-6, atol=1e-12)   # residual norms
+    # Histories print the residual with %15.5e. Allow one unit in the
+    # last printed digit, keeping the absolute floor for very small norms.
+    residual, reference = a[:, 1], b[:, 1]
+    assert (residual >= 0).all() and (reference >= 0).all()
+    scale = np.maximum(np.minimum(residual, reference), 1e-7)
+    unit = 10.0 ** (np.floor(np.log10(scale)) - 5)
+    mismatch = np.abs(residual - reference) > unit + np.spacing(scale)
+    assert not mismatch.any(), (a[mismatch, :2], b[mismatch, :2])
 
 def timer_value(path, timer_id, label):
     pattern = r"^.*\[{:04d}\]\s+([0-9.eE+-]+)$".format(timer_id)
