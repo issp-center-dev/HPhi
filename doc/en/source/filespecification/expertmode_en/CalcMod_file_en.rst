@@ -207,6 +207,10 @@ The parameters correlated with the keywords are as follows.
    | 4: Input both components of triangular diagonal matrix and a restart vector
    | 5: Input and output both components of triangular diagonal matrix and a restart vector.
 
+   FullDiag spectra use ``CalcSpec=1`` with an input eigenvector. Modes 2
+   through 5 request Krylov restart data. FullDiag rejects these modes for
+   both generated and imported Hamiltonians.
+
 *  ``OutputHam``
 
    **Type :** Int (default value: 0)

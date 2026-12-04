@@ -113,6 +113,14 @@ def main():
         run(folder, "InputHam 1\nCalcSpec 1\n", "could not open Hamiltonian input")
         assert not spectrum.exists()
 
+        # A Lehmann calculation has no Krylov recurrence to read or save.
+        matrix.write_text(BANNER + "2 2 3\n2 2 -0.5 0\n1 1 -0.5 0\n2 1 0 1\n")
+        (folder / "op.def").write_text(definition("NPair", ["0 1 0 1 1 0.5 0"]))
+        for source in ("", "InputHam 1\n"):
+            for restart in (2, 3, 4, 5):
+                run(folder, f"{source}CalcSpec {restart}\n", "FullDiag spectra require CalcSpec=1")
+                assert not spectrum.exists()
+
     # Old six-decimal files, including upper-triangle input and an empty matrix.
     folder = root / "legacy"
     matrix = dimer(folder)
