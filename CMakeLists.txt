@@ -98,8 +98,15 @@ list(APPEND HPHI_FORTRAN_RUNTIME_LIBRARIES
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
-#set(CMAKE_C_FLAGS "-lscalapack -lgfortran -lm")
-set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
+# HPhi is installed in bin/ and its bundled komega library in lib/.
+# Keep the installation usable if its prefix changes during or after install.
+if(APPLE)
+  list(INSERT CMAKE_INSTALL_RPATH 0 "@loader_path/../lib")
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  list(INSERT CMAKE_INSTALL_RPATH 0 "$ORIGIN/../lib")
+else()
+  list(APPEND CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
+endif()
 set(CMAKE_SKIP_BUILD_RPATH FALSE)
 set(CMAKE_BUILD_WITH_INSTALL_RPATH FALSE)
 set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
