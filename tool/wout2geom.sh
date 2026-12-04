@@ -1,22 +1,61 @@
-#!/bin/bash
+#!/bin/sh
 
-grep -A 3 " Lattice Vectors " boron.wout | awk 'NR>1{print $2, $3, $4}'
-declare -a b0=`grep " b_1 " ${1} | awk '{print "("$2, $3, $4")"}'`
-declare -a b1=`grep " b_2 " ${1} | awk '{print "("$2, $3, $4")"}'`
-declare -a b2=`grep " b_3 " ${1} | awk '{print "("$2, $3, $4")"}'`
+if [ "$#" -ne 1 ]; then
+    echo "Usage: wout2geom.sh FILE.wout" >&2
+    exit 1
+fi
 
-nwan=`grep " |  Number of Wannier Functions               : " ${1} | awk '{print $7}'`
-
-echo ${nwan}
-tpi=6.283185307179586476925286766559
-
-for iwan in `seq 1 ${nwan}`
-do
-    iwan1=`expr ${iwan} + 1`
-    declare -a wan=`grep -A ${nwan} " Final State" ${1} | awk 'NR=='${iwan1}'{print "("$7, $8, $9")"}'|sed -e "s/,//g"`
-    printf "%d %f %f %f\n" `expr ${iwan} - 1` \
-         `echo "scale=10;(${wan[0]}*${b0[0]}+${wan[1]}*${b0[1]}+${wan[2]}*${b0[2]})/$tpi"|bc` \
-         `echo "scale=10;(${wan[0]}*${b1[0]}+${wan[1]}*${b1[1]}+${wan[2]}*${b1[2]})/$tpi"|bc` \
-         `echo "scale=10;(${wan[0]}*${b2[0]}+${wan[1]}*${b2[1]}+${wan[2]}*${b2[2]})/$tpi"|bc`
-done
-
+LC_ALL=C awk -v source="$1" '
+function fail(message) {
+    print source ": " message > "/dev/stderr"
+    failed = 1
+    exit 1
+}
+BEGIN {
+    number = "^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?$"
+    two_pi = 6.2831853071795864769
+}
+$1 ~ /^[ab]_[123]$/ {
+    for (i = 1; i <= 3; i++) {
+        if ($(i+1) !~ number) fail("invalid lattice vector " $1)
+        vector[$1, i] = $(i+1)
+    }
+}
+$2 == "Number" && $3 == "of" && $4 == "Wannier" && $5 == "Functions" {
+    if ($7 !~ /^[1-9][0-9]*$/) fail("invalid number of Wannier functions")
+    nwan = $7
+}
+$1 == "Final" && $2 == "State" {
+    final = 1
+    count = 0
+}
+final && $1 == "WF" && $2 == "centre" && $3 == "and" && $4 == "spread" {
+    gsub(/[(),]/, " ")
+    count++
+    if ($5 != count) fail("unexpected Wannier centre index")
+    for (i = 1; i <= 3; i++) {
+        if ($(i+5) !~ number) fail("invalid coordinates for Wannier centre " count)
+        centre[count, i] = $(i+5)
+    }
+    if (count == nwan) final = 0
+}
+END {
+    if (failed) exit 1
+    for (i = 1; i <= 3; i++) {
+        if (!(("a_" i, 1) in vector)) fail("missing lattice vector a_" i)
+        if (!(("b_" i, 1) in vector)) fail("missing reciprocal lattice vector b_" i)
+    }
+    if (!nwan || count != nwan) fail("incomplete Wannier centres in Final State")
+    for (i = 1; i <= 3; i++)
+        print vector["a_" i, 1], vector["a_" i, 2], vector["a_" i, 3]
+    print nwan
+    for (w = 1; w <= nwan; w++) {
+        printf "%d", w - 1
+        for (i = 1; i <= 3; i++) {
+            dot = 0
+            for (j = 1; j <= 3; j++) dot += centre[w, j] * vector["b_" i, j]
+            printf " %.6f", dot / two_pi
+        }
+        printf "\n"
+    }
+}' < "$1"
