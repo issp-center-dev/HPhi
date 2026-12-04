@@ -5,6 +5,7 @@
 #
 #   - A failure of the archive creation stops dist.sh with the status of
 #     git-archive-all, and the following steps are not run.
+#   - A failed or missing manual on a retry leaves the successful archive intact.
 #   - On success the hash of HEAD is written into the archive.
 #   - A failure of the repacking stops dist.sh with the status of tar, and the
 #     archive made by git-archive-all is left as it was.
@@ -61,17 +62,36 @@ prefix="HPhi-${major}.${minor}.${patch}"
 #
 mkdir -p stub
 realtar=$(command -v tar)
-cat > stub/make <<STUB
+cat > stub/make <<'STUB'
 #!/bin/sh
-exit 0
+case "$2" in
+  doc/ja) manual=userguide_HPhi_ja ;;
+  doc/en) manual=userguide_HPhi_en ;;
+  doc/tutorial/en) manual=tutorial_HPhi_en ;;
+  *) exit 1 ;;
+esac
+[ "$1" = "-C" ] && [ "$4" = "latexpdf" ] || exit 1
+case "${STUB_PDF}" in
+  "fail-${manual}") exit 17 ;;
+  "missing-${manual}") exit 0 ;;
+esac
+out=${3#BUILDDIR=}/latex
+mkdir -p "${out}" && echo "new ${manual}" > "${out}/${manual}.pdf"
 STUB
 cat > stub/git-archive-all <<STUB
 #!/bin/sh
 [ "\$1" = "--help" ] && exit 0
+touch "${workdir}/archive-invoked"
 [ "\${STUB_ARCHIVE}" = "fail" ] && exit 23
 for last in "\$@"; do :; done
 rm -rf "${workdir}/stage"
 mkdir -p "${workdir}/stage/${prefix}/cmake"
+mkdir -p "${workdir}/stage/${prefix}/doc"
+for arg in "\$@"; do
+  case "\${arg}" in
+    --extra=*) cp "\${arg#--extra=}" "${workdir}/stage/${prefix}/doc/" || exit 1 ;;
+  esac
+done
 if [ "\${STUB_ARCHIVE}" = "filled" ]; then
   echo "0123456789abcdef0123456789abcdef01234567" > "${workdir}/stage/${prefix}/cmake/git_archive.txt"
 elif [ "\${STUB_ARCHIVE}" != "nofile" ]; then
@@ -88,13 +108,13 @@ exec "${realtar}" "\$@"
 STUB
 chmod +x stub/make stub/git-archive-all stub/tar
 
-# run_dist <STUB_ARCHIVE> <STUB_TAR>; the exit status is left in ${rc}
+# run_dist <STUB_ARCHIVE> <STUB_TAR> [STUB_PDF]. Keep prior release artifacts for retries.
 run_dist() {
-  rm -f "root/${tarball}" "root/${tarball}.tmp"
+  rm -f archive-invoked
   set +e
   (
     cd root
-    TMPDIR="${workdir}/tmp" STUB_ARCHIVE="$1" STUB_TAR="$2" PATH="${workdir}/stub:${PATH}" \
+    TMPDIR="${workdir}/tmp" STUB_ARCHIVE="$1" STUB_TAR="$2" STUB_PDF="${3:-ok}" PATH="${workdir}/stub:${PATH}" \
       sh dist.sh > "${workdir}/dist.log" 2>&1
   )
   rc=$?
@@ -127,6 +147,24 @@ run_dist ok none
 [ "x$(archive_txt)" = "x${hash}" ] || fail "${label}: git_archive.txt is '$(archive_txt)', expected ${hash}"
 check_clean "${label}"
 echo "${label}: the hash is written"
+
+# Retry with old PDFs in the source and old build directories.
+cp "root/${tarball}" previous.tar.gz
+for pair in ja/userguide_HPhi_ja en/userguide_HPhi_en tutorial/en/tutorial_HPhi_en; do
+  manual=${pair##*/}
+  localbuild=root/doc/${pair%/*}/build/latex
+  mkdir -p "${localbuild}"
+  cp "root/doc/${manual}.pdf" "${localbuild}/"
+  pdf=$("${realtar}" xzf previous.tar.gz -O "${prefix}/doc/${manual}.pdf")
+  [ "${pdf}" = "new ${manual}" ] || fail "${manual} missing from successful archive"
+  for mode in fail missing; do
+    run_dist ok none "${mode}-${manual}"
+    [ "${rc}" != 0 ] || fail "${mode}-${manual}: expected failure"
+    [ ! -f archive-invoked ] || fail "${mode}-${manual}: archive attempted"
+    cmp previous.tar.gz "root/${tarball}" || fail "${mode}-${manual}: archive changed"
+    check_clean "${mode}-${manual}"
+  done
+done
 
 label="repacking fails"
 run_dist ok fail_create
