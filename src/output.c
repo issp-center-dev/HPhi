@@ -18,73 +18,82 @@
 #include "wrapperMPI.h"
 
 
-/// \brief output function for FullDiag mode
-///
-/// \param [in] X Struct to get information about file header names, dimension of hirbert space, calc type, physical quantities.
-/// \retval 0 normally finished.
-/// \retval -1 abnormally finished.
-
-int output(struct BindStruct *X) {
-
+/* Only rank zero writes the gathered eigenstate observables. */
+static int write_full_diag_observables(const struct BindStruct *X) {
   FILE *fp;
   char sdt[D_FileNameMax];
-  long int i, i_max;
-  i_max = X->Check.idim_max;
-
-  if (X->Def.iCalcType == FullDiag) {
-    int length;
-    switch (X->Def.iCalcModel) {
-      case Spin:
-        if (X->Def.iFlgGeneralSpin == TRUE) {
-          length = snprintf(sdt, sizeof(sdt), cFileNamePhys_FullDiag_GeneralSpin,
-                            X->Def.CDataFileHead, X->Def.Total2SzMPI);
-          break;
-        }
-        /* fall through */
-      case Hubbard:
-      case tJ:
-      case Kondo:
-      case SpinlessFermion: /* canonical: Nup=Ncond, Ndown=0 (readdef.c) */
-        length = snprintf(sdt, sizeof(sdt), cFileNamePhys_FullDiag,
-                          X->Def.CDataFileHead, X->Def.Nup, X->Def.Ndown);
+  int length;
+  /* sz() maps number-only sectors back to their base model
+     for matrix operations. Keep the input sector in the output name. */
+  switch (X->Def.iCalcModelInput) {
+    case HubbardNConserved:
+    case tJNConserved:
+    case KondoNConserved:
+      length = snprintf(sdt, sizeof(sdt), cFileNamePhys_FullDiag_NCond,
+                        X->Def.CDataFileHead, X->Def.NCond);
+      break;
+    case Spin:
+      if (X->Def.iFlgGeneralSpin == TRUE) {
+        length = snprintf(sdt, sizeof(sdt), cFileNamePhys_FullDiag_GeneralSpin,
+                          X->Def.CDataFileHead, X->Def.Total2SzMPI);
         break;
-      case SpinGC:
-      case HubbardGC:
-      case KondoGC:
-      case tJGC:
-      case SpinlessFermionGC:
-        length = snprintf(sdt, sizeof(sdt), cFileNamePhys_FullDiag_GC, X->Def.CDataFileHead);
-        break;
-      default:
-        /* Leaving sdt uninitialized here would open a garbage filename and
-           fail the whole FullDiag run; the two spinless models were formerly
-           missing above and hit exactly that. Any model reaching here is a
-           genuine gap -- fail loudly instead of writing to random memory. */
-        fprintf(stdoutMPI,
-                "Error: output(): no FullDiag phys-output filename rule for "
-                "CalcModel %d.\n", X->Def.iCalcModel);
-        return -1;
-    }
-    if (length < 0 || (size_t)length >= sizeof(sdt)) {
-      fprintf(stdoutMPI, "Error: cannot format the FullDiag phys-output filename.\n");
+      }
+      /* fall through */
+    case Hubbard:
+    case tJ:
+    case Kondo:
+    case SpinlessFermion: /* canonical: Nup=Ncond, Ndown=0 (readdef.c) */
+      length = snprintf(sdt, sizeof(sdt), cFileNamePhys_FullDiag,
+                        X->Def.CDataFileHead, X->Def.Nup, X->Def.Ndown);
+      break;
+    case SpinGC:
+    case HubbardGC:
+    case KondoGC:
+    case tJGC:
+    case SpinlessFermionGC:
+      length = snprintf(sdt, sizeof(sdt), cFileNamePhys_FullDiag_GC, X->Def.CDataFileHead);
+      break;
+    default:
+      /* Leaving sdt uninitialized here would open a garbage filename and
+         fail the whole FullDiag run; the two spinless models were formerly
+         missing above and hit exactly that. Any model reaching here is a
+         genuine gap -- fail loudly instead of writing to random memory. */
+      fprintf(stdoutMPI,
+              "Error: output(): no FullDiag phys-output filename rule for "
+              "CalcModel %d.\n", X->Def.iCalcModelInput);
       return -1;
-    }
-    if (childfopenMPI(sdt, "w", &fp) != 0) {
-      return -1;
-    }
-    fprintf(fp, "  <H>         <N>        <Sz>       <S2>       <D> \n");
-    for (i = 0; i < i_max; i++) {
-      fprintf(fp, " %10lf %10lf %10lf %10lf %10lf\n", X->Phys.all_energy[i], X->Phys.all_num_up[i]+X->Phys.all_num_down[i], X->Phys.all_sz[i],
-              X->Phys.all_s2[i], X->Phys.all_doublon[i]);
-    }
-    fclose(fp);
   }
-  else{
-    fprintf(stdoutMPI, "Error: output function is used only for FullDiag mode.");
+  if (length < 0 || (size_t)length >= sizeof(sdt) - strlen(cParentOutputFolder)) {
+    fprintf(stdoutMPI, "Error: cannot format the FullDiag phys-output filename.\n");
     return -1;
   }
-
+  if (childfopenMPI(sdt, "w", &fp) != 0) {
+    return -1;
+  }
+  fprintf(fp, "  <H>         <N>        <Sz>       <S2>       <D> \n");
+  for (unsigned long i = 0; i < X->Check.idim_max && !ferror(fp); ++i) {
+    /* A spin model has one particle per site at every magnetization. */
+    double particles = (X->Def.iCalcModel == Spin || X->Def.iCalcModel == SpinGC)
+        ? X->Def.NsiteMPI : X->Phys.all_num_up[i] + X->Phys.all_num_down[i];
+    fprintf(fp, " %10lf %10lf %10lf %10lf %10lf\n", X->Phys.all_energy[i], particles, X->Phys.all_sz[i],
+            X->Phys.all_s2[i], X->Phys.all_doublon[i]);
+  }
+  int failed = ferror(fp) != 0;
+  if (fclose(fp) != 0) failed = 1;
+  if (failed) {
+    fprintf(stdoutMPI, "Error: could not write FullDiag observables file %s.\n", sdt);
+    return -1;
+  }
   return 0;
+}
+
+int output(struct BindStruct *X) {
+  if (X->Def.iCalcType != FullDiag) {
+    fprintf(stdoutMPI, "Error: output function is used only for FullDiag mode.\n");
+    return -1;
+  }
+  int failed = myrank == 0 && write_full_diag_observables(X) != 0;
+  return SumMPI_i(failed) == 0 ? 0 : -1;
 }
 
 /// \brief output Hamiltonian only used for FullDiag mode

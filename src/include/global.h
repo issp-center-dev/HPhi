@@ -185,6 +185,7 @@ extern const char* cFileNameFlct;/**> Name of the Flct file.*/
 //For FullDiag
 extern const char* cFileNamePhys_FullDiag;/**> Name of the file to output physical values for canonical ensemble.*/
 extern const char* cFileNamePhys_FullDiag_GeneralSpin; /**< FullDiag physical values for a fixed general-spin magnetization. */
+extern const char* cFileNamePhys_FullDiag_NCond; /**< FullDiag physical values at fixed itinerant particle number. */
 extern const char* cFileNamePhys_FullDiag_GC;/**> Name of the file to output physical values for grand canonical ensemble.*/
 extern const char* cFileName1BGreen_FullDiag;/**> Name of the file to output one-body Green's functions for Full diagonalization.*/
 extern const char* cFileName2BGreen_FullDiag;/**> Name of the file to output two-body Green's functions for Full diagonalization.*/

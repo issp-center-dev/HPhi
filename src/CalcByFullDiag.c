@@ -115,8 +115,8 @@ int CalcByFullDiag(
   StartTimer(5400);
   iret=output(&(X->Bind));
   StopTimer(5400);  
-  fprintf(stdoutMPI, "%s", cLogFinish);
   if(iret != 0) return FALSE;
+  fprintf(stdoutMPI, "%s", cLogFinish);
 
   return TRUE;
 }
