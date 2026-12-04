@@ -386,6 +386,9 @@ if(MPI_FOUND)
     target_compile_definitions(unittest_exitmpi_abort_grace PRIVATE
         DSFMT_MEXP=19937)
     target_link_libraries(unittest_exitmpi_abort_grace m ${MPI_C_LIBRARIES})
+    if(TARGET OpenMP::OpenMP_C)
+        target_link_libraries(unittest_exitmpi_abort_grace OpenMP::OpenMP_C)
+    endif()
     add_hphi_mpi_test(exitmpi_abort_grace_mpi min:2)
     set_tests_properties(exitmpi_abort_grace_mpi
         PROPERTIES LABELS "unit;mpi")
@@ -962,6 +965,9 @@ target_include_directories(expec_trace_map_check PRIVATE
     ${CMAKE_SOURCE_DIR}/src/include)
 target_compile_definitions(expec_trace_map_check PRIVATE DSFMT_MEXP=19937)
 target_link_libraries(expec_trace_map_check m)
+if(TARGET OpenMP::OpenMP_C)
+    target_link_libraries(expec_trace_map_check OpenMP::OpenMP_C)
+endif()
 # expec_trace.c's clock_gettime may live in librt on older glibc -- same
 # check-and-link as the HPhi target (src/CMakeLists.txt).
 include(CheckLibraryExists)
@@ -1518,6 +1524,9 @@ if(MPI_FOUND)
         ${CMAKE_SOURCE_DIR}/src/include)
     target_compile_definitions(green_partial_merge_check PRIVATE -DMPI -DGREEN_OUTPUT_TESTING)
     target_link_libraries(green_partial_merge_check ${MPI_C_LIBRARIES} m)
+    if(TARGET OpenMP::OpenMP_C)
+        target_link_libraries(green_partial_merge_check OpenMP::OpenMP_C)
+    endif()
     # Same run_with_mpi_precheck.sh + SKIP_RETURN_CODE 77 convention as the
     # other MPI unit tests. min:2 (not exact:2): every scenario in
     # unit/green_partial_merge_check.c is written to generalize to any
@@ -1928,6 +1937,9 @@ target_include_directories(unittest_restart_checkpoint PRIVATE
     ${CMAKE_SOURCE_DIR}/src/include ${CMAKE_SOURCE_DIR}/test/unit)
 target_compile_definitions(unittest_restart_checkpoint PRIVATE DSFMT_MEXP=19937)
 target_link_libraries(unittest_restart_checkpoint m)
+if(TARGET OpenMP::OpenMP_C)
+    target_link_libraries(unittest_restart_checkpoint OpenMP::OpenMP_C)
+endif()
 if(MPI_FOUND)
     target_link_libraries(unittest_restart_checkpoint ${MPI_C_LIBRARIES})
 endif()
