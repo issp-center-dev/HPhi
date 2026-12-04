@@ -1808,6 +1808,7 @@ set_tests_properties(symmetry_kondo_checkpoint PROPERTIES LABELS "symmetry;kondo
 
 add_hphi_test(symmetry_kondo_te)
 set_tests_properties(symmetry_kondo_te PROPERTIES LABELS "symmetry;kondo;te;checkpoint;correlation")
+set_tests_properties(symmetry_spingc_te symmetry_kondo_te PROPERTIES SKIP_RETURN_CODE 77)
 
 if(USE_SCALAPACK)
     set_property(TEST symmetry_kondo_fulldiag APPEND PROPERTY

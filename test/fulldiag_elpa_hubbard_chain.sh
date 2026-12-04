@@ -1,5 +1,7 @@
 #!/bin/sh -e
 
+compare_rows=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/fulldiag_compare_rows.awk
+
 mkdir -p fulldiag_elpa_hubbard_chain/
 cd fulldiag_elpa_hubbard_chain
 
@@ -44,10 +46,7 @@ cat > reference_ed.dat <<EOF
    0.000000   4.000000   0.000000   6.000000   0.000000
    0.581449   4.000000  -0.000000   0.000000   1.079437
 EOF
-awk 'NR>1 && NR<=8 {printf "%11.6f %10.6f %10.6f %10.6f %10.6f\n", $1, $2, $3, $4, $5}' output/zvo_phys_Nup2_Ndown2.dat > ed.dat
-paste ed.dat reference_ed.dat > paste_ed.dat
-diff=`awk 'BEGIN{max=0}{for(i=1;i<=5;i++){d=$i-$(i+5); if(d<0)d=-d; if(d>max)max=d}}END{print max}' paste_ed.dat`
-test "`echo "$diff < 0.000001" | bc`" = "1"
+awk -v header=1 -f "$compare_rows" reference_ed.dat output/zvo_phys_Nup2_Ndown2.dat
 
 # OutputHam is incompatible with distributed generation (Solver 3, nproc>1):
 # must be rejected at startup with a clear message.

@@ -210,7 +210,11 @@ def main():
     hphi = Path(sys.argv[1]).resolve()
     launcher = shlex.split(os.environ.get('MPIRUN',''))
     ranks = c.mpi_size(launcher)
-    assert ranks in (1,4,16)
+    if ranks is None or ranks < 1:
+        raise ValueError(f"MPIRUN must specify a positive process count: {launcher}")
+    if ranks not in (1, 4, 16):
+        print(f"Skipping SpinGC time-evolution fixture at {ranks} ranks (supported: 1, 4, 16)")
+        sys.exit(77)
     root = Path(tempfile.mkdtemp(prefix='symmetry_spingc_te_',dir='.')).resolve()
     print('artifacts: '+str(root),flush=True)
     for layout in (('distributed','replicated') if ranks <= 4 else ('distributed',)):

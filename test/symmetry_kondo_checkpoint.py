@@ -173,7 +173,7 @@ def corruption_checks(root, source, hphi, launcher, env):
     reject('invalid_layout', invalid_layout, identity)
     if mpi_size(launcher) > 1:
         def mixed_layout(files, parts):
-            parts[-1][0][13] ^= 1
+            parts[-1][0][13] ^= np.uint64(1)
             store_parts(files, parts)
         reject('mixed_layout', mixed_layout, 'cross-rank metadata consistency')
     other = import_copy(root, 'other_layout', source)

@@ -1,5 +1,7 @@
 #!/bin/sh -e
 
+compare_rows=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/fulldiag_compare_rows.awk
+
 mkdir -p fulldiag_spingc_gamma/
 cd fulldiag_spingc_gamma
 
@@ -46,9 +48,6 @@ cat > reference_eigenvalue.dat <<EOF
  8 -2.6451483739
  9 -2.6284190638
 EOF
-head -10 output/Eigenvalue.dat > eigenvalue.dat
-paste eigenvalue.dat reference_eigenvalue.dat > paste.dat
-diff=`awk 'BEGIN{max=0}{d=$2-$4; if(d<0)d=-d; if(d>max)max=d}END{print max}' paste.dat`
-test "`echo "$diff < 0.000001" | bc`" = "1"
+awk -v header=0 -f "$compare_rows" reference_eigenvalue.dat output/Eigenvalue.dat
 
 exit $?
