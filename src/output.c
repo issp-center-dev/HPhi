@@ -74,7 +74,10 @@ int output(struct BindStruct *X) {
     }
     fprintf(fp, "  <H>         <N>        <Sz>       <S2>       <D> \n");
     for (i = 0; i < i_max; i++) {
-      fprintf(fp, " %10lf %10lf %10lf %10lf %10lf\n", X->Phys.all_energy[i], X->Phys.all_num_up[i]+X->Phys.all_num_down[i], X->Phys.all_sz[i],
+      /* A spin model has one particle per site at every magnetization. */
+      double particles = (X->Def.iCalcModel == Spin || X->Def.iCalcModel == SpinGC)
+          ? X->Def.NsiteMPI : X->Phys.all_num_up[i] + X->Phys.all_num_down[i];
+      fprintf(fp, " %10lf %10lf %10lf %10lf %10lf\n", X->Phys.all_energy[i], particles, X->Phys.all_sz[i],
               X->Phys.all_s2[i], X->Phys.all_doublon[i]);
     }
     fclose(fp);
