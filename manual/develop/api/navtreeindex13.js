@@ -1,5 +1,7 @@
 var NAVTREEINDEX13 =
 {
+"structDefineList.html#ada8d5e17f306387cf7191ccfd947af0a":[9,0,10,22],
+"structDefineList.html#adac7160825c021b81a19945bee892e3a":[9,0,10,47],
 "structDefineList.html#adad4c640823161d8c9eb3aa2d67161c6":[9,0,10,62],
 "structDefineList.html#adc11ba7b2a9ff6d545205ff2621dca36":[9,0,10,64],
 "structDefineList.html#adc8af440a1c1fc0270692662dc8538a9":[9,0,10,46],
@@ -247,7 +249,5 @@ var NAVTREEINDEX13 =
 "structRestartManifestRow.html#a8819c6183ef6596382bdcd63e358240a":[9,0,42,0],
 "structRestartManifestRow.html#a9feef0fd23d09645908ed16b41989dc2":[9,0,42,2],
 "structRestartManifestRow.html#aa9d14ad277bc7efe24379c3ed6ac73a3":[9,0,42,4],
-"structRestartManifestRow.html#ac042eda49cf624370edb54c8819fa374":[9,0,42,3],
-"structRestartSeriesRule.html":[9,0,43],
-"structRestartSeriesRule.html#ae238338eab2532399cd1f8902c763cfa":[9,0,43,1]
+"structRestartManifestRow.html#ac042eda49cf624370edb54c8819fa374":[9,0,42,3]
 };

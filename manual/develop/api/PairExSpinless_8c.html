@@ -118,21 +118,17 @@ $(function(){initNavTree('PairExSpinless_8c.html','',''); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &quot;<a class="el" href="PairExSpinless_8h_source.html">PairExSpinless.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="mltplySpinless_8h_source.html">mltplySpinless.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="mltplyMPISpinlessFermion_8h_source.html">mltplyMPISpinlessFermion.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="mltply_8h_source.html">mltply.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="setmemory_8h_source.html">common/setmemory.h</a>&quot;</code><br />
 </div>
 <p><a href="PairExSpinless_8c_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a2043cad57ba3794bb2390a6b4e3b7eeb" id="r_a2043cad57ba3794bb2390a6b4e3b7eeb"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2043cad57ba3794bb2390a6b4e3b7eeb">GetPairExcitedState_SpinlessFermion</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, double complex *tmp_v0, double complex *tmp_v1)</td></tr>
-<tr class="memdesc:a2043cad57ba3794bb2390a6b4e3b7eeb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculating the pair excited state for spinless fermion system.  <br /></td></tr>
+<tr class="memitem:a8510a63f67c735a1935947cf8c72a4b4" id="r_a8510a63f67c735a1935947cf8c72a4b4"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8510a63f67c735a1935947cf8c72a4b4">GetPairExcitedState_SpinlessFermion</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, unsigned int count, int **operators, const double complex *coefficients, double complex *<a class="el" href="output_8h.html#ac374eec41d2f3fc839286a068a4d4d90">output</a>, const double complex *<a class="el" href="global_8c.html#ad7960e15bbb3ec77e0480d11807de888">vec</a>)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a2043cad57ba3794bb2390a6b4e3b7eeb" name="a2043cad57ba3794bb2390a6b4e3b7eeb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2043cad57ba3794bb2390a6b4e3b7eeb">&#9670;&#160;</a></span>GetPairExcitedState_SpinlessFermion()</h2>
+<a id="a8510a63f67c735a1935947cf8c72a4b4" name="a8510a63f67c735a1935947cf8c72a4b4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8510a63f67c735a1935947cf8c72a4b4">&#9670;&#160;</a></span>GetPairExcitedState_SpinlessFermion()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -145,33 +141,34 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">double complex *</td>          <td class="paramname"><span class="paramname"><em>tmp_v0</em></span>, </td>
+          <td class="paramtype">unsigned int</td>          <td class="paramname"><span class="paramname"><em>count</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">double complex *</td>          <td class="paramname"><span class="paramname"><em>tmp_v1</em></span>&#160;)</td>
+          <td class="paramtype">int **</td>          <td class="paramname"><span class="paramname"><em>operators</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const double complex *</td>          <td class="paramname"><span class="paramname"><em>coefficients</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double complex *</td>          <td class="paramname"><span class="paramname"><em>output</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const double complex *</td>          <td class="paramname"><span class="paramname"><em>vec</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Calculating the pair excited state for spinless fermion system. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">X</td><td>[in,out] define list to get and put information of calculation </td></tr>
-    <tr><td class="paramname">tmp_v0</td><td>[out] Result v0 = H v1 </td></tr>
-    <tr><td class="paramname">tmp_v1</td><td>[in] v0 = H v1 </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>0: Normally finished </dd>
-<dd>
--1: Abnormally finished </dd></dl>
-<dl class="section author"><dt>Author</dt><dd>Kazuyoshi Yoshimi </dd></dl>
+<p class="definition">Definition at line <a class="el" href="PairExSpinless_8c_source.html#l00020">20</a> of file <a class="el" href="PairExSpinless_8c_source.html">PairExSpinless.c</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="PairExSpinless_8c_source.html#l00033">33</a> of file <a class="el" href="PairExSpinless_8c_source.html">PairExSpinless.c</a>.</p>
-
-<p class="reference">References <a class="el" href="mltplySpinless_8c_source.html#l00346">child_general_hopp_GetInfo_Spinless()</a>, <a class="el" href="mltplySpinless_8c_source.html#l00307">child_general_hopp_Spinless()</a>, <a class="el" href="global_8c_source.html#l00144">list_1</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="DefCommon_8h_source.html#l00052">SpinlessFermionGC</a>, <a class="el" href="struct_8c_source.html#l00020">X</a>, <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00064">X_child_general_hopp_Spinless_MPIdouble()</a>, and <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00180">X_child_general_hopp_Spinless_MPIsingle()</a>.</p>
+<p class="reference">References <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00673">ApplySpinlessOneBody()</a>, <a class="el" href="global_8c_source.html#l00144">list_1</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="output_8c_source.html#l00027">output()</a>, <a class="el" href="DefCommon_8h_source.html#l00051">SpinlessFermion</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00142">vec</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="PairEx_8c_source.html#l00048">GetPairExcitedState()</a>.</p>
 

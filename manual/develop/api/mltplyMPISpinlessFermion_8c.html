@@ -145,10 +145,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a97ca59c2f8abd1d0c30d78418d8a7410" id="r_a97ca59c2f8abd1d0c30d78418d8a7410"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a97ca59c2f8abd1d0c30d78418d8a7410">child_GC_general_hopp_SpinlessFermion_MPIsingle_per_site</a> (unsigned long int org_isite2, struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, double complex *tmp_v0, double complex *tmp_v1)</td></tr>
 <tr class="memdesc:a97ca59c2f8abd1d0c30d78418d8a7410"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hopping term in SpinlessFermionGC Per-site version for single MPI process site.  <br /></td></tr>
 <tr class="memitem:a81baaefd3fa668e8146e42b20aa9020a" id="r_a81baaefd3fa668e8146e42b20aa9020a"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a81baaefd3fa668e8146e42b20aa9020a">ApplyCisAjtGlobalSpinless</a> (unsigned long int org_global_bit, unsigned long int global_is1, unsigned long int global_is2, int *sgn, unsigned long int *off_global_bit)</td></tr>
-<tr class="memitem:a6a5b33f106862c6916ec78cfa185c4b6" id="r_a6a5b33f106862c6916ec78cfa185c4b6"><td class="memItemLeft" align="right" valign="top">double complex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a5b33f106862c6916ec78cfa185c4b6">X_CisAjt_SpinlessFermion_MPI</a> (int org_isite1, int org_isite2, struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, double complex *<a class="el" href="global_8c.html#ad7960e15bbb3ec77e0480d11807de888">vec</a>)</td></tr>
-<tr class="memdesc:a6a5b33f106862c6916ec78cfa185c4b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute canonical SpinlessFermion one-body Green's function with MPI.  <br /></td></tr>
-<tr class="memitem:a73ee3203e716aa2e90dce48b2b59dd54" id="r_a73ee3203e716aa2e90dce48b2b59dd54"><td class="memItemLeft" align="right" valign="top">double complex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73ee3203e716aa2e90dce48b2b59dd54">X_GC_CisAjt_SpinlessFermion_MPI</a> (int org_isite1, int org_isite2, struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, double complex *<a class="el" href="global_8c.html#ad7960e15bbb3ec77e0480d11807de888">vec</a>)</td></tr>
-<tr class="memdesc:a73ee3203e716aa2e90dce48b2b59dd54"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute grand-canonical SpinlessFermion one-body Green's function with MPI.  <br /></td></tr>
+<tr class="memitem:a380cea47f7fc8cac33f4eb14da0ed3f9" id="r_a380cea47f7fc8cac33f4eb14da0ed3f9"><td class="memItemLeft" align="right" valign="top">double complex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a380cea47f7fc8cac33f4eb14da0ed3f9">ApplySpinlessOneBody</a> (int create_site, int annihilate_site, struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, double complex coefficient, double complex *<a class="el" href="output_8h.html#ac374eec41d2f3fc839286a068a4d4d90">output</a>, const double complex *<a class="el" href="global_8c.html#ad7960e15bbb3ec77e0480d11807de888">vec</a>)</td></tr>
+<tr class="memitem:aadb6f2b0711c2e8db1c77a1b5e51d6c9" id="r_aadb6f2b0711c2e8db1c77a1b5e51d6c9"><td class="memItemLeft" align="right" valign="top">double complex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aadb6f2b0711c2e8db1c77a1b5e51d6c9">X_CisAjt_SpinlessFermion_MPI</a> (int create_site, int annihilate_site, struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, double complex *<a class="el" href="global_8c.html#ad7960e15bbb3ec77e0480d11807de888">vec</a>)</td></tr>
+<tr class="memitem:a6c649590d9c049cb1face6812d67183e" id="r_a6c649590d9c049cb1face6812d67183e"><td class="memItemLeft" align="right" valign="top">double complex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c649590d9c049cb1face6812d67183e">X_GC_CisAjt_SpinlessFermion_MPI</a> (int create_site, int annihilate_site, struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, double complex *<a class="el" href="global_8c.html#ad7960e15bbb3ec77e0480d11807de888">vec</a>)</td></tr>
 <tr class="memitem:abc766dca3bf7fac26382894c2fc75f19" id="r_abc766dca3bf7fac26382894c2fc75f19"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc766dca3bf7fac26382894c2fc75f19">ApplyCisAjtCkuAlvGlobalSpinless</a> (unsigned long int org_global_bit, unsigned long int global_is1, unsigned long int global_is2, unsigned long int global_is3, unsigned long int global_is4, int *sgn, unsigned long int *off_global_bit)</td></tr>
 <tr class="memitem:a3948a8d022d7aff0d08c45fcda2329e8" id="r_a3948a8d022d7aff0d08c45fcda2329e8"><td class="memItemLeft" align="right" valign="top">double complex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3948a8d022d7aff0d08c45fcda2329e8">X_CisAjtCkuAlv_SpinlessFermion_MPI</a> (int org_isite1, int org_isite2, int org_isite3, int org_isite4, struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, double complex *<a class="el" href="global_8c.html#ad7960e15bbb3ec77e0480d11807de888">vec</a>)</td></tr>
 <tr class="memdesc:a3948a8d022d7aff0d08c45fcda2329e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute canonical SpinlessFermion off-diagonal two-body Green's function with MPI.  <br /></td></tr>
@@ -209,11 +208,11 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>Apply c^\dagger_i c_j c^\dagger_k c_l on a global bit-state. Returns TRUE if the operation is valid and outputs fermion sign/off-state. </p>
 
-<p class="definition">Definition at line <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00864">864</a> of file <a class="el" href="mltplyMPISpinlessFermion_8c_source.html">mltplyMPISpinlessFermion.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00751">751</a> of file <a class="el" href="mltplyMPISpinlessFermion_8c_source.html">mltplyMPISpinlessFermion.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="bitcalc_8c_source.html#l00386">SgnBit()</a>, and <a class="el" href="global_8h_source.html#l00026">TRUE</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00915">X_CisAjtCkuAlv_SpinlessFermion_MPI()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00802">X_CisAjtCkuAlv_SpinlessFermion_MPI()</a>.</p>
 
 </div>
 </div>
@@ -260,11 +259,58 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>Apply c^\dagger_i c_j on a global bit-state. Returns TRUE if the operation is valid and outputs fermion sign/off-state. </p>
 
-<p class="definition">Definition at line <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00639">639</a> of file <a class="el" href="mltplyMPISpinlessFermion_8c_source.html">mltplyMPISpinlessFermion.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00638">638</a> of file <a class="el" href="mltplyMPISpinlessFermion_8c_source.html">mltplyMPISpinlessFermion.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="bitcalc_8c_source.html#l00386">SgnBit()</a>, and <a class="el" href="global_8h_source.html#l00026">TRUE</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00678">X_CisAjt_SpinlessFermion_MPI()</a>, and <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00777">X_GC_CisAjt_SpinlessFermion_MPI()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00673">ApplySpinlessOneBody()</a>.</p>
+
+</div>
+</div>
+<a id="a380cea47f7fc8cac33f4eb14da0ed3f9" name="a380cea47f7fc8cac33f4eb14da0ed3f9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a380cea47f7fc8cac33f4eb14da0ed3f9">&#9670;&#160;</a></span>ApplySpinlessOneBody()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double complex ApplySpinlessOneBody </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>create_site</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>annihilate_site</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">struct <a class="el" href="structBindStruct.html">BindStruct</a> *</td>          <td class="paramname"><span class="paramname"><em>X</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double complex</td>          <td class="paramname"><span class="paramname"><em>coefficient</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double complex *</td>          <td class="paramname"><span class="paramname"><em>output</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const double complex *</td>          <td class="paramname"><span class="paramname"><em>vec</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00673">673</a> of file <a class="el" href="mltplyMPISpinlessFermion_8c_source.html">mltplyMPISpinlessFermion.c</a>.</p>
+
+<p class="reference">References <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00638">ApplyCisAjtGlobalSpinless()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="bitcalc_8c_source.html#l00214">GetOffComp()</a>, <a class="el" href="global_8c_source.html#l00144">list_1</a>, <a class="el" href="global_8c_source.html#l00145">list_1buf</a>, <a class="el" href="global_8c_source.html#l00147">list_2_1</a>, <a class="el" href="global_8c_source.html#l00148">list_2_2</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="output_8c_source.html#l00027">output()</a>, <a class="el" href="DefCommon_8h_source.html#l00051">SpinlessFermion</a>, <a class="el" href="global_8c_source.html#l00137">v1buf</a>, <a class="el" href="global_8c_source.html#l00142">vec</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="PairExSpinless_8c_source.html#l00020">GetPairExcitedState_SpinlessFermion()</a>, <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00734">X_CisAjt_SpinlessFermion_MPI()</a>, and <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00740">X_GC_CisAjt_SpinlessFermion_MPI()</a>.</p>
 
 </div>
 </div>
@@ -669,7 +715,7 @@ Functions</h2></td></tr>
 
 <p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="bitcalc_8c_source.html#l00214">GetOffComp()</a>, <a class="el" href="global_8c_source.html#l00144">list_1</a>, <a class="el" href="global_8c_source.html#l00145">list_1buf</a>, <a class="el" href="global_8c_source.html#l00147">list_2_1</a>, <a class="el" href="global_8c_source.html#l00148">list_2_2</a>, <a class="el" href="mltplyCommon_8h_source.html#l00023">M_CORR</a>, <a class="el" href="mltplyCommon_8h_source.html#l00020">M_MLTPLY</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="bitcalc_8c_source.html#l00386">SgnBit()</a>, <a class="el" href="global_8c_source.html#l00137">v1buf</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00039">child_general_hopp_Spinless_MPIdouble()</a>, and <a class="el" href="PairExSpinless_8c_source.html#l00033">GetPairExcitedState_SpinlessFermion()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00039">child_general_hopp_Spinless_MPIdouble()</a>.</p>
 
 </div>
 </div>
@@ -718,7 +764,7 @@ Functions</h2></td></tr>
 
 <p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="bitcalc_8c_source.html#l00214">GetOffComp()</a>, <a class="el" href="global_8c_source.html#l00144">list_1</a>, <a class="el" href="global_8c_source.html#l00145">list_1buf</a>, <a class="el" href="global_8c_source.html#l00147">list_2_1</a>, <a class="el" href="global_8c_source.html#l00148">list_2_2</a>, <a class="el" href="mltplyCommon_8h_source.html#l00023">M_CORR</a>, <a class="el" href="mltplyCommon_8h_source.html#l00020">M_MLTPLY</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="bitcalc_8c_source.html#l00386">SgnBit()</a>, <a class="el" href="global_8c_source.html#l00137">v1buf</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00155">child_general_hopp_Spinless_MPIsingle()</a>, <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00282">child_general_hopp_Spinless_MPIsingle_per_site()</a>, and <a class="el" href="PairExSpinless_8c_source.html#l00033">GetPairExcitedState_SpinlessFermion()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00155">child_general_hopp_Spinless_MPIsingle()</a>, and <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00282">child_general_hopp_Spinless_MPIsingle_per_site()</a>.</p>
 
 </div>
 </div>
@@ -768,8 +814,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a6a5b33f106862c6916ec78cfa185c4b6" name="a6a5b33f106862c6916ec78cfa185c4b6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6a5b33f106862c6916ec78cfa185c4b6">&#9670;&#160;</a></span>X_CisAjt_SpinlessFermion_MPI()</h2>
+<a id="aadb6f2b0711c2e8db1c77a1b5e51d6c9" name="aadb6f2b0711c2e8db1c77a1b5e51d6c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aadb6f2b0711c2e8db1c77a1b5e51d6c9">&#9670;&#160;</a></span>X_CisAjt_SpinlessFermion_MPI()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -777,12 +823,12 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">double complex X_CisAjt_SpinlessFermion_MPI </td>
           <td>(</td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>org_isite1</em></span>, </td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>create_site</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>org_isite2</em></span>, </td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>annihilate_site</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -797,12 +843,9 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Compute canonical SpinlessFermion one-body Green's function with MPI. </p>
-<p>This function evaluates &lt;psi|c^\dagger_i c_j|psi&gt; for SpinlessFermion when inter-process sites are present. </p>
+<p class="definition">Definition at line <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00734">734</a> of file <a class="el" href="mltplyMPISpinlessFermion_8c_source.html">mltplyMPISpinlessFermion.c</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00678">678</a> of file <a class="el" href="mltplyMPISpinlessFermion_8c_source.html">mltplyMPISpinlessFermion.c</a>.</p>
-
-<p class="reference">References <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00639">ApplyCisAjtGlobalSpinless()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="bitcalc_8c_source.html#l00214">GetOffComp()</a>, <a class="el" href="global_8c_source.html#l00144">list_1</a>, <a class="el" href="global_8c_source.html#l00145">list_1buf</a>, <a class="el" href="global_8c_source.html#l00147">list_2_1</a>, <a class="el" href="global_8c_source.html#l00148">list_2_2</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00137">v1buf</a>, <a class="el" href="global_8c_source.html#l00142">vec</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00673">ApplySpinlessOneBody()</a>, <a class="el" href="global_8c_source.html#l00142">vec</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="expec__cisajs_8c_source.html#l00144">expec_cisajs()</a>.</p>
 
@@ -850,16 +893,16 @@ Functions</h2></td></tr>
 <p>Compute canonical SpinlessFermion off-diagonal two-body Green's function with MPI. </p>
 <p>This function evaluates &lt;psi|c^\dagger_i c_j c^\dagger_k c_l|psi&gt; for SpinlessFermion when inter-process sites are present. </p>
 
-<p class="definition">Definition at line <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00915">915</a> of file <a class="el" href="mltplyMPISpinlessFermion_8c_source.html">mltplyMPISpinlessFermion.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00802">802</a> of file <a class="el" href="mltplyMPISpinlessFermion_8c_source.html">mltplyMPISpinlessFermion.c</a>.</p>
 
-<p class="reference">References <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00864">ApplyCisAjtCkuAlvGlobalSpinless()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="bitcalc_8c_source.html#l00214">GetOffComp()</a>, <a class="el" href="global_8c_source.html#l00144">list_1</a>, <a class="el" href="global_8c_source.html#l00145">list_1buf</a>, <a class="el" href="global_8c_source.html#l00147">list_2_1</a>, <a class="el" href="global_8c_source.html#l00148">list_2_2</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00137">v1buf</a>, <a class="el" href="global_8c_source.html#l00142">vec</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00751">ApplyCisAjtCkuAlvGlobalSpinless()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="bitcalc_8c_source.html#l00214">GetOffComp()</a>, <a class="el" href="global_8c_source.html#l00144">list_1</a>, <a class="el" href="global_8c_source.html#l00145">list_1buf</a>, <a class="el" href="global_8c_source.html#l00147">list_2_1</a>, <a class="el" href="global_8c_source.html#l00148">list_2_2</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00137">v1buf</a>, <a class="el" href="global_8c_source.html#l00142">vec</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00209">expec_cisajscktaltdc()</a>.</p>
 
 </div>
 </div>
-<a id="a73ee3203e716aa2e90dce48b2b59dd54" name="a73ee3203e716aa2e90dce48b2b59dd54"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a73ee3203e716aa2e90dce48b2b59dd54">&#9670;&#160;</a></span>X_GC_CisAjt_SpinlessFermion_MPI()</h2>
+<a id="a6c649590d9c049cb1face6812d67183e" name="a6c649590d9c049cb1face6812d67183e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6c649590d9c049cb1face6812d67183e">&#9670;&#160;</a></span>X_GC_CisAjt_SpinlessFermion_MPI()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -867,12 +910,12 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">double complex X_GC_CisAjt_SpinlessFermion_MPI </td>
           <td>(</td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>org_isite1</em></span>, </td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>create_site</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>org_isite2</em></span>, </td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>annihilate_site</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -887,12 +930,9 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Compute grand-canonical SpinlessFermion one-body Green's function with MPI. </p>
-<p>This function evaluates &lt;psi|c^\dagger_i c_j|psi&gt; for SpinlessFermionGC when inter-process sites are present. </p>
+<p class="definition">Definition at line <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00740">740</a> of file <a class="el" href="mltplyMPISpinlessFermion_8c_source.html">mltplyMPISpinlessFermion.c</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00777">777</a> of file <a class="el" href="mltplyMPISpinlessFermion_8c_source.html">mltplyMPISpinlessFermion.c</a>.</p>
-
-<p class="reference">References <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00639">ApplyCisAjtGlobalSpinless()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00137">v1buf</a>, <a class="el" href="global_8c_source.html#l00142">vec</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00673">ApplySpinlessOneBody()</a>, <a class="el" href="global_8c_source.html#l00142">vec</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="expec__cisajs_8c_source.html#l00144">expec_cisajs()</a>.</p>
 
@@ -967,7 +1007,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Contribution to &lt;vec| c†_i c_j c†_k c_l |vec&gt; from this rank </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l01045">1045</a> of file <a class="el" href="mltplyMPISpinlessFermion_8c_source.html">mltplyMPISpinlessFermion.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00932">932</a> of file <a class="el" href="mltplyMPISpinlessFermion_8c_source.html">mltplyMPISpinlessFermion.c</a>.</p>
 
 <p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="bitcalc_8c_source.html#l00386">SgnBit()</a>, <a class="el" href="global_8c_source.html#l00137">v1buf</a>, <a class="el" href="global_8c_source.html#l00142">vec</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
