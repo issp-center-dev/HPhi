@@ -33,7 +33,15 @@ int output(struct BindStruct *X) {
 
   if (X->Def.iCalcType == FullDiag) {
     int length;
-    switch (X->Def.iCalcModel) {
+    /* sz() maps number-only sectors to the corresponding fixed-Sz model
+       for matrix operations. Keep the input sector in the output name. */
+    switch (X->Def.iCalcModelInput) {
+      case HubbardNConserved:
+      case tJNConserved:
+      case KondoNConserved:
+        length = snprintf(sdt, sizeof(sdt), cFileNamePhys_FullDiag_NCond,
+                          X->Def.CDataFileHead, X->Def.NCond);
+        break;
       case Spin:
         if (X->Def.iFlgGeneralSpin == TRUE) {
           length = snprintf(sdt, sizeof(sdt), cFileNamePhys_FullDiag_GeneralSpin,
@@ -62,7 +70,7 @@ int output(struct BindStruct *X) {
            genuine gap -- fail loudly instead of writing to random memory. */
         fprintf(stdoutMPI,
                 "Error: output(): no FullDiag phys-output filename rule for "
-                "CalcModel %d.\n", X->Def.iCalcModel);
+                "CalcModel %d.\n", X->Def.iCalcModelInput);
         return -1;
     }
     if (length < 0 || (size_t)length >= sizeof(sdt)) {

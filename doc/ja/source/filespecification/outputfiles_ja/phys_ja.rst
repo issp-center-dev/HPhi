@@ -25,7 +25,11 @@ phys.dat
    ``<head>_phys_2Sz<2Sz>.dat`` になります。末尾は系全体の磁化を2倍した値です。
    例えば ``2Sz = -4`` のとき、既定の接頭辞では ``zvo_phys_2Sz-4.dat`` となります。
    以前の版は、これらのセクターでも ``Nup`` と ``Ndown`` を使った名前を出力していました。
--  スピン1/2と他のカノニカル模型では ``<head>_phys_Nup<Nup>_Ndown<Ndown>.dat`` です。
+-  Hubbard・tJ・Kondo 模型で粒子数のみを固定した場合は
+   ``<head>_phys_Ncond<Ncond>.dat`` です。末尾は入力した伝導電子数 ``Ncond`` です。
+   例えば ``Ncond=2`` のとき、既定の接頭辞では ``zvo_phys_Ncond2.dat`` となります。
+-  磁化を固定したスピン1/2、粒子数と磁化を固定したスピン付きフェルミオン、
+   カノニカルなスピンレスフェルミオンでは ``<head>_phys_Nup<Nup>_Ndown<Ndown>.dat`` です。
 -  グランドカノニカル模型では ``<head>_phys.dat`` です。
 
 ファイル形式

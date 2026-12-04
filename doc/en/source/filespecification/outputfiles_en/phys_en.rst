@@ -31,7 +31,12 @@ The prefix ``<head>`` is set by ``CDataFileHead`` in the ModPara file.
    total magnetization of the full system, including its sign. For example,
    ``2Sz = -4`` gives ``zvo_phys_2Sz-4.dat`` with the default prefix.
    Earlier versions used the ``Nup``/``Ndown`` pattern for these sectors.
-*  Spin-1/2 and the other canonical models use
+*  For Hubbard, tJ and Kondo with only the particle number fixed, the name
+   is ``<head>_phys_Ncond<Ncond>.dat``. The suffix is the input ``Ncond``,
+   the number of itinerant electrons. For example, ``Ncond=2`` gives
+   ``zvo_phys_Ncond2.dat`` with the default prefix.
+*  Spin-1/2 at fixed magnetization, spinful fermions at fixed particle
+   number and magnetization, and canonical spinless fermions use
    ``<head>_phys_Nup<Nup>_Ndown<Ndown>.dat``.
 *  Grand canonical models use ``<head>_phys.dat``.
 
