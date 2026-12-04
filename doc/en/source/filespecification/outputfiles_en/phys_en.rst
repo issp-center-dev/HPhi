@@ -30,7 +30,8 @@ The prefix ``<head>`` is set by ``CDataFileHead`` in the ModPara file.
 *  For Hubbard, tJ and Kondo with only the particle number fixed, the name
    is ``<head>_phys_Ncond<Ncond>.dat``. The suffix is the input ``Ncond``,
    the number of itinerant electrons. For example, ``Ncond=2`` gives
-   ``zvo_phys_Ncond2.dat`` with the default prefix.
+   ``zvo_phys_Ncond2.dat`` with the default prefix. Earlier versions used
+   ``<head>_phys_Nup0_Ndown0.dat`` for every such filling.
 *  Spin-1/2 at fixed magnetization, spinful fermions at fixed particle
    number and magnetization, and canonical spinless fermions use
    ``<head>_phys_Nup<Nup>_Ndown<Ndown>.dat``.

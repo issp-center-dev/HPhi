@@ -23,7 +23,7 @@ static int write_full_diag_observables(const struct BindStruct *X) {
   FILE *fp;
   char sdt[D_FileNameMax];
   int length;
-  /* sz() maps number-only sectors to the corresponding fixed-Sz model
+  /* sz() maps number-only sectors back to their base model
      for matrix operations. Keep the input sector in the output name. */
   switch (X->Def.iCalcModelInput) {
     case HubbardNConserved:

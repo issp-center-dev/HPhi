@@ -27,6 +27,7 @@ FullDiag は各固有状態のエネルギーと物理量を、エネルギー�
 -  Hubbard・tJ・Kondo 模型で粒子数のみを固定した場合は
    ``<head>_phys_Ncond<Ncond>.dat`` です。末尾は入力した伝導電子数 ``Ncond`` です。
    例えば ``Ncond=2`` のとき、既定の接頭辞では ``zvo_phys_Ncond2.dat`` となります。
+   以前の版では粒子数だけを指定した実行がすべて ``<head>_phys_Nup0_Ndown0.dat`` を使っていました。
 -  磁化を固定したスピン1/2、粒子数と磁化を固定したスピン付きフェルミオン、
    カノニカルなスピンレスフェルミオンでは ``<head>_phys_Nup<Nup>_Ndown<Ndown>.dat`` です。
 -  グランドカノニカル模型では ``<head>_phys.dat`` です。

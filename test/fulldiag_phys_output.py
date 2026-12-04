@@ -40,12 +40,14 @@ def run(command, folder, *args, error=None):
 
 
 def check_sectors(root, command, solver):
-    for name, model in [("Hubbard", 0), ("tJ", 9), ("Kondo", 2)]:
+    for name, model, fillings in [
+        ("Hubbard", 0, range(1, 9)), ("tJ", 9, range(1, 5)), ("Kondo", 2, range(7)),
+    ]:
         folder = root / name
         fermion_input(folder, model, solver)
         output = folder / "output"
         saved = {}
-        for n in (1, 2, 3):
+        for n in fillings:
             sector(folder, f"Ncond {n}\n")
             run(command, folder, "-e", "names.def")
             path = output / f"sector_phys_Ncond{n}.dat"
