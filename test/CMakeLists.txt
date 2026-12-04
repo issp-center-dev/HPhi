@@ -842,6 +842,11 @@ set_tests_properties(spectrum_spinless_pair PROPERTIES
 # Off-diagonal dynamical Green function (bra excitation)
 add_hphi_test(spectrum_hubbard_offdiag_single)
 add_hphi_test(spectrum_hubbard_offdiag_pair_density)
+add_test(NAME spectrum_hubbard_pair_direction
+    COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:4
+            python3 ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_hubbard_pair_direction.py $<TARGET_FILE:HPhi>)
+set_tests_properties(spectrum_hubbard_pair_direction PROPERTIES
+    LABELS "spectrum;hubbard" SKIP_RETURN_CODE 77 TIMEOUT 180)
 add_hphi_test(spectrum_spin_offdiag_szsz)
 add_hphi_test(spectrum_spingc_offdiag_szsz)
 add_hphi_test(spectrum_offdiag_invalid_reject)
