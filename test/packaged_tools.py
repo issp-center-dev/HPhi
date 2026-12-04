@@ -105,5 +105,36 @@ class PackagedTools(unittest.TestCase):
                 self.assertEqual(result.stdout, "")
 
 
+    def test_respack_command(self):
+        for subdir in ("dir-wan", "dir-wfn", "dir-intW", "dir-intJ"):
+            (self.work / subdir).mkdir()
+        matrices = {
+            "dir-wan/dat.h_mat_r": ("hr", 0.375),
+            "dir-intW/dat.Wmat": ("ur", 1.5),
+            "dir-intJ/dat.Jmat": ("jr", 0.25),
+        }
+        for infile, (_, value) in matrices.items():
+            (self.work / infile).write_text(
+                f"# RESPACK\n# one orbital\n# complex matrix\n0 0 0\n1 1 {value} -0.125\n\n"
+            )
+        (self.work / "dir-wfn/dat.lattice").write_text("2 0 0\n1 1 0\n0 0 1\n")
+        (self.work / "dir-wan/dat.wan-center").write_text("# centres\n# bohr\n0.8 0.4 0.3\n")
+        script = self.work / "respack2wan90.py"
+        script.write_bytes((ROOT / "tool" / script.name).read_bytes())
+        script.chmod(0o755)
+        result = self.run_tool(script, "cell")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for suffix, value in matrices.values():
+            rows = (self.work / f"cell_{suffix}.dat").read_text().splitlines()
+            self.assertEqual(rows[:3], ["Converted from RESPACK", "1", "1"])
+            self.assertEqual(rows[3].strip(), "1")
+            np.testing.assert_allclose(np.loadtxt(rows[4:]), [0, 0, 0, 1, 1, value, -0.125])
+        geom = (self.work / "cell_geom.dat").read_text().splitlines()
+        direct = np.array([[2, 0, 0], [1, 1, 0], [0, 0, 1]])
+        np.testing.assert_allclose(np.loadtxt(geom[:3]), direct * 0.529177249, rtol=0, atol=5e-7)
+        self.assertEqual(geom[3], "1")
+        np.testing.assert_allclose(np.loadtxt(geom[4:]), [0.2, 0.4, 0.3])
+
+
 if __name__ == "__main__":
     unittest.main()
