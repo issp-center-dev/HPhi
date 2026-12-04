@@ -71,12 +71,9 @@ target_include_directories(unittest_restart_manifest_io PRIVATE
     ${CMAKE_SOURCE_DIR}/test/unit)
 target_compile_definitions(unittest_restart_manifest_io PRIVATE
     DSFMT_MEXP=19937 HPHI_TEST_RESTART_IO)
-target_link_libraries(unittest_restart_manifest_io m)
+target_link_libraries(unittest_restart_manifest_io m ${HPHI_OPENMP_C_LIBRARIES})
 if(MPI_FOUND)
     target_link_libraries(unittest_restart_manifest_io ${MPI_C_LIBRARIES})
-endif()
-if(TARGET OpenMP::OpenMP_C)
-    target_link_libraries(unittest_restart_manifest_io OpenMP::OpenMP_C)
 endif()
 add_test(NAME unittest_restart_manifest_io COMMAND unittest_restart_manifest_io)
 set_tests_properties(unittest_restart_manifest_io PROPERTIES LABELS "unit;restart")
@@ -128,12 +125,9 @@ target_include_directories(unittest_symmetry_kondo
     PRIVATE ${CMAKE_SOURCE_DIR}/src/include)
 target_compile_definitions(unittest_symmetry_kondo PRIVATE
     DSFMT_MEXP=19937)
-target_link_libraries(unittest_symmetry_kondo m)
+target_link_libraries(unittest_symmetry_kondo m ${HPHI_OPENMP_C_LIBRARIES})
 if(MPI_FOUND)
     target_link_libraries(unittest_symmetry_kondo ${MPI_C_LIBRARIES})
-endif()
-if(TARGET OpenMP::OpenMP_C)
-    target_link_libraries(unittest_symmetry_kondo OpenMP::OpenMP_C)
 endif()
 add_test(NAME unittest_symmetry_kondo
     COMMAND unittest_symmetry_kondo)
@@ -167,12 +161,9 @@ target_compile_definitions(unittest_symmetry_basis PRIVATE
     HPHI_SYMMETRY_DISTRIBUTION_MEMORY_BYTES=16384
     HPHI_SYMMETRY_DIRECTORY_MEMORY_BYTES=16384
     HPHI_SYMMETRY_PLAN_BLOCK_MEMORY_BYTES=1073741824)
-target_link_libraries(unittest_symmetry_basis m)
+target_link_libraries(unittest_symmetry_basis m ${HPHI_OPENMP_C_LIBRARIES})
 if(MPI_FOUND)
     target_link_libraries(unittest_symmetry_basis ${MPI_C_LIBRARIES})
-endif()
-if(TARGET OpenMP::OpenMP_C)
-    target_link_libraries(unittest_symmetry_basis OpenMP::OpenMP_C)
 endif()
 add_test(NAME unittest_symmetry_basis
     COMMAND unittest_symmetry_basis)
@@ -188,12 +179,9 @@ add_executable(unittest_symmetry_kondo_terms
 target_include_directories(unittest_symmetry_kondo_terms
     PRIVATE ${CMAKE_SOURCE_DIR}/src/include)
 target_compile_definitions(unittest_symmetry_kondo_terms PRIVATE DSFMT_MEXP=19937)
-target_link_libraries(unittest_symmetry_kondo_terms m)
+target_link_libraries(unittest_symmetry_kondo_terms m ${HPHI_OPENMP_C_LIBRARIES})
 if(MPI_FOUND)
     target_link_libraries(unittest_symmetry_kondo_terms ${MPI_C_LIBRARIES})
-endif()
-if(TARGET OpenMP::OpenMP_C)
-    target_link_libraries(unittest_symmetry_kondo_terms OpenMP::OpenMP_C)
 endif()
 add_test(NAME unittest_symmetry_kondo_terms COMMAND unittest_symmetry_kondo_terms)
 set_tests_properties(unittest_symmetry_kondo_terms PROPERTIES LABELS "unit;symmetry")
@@ -208,12 +196,9 @@ target_include_directories(unittest_symmetry_spingc_terms
     PRIVATE ${CMAKE_SOURCE_DIR}/src/include)
 target_compile_definitions(unittest_symmetry_spingc_terms PRIVATE
     DSFMT_MEXP=19937)
-target_link_libraries(unittest_symmetry_spingc_terms m)
+target_link_libraries(unittest_symmetry_spingc_terms m ${HPHI_OPENMP_C_LIBRARIES})
 if(MPI_FOUND)
     target_link_libraries(unittest_symmetry_spingc_terms ${MPI_C_LIBRARIES})
-endif()
-if(TARGET OpenMP::OpenMP_C)
-    target_link_libraries(unittest_symmetry_spingc_terms OpenMP::OpenMP_C)
 endif()
 add_test(NAME unittest_symmetry_spingc_terms
     COMMAND unittest_symmetry_spingc_terms)
@@ -249,12 +234,9 @@ target_compile_definitions(unittest_symmetry_correlation PRIVATE
     HPHI_SYMMETRY_DISTRIBUTION_MEMORY_BYTES=16384
     HPHI_SYMMETRY_DIRECTORY_MEMORY_BYTES=16384
     HPHI_SYMMETRY_PLAN_BLOCK_MEMORY_BYTES=0)
-target_link_libraries(unittest_symmetry_correlation m)
+target_link_libraries(unittest_symmetry_correlation m ${HPHI_OPENMP_C_LIBRARIES})
 if(MPI_FOUND)
     target_link_libraries(unittest_symmetry_correlation ${MPI_C_LIBRARIES})
-endif()
-if(TARGET OpenMP::OpenMP_C)
-    target_link_libraries(unittest_symmetry_correlation OpenMP::OpenMP_C)
 endif()
 add_test(NAME unittest_symmetry_correlation
     COMMAND unittest_symmetry_correlation)
@@ -333,12 +315,9 @@ target_compile_definitions(unittest_symmetry_directory PRIVATE
     DSFMT_MEXP=19937
     HPHI_SYMMETRY_EXCHANGE_MESSAGE_BYTES=256
     HPHI_SYMMETRY_DIRECTORY_MEMORY_BYTES=16384)
-target_link_libraries(unittest_symmetry_directory m)
+target_link_libraries(unittest_symmetry_directory m ${HPHI_OPENMP_C_LIBRARIES})
 if(MPI_FOUND)
     target_link_libraries(unittest_symmetry_directory ${MPI_C_LIBRARIES})
-endif()
-if(TARGET OpenMP::OpenMP_C)
-    target_link_libraries(unittest_symmetry_directory OpenMP::OpenMP_C)
 endif()
 add_test(NAME unittest_symmetry_directory
     COMMAND unittest_symmetry_directory)
@@ -385,10 +364,7 @@ if(MPI_FOUND)
         PRIVATE ${CMAKE_SOURCE_DIR}/src/include)
     target_compile_definitions(unittest_exitmpi_abort_grace PRIVATE
         DSFMT_MEXP=19937)
-    target_link_libraries(unittest_exitmpi_abort_grace m ${MPI_C_LIBRARIES})
-    if(TARGET OpenMP::OpenMP_C)
-        target_link_libraries(unittest_exitmpi_abort_grace OpenMP::OpenMP_C)
-    endif()
+    target_link_libraries(unittest_exitmpi_abort_grace m ${MPI_C_LIBRARIES} ${HPHI_OPENMP_C_LIBRARIES})
     add_hphi_mpi_test(exitmpi_abort_grace_mpi min:2)
     set_tests_properties(exitmpi_abort_grace_mpi
         PROPERTIES LABELS "unit;mpi")
@@ -695,12 +671,9 @@ add_executable(unittest_kondo_basis unit/kondo_basis_check.c
     ${CMAKE_SOURCE_DIR}/src/splash.c)
 target_include_directories(unittest_kondo_basis PRIVATE ${CMAKE_SOURCE_DIR}/src/include)
 target_compile_definitions(unittest_kondo_basis PRIVATE DSFMT_MEXP=19937)
-target_link_libraries(unittest_kondo_basis m)
+target_link_libraries(unittest_kondo_basis m ${HPHI_OPENMP_C_LIBRARIES})
 if(MPI_FOUND)
     target_link_libraries(unittest_kondo_basis ${MPI_C_LIBRARIES})
-endif()
-if(OpenMP_C_FOUND)
-    target_link_libraries(unittest_kondo_basis OpenMP::OpenMP_C)
 endif()
 add_test(NAME unittest_kondo_basis COMMAND unittest_kondo_basis)
 set_tests_properties(unittest_kondo_basis PROPERTIES LABELS "unit;kondo" TIMEOUT 60)
@@ -964,10 +937,7 @@ add_executable(expec_trace_map_check unit/expec_trace_map_check.c
 target_include_directories(expec_trace_map_check PRIVATE
     ${CMAKE_SOURCE_DIR}/src/include)
 target_compile_definitions(expec_trace_map_check PRIVATE DSFMT_MEXP=19937)
-target_link_libraries(expec_trace_map_check m)
-if(TARGET OpenMP::OpenMP_C)
-    target_link_libraries(expec_trace_map_check OpenMP::OpenMP_C)
-endif()
+target_link_libraries(expec_trace_map_check m ${HPHI_OPENMP_C_LIBRARIES})
 # expec_trace.c's clock_gettime may live in librt on older glibc -- same
 # check-and-link as the HPhi target (src/CMakeLists.txt).
 include(CheckLibraryExists)
@@ -1086,7 +1056,7 @@ add_executable(expec_trace_ham_check unit/expec_trace_ham_check.c
 target_include_directories(expec_trace_ham_check PRIVATE
     ${CMAKE_SOURCE_DIR}/src/include ${STDFACE_DIR})
 target_compile_definitions(expec_trace_ham_check PRIVATE DSFMT_MEXP=19937 _HPhi)
-target_link_libraries(expec_trace_ham_check m)
+target_link_libraries(expec_trace_ham_check m ${HPHI_OPENMP_C_LIBRARIES})
 if(HPHI_CLOCK_GETTIME_IN_RT)
   target_link_libraries(expec_trace_ham_check rt)
 endif()
@@ -1098,9 +1068,6 @@ if(MPI_FOUND)
     # find_package(LAPACK), same source the HPhi target links.
     target_link_libraries(expec_trace_ham_check ${MPI_C_LIBRARIES} ${LAPACK_LIBRARIES})
 endif(MPI_FOUND)
-if(TARGET OpenMP::OpenMP_C)
-    target_link_libraries(expec_trace_ham_check OpenMP::OpenMP_C)
-endif()
 add_test(NAME expec_trace_ham_check COMMAND expec_trace_ham_check)
 set_tests_properties(expec_trace_ham_check
     PROPERTIES LABELS "unit;fulldiag;expecmode")
@@ -1152,14 +1119,11 @@ add_executable(unittest_tpq_failure
     ${CMAKE_SOURCE_DIR}/src/dSFMT.c)
 target_include_directories(unittest_tpq_failure PRIVATE ${CMAKE_SOURCE_DIR}/src/include)
 target_compile_definitions(unittest_tpq_failure PRIVATE DSFMT_MEXP=19937)
-target_link_libraries(unittest_tpq_failure m)
+target_link_libraries(unittest_tpq_failure m ${HPHI_OPENMP_C_LIBRARIES})
 if(MPI_FOUND)
     target_link_libraries(unittest_tpq_failure ${MPI_C_LIBRARIES})
     add_hphi_mpi_test(unittest_tpq_failure_mpi min:2)
     set_tests_properties(unittest_tpq_failure_mpi PROPERTIES LABELS "unit;tpq;mpi")
-endif()
-if(TARGET OpenMP::OpenMP_C)
-    target_link_libraries(unittest_tpq_failure OpenMP::OpenMP_C)
 endif()
 add_test(NAME unittest_tpq_failure COMMAND unittest_tpq_failure)
 set_tests_properties(unittest_tpq_failure PROPERTIES LABELS "unit;tpq")
@@ -1523,10 +1487,7 @@ if(MPI_FOUND)
     target_include_directories(green_partial_merge_check PRIVATE
         ${CMAKE_SOURCE_DIR}/src/include)
     target_compile_definitions(green_partial_merge_check PRIVATE -DMPI -DGREEN_OUTPUT_TESTING)
-    target_link_libraries(green_partial_merge_check ${MPI_C_LIBRARIES} m)
-    if(TARGET OpenMP::OpenMP_C)
-        target_link_libraries(green_partial_merge_check OpenMP::OpenMP_C)
-    endif()
+    target_link_libraries(green_partial_merge_check ${MPI_C_LIBRARIES} m ${HPHI_OPENMP_C_LIBRARIES})
     # Same run_with_mpi_precheck.sh + SKIP_RETURN_CODE 77 convention as the
     # other MPI unit tests. min:2 (not exact:2): every scenario in
     # unit/green_partial_merge_check.c is written to generalize to any
@@ -1936,10 +1897,7 @@ add_executable(unittest_restart_checkpoint
 target_include_directories(unittest_restart_checkpoint PRIVATE
     ${CMAKE_SOURCE_DIR}/src/include ${CMAKE_SOURCE_DIR}/test/unit)
 target_compile_definitions(unittest_restart_checkpoint PRIVATE DSFMT_MEXP=19937)
-target_link_libraries(unittest_restart_checkpoint m)
-if(TARGET OpenMP::OpenMP_C)
-    target_link_libraries(unittest_restart_checkpoint OpenMP::OpenMP_C)
-endif()
+target_link_libraries(unittest_restart_checkpoint m ${HPHI_OPENMP_C_LIBRARIES})
 if(MPI_FOUND)
     target_link_libraries(unittest_restart_checkpoint ${MPI_C_LIBRARIES})
 endif()

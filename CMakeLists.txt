@@ -138,6 +138,38 @@ find_package(OpenMP)
 # OpenMP is not silently disabled for non-Intel compilers on CMake 3.0-3.8.
 if(OpenMP_C_FOUND OR OPENMP_FOUND)
   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
+
+  if(TARGET OpenMP::OpenMP_C)
+    set(HPHI_OPENMP_C_LIBRARIES OpenMP::OpenMP_C)
+  else()
+    set(HPHI_OPENMP_C_LIBRARIES ${OpenMP_C_LIBRARIES})
+  endif()
+
+  # Some compilers use external atomic operations for a double complex
+  # reduction. Probe the same OpenMP operation used by wrapperMPI.c.
+  include(CheckCSourceCompiles)
+  include(CMakePushCheckState)
+  cmake_push_check_state()
+  set(CMAKE_REQUIRED_LIBRARIES ${OpenMP_C_LIBRARIES})
+  set(_hphi_complex_reduction [=[
+    #include <complex.h>
+    int main(int argc, char **argv) {
+      double complex sum = 0.0;
+      #pragma omp parallel for reduction(+:sum)
+      for (int i = 0; i < argc; ++i) sum += i + I;
+      return creal(sum) == cimag(sum);
+    }
+  ]=])
+  check_c_source_compiles("${_hphi_complex_reduction}" HPHI_OPENMP_COMPLEX_LINKS)
+  if(NOT HPHI_OPENMP_COMPLEX_LINKS)
+    list(APPEND CMAKE_REQUIRED_LIBRARIES atomic)
+    check_c_source_compiles("${_hphi_complex_reduction}" HPHI_OPENMP_COMPLEX_LINKS_WITH_ATOMIC)
+    if(HPHI_OPENMP_COMPLEX_LINKS_WITH_ATOMIC)
+      list(APPEND HPHI_OPENMP_C_LIBRARIES atomic)
+    endif()
+  endif()
+  cmake_pop_check_state()
+  unset(_hphi_complex_reduction)
 elseif(CMAKE_C_COMPILER_ID STREQUAL "Intel")
   # Fallback for older Intel compilers
   if("${CMAKE_C_COMPILER_VERSION}" VERSION_LESS "15.0.0.20140528")

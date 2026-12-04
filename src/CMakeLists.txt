@@ -124,7 +124,7 @@ target_include_directories(HPhi PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 set_source_files_properties(version.c PROPERTIES
   COMPILE_DEFINITIONS HPHI_HAVE_VERSION_GIT_H)
 
-target_link_libraries(HPhi komega ${LAPACK_LIBRARIES} m)
+target_link_libraries(HPhi komega ${LAPACK_LIBRARIES} m ${HPHI_OPENMP_C_LIBRARIES})
 # expec_trace.c uses clock_gettime(CLOCK_MONOTONIC); on older glibc (< 2.17)
 # that symbol lives in librt. Link it when such a librt exists (harmless
 # no-op on modern glibc; absent and skipped on macOS).
@@ -132,9 +132,6 @@ include(CheckLibraryExists)
 check_library_exists(rt clock_gettime "" HPHI_CLOCK_GETTIME_IN_RT)
 if(HPHI_CLOCK_GETTIME_IN_RT)
   target_link_libraries(HPhi rt)
-endif()
-if(TARGET OpenMP::OpenMP_C)
-  target_link_libraries(HPhi OpenMP::OpenMP_C)
 endif()
 if(MPI_FOUND)
   target_link_libraries(HPhi ${MPI_C_LIBRARIES})
