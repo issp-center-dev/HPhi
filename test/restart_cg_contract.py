@@ -1,4 +1,5 @@
 """CG continuation reproduces the uninterrupted iteration history; periodic/converged/upper-limit checkpoints behave as specified."""
+import os
 import re
 import struct
 import numpy as np
@@ -36,13 +37,16 @@ def same_history(a, b):
     assert not mismatch.any(), (a[mismatch, :2], b[mismatch, :2])
 
 def timer_value(path, timer_id, label):
+    timer_file = path / "output/CalcTimer.dat"
+    if os.environ.get("HPHI_TEST_MPI_TIMERS", "1") == "0":
+        assert not timer_file.exists(), timer_file
+        return
     pattern = r"^.*\[{:04d}\]\s+([0-9.eE+-]+)$".format(timer_id)
     matches = [re.match(pattern, line) for line in
-               (path / "output/CalcTimer.dat").read_text().splitlines()]
+               timer_file.read_text().splitlines()]
     values = [float(match.group(1)) for match in matches if match]
     assert len(values) == 1 and values[0] > 0.0, (label, timer_id, values)
     print("{} timer [{}] {:.5f}".format(label, timer_id, values[0]), flush=True)
-    return values[0]
 
 # (A) uninterrupted: converges at row K (< 40) for this fixture
 ref = prepare("ref", 0); rc.run(ref, "ref"); ref_steps = steps(ref); ref_energy = energies(ref)

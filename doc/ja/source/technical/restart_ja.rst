@@ -141,6 +141,7 @@ legacy mTPQは初期normを復元できず0として出力します。legacy cTP
 中断なし実行と同じ行順です。共有TPQ aggregateは実行順なので、複数setの継続結果は
 ``(set, step, observable)`` keyでsortして比較してください。
 
+MPI 有効ビルドでは1ランクでも再開処理の時間を記録します。
 ``CalcTimer.dat`` の ``Restart write`` (7100)、``Restart read`` (7110)、
 ``Restart recover outputs`` (7120)は、それぞれv3公開、継続vector読込、時系列の
 検証・書換えを計測します。これは機能別の計測値であり、管理されたstorage benchmark

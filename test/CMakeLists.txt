@@ -1929,6 +1929,9 @@ endif()
 
 add_hphi_test(restart_cg_contract)
 set_tests_properties(restart_cg_contract PROPERTIES LABELS "restart;cg;validation" TIMEOUT 900)
+if(NOT ENABLE_MPI OR NOT MPI_FOUND)
+    set_property(TEST restart_cg_contract APPEND PROPERTY ENVIRONMENT "HPHI_TEST_MPI_TIMERS=0")
+endif()
 
 add_hphi_test(restart_cg_noop)
 set_tests_properties(restart_cg_noop PROPERTIES LABELS "restart;cg;validation" TIMEOUT 900)
