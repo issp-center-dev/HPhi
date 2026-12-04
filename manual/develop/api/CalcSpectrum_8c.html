@@ -132,6 +132,7 @@ $(function(){initNavTree('CalcSpectrum_8c.html','',''); });
 <code>#include &quot;<a class="el" href="ExcitationSectorShift_8h_source.html">ExcitationSectorShift.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="wrapperMPI_8h_source.html">wrapperMPI.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="FileIO_8h_source.html">FileIO.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="input_8h_source.html">input.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="setmemory_8h_source.html">./common/setmemory.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="readdef_8h_source.html">readdef.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="sz_8h_source.html">sz.h</a>&quot;</code><br />
@@ -222,11 +223,11 @@ Functions</h2></td></tr>
 
 <p>Build the local-rank eigenvector file name for ReadEigenVector and preflight checks. </p>
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00222">222</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00227">227</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
 
-<p class="reference">References <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="readdef_8c_source.html#l04380">GetFileNameByKW()</a>, <a class="el" href="readdef_8h_source.html#l00050">KWSpectrumVec</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, and <a class="el" href="global_8h_source.html#l00026">TRUE</a>.</p>
+<p class="reference">References <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="readdef_8c_source.html#l04387">GetFileNameByKW()</a>, <a class="el" href="readdef_8h_source.html#l00050">KWSpectrumVec</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, and <a class="el" href="global_8h_source.html#l00026">TRUE</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00313">CheckEigenVectorFile()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l00261">ReadEigenVector()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00318">CheckEigenVectorFile()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l00266">ReadEigenVector()</a>.</p>
 
 </div>
 </div>
@@ -298,11 +299,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00098">98</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00099">99</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
 
-<p class="reference">References <a class="el" href="LogMessage_8c_source.html#l00063">c_CalcExcitedStateEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00062">c_CalcExcitedStateStart</a>, <a class="el" href="LogMessage_8c_source.html#l00064">c_CalcSpectrumStart</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00445">CalcSpectrumByBiCG()</a>, <a class="el" href="CalcSpectrumByFullDiag_8c_source.html#l00037">CalcSpectrumByFullDiag()</a>, <a class="el" href="CalcSpectrumByLanczos_8c_source.html#l00043">CalcSpectrumByLanczos()</a>, <a class="el" href="setmemory_8c_source.html#l00236">cd_1d_allocate()</a>, <a class="el" href="global_8c_source.html#l00130">cFileNameOutputExcitedVec</a>, <a class="el" href="global_8c_source.html#l00023">cFileNameTimeKeep</a>, <a class="el" href="DefCommon_8h_source.html#l00025">CG</a>, <a class="el" href="FileIO_8c_source.html#l00050">childfopenALL()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="diagonalcalc_8c_source.html#l00098">diagonalcalc()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="setmemory_8c_source.html#l00244">free_cd_1d_allocate()</a>, <a class="el" href="DefCommon_8h_source.html#l00024">FullDiag</a>, <a class="el" href="CalcSpectrum_8c_source.html#l01267">GetExcitedState()</a>, <a class="el" href="DefCommon_8h_source.html#l00022">Lanczos</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="wrapperMPI_8c_source.html#l00521">NormMPI_dc()</a>, <a class="el" href="time_8c_source.html#l00696">StartTimer()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="time_8c_source.html#l00708">StopTimer()</a>, <a class="el" href="log_8c_source.html#l00042">TimeKeeper()</a>, <a class="el" href="DefCommon_8h_source.html#l00023">TPQCalc</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00134">v0</a>, <a class="el" href="global_8c_source.html#l00135">v1</a>, <a class="el" href="global_8c_source.html#l00138">v1Org</a>, <a class="el" href="global_8c_source.html#l00139">vg</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="LogMessage_8c_source.html#l00063">c_CalcExcitedStateEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00062">c_CalcExcitedStateStart</a>, <a class="el" href="LogMessage_8c_source.html#l00064">c_CalcSpectrumStart</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00445">CalcSpectrumByBiCG()</a>, <a class="el" href="CalcSpectrumByFullDiag_8c_source.html#l00039">CalcSpectrumByFullDiag()</a>, <a class="el" href="CalcSpectrumByLanczos_8c_source.html#l00043">CalcSpectrumByLanczos()</a>, <a class="el" href="setmemory_8c_source.html#l00236">cd_1d_allocate()</a>, <a class="el" href="global_8c_source.html#l00130">cFileNameOutputExcitedVec</a>, <a class="el" href="global_8c_source.html#l00023">cFileNameTimeKeep</a>, <a class="el" href="DefCommon_8h_source.html#l00025">CG</a>, <a class="el" href="FileIO_8c_source.html#l00050">childfopenALL()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="diagonalcalc_8c_source.html#l00098">diagonalcalc()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="setmemory_8c_source.html#l00244">free_cd_1d_allocate()</a>, <a class="el" href="DefCommon_8h_source.html#l00024">FullDiag</a>, <a class="el" href="CalcSpectrum_8c_source.html#l01272">GetExcitedState()</a>, <a class="el" href="input_8c_source.html#l00019">inputHam()</a>, <a class="el" href="DefCommon_8h_source.html#l00022">Lanczos</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="wrapperMPI_8c_source.html#l00521">NormMPI_dc()</a>, <a class="el" href="time_8c_source.html#l00696">StartTimer()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="time_8c_source.html#l00708">StopTimer()</a>, <a class="el" href="log_8c_source.html#l00042">TimeKeeper()</a>, <a class="el" href="DefCommon_8h_source.html#l00023">TPQCalc</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00134">v0</a>, <a class="el" href="global_8c_source.html#l00135">v1</a>, <a class="el" href="global_8c_source.html#l00138">v1Org</a>, <a class="el" href="global_8c_source.html#l00139">vg</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00961">CalcSpectrum()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l00744">RunMultiOpFiniteTLoop()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00966">CalcSpectrum()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l00749">RunMultiOpFiniteTLoop()</a>.</p>
 
 </div>
 </div>
@@ -342,9 +343,9 @@ output: dcOmegaOrg, iFlagListModified.</td></tr>
 <dd>
 Youhei Yamaji (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00961">961</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00966">966</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
 
-<p class="reference">References <a class="el" href="LogMessage_8c_source.html#l00065">c_CalcSpectrumEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00064">c_CalcSpectrumStart</a>, <a class="el" href="LogMessage_8c_source.html#l00061">c_InputEigenVectorEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00060">c_InputEigenVectorStart</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00098">CalcOneSpectrum()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00445">CalcSpectrumByBiCG()</a>, <a class="el" href="CalcSpectrumByFullDiag_8c_source.html#l00037">CalcSpectrumByFullDiag()</a>, <a class="el" href="CalcSpectrumByLanczos_8c_source.html#l00043">CalcSpectrumByLanczos()</a>, <a class="el" href="setmemory_8c_source.html#l00236">cd_1d_allocate()</a>, <a class="el" href="global_8c_source.html#l00023">cFileNameTimeKeep</a>, <a class="el" href="DefCommon_8h_source.html#l00025">CG</a>, <a class="el" href="diagonalcalc_8c_source.html#l00098">diagonalcalc()</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00035">SectorShift::dNdown</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00033">SectorShift::dNe</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00034">SectorShift::dNup</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00036">SectorShift::dTotal2Sz</a>, <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="setmemory_8c_source.html#l00244">free_cd_1d_allocate()</a>, <a class="el" href="DefCommon_8h_source.html#l00024">FullDiag</a>, <a class="el" href="ExcitationSectorShift_8c_source.html#l00126">GetExcitationOperatorSetShift()</a>, <a class="el" href="DefCommon_8h_source.html#l00022">Lanczos</a>, <a class="el" href="global_8c_source.html#l00151">list_1_org</a>, <a class="el" href="global_8c_source.html#l00153">list_2_1_org</a>, <a class="el" href="global_8c_source.html#l00154">list_2_2_org</a>, <a class="el" href="CalcSpectrum_8c_source.html#l01394">MakeExcitedList()</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00029">OFFDIAG_SHIFT_SET_INCONSISTENT</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00053">OutputSpectrum()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00261">ReadEigenVector()</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00038">SectorShift::reason</a>, <a class="el" href="DefCommon_8h_source.html#l00086">RECALC_INOUT_TMComponents_VEC</a>, <a class="el" href="DefCommon_8h_source.html#l00082">RECALC_NOT</a>, <a class="el" href="DefCommon_8h_source.html#l00084">RECALC_OUTPUT_TMComponents_VEC</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00744">RunMultiOpFiniteTLoop()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l01306">SetOmega()</a>, <a class="el" href="time_8c_source.html#l00696">StartTimer()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="time_8c_source.html#l00708">StopTimer()</a>, <a class="el" href="log_8c_source.html#l00042">TimeKeeper()</a>, <a class="el" href="DefCommon_8h_source.html#l00023">TPQCalc</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00134">v0</a>, <a class="el" href="global_8c_source.html#l00135">v1</a>, <a class="el" href="global_8c_source.html#l00138">v1Org</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00037">SectorShift::valid</a>, <a class="el" href="global_8c_source.html#l00139">vg</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="LogMessage_8c_source.html#l00065">c_CalcSpectrumEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00064">c_CalcSpectrumStart</a>, <a class="el" href="LogMessage_8c_source.html#l00061">c_InputEigenVectorEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00060">c_InputEigenVectorStart</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00099">CalcOneSpectrum()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00445">CalcSpectrumByBiCG()</a>, <a class="el" href="CalcSpectrumByFullDiag_8c_source.html#l00039">CalcSpectrumByFullDiag()</a>, <a class="el" href="CalcSpectrumByLanczos_8c_source.html#l00043">CalcSpectrumByLanczos()</a>, <a class="el" href="setmemory_8c_source.html#l00236">cd_1d_allocate()</a>, <a class="el" href="global_8c_source.html#l00023">cFileNameTimeKeep</a>, <a class="el" href="DefCommon_8h_source.html#l00025">CG</a>, <a class="el" href="diagonalcalc_8c_source.html#l00098">diagonalcalc()</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00035">SectorShift::dNdown</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00033">SectorShift::dNe</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00034">SectorShift::dNup</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00036">SectorShift::dTotal2Sz</a>, <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="setmemory_8c_source.html#l00244">free_cd_1d_allocate()</a>, <a class="el" href="DefCommon_8h_source.html#l00024">FullDiag</a>, <a class="el" href="ExcitationSectorShift_8c_source.html#l00126">GetExcitationOperatorSetShift()</a>, <a class="el" href="DefCommon_8h_source.html#l00022">Lanczos</a>, <a class="el" href="global_8c_source.html#l00151">list_1_org</a>, <a class="el" href="global_8c_source.html#l00153">list_2_1_org</a>, <a class="el" href="global_8c_source.html#l00154">list_2_2_org</a>, <a class="el" href="CalcSpectrum_8c_source.html#l01399">MakeExcitedList()</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00029">OFFDIAG_SHIFT_SET_INCONSISTENT</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00054">OutputSpectrum()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00266">ReadEigenVector()</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00038">SectorShift::reason</a>, <a class="el" href="DefCommon_8h_source.html#l00086">RECALC_INOUT_TMComponents_VEC</a>, <a class="el" href="DefCommon_8h_source.html#l00082">RECALC_NOT</a>, <a class="el" href="DefCommon_8h_source.html#l00084">RECALC_OUTPUT_TMComponents_VEC</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00749">RunMultiOpFiniteTLoop()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l01311">SetOmega()</a>, <a class="el" href="time_8c_source.html#l00696">StartTimer()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="time_8c_source.html#l00708">StopTimer()</a>, <a class="el" href="log_8c_source.html#l00042">TimeKeeper()</a>, <a class="el" href="DefCommon_8h_source.html#l00023">TPQCalc</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00134">v0</a>, <a class="el" href="global_8c_source.html#l00135">v1</a>, <a class="el" href="global_8c_source.html#l00138">v1Org</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00037">SectorShift::valid</a>, <a class="el" href="global_8c_source.html#l00139">vg</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00767">main()</a>.</p>
 
@@ -427,11 +428,11 @@ Youhei Yamaji (The University of Tokyo) </dd></dl>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00634">634</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00639">639</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
 
-<p class="reference">References <a class="el" href="LogMessage_8c_source.html#l00063">c_CalcExcitedStateEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00062">c_CalcExcitedStateStart</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00445">CalcSpectrumByBiCG()</a>, <a class="el" href="setmemory_8c_source.html#l00236">cd_1d_allocate()</a>, <a class="el" href="global_8c_source.html#l00023">cFileNameTimeKeep</a>, <a class="el" href="DefCommon_8h_source.html#l00025">CG</a>, <a class="el" href="diagonalcalc_8c_source.html#l00098">diagonalcalc()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="setmemory_8c_source.html#l00244">free_cd_1d_allocate()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l01267">GetExcitedState()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00521">NormMPI_dc()</a>, <a class="el" href="time_8c_source.html#l00696">StartTimer()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="time_8c_source.html#l00708">StopTimer()</a>, <a class="el" href="log_8c_source.html#l00042">TimeKeeper()</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00134">v0</a>, <a class="el" href="global_8c_source.html#l00135">v1</a>, <a class="el" href="global_8c_source.html#l00138">v1Org</a>, <a class="el" href="global_8c_source.html#l00139">vg</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="LogMessage_8c_source.html#l00063">c_CalcExcitedStateEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00062">c_CalcExcitedStateStart</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00445">CalcSpectrumByBiCG()</a>, <a class="el" href="setmemory_8c_source.html#l00236">cd_1d_allocate()</a>, <a class="el" href="global_8c_source.html#l00023">cFileNameTimeKeep</a>, <a class="el" href="DefCommon_8h_source.html#l00025">CG</a>, <a class="el" href="diagonalcalc_8c_source.html#l00098">diagonalcalc()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="setmemory_8c_source.html#l00244">free_cd_1d_allocate()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l01272">GetExcitedState()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00521">NormMPI_dc()</a>, <a class="el" href="time_8c_source.html#l00696">StartTimer()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="time_8c_source.html#l00708">StopTimer()</a>, <a class="el" href="log_8c_source.html#l00042">TimeKeeper()</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00134">v0</a>, <a class="el" href="global_8c_source.html#l00135">v1</a>, <a class="el" href="global_8c_source.html#l00138">v1Org</a>, <a class="el" href="global_8c_source.html#l00139">vg</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00744">RunMultiOpFiniteTLoop()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00749">RunMultiOpFiniteTLoop()</a>.</p>
 
 </div>
 </div>
@@ -469,11 +470,11 @@ Youhei Yamaji (The University of Tokyo) </dd></dl>
 
 <p>Preflight one eigenvector file without filling the work vector. </p>
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00313">313</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00318">318</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
 
-<p class="reference">References <a class="el" href="CalcSpectrum_8c_source.html#l00222">BuildEigenVectorFileName()</a>, <a class="el" href="FileIO_8c_source.html#l00050">childfopenALL()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="CalcSpectrum_8c_source.html#l00227">BuildEigenVectorFileName()</a>, <a class="el" href="FileIO_8c_source.html#l00050">childfopenALL()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00371">CheckFiniteTLoopEigenVectors()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00376">CheckFiniteTLoopEigenVectors()</a>.</p>
 
 </div>
 </div>
@@ -506,11 +507,11 @@ Youhei Yamaji (The University of Tokyo) </dd></dl>
 
 <p>Check all finite-T loop eigenvector files before writing any spectrum. </p>
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00371">371</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00376">376</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
 
-<p class="reference">References <a class="el" href="CalcSpectrum_8c_source.html#l00313">CheckEigenVectorFile()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="CalcSpectrum_8c_source.html#l00318">CheckEigenVectorFile()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00744">RunMultiOpFiniteTLoop()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00749">RunMultiOpFiniteTLoop()</a>.</p>
 
 </div>
 </div>
@@ -560,11 +561,11 @@ Youhei Yamaji (The University of Tokyo) </dd></dl>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l01266">1266</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l01271">1271</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="PairEx_8c_source.html#l00048">GetPairExcitedState()</a>, <a class="el" href="SingleEx_8c_source.html#l00030">GetSingleExcitedState()</a>, <a class="el" href="CalcSpectrum_8h_source.html#l00030">ExcitationOperatorSet::NPair</a>, <a class="el" href="CalcSpectrum_8h_source.html#l00027">ExcitationOperatorSet::NSingle</a>, <a class="el" href="CalcSpectrum_8h_source.html#l00031">ExcitationOperatorSet::Pair</a>, <a class="el" href="CalcSpectrum_8h_source.html#l00032">ExcitationOperatorSet::ParaPair</a>, <a class="el" href="CalcSpectrum_8h_source.html#l00029">ExcitationOperatorSet::ParaSingle</a>, <a class="el" href="CalcSpectrum_8h_source.html#l00028">ExcitationOperatorSet::Single</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00098">CalcOneSpectrum()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l00634">CalcSpectrumMultiBra()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00099">CalcOneSpectrum()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l00639">CalcSpectrumMultiBra()</a>.</p>
 
 </div>
 </div>
@@ -604,11 +605,11 @@ Output: iCalcModel (From HubbardNConserved to Hubbard), {Ne, Nup, Ndown, Nsite, 
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l01394">1394</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l01399">1399</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
 
 <p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00035">cErrLargeMem</a>, <a class="el" href="check_8c_source.html#l00079">check()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="wrapperMPI_8c_source.html#l00178">FinalizeMPI()</a>, <a class="el" href="xsetmem_8c_source.html#l00470">GetlistSize()</a>, <a class="el" href="DefCommon_8h_source.html#l00044">Hubbard</a>, <a class="el" href="DefCommon_8h_source.html#l00047">HubbardGC</a>, <a class="el" href="DefCommon_8h_source.html#l00050">HubbardNConserved</a>, <a class="el" href="ErrorMessage_8c_source.html#l00020">iErrCodeMem</a>, <a class="el" href="DefCommon_8h_source.html#l00046">Kondo</a>, <a class="el" href="DefCommon_8h_source.html#l00049">KondoGC</a>, <a class="el" href="DefCommon_8h_source.html#l00056">KondoNConserved</a>, <a class="el" href="global_8c_source.html#l00144">list_1</a>, <a class="el" href="global_8c_source.html#l00151">list_1_org</a>, <a class="el" href="global_8c_source.html#l00152">list_1buf_org</a>, <a class="el" href="global_8c_source.html#l00147">list_2_1</a>, <a class="el" href="global_8c_source.html#l00153">list_2_1_org</a>, <a class="el" href="global_8c_source.html#l00148">list_2_2</a>, <a class="el" href="global_8c_source.html#l00154">list_2_2_org</a>, <a class="el" href="setmemory_8c_source.html#l00053">lui_1d_allocate()</a>, <a class="el" href="global_8h_source.html#l00024">MPIFALSE</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="xsetmem_8c_source.html#l00245">setmem_large()</a>, <a class="el" href="DefCommon_8h_source.html#l00045">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00048">SpinGC</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="sz_8c_source.html#l00109">sz()</a>, <a class="el" href="DefCommon_8h_source.html#l00053">tJ</a>, <a class="el" href="DefCommon_8h_source.html#l00054">tJGC</a>, <a class="el" href="DefCommon_8h_source.html#l00055">tJNConserved</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00961">CalcSpectrum()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00966">CalcSpectrum()</a>.</p>
 
 </div>
 </div>
@@ -659,11 +660,11 @@ Output: iCalcModel (From HubbardNConserved to Hubbard), {Ne, Nup, Ndown, Nsite, 
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00053">53</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00054">54</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8c_source.html#l00056">cFileNameCalcDynamicalGreen</a>, <a class="el" href="FileIO_8c_source.html#l00027">childfopenMPI()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00961">CalcSpectrum()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00966">CalcSpectrum()</a>.</p>
 
 </div>
 </div>
@@ -741,11 +742,11 @@ Output: iCalcModel (From HubbardNConserved to Hubbard), {Ne, Nup, Ndown, Nsite, 
 <li>multiple bras (useBra==TRUE, op field forced on): "&lt;head&gt;_DynamicalGreen_&lt;idx&gt;_&lt;op&gt;_&lt;bra&gt;.dat". The spectrum for bra b lives at dcSpectrum[i*stride + bra] (stride == nBra; Komega x(nBra,Nomega) column-major layout), so this reads a strided slice. Same column format as OutputSpectrum; consumed by the DCore finite-T reader (CalcSpectrumCore._read_spectrum). </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00445">445</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00450">450</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
 
 <p class="reference">References <a class="el" href="FileIO_8c_source.html#l00027">childfopenMPI()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00744">RunMultiOpFiniteTLoop()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00749">RunMultiOpFiniteTLoop()</a>.</p>
 
 </div>
 </div>
@@ -799,11 +800,11 @@ Output: iCalcModel (From HubbardNConserved to Hubbard), {Ne, Nup, Ndown, Nsite, 
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00401">401</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00406">406</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8c_source.html#l00040">cFileNameEnergy_Lanczos</a>, <a class="el" href="FileIO_8c_source.html#l00027">childfopenMPI()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="wrapperMPI_8c_source.html#l00315">fgetsMPI()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00744">RunMultiOpFiniteTLoop()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00749">RunMultiOpFiniteTLoop()</a>.</p>
 
 </div>
 </div>
@@ -863,11 +864,11 @@ Output: iCalcModel (From HubbardNConserved to Hubbard), {Ne, Nup, Ndown, Nsite, 
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00261">261</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00266">266</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
 
-<p class="reference">References <a class="el" href="CalcSpectrum_8c_source.html#l00222">BuildEigenVectorFileName()</a>, <a class="el" href="FileIO_8c_source.html#l00050">childfopenALL()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00138">v1Org</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="CalcSpectrum_8c_source.html#l00227">BuildEigenVectorFileName()</a>, <a class="el" href="FileIO_8c_source.html#l00050">childfopenALL()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00138">v1Org</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00961">CalcSpectrum()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l00744">RunMultiOpFiniteTLoop()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00966">CalcSpectrum()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l00749">RunMultiOpFiniteTLoop()</a>.</p>
 
 </div>
 </div>
@@ -923,11 +924,11 @@ Output: iCalcModel (From HubbardNConserved to Hubbard), {Ne, Nup, Ndown, Nsite, 
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00537">537</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00542">542</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
 
-<p class="reference">References <a class="el" href="setmemory_8c_source.html#l00236">cd_1d_allocate()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="wrapperMPI_8c_source.html#l00315">fgetsMPI()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00245">fopenMPI()</a>, <a class="el" href="setmemory_8c_source.html#l00244">free_cd_1d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00152">free_i_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00138">i_2d_allocate()</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="restart__manifest_8c_source.html#l00013">type</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l00483">ValidateSingleExcitationRow()</a>.</p>
+<p class="reference">References <a class="el" href="setmemory_8c_source.html#l00236">cd_1d_allocate()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="wrapperMPI_8c_source.html#l00315">fgetsMPI()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00245">fopenMPI()</a>, <a class="el" href="setmemory_8c_source.html#l00244">free_cd_1d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00152">free_i_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00138">i_2d_allocate()</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="restart__manifest_8c_source.html#l00013">type</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l00488">ValidateSingleExcitationRow()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00744">RunMultiOpFiniteTLoop()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00749">RunMultiOpFiniteTLoop()</a>.</p>
 
 </div>
 </div>
@@ -983,11 +984,11 @@ Output: iCalcModel (From HubbardNConserved to Hubbard), {Ne, Nup, Ndown, Nsite, 
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00744">744</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00749">749</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
 
-<p class="reference">References <a class="el" href="CalcSpectrum_8c_source.html#l00098">CalcOneSpectrum()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00634">CalcSpectrumMultiBra()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00371">CheckFiniteTLoopEigenVectors()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00035">SectorShift::dNdown</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00033">SectorShift::dNe</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00034">SectorShift::dNup</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00036">SectorShift::dTotal2Sz</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="setmemory_8c_source.html#l00244">free_cd_1d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00152">free_i_2d_allocate()</a>, <a class="el" href="ExcitationSectorShift_8c_source.html#l00126">GetExcitationOperatorSetShift()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00445">OutputSpectrumIdx()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00401">ReadEigenEnergy()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00261">ReadEigenVector()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00537">ReadSingleExcitationSet()</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00138">v1Org</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00037">SectorShift::valid</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00512">ValidateSingleExcitationSet()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="CalcSpectrum_8c_source.html#l00099">CalcOneSpectrum()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00639">CalcSpectrumMultiBra()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00376">CheckFiniteTLoopEigenVectors()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00035">SectorShift::dNdown</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00033">SectorShift::dNe</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00034">SectorShift::dNup</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00036">SectorShift::dTotal2Sz</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="setmemory_8c_source.html#l00244">free_cd_1d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00152">free_i_2d_allocate()</a>, <a class="el" href="ExcitationSectorShift_8c_source.html#l00126">GetExcitationOperatorSetShift()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00450">OutputSpectrumIdx()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00406">ReadEigenEnergy()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00266">ReadEigenVector()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00542">ReadSingleExcitationSet()</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00138">v1Org</a>, <a class="el" href="ExcitationSectorShift_8h_source.html#l00037">SectorShift::valid</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00517">ValidateSingleExcitationSet()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00961">CalcSpectrum()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00966">CalcSpectrum()</a>.</p>
 
 </div>
 </div>
@@ -1022,11 +1023,11 @@ Output: dcOmegaMax, dcOmegaMin</td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l01305">1305</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l01310">1310</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8c_source.html#l00040">cFileNameEnergy_Lanczos</a>, <a class="el" href="global_8c_source.html#l00039">cFileNameLanczosStep</a>, <a class="el" href="FileIO_8c_source.html#l00027">childfopenMPI()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="wrapperMPI_8c_source.html#l00315">fgetsMPI()</a>, <a class="el" href="DefCommon_8h_source.html#l00024">FullDiag</a>, <a class="el" href="DefCommon_8h_source.html#l00022">Lanczos</a>, <a class="el" href="global_8c_source.html#l00160">LargeValue</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00961">CalcSpectrum()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00966">CalcSpectrum()</a>.</p>
 
 </div>
 </div>
@@ -1077,11 +1078,11 @@ Output: dcOmegaMax, dcOmegaMin</td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00483">483</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00488">488</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
 
-<p class="reference">References <a class="el" href="readdef_8c_source.html#l03059">CheckSite()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="restart__manifest_8c_source.html#l00013">type</a>.</p>
+<p class="reference">References <a class="el" href="readdef_8c_source.html#l03066">CheckSite()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="restart__manifest_8c_source.html#l00013">type</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00537">ReadSingleExcitationSet()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l00512">ValidateSingleExcitationSet()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00542">ReadSingleExcitationSet()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l00517">ValidateSingleExcitationSet()</a>.</p>
 
 </div>
 </div>
@@ -1122,11 +1123,11 @@ Output: dcOmegaMax, dcOmegaMin</td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00512">512</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrum_8c_source.html#l00517">517</a> of file <a class="el" href="CalcSpectrum_8c_source.html">CalcSpectrum.c</a>.</p>
 
-<p class="reference">References <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l00483">ValidateSingleExcitationRow()</a>.</p>
+<p class="reference">References <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l00488">ValidateSingleExcitationRow()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00744">RunMultiOpFiniteTLoop()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00749">RunMultiOpFiniteTLoop()</a>.</p>
 
 </div>
 </div>

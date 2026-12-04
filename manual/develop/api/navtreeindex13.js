@@ -1,5 +1,6 @@
 var NAVTREEINDEX13 =
 {
+"structDefineList.html#ad7350b57d6c3359f8d3f5c5bc65cfb7f":[9,0,10,174],
 "structDefineList.html#ada8d5e17f306387cf7191ccfd947af0a":[9,0,10,22],
 "structDefineList.html#adac7160825c021b81a19945bee892e3a":[9,0,10,47],
 "structDefineList.html#adad4c640823161d8c9eb3aa2d67161c6":[9,0,10,62],
@@ -189,7 +190,8 @@ var NAVTREEINDEX13 =
 "structMatrixReader.html":[9,0,27],
 "structMatrixReader.html#a3383f62df8cb74fa4b9d66a85333c20b":[9,0,27,0],
 "structMatrixReader.html#a38ae57b5ddf3bcb2dbd6b28a21e15fcf":[9,0,27,2],
-"structMatrixReader.html#a7091fa053d44b0c7839eca21addc92d1":[9,0,27,3],
+"structMatrixReader.html#a6ceb544eb6c99709b4fde8610efa1fa7":[9,0,27,3],
+"structMatrixReader.html#a7091fa053d44b0c7839eca21addc92d1":[9,0,27,4],
 "structMatrixReader.html#ae39ede2382ecac218c65507a96328140":[9,0,27,1],
 "structMonomial.html":[9,0,28],
 "structMonomial.html#ac6fbf493e0c23601978019cc2c338258":[9,0,28,0],
@@ -247,7 +249,5 @@ var NAVTREEINDEX13 =
 "structRestartManifestRow.html":[9,0,42],
 "structRestartManifestRow.html#a34d453802d6669cd70efc534850614a2":[9,0,42,1],
 "structRestartManifestRow.html#a8819c6183ef6596382bdcd63e358240a":[9,0,42,0],
-"structRestartManifestRow.html#a9feef0fd23d09645908ed16b41989dc2":[9,0,42,2],
-"structRestartManifestRow.html#aa9d14ad277bc7efe24379c3ed6ac73a3":[9,0,42,4],
-"structRestartManifestRow.html#ac042eda49cf624370edb54c8819fa374":[9,0,42,3]
+"structRestartManifestRow.html#a9feef0fd23d09645908ed16b41989dc2":[9,0,42,2]
 };

@@ -15,6 +15,7 @@ var NAVTREEINDEX7 =
 "input_8c_source.html":[10,0,36],
 "input_8h.html":[10,0,1,43],
 "input_8h.html#a53da3ac7824590302b0aec6d7c9ecd57":[10,0,1,43,0],
+"input_8h.html#a9339efd2b793cef72bf60a668bf95b30":[10,0,1,43,1],
 "input_8h_source.html":[10,0,1,43],
 "lapack__diag_8c.html":[10,0,39],
 "lapack__diag_8c.html#a21085cc1f3c40e6b673bf469e6584836":[10,0,39,0],
@@ -248,6 +249,5 @@ var NAVTREEINDEX7 =
 "mltplyMPIBatched_8h.html#a5e4695508a3d198eb77316ac71fb9888":[10,0,1,60,14],
 "mltplyMPIBatched_8h.html#a641423f7dc8a4c155b9d7872d3eb41b7":[10,0,1,60,23],
 "mltplyMPIBatched_8h.html#a725a882a03efbcc2199738d5d79f045f":[10,0,1,60,29],
-"mltplyMPIBatched_8h.html#a729d4d12be5404b5148c84ba03123f71":[10,0,1,60,20],
-"mltplyMPIBatched_8h.html#a7d15a052749852d4fa9f9c6eb1ae6019":[10,0,1,60,25]
+"mltplyMPIBatched_8h.html#a729d4d12be5404b5148c84ba03123f71":[10,0,1,60,20]
 };

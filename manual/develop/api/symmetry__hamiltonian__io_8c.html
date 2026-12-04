@@ -122,6 +122,8 @@ $(function(){initNavTree('symmetry__hamiltonian__io_8c.html','',''); });
 <code>#include &lt;limits.h&gt;</code><br />
 <code>#include &lt;math.h&gt;</code><br />
 <code>#include &lt;stdarg.h&gt;</code><br />
+<code>#include &lt;ctype.h&gt;</code><br />
+<code>#include &quot;<a class="el" href="input_8h_source.html">input.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Common_8h_source.html">Common.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="CalcTime_8h_source.html">CalcTime.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="symmetry__basis_8h_source.html">symmetry_basis.h</a>&quot;</code><br />
@@ -195,14 +197,17 @@ Functions</h2></td></tr>
 <tr class="memitem:aed38366112f2cc5fb05657cd3caba6d2" id="r_aed38366112f2cc5fb05657cd3caba6d2"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed38366112f2cc5fb05657cd3caba6d2">reader_error</a> (const struct <a class="el" href="structMatrixReader.html">MatrixReader</a> *reader, const char *format,...)</td></tr>
 <tr class="memitem:ab2cbcfc7dec5081a9ee1369981812836" id="r_ab2cbcfc7dec5081a9ee1369981812836"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab2cbcfc7dec5081a9ee1369981812836">unreadable_line</a> (const struct <a class="el" href="structMatrixReader.html">MatrixReader</a> *reader)</td></tr>
 <tr class="memitem:a640f3c3a28bdfc2c489879cb8fc6eb99" id="r_a640f3c3a28bdfc2c489879cb8fc6eb99"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a640f3c3a28bdfc2c489879cb8fc6eb99">parse_metadata</a> (const struct <a class="el" href="structMatrixReader.html">MatrixReader</a> *reader, char *entry, uint64_t *words, unsigned long *seen)</td></tr>
+<tr class="memitem:ae9a5fd5db9ba9addc03c7569016e8fd1" id="r_ae9a5fd5db9ba9addc03c7569016e8fd1"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae9a5fd5db9ba9addc03c7569016e8fd1">raw_banner</a> (char *text)</td></tr>
+<tr class="memitem:af9fb28c53b6d0fa8d8e1c4bb608c3a27" id="r_af9fb28c53b6d0fa8d8e1c4bb608c3a27"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9fb28c53b6d0fa8d8e1c4bb608c3a27">raw_comment_or_blank</a> (const char *text)</td></tr>
 <tr class="memitem:a829cae89005ad8fe320ac29d27d8313b" id="r_a829cae89005ad8fe320ac29d27d8313b"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a829cae89005ad8fe320ac29d27d8313b">read_matrix_header</a> (struct <a class="el" href="structMatrixReader.html">MatrixReader</a> *reader, uint64_t *words, uint64_t *dims)</td></tr>
-<tr class="memitem:a2d2d84cbc209b49b841b29c43de9dfb8" id="r_a2d2d84cbc209b49b841b29c43de9dfb8"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2d2d84cbc209b49b841b29c43de9dfb8">check_matrix_header</a> (const struct <a class="el" href="structMatrixReader.html">MatrixReader</a> *reader, const uint64_t *words, const uint64_t *expected, const uint64_t *dims)</td></tr>
+<tr class="memitem:a862d5efd2f564910e67cd33e2d063ec8" id="r_a862d5efd2f564910e67cd33e2d063ec8"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a862d5efd2f564910e67cd33e2d063ec8">check_matrix_header</a> (const struct <a class="el" href="structMatrixReader.html">MatrixReader</a> *reader, const uint64_t *words, const uint64_t *expected, const uint64_t *dims, uint64_t dim)</td></tr>
 <tr class="memitem:a2ee6e80f3c2c13ede102eba8ac9d9a9b" id="r_a2ee6e80f3c2c13ede102eba8ac9d9a9b"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ee6e80f3c2c13ede102eba8ac9d9a9b">read_record</a> (struct <a class="el" href="structMatrixReader.html">MatrixReader</a> *reader, uint64_t dim, uint64_t read, uint64_t nnz, uint64_t *index, double *value)</td></tr>
 <tr class="memitem:a0b0a874c42b9b7846f90de1a5eac8172" id="r_a0b0a874c42b9b7846f90de1a5eac8172"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0b0a874c42b9b7846f90de1a5eac8172">read_trailer</a> (struct <a class="el" href="structMatrixReader.html">MatrixReader</a> *reader, uint64_t nnz)</td></tr>
 <tr class="memitem:ab8c955a86d04a2a4f7226ee8067b7879" id="r_ab8c955a86d04a2a4f7226ee8067b7879"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab8c955a86d04a2a4f7226ee8067b7879">clear_storage</a> (unsigned long dim)</td></tr>
 <tr class="memitem:adeb6163f1bfda42ac5127026475f5e55" id="r_adeb6163f1bfda42ac5127026475f5e55"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adeb6163f1bfda42ac5127026475f5e55">store_record</a> (unsigned long row, unsigned long col, double complex value)</td></tr>
 <tr class="memitem:a2b44f70f46ac44ae7559e7bb818bcfa8" id="r_a2b44f70f46ac44ae7559e7bb818bcfa8"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b44f70f46ac44ae7559e7bb818bcfa8">share_chunk</a> (int *share, uint64_t *index, double *value)</td></tr>
 <tr class="memitem:a920147886187de95493354b626374e86" id="r_a920147886187de95493354b626374e86"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a920147886187de95493354b626374e86">apply_chunk</a> (unsigned long dim, unsigned long chunk_columns, unsigned char *seen, const uint64_t *index, const double *value, int count)</td></tr>
+<tr class="memitem:a9339efd2b793cef72bf60a668bf95b30" id="r_a9339efd2b793cef72bf60a668bf95b30"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9339efd2b793cef72bf60a668bf95b30">ReadFullDiagHamiltonianMatrix</a> (const char *path, unsigned long dim, const uint64_t *sector_identity)</td></tr>
 <tr class="memitem:a4bfc27e00fd306a33b136dd9c9a85c0e" id="r_a4bfc27e00fd306a33b136dd9c9a85c0e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4bfc27e00fd306a33b136dd9c9a85c0e">InputSymmetryHamiltonian</a> (const struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, struct <a class="el" href="structSymmetryHamiltonianInfo.html">SymmetryHamiltonianInfo</a> *info)</td></tr>
 <tr class="memitem:ae228658bdba82a25cf6763205878fe46" id="r_ae228658bdba82a25cf6763205878fe46"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae228658bdba82a25cf6763205878fe46">load_column</a> (unsigned long dim, unsigned long col, double complex *buffer)</td></tr>
 <tr class="memitem:a5539fdb9bf2da7bf7351f547cdb180c8" id="r_a5539fdb9bf2da7bf7351f547cdb180c8"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5539fdb9bf2da7bf7351f547cdb180c8">canonical_parts</a> (double complex value, double *re, double *im)</td></tr>
@@ -231,7 +236,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00022">22</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00024">24</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
 </div>
 </div>
@@ -247,9 +252,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00025">25</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00027">27</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00195">hermitian_pair()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00197">hermitian_pair()</a>.</p>
 
 </div>
 </div>
@@ -265,9 +270,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00024">24</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00026">26</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00280">prepare_panel()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00240">prepare_replicated()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00282">prepare_panel()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00242">prepare_replicated()</a>.</p>
 
 </div>
 </div>
@@ -283,9 +288,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00371">371</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00373">373</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00530">parse_metadata()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00879">write_matrix_header()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00534">parse_metadata()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00921">write_matrix_header()</a>.</p>
 
 </div>
 </div>
@@ -301,9 +306,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00370">370</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00372">372</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00573">read_matrix_header()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00879">write_matrix_header()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00595">read_matrix_header()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00921">write_matrix_header()</a>.</p>
 
 </div>
 </div>
@@ -319,9 +324,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00372">372</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00374">374</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00530">parse_metadata()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00879">write_matrix_header()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00534">parse_metadata()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00921">write_matrix_header()</a>.</p>
 
 </div>
 </div>
@@ -337,9 +342,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00373">373</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00375">375</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00530">parse_metadata()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00573">read_matrix_header()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00682">read_trailer()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00879">write_matrix_header()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00534">parse_metadata()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00595">read_matrix_header()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00718">read_trailer()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00921">write_matrix_header()</a>.</p>
 
 </div>
 </div>
@@ -356,7 +361,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00383">383</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00385">385</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
 </div>
 </div>
@@ -378,7 +383,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a62217def5a3472398c4fea2a4b19e9c0ab88c814440d6b8804dd92095510d092d" name="a62217def5a3472398c4fea2a4b19e9c0ab88c814440d6b8804dd92095510d092d"></a>FIRST_IDENTITY_KEY&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00374">374</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00376">376</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
 </div>
 </div>
@@ -397,7 +402,7 @@ Variables</h2></td></tr>
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a54e60c1e7bf8409d7d7fc037ed57b243ab689b8cee20da19eb4c3235918256075" name="a54e60c1e7bf8409d7d7fc037ed57b243ab689b8cee20da19eb4c3235918256075"></a>IDENTITY_WORDS&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00027">27</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00029">29</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
 </div>
 </div>
@@ -416,7 +421,7 @@ Variables</h2></td></tr>
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a6593df0a0155be40489dfdb0eb8e7054a4a7ed99043a2b4f2122815140a44fa13" name="a6593df0a0155be40489dfdb0eb8e7054a4a7ed99043a2b4f2122815140a44fa13"></a>REQUIRED_KEYS&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00382">382</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00384">384</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
 </div>
 </div>
@@ -448,11 +453,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00041">41</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00043">43</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00027">IDENTITY_WORDS</a>, and <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00029">IDENTITY_WORDS</a>, and <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00052">BuildSymmetryHamiltonianIdentity()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00332">PrepareSymmetryHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00054">BuildSymmetryHamiltonianIdentity()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00334">PrepareSymmetryHamiltonian()</a>.</p>
 
 </div>
 </div>
@@ -503,11 +508,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00742">742</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00779">779</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="global_8c_source.html#l00200">myrank</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00713">store_record()</a>.</p>
+<p class="reference">References <a class="el" href="global_8c_source.html#l00200">myrank</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00750">store_record()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00766">InputSymmetryHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00803">ReadFullDiagHamiltonianMatrix()</a>.</p>
 
 </div>
 </div>
@@ -534,9 +539,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00475">475</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00477">477</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00573">read_matrix_header()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00682">read_trailer()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00595">read_matrix_header()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00718">read_trailer()</a>.</p>
 
 </div>
 </div>
@@ -572,11 +577,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00153">153</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00155">155</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8c_source.html#l00170">Ham_local</a>, <a class="el" href="global_8c_source.html#l00171">HamColBegin</a>, <a class="el" href="global_8c_source.html#l00173">HamPanelLd</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, and <a class="el" href="global_8c_source.html#l00199">nproc</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00860">load_column()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00280">prepare_panel()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00902">load_column()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00282">prepare_panel()</a>.</p>
 
 </div>
 </div>
@@ -599,11 +604,11 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00052">52</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00054">54</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00041">agree_with_root()</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00013">SymmetryHamiltonianIdentity::basis_order</a>, <a class="el" href="symmetry__sector_8c_source.html#l00100">ComputeSymmetryGroupDigest()</a>, <a class="el" href="symmetry__sector_8c_source.html#l00243">ComputeSymmetrySectorDigest()</a>, <a class="el" href="symmetry__sector_8h_source.html#l00011">SymmetrySectorDigest::count</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00011">SymmetryHamiltonianIdentity::fixed_flags</a>, <a class="el" href="symmetry__kondo_8h_source.html#l00007">SymmetryKondoIdentity::fixed_flags</a>, <a class="el" href="symmetry__checkpoint_8c_source.html#l00043">FNV_OFFSET</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00012">SymmetryHamiltonianIdentity::full_dim</a>, <a class="el" href="symmetry__sector_8c_source.html#l00090">GetSymmetryFermionGCFixedFlags()</a>, <a class="el" href="symmetry__kondo_8c_source.html#l00287">GetSymmetryKondoIdentity()</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00013">SymmetryHamiltonianIdentity::group_digest</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00027">IDENTITY_WORDS</a>, <a class="el" href="symmetry__terms_8c_source.html#l00025">IsSymmetryFermionGCModel()</a>, <a class="el" href="symmetry__kondo_8c_source.html#l00022">IsSymmetryKondoModel()</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00011">SymmetryHamiltonianIdentity::local_site_mask</a>, <a class="el" href="symmetry__kondo_8h_source.html#l00007">SymmetryKondoIdentity::local_site_mask</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00011">SymmetryHamiltonianIdentity::model</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00011">SymmetryHamiltonianIdentity::ndown</a>, <a class="el" href="symmetry__kondo_8h_source.html#l00007">SymmetryKondoIdentity::ndown</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00011">SymmetryHamiltonianIdentity::ne</a>, <a class="el" href="symmetry__kondo_8h_source.html#l00007">SymmetryKondoIdentity::ne</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00011">SymmetryHamiltonianIdentity::nsite</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00011">SymmetryHamiltonianIdentity::nup</a>, <a class="el" href="symmetry__kondo_8h_source.html#l00007">SymmetryKondoIdentity::nup</a>, <a class="el" href="symmetry__basis_8h_source.html#l00014">SymmetryBasisVector::orbit_size</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00030">pack_identity()</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00012">SymmetryHamiltonianIdentity::phase</a>, <a class="el" href="symmetry__kondo_8h_source.html#l00007">SymmetryKondoIdentity::phase</a>, <a class="el" href="symmetry__basis_8h_source.html#l00013">SymmetryBasisVector::rep_state</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00013">SymmetryHamiltonianIdentity::sector_count</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00012">SymmetryHamiltonianIdentity::sector_dim</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00013">SymmetryHamiltonianIdentity::sector_sum</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00013">SymmetryHamiltonianIdentity::sector_xor</a>, <a class="el" href="DefCommon_8h_source.html#l00048">SpinGC</a>, <a class="el" href="symmetry__basis_8h_source.html#l00015">SymmetryBasisVector::stabilizer_size</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="symmetry__sector_8h_source.html#l00013">SymmetrySectorDigest::sum_hash</a>, <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>, <a class="el" href="symmetry__basis_8h_source.html#l00040">SYMMETRY_BASIS_REPLICATED</a>, <a class="el" href="symmetry__basis_8h_source.html#l00144">SymmetryBasisReplicatedGlobalEntry()</a>, <a class="el" href="symmetry__sector_8c_source.html#l00020">SymmetryHashInteger()</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="struct_8c_source.html#l00020">X</a>, and <a class="el" href="symmetry__sector_8h_source.html#l00012">SymmetrySectorDigest::xor_hash</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00043">agree_with_root()</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00013">SymmetryHamiltonianIdentity::basis_order</a>, <a class="el" href="symmetry__sector_8c_source.html#l00100">ComputeSymmetryGroupDigest()</a>, <a class="el" href="symmetry__sector_8c_source.html#l00243">ComputeSymmetrySectorDigest()</a>, <a class="el" href="symmetry__sector_8h_source.html#l00011">SymmetrySectorDigest::count</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00011">SymmetryHamiltonianIdentity::fixed_flags</a>, <a class="el" href="symmetry__kondo_8h_source.html#l00007">SymmetryKondoIdentity::fixed_flags</a>, <a class="el" href="symmetry__checkpoint_8c_source.html#l00043">FNV_OFFSET</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00012">SymmetryHamiltonianIdentity::full_dim</a>, <a class="el" href="symmetry__sector_8c_source.html#l00090">GetSymmetryFermionGCFixedFlags()</a>, <a class="el" href="symmetry__kondo_8c_source.html#l00287">GetSymmetryKondoIdentity()</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00013">SymmetryHamiltonianIdentity::group_digest</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00029">IDENTITY_WORDS</a>, <a class="el" href="symmetry__terms_8c_source.html#l00025">IsSymmetryFermionGCModel()</a>, <a class="el" href="symmetry__kondo_8c_source.html#l00022">IsSymmetryKondoModel()</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00011">SymmetryHamiltonianIdentity::local_site_mask</a>, <a class="el" href="symmetry__kondo_8h_source.html#l00007">SymmetryKondoIdentity::local_site_mask</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00011">SymmetryHamiltonianIdentity::model</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00011">SymmetryHamiltonianIdentity::ndown</a>, <a class="el" href="symmetry__kondo_8h_source.html#l00007">SymmetryKondoIdentity::ndown</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00011">SymmetryHamiltonianIdentity::ne</a>, <a class="el" href="symmetry__kondo_8h_source.html#l00007">SymmetryKondoIdentity::ne</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00011">SymmetryHamiltonianIdentity::nsite</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00011">SymmetryHamiltonianIdentity::nup</a>, <a class="el" href="symmetry__kondo_8h_source.html#l00007">SymmetryKondoIdentity::nup</a>, <a class="el" href="symmetry__basis_8h_source.html#l00014">SymmetryBasisVector::orbit_size</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00032">pack_identity()</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00012">SymmetryHamiltonianIdentity::phase</a>, <a class="el" href="symmetry__kondo_8h_source.html#l00007">SymmetryKondoIdentity::phase</a>, <a class="el" href="symmetry__basis_8h_source.html#l00013">SymmetryBasisVector::rep_state</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00013">SymmetryHamiltonianIdentity::sector_count</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00012">SymmetryHamiltonianIdentity::sector_dim</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00013">SymmetryHamiltonianIdentity::sector_sum</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00013">SymmetryHamiltonianIdentity::sector_xor</a>, <a class="el" href="DefCommon_8h_source.html#l00048">SpinGC</a>, <a class="el" href="symmetry__basis_8h_source.html#l00015">SymmetryBasisVector::stabilizer_size</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="symmetry__sector_8h_source.html#l00013">SymmetrySectorDigest::sum_hash</a>, <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>, <a class="el" href="symmetry__basis_8h_source.html#l00040">SYMMETRY_BASIS_REPLICATED</a>, <a class="el" href="symmetry__basis_8h_source.html#l00144">SymmetryBasisReplicatedGlobalEntry()</a>, <a class="el" href="symmetry__sector_8c_source.html#l00020">SymmetryHashInteger()</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="struct_8c_source.html#l00020">X</a>, and <a class="el" href="symmetry__sector_8h_source.html#l00012">SymmetrySectorDigest::xor_hash</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00766">InputSymmetryHamiltonian()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00332">PrepareSymmetryHamiltonian()</a>, and <a class="el" href="symmetry__fulldiag_8c_source.html#l00181">ProcessSymmetryFullDiagStates()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00882">InputSymmetryHamiltonian()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00334">PrepareSymmetryHamiltonian()</a>, and <a class="el" href="symmetry__fulldiag_8c_source.html#l00181">ProcessSymmetryFullDiagStates()</a>.</p>
 
 </div>
 </div>
@@ -639,14 +644,14 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00871">871</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00913">913</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00914">OutputSymmetryHamiltonian()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00902">write_column()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00956">OutputSymmetryHamiltonian()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00944">write_column()</a>.</p>
 
 </div>
 </div>
-<a id="a2d2d84cbc209b49b841b29c43de9dfb8" name="a2d2d84cbc209b49b841b29c43de9dfb8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2d2d84cbc209b49b841b29c43de9dfb8">&#9670;&#160;</a></span>check_matrix_header()</h2>
+<a id="a862d5efd2f564910e67cd33e2d063ec8" name="a862d5efd2f564910e67cd33e2d063ec8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a862d5efd2f564910e67cd33e2d063ec8">&#9670;&#160;</a></span>check_matrix_header()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -672,7 +677,12 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const uint64_t *</td>          <td class="paramname"><span class="paramname"><em>dims</em></span>&#160;)</td>
+          <td class="paramtype">const uint64_t *</td>          <td class="paramname"><span class="paramname"><em>dims</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint64_t</td>          <td class="paramname"><span class="paramname"><em>dim</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -682,11 +692,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00613">613</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00640">640</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00374">FIRST_IDENTITY_KEY</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00407">format_identity_value()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00027">IDENTITY_WORDS</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00485">MatrixReader::path</a>, <a class="el" href="dSFMT_8h_source.html#l00114">PRIu64</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00513">reader_error()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00377">required_keys</a>, and <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00376">FIRST_IDENTITY_KEY</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00409">format_identity_value()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00029">IDENTITY_WORDS</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00487">MatrixReader::path</a>, <a class="el" href="dSFMT_8h_source.html#l00114">PRIu64</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00516">reader_error()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00379">required_keys</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00488">MatrixReader::sector</a>, and <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00766">InputSymmetryHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00803">ReadFullDiagHamiltonianMatrix()</a>.</p>
 
 </div>
 </div>
@@ -713,11 +723,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00700">700</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00737">737</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8c_source.html#l00168">Ham</a>, <a class="el" href="global_8c_source.html#l00170">Ham_local</a>, <a class="el" href="global_8c_source.html#l00171">HamColBegin</a>, <a class="el" href="global_8c_source.html#l00172">HamColEnd</a>, and <a class="el" href="global_8c_source.html#l00174">iHamPanelActive</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00766">InputSymmetryHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00803">ReadFullDiagHamiltonianMatrix()</a>.</p>
 
 </div>
 </div>
@@ -744,9 +754,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00185">185</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00187">187</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00280">prepare_panel()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00240">prepare_replicated()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00282">prepare_panel()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00242">prepare_replicated()</a>.</p>
 
 </div>
 </div>
@@ -787,11 +797,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00407">407</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00409">409</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00402">hex_field()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00394">model_name()</a>, <a class="el" href="restart__manifest_8c_source.html#l00012">name</a>, <a class="el" href="dSFMT_8h_source.html#l00114">PRIu64</a>, and <a class="el" href="dSFMT_8h_source.html#l00115">PRIx64</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00404">hex_field()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00396">model_name()</a>, <a class="el" href="restart__manifest_8c_source.html#l00012">name</a>, <a class="el" href="dSFMT_8h_source.html#l00114">PRIu64</a>, and <a class="el" href="dSFMT_8h_source.html#l00115">PRIx64</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00613">check_matrix_header()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00879">write_matrix_header()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00640">check_matrix_header()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00921">write_matrix_header()</a>.</p>
 
 </div>
 </div>
@@ -822,11 +832,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00207">207</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00209">209</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
 <p class="reference">References <a class="el" href="symmetry__sector_8c_source.html#l00020">SymmetryHashInteger()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00215">hash_element()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00217">hash_element()</a>.</p>
 
 </div>
 </div>
@@ -857,11 +867,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00215">215</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00217">217</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00207">hash_component()</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00209">hash_component()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00280">prepare_panel()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00240">prepare_replicated()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00282">prepare_panel()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00242">prepare_replicated()</a>.</p>
 
 </div>
 </div>
@@ -897,11 +907,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00195">195</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00197">197</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__basis_8h_source.html#l00018">SymmetryBasisVector::diagonal</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00025">HERMITIAN_TOLERANCE</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__basis_8h_source.html#l00018">SymmetryBasisVector::diagonal</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00027">HERMITIAN_TOLERANCE</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00280">prepare_panel()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00240">prepare_replicated()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00282">prepare_panel()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00242">prepare_replicated()</a>.</p>
 
 </div>
 </div>
@@ -928,9 +938,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00402">402</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00404">404</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00407">format_identity_value()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00530">parse_metadata()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00409">format_identity_value()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00534">parse_metadata()</a>.</p>
 
 </div>
 </div>
@@ -953,9 +963,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00766">766</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00882">882</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00742">apply_chunk()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00052">BuildSymmetryHamiltonianIdentity()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00613">check_matrix_header()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00700">clear_storage()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00484">MatrixReader::fp</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00027">IDENTITY_WORDS</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00416">matrix_path()</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="global_8c_source.html#l00199">nproc</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00030">pack_identity()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00485">MatrixReader::path</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00332">PrepareSymmetryHamiltonian()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00573">read_matrix_header()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00641">read_record()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00682">read_trailer()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00374">RECORD_CHUNK</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00727">share_chunk()</a>, <a class="el" href="time_8c_source.html#l00696">StartTimer()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="time_8c_source.html#l00708">StopTimer()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00166">validate_storage()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00054">BuildSymmetryHamiltonianIdentity()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00029">IDENTITY_WORDS</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00418">matrix_path()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00032">pack_identity()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00487">MatrixReader::path</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00334">PrepareSymmetryHamiltonian()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00803">ReadFullDiagHamiltonianMatrix()</a>, <a class="el" href="time_8c_source.html#l00696">StartTimer()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="time_8c_source.html#l00708">StopTimer()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="CalcByFullDiag_8c_source.html#l00033">CalcByFullDiag()</a>.</p>
 
@@ -993,11 +1003,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00860">860</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00902">902</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00153">broadcast_column()</a>, <a class="el" href="global_8c_source.html#l00168">Ham</a>, <a class="el" href="global_8c_source.html#l00174">iHamPanelActive</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, and <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00155">broadcast_column()</a>, <a class="el" href="global_8c_source.html#l00168">Ham</a>, <a class="el" href="global_8c_source.html#l00174">iHamPanelActive</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, and <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00914">OutputSymmetryHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00956">OutputSymmetryHamiltonian()</a>.</p>
 
 </div>
 </div>
@@ -1038,11 +1048,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00416">416</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00418">418</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
 <p class="reference">References <a class="el" href="struct_8h_source.html#l00047">DefineList::CDataFileHead</a>, and <a class="el" href="global_8c_source.html#l00020">cParentOutputFolder</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00766">InputSymmetryHamiltonian()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00914">OutputSymmetryHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00882">InputSymmetryHamiltonian()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00956">OutputSymmetryHamiltonian()</a>.</p>
 
 </div>
 </div>
@@ -1069,11 +1079,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00394">394</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00396">396</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="#aab369efec7df5e002baea3f025957359">matrix_models</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00386">model</a>.</p>
+<p class="reference">References <a class="el" href="#aab369efec7df5e002baea3f025957359">matrix_models</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00388">model</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00407">format_identity_value()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00914">OutputSymmetryHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00409">format_identity_value()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00956">OutputSymmetryHamiltonian()</a>.</p>
 
 </div>
 </div>
@@ -1109,11 +1119,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00233">233</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00235">235</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8c_source.html#l00200">myrank</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00280">prepare_panel()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00240">prepare_replicated()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00282">prepare_panel()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00242">prepare_replicated()</a>.</p>
 
 </div>
 </div>
@@ -1136,9 +1146,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00914">914</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00956">956</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00871">canonical_parts()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00484">MatrixReader::fp</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00019">SymmetryHamiltonianInfo::identity</a>, <a class="el" href="global_8c_source.html#l00174">iHamPanelActive</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00860">load_column()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00416">matrix_path()</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00011">SymmetryHamiltonianIdentity::model</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00394">model_name()</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00485">MatrixReader::path</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00012">SymmetryHamiltonianIdentity::sector_dim</a>, <a class="el" href="time_8c_source.html#l00696">StartTimer()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="time_8c_source.html#l00708">StopTimer()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00166">validate_storage()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00902">write_column()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00879">write_matrix_header()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00913">canonical_parts()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00019">SymmetryHamiltonianInfo::identity</a>, <a class="el" href="global_8c_source.html#l00174">iHamPanelActive</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00902">load_column()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00418">matrix_path()</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00011">SymmetryHamiltonianIdentity::model</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00396">model_name()</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00012">SymmetryHamiltonianIdentity::sector_dim</a>, <a class="el" href="time_8c_source.html#l00696">StartTimer()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="time_8c_source.html#l00708">StopTimer()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00168">validate_storage()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00944">write_column()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00921">write_matrix_header()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="CalcByFullDiag_8c_source.html#l00033">CalcByFullDiag()</a>.</p>
 
@@ -1167,11 +1177,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00130">130</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00132">132</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8c_source.html#l00171">HamColBegin</a>, <a class="el" href="global_8c_source.html#l00172">HamColEnd</a>, and <a class="el" href="global_8c_source.html#l00174">iHamPanelActive</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00280">prepare_panel()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00713">store_record()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00282">prepare_panel()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00750">store_record()</a>.</p>
 
 </div>
 </div>
@@ -1202,11 +1212,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00030">30</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00032">32</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00027">IDENTITY_WORDS</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00029">IDENTITY_WORDS</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00052">BuildSymmetryHamiltonianIdentity()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00766">InputSymmetryHamiltonian()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00879">write_matrix_header()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00054">BuildSymmetryHamiltonianIdentity()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00882">InputSymmetryHamiltonian()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00921">write_matrix_header()</a>.</p>
 
 </div>
 </div>
@@ -1237,9 +1247,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00424">424</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00426">426</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00530">parse_metadata()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00573">read_matrix_header()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00641">read_record()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00534">parse_metadata()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00595">read_matrix_header()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00667">read_record()</a>.</p>
 
 </div>
 </div>
@@ -1270,9 +1280,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00455">455</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00457">457</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00641">read_record()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00667">read_record()</a>.</p>
 
 </div>
 </div>
@@ -1303,9 +1313,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00439">439</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00441">441</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00530">parse_metadata()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00534">parse_metadata()</a>.</p>
 
 </div>
 </div>
@@ -1346,11 +1356,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00530">530</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00534">534</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00374">FIRST_IDENTITY_KEY</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00402">hex_field()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00371">MATRIX_FORMAT</a>, <a class="el" href="#aab369efec7df5e002baea3f025957359">matrix_models</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00372">MATRIX_SCALAR</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00373">METADATA_PREFIX</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00386">model</a>, <a class="el" href="restart__manifest_8c_source.html#l00012">name</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00424">parse_decimal()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00439">parse_hex16()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00513">reader_error()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00382">REQUIRED_KEYS</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00377">required_keys</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00376">FIRST_IDENTITY_KEY</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00404">hex_field()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00373">MATRIX_FORMAT</a>, <a class="el" href="#aab369efec7df5e002baea3f025957359">matrix_models</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00374">MATRIX_SCALAR</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00375">METADATA_PREFIX</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00388">model</a>, <a class="el" href="restart__manifest_8c_source.html#l00012">name</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00426">parse_decimal()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00441">parse_hex16()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00516">reader_error()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00384">REQUIRED_KEYS</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00379">required_keys</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00573">read_matrix_header()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00595">read_matrix_header()</a>.</p>
 
 </div>
 </div>
@@ -1381,11 +1391,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00280">280</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00282">282</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00153">broadcast_column()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00185">finite_element()</a>, <a class="el" href="symmetry__checkpoint_8c_source.html#l00043">FNV_OFFSET</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00215">hash_element()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00195">hermitian_pair()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00024">MATRIX_DIGEST_VERSION</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00233">note_element()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00130">owns_column()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00136">read_owned()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00220">report_matrix()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00142">set_owned()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>, and <a class="el" href="symmetry__sector_8c_source.html#l00020">SymmetryHashInteger()</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00155">broadcast_column()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00187">finite_element()</a>, <a class="el" href="symmetry__checkpoint_8c_source.html#l00043">FNV_OFFSET</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00217">hash_element()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00197">hermitian_pair()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00026">MATRIX_DIGEST_VERSION</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00235">note_element()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00132">owns_column()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00138">read_owned()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00222">report_matrix()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00144">set_owned()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>, and <a class="el" href="symmetry__sector_8c_source.html#l00020">SymmetryHashInteger()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00332">PrepareSymmetryHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00334">PrepareSymmetryHamiltonian()</a>.</p>
 
 </div>
 </div>
@@ -1416,11 +1426,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00240">240</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00242">242</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__basis_8h_source.html#l00018">SymmetryBasisVector::diagonal</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00185">finite_element()</a>, <a class="el" href="symmetry__checkpoint_8c_source.html#l00043">FNV_OFFSET</a>, <a class="el" href="global_8c_source.html#l00168">Ham</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00215">hash_element()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00195">hermitian_pair()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00024">MATRIX_DIGEST_VERSION</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00233">note_element()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00220">report_matrix()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>, and <a class="el" href="symmetry__sector_8c_source.html#l00020">SymmetryHashInteger()</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__basis_8h_source.html#l00018">SymmetryBasisVector::diagonal</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00187">finite_element()</a>, <a class="el" href="symmetry__checkpoint_8c_source.html#l00043">FNV_OFFSET</a>, <a class="el" href="global_8c_source.html#l00168">Ham</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00217">hash_element()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00197">hermitian_pair()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00026">MATRIX_DIGEST_VERSION</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00235">note_element()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00222">report_matrix()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>, and <a class="el" href="symmetry__sector_8c_source.html#l00020">SymmetryHashInteger()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00332">PrepareSymmetryHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00334">PrepareSymmetryHamiltonian()</a>.</p>
 
 </div>
 </div>
@@ -1448,11 +1458,71 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00332">332</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00334">334</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00041">agree_with_root()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00052">BuildSymmetryHamiltonianIdentity()</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00021">SymmetryHamiltonianInfo::from_file</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00019">SymmetryHamiltonianInfo::identity</a>, <a class="el" href="global_8c_source.html#l00174">iHamPanelActive</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00020">SymmetryHamiltonianInfo::matrix_digest</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00280">prepare_panel()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00240">prepare_replicated()</a>, <a class="el" href="time_8c_source.html#l00696">StartTimer()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="time_8c_source.html#l00708">StopTimer()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00166">validate_storage()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00043">agree_with_root()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00054">BuildSymmetryHamiltonianIdentity()</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00021">SymmetryHamiltonianInfo::from_file</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00019">SymmetryHamiltonianInfo::identity</a>, <a class="el" href="global_8c_source.html#l00174">iHamPanelActive</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00020">SymmetryHamiltonianInfo::matrix_digest</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00282">prepare_panel()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00242">prepare_replicated()</a>, <a class="el" href="time_8c_source.html#l00696">StartTimer()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="time_8c_source.html#l00708">StopTimer()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00168">validate_storage()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcByFullDiag_8c_source.html#l00033">CalcByFullDiag()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00766">InputSymmetryHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcByFullDiag_8c_source.html#l00033">CalcByFullDiag()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00882">InputSymmetryHamiltonian()</a>.</p>
+
+</div>
+</div>
+<a id="ae9a5fd5db9ba9addc03c7569016e8fd1" name="ae9a5fd5db9ba9addc03c7569016e8fd1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae9a5fd5db9ba9addc03c7569016e8fd1">&#9670;&#160;</a></span>raw_banner()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int raw_banner </td>
+          <td>(</td>
+          <td class="paramtype">char *</td>          <td class="paramname"><span class="paramname"><em>text</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00578">578</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00465">split_tokens()</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00595">read_matrix_header()</a>.</p>
+
+</div>
+</div>
+<a id="af9fb28c53b6d0fa8d8e1c4bb608c3a27" name="af9fb28c53b6d0fa8d8e1c4bb608c3a27"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af9fb28c53b6d0fa8d8e1c4bb608c3a27">&#9670;&#160;</a></span>raw_comment_or_blank()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int raw_comment_or_blank </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>text</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00588">588</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00595">read_matrix_header()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00667">read_record()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00718">read_trailer()</a>.</p>
 
 </div>
 </div>
@@ -1479,11 +1549,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00492">492</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00495">495</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00484">MatrixReader::fp</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00486">MatrixReader::line</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00487">MatrixReader::text</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00486">MatrixReader::fp</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00489">MatrixReader::line</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00490">MatrixReader::text</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00573">read_matrix_header()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00641">read_record()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00682">read_trailer()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00595">read_matrix_header()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00667">read_record()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00718">read_trailer()</a>.</p>
 
 </div>
 </div>
@@ -1519,11 +1589,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00573">573</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00595">595</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00475">blank()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00370">MATRIX_HEADER</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00373">METADATA_PREFIX</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00424">parse_decimal()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00530">parse_metadata()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00485">MatrixReader::path</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00492">read_line()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00513">reader_error()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00382">REQUIRED_KEYS</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00377">required_keys</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00463">split_tokens()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00487">MatrixReader::text</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00523">unreadable_line()</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00477">blank()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00372">MATRIX_HEADER</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00375">METADATA_PREFIX</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00426">parse_decimal()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00534">parse_metadata()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00487">MatrixReader::path</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00578">raw_banner()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00588">raw_comment_or_blank()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00495">read_line()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00516">reader_error()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00384">REQUIRED_KEYS</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00379">required_keys</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00488">MatrixReader::sector</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00465">split_tokens()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00490">MatrixReader::text</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00527">unreadable_line()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00766">InputSymmetryHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00803">ReadFullDiagHamiltonianMatrix()</a>.</p>
 
 </div>
 </div>
@@ -1554,11 +1624,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00136">136</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00138">138</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8c_source.html#l00168">Ham</a>, <a class="el" href="global_8c_source.html#l00170">Ham_local</a>, <a class="el" href="global_8c_source.html#l00171">HamColBegin</a>, <a class="el" href="global_8c_source.html#l00173">HamPanelLd</a>, and <a class="el" href="global_8c_source.html#l00174">iHamPanelActive</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00280">prepare_panel()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00282">prepare_panel()</a>.</p>
 
 </div>
 </div>
@@ -1609,11 +1679,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00641">641</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00667">667</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00424">parse_decimal()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00455">parse_double()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00485">MatrixReader::path</a>, <a class="el" href="dSFMT_8h_source.html#l00114">PRIu64</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00492">read_line()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00513">reader_error()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00463">split_tokens()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00487">MatrixReader::text</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00523">unreadable_line()</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00426">parse_decimal()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00457">parse_double()</a>, <a class="el" href="dSFMT_8h_source.html#l00114">PRIu64</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00588">raw_comment_or_blank()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00495">read_line()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00516">reader_error()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00488">MatrixReader::sector</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00465">split_tokens()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00490">MatrixReader::text</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00527">unreadable_line()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00766">InputSymmetryHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00803">ReadFullDiagHamiltonianMatrix()</a>.</p>
 
 </div>
 </div>
@@ -1644,11 +1714,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00682">682</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00718">718</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00475">blank()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00373">METADATA_PREFIX</a>, <a class="el" href="dSFMT_8h_source.html#l00114">PRIu64</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00492">read_line()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00513">reader_error()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00487">MatrixReader::text</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00523">unreadable_line()</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00477">blank()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00375">METADATA_PREFIX</a>, <a class="el" href="dSFMT_8h_source.html#l00114">PRIu64</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00588">raw_comment_or_blank()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00495">read_line()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00516">reader_error()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00488">MatrixReader::sector</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00490">MatrixReader::text</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00527">unreadable_line()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00766">InputSymmetryHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00803">ReadFullDiagHamiltonianMatrix()</a>.</p>
 
 </div>
 </div>
@@ -1684,11 +1754,43 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00513">513</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00516">516</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00486">MatrixReader::line</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00485">MatrixReader::path</a>, and <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00489">MatrixReader::line</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00487">MatrixReader::path</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00488">MatrixReader::sector</a>, and <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00613">check_matrix_header()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00530">parse_metadata()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00573">read_matrix_header()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00641">read_record()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00682">read_trailer()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00523">unreadable_line()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00640">check_matrix_header()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00534">parse_metadata()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00595">read_matrix_header()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00667">read_record()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00718">read_trailer()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00803">ReadFullDiagHamiltonianMatrix()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00527">unreadable_line()</a>.</p>
+
+</div>
+</div>
+<a id="a9339efd2b793cef72bf60a668bf95b30" name="a9339efd2b793cef72bf60a668bf95b30"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9339efd2b793cef72bf60a668bf95b30">&#9670;&#160;</a></span>ReadFullDiagHamiltonianMatrix()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int ReadFullDiagHamiltonianMatrix </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>path</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned long</td>          <td class="paramname"><span class="paramname"><em>dim</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint64_t *</td>          <td class="paramname"><span class="paramname"><em>sector_identity</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00803">803</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00779">apply_chunk()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00640">check_matrix_header()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00737">clear_storage()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00486">MatrixReader::fp</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00029">IDENTITY_WORDS</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, <a class="el" href="global_8c_source.html#l00199">nproc</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00487">MatrixReader::path</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00595">read_matrix_header()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00667">read_record()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00718">read_trailer()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00516">reader_error()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00376">RECORD_CHUNK</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00488">MatrixReader::sector</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00764">share_chunk()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00168">validate_storage()</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="input_8c_source.html#l00019">inputHam()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00882">InputSymmetryHamiltonian()</a>.</p>
 
 </div>
 </div>
@@ -1719,11 +1821,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00220">220</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00222">222</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00280">prepare_panel()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00240">prepare_replicated()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00282">prepare_panel()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00242">prepare_replicated()</a>.</p>
 
 </div>
 </div>
@@ -1759,11 +1861,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00142">142</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00144">144</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8c_source.html#l00168">Ham</a>, <a class="el" href="global_8c_source.html#l00170">Ham_local</a>, <a class="el" href="global_8c_source.html#l00171">HamColBegin</a>, <a class="el" href="global_8c_source.html#l00173">HamPanelLd</a>, and <a class="el" href="global_8c_source.html#l00174">iHamPanelActive</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00280">prepare_panel()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00713">store_record()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00282">prepare_panel()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00750">store_record()</a>.</p>
 
 </div>
 </div>
@@ -1799,9 +1901,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00727">727</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00764">764</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00766">InputSymmetryHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00803">ReadFullDiagHamiltonianMatrix()</a>.</p>
 
 </div>
 </div>
@@ -1837,9 +1939,9 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00463">463</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00465">465</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00573">read_matrix_header()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00641">read_record()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00578">raw_banner()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00595">read_matrix_header()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00667">read_record()</a>.</p>
 
 </div>
 </div>
@@ -1875,11 +1977,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00713">713</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00750">750</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="global_8c_source.html#l00168">Ham</a>, <a class="el" href="global_8c_source.html#l00174">iHamPanelActive</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00130">owns_column()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00142">set_owned()</a>.</p>
+<p class="reference">References <a class="el" href="global_8c_source.html#l00168">Ham</a>, <a class="el" href="global_8c_source.html#l00174">iHamPanelActive</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00132">owns_column()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00144">set_owned()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00742">apply_chunk()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00779">apply_chunk()</a>.</p>
 
 </div>
 </div>
@@ -1906,11 +2008,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00523">523</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00527">527</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00374">LINE_LENGTH</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00513">reader_error()</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00376">LINE_LENGTH</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00516">reader_error()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00573">read_matrix_header()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00641">read_record()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00682">read_trailer()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00595">read_matrix_header()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00667">read_record()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00718">read_trailer()</a>.</p>
 
 </div>
 </div>
@@ -1937,11 +2039,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00166">166</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00168">168</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8c_source.html#l00168">Ham</a>, <a class="el" href="global_8c_source.html#l00170">Ham_local</a>, <a class="el" href="global_8c_source.html#l00171">HamColBegin</a>, <a class="el" href="global_8c_source.html#l00172">HamColEnd</a>, <a class="el" href="global_8c_source.html#l00173">HamPanelLd</a>, <a class="el" href="global_8c_source.html#l00174">iHamPanelActive</a>, <a class="el" href="global_8c_source.html#l00200">myrank</a>, and <a class="el" href="global_8c_source.html#l00199">nproc</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00766">InputSymmetryHamiltonian()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00914">OutputSymmetryHamiltonian()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00332">PrepareSymmetryHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00956">OutputSymmetryHamiltonian()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00334">PrepareSymmetryHamiltonian()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00803">ReadFullDiagHamiltonianMatrix()</a>.</p>
 
 </div>
 </div>
@@ -1982,11 +2084,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00902">902</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00944">944</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00871">canonical_parts()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00484">MatrixReader::fp</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00913">canonical_parts()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00914">OutputSymmetryHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00956">OutputSymmetryHamiltonian()</a>.</p>
 
 </div>
 </div>
@@ -2032,11 +2134,11 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00879">879</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00921">921</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00374">FIRST_IDENTITY_KEY</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00407">format_identity_value()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00484">MatrixReader::fp</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00027">IDENTITY_WORDS</a>, <a class="el" href="struct_8h_source.html#l00229">DefineList::iSpinFlipParity</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00371">MATRIX_FORMAT</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00370">MATRIX_HEADER</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00372">MATRIX_SCALAR</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00373">METADATA_PREFIX</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00030">pack_identity()</a>, <a class="el" href="dSFMT_8h_source.html#l00114">PRIu64</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00377">required_keys</a>, <a class="el" href="symmetry__terms_8c_source.html#l00030">SymmetryUsesSpinFlip()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00487">MatrixReader::text</a>.</p>
+<p class="reference">References <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00376">FIRST_IDENTITY_KEY</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00409">format_identity_value()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00029">IDENTITY_WORDS</a>, <a class="el" href="struct_8h_source.html#l00229">DefineList::iSpinFlipParity</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00373">MATRIX_FORMAT</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00372">MATRIX_HEADER</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00374">MATRIX_SCALAR</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00375">METADATA_PREFIX</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00032">pack_identity()</a>, <a class="el" href="dSFMT_8h_source.html#l00114">PRIu64</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00379">required_keys</a>, and <a class="el" href="symmetry__terms_8c_source.html#l00030">SymmetryUsesSpinFlip()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00914">OutputSymmetryHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00956">OutputSymmetryHamiltonian()</a>.</p>
 
 </div>
 </div>
@@ -2072,7 +2174,7 @@ Variables</h2></td></tr>
 <div class="ttc" id="aDefCommon_8h_html_ab97219b3c2c7c6a6e7094e4714789b69"><div class="ttname"><a href="DefCommon_8h.html#ab97219b3c2c7c6a6e7094e4714789b69">tJ</a></div><div class="ttdeci">#define tJ</div><div class="ttdef"><b>Definition</b> <a href="DefCommon_8h_source.html#l00053">DefCommon.h:53</a></div></div>
 <div class="ttc" id="aDefCommon_8h_html_ad2bf5a74a6b8ccd9b93ff923d904d3e6"><div class="ttname"><a href="DefCommon_8h.html#ad2bf5a74a6b8ccd9b93ff923d904d3e6">Spin</a></div><div class="ttdeci">#define Spin</div><div class="ttdef"><b>Definition</b> <a href="DefCommon_8h_source.html#l00045">DefCommon.h:45</a></div></div>
 </div><!-- fragment -->
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00394">model_name()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00530">parse_metadata()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00396">model_name()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00534">parse_metadata()</a>.</p>
 
 </div>
 </div>
@@ -2088,9 +2190,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00386">386</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00388">388</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__state__enumerator_8c_source.html#l00104">CountSymmetryKondoCompletions()</a>, <a class="el" href="expec__trace_8c_source.html#l00595">expec_trace_twobody_output()</a>, <a class="el" href="symmetry__state__enumerator_8c_source.html#l00173">fermion_gc_orbitals()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00025">IsSymmetryFermionGCModel()</a>, <a class="el" href="symmetry__kondo_8c_source.html#l00022">IsSymmetryKondoModel()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00009">IsSymmetrySpinfulFermionModel()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00020">IsSymmetrySpinlessFermionModel()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00015">IsSymmetryTJModel()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00394">model_name()</a>, <a class="el" href="readdef_8c_source.html#l00886">normalize_symmetry_fixed_n()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00530">parse_metadata()</a>, <a class="el" href="readdef_8c_source.html#l00857">SetRestartIdentity()</a>, and <a class="el" href="symmetry__sector_8c_source.html#l00393">WriteSymmetrySectorManifest()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__state__enumerator_8c_source.html#l00104">CountSymmetryKondoCompletions()</a>, <a class="el" href="expec__trace_8c_source.html#l00595">expec_trace_twobody_output()</a>, <a class="el" href="symmetry__state__enumerator_8c_source.html#l00173">fermion_gc_orbitals()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00025">IsSymmetryFermionGCModel()</a>, <a class="el" href="symmetry__kondo_8c_source.html#l00022">IsSymmetryKondoModel()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00009">IsSymmetrySpinfulFermionModel()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00020">IsSymmetrySpinlessFermionModel()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00015">IsSymmetryTJModel()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00396">model_name()</a>, <a class="el" href="readdef_8c_source.html#l00893">normalize_symmetry_fixed_n()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00534">parse_metadata()</a>, <a class="el" href="readdef_8c_source.html#l00864">SetRestartIdentity()</a>, and <a class="el" href="symmetry__sector_8c_source.html#l00393">WriteSymmetrySectorManifest()</a>.</p>
 
 </div>
 </div>
@@ -2106,7 +2208,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00386">386</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00388">388</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
 </div>
 </div>
@@ -2135,9 +2237,9 @@ Variables</h2></td></tr>
 <div class="line">  <span class="stringliteral">&quot;group_digest&quot;</span>, <span class="stringliteral">&quot;sector_count&quot;</span>, <span class="stringliteral">&quot;sector_xor&quot;</span>, <span class="stringliteral">&quot;sector_sum&quot;</span>, <span class="stringliteral">&quot;basis_order&quot;</span></div>
 <div class="line">}</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00377">377</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00379">379</a> of file <a class="el" href="symmetry__hamiltonian__io_8c_source.html">symmetry_hamiltonian_io.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00613">check_matrix_header()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00530">parse_metadata()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00573">read_matrix_header()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00879">write_matrix_header()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00640">check_matrix_header()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00534">parse_metadata()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00595">read_matrix_header()</a>, and <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00921">write_matrix_header()</a>.</p>
 
 </div>
 </div>

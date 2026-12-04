@@ -1,5 +1,10 @@
 var NAVTREEINDEX19 =
 {
+"symmetry__terms_8h_source.html":[10,0,1,114],
+"symmetry__vector__halo_8c.html":[10,0,109],
+"symmetry__vector__halo_8c.html#a0f1637a67ef1428abd9d512df7e2a71e":[10,0,109,7],
+"symmetry__vector__halo_8c.html#a554e00b0dadb79fccd57812366a04f0b":[10,0,109,5],
+"symmetry__vector__halo_8c.html#a690939239ebe8c0d545f8d499960feec":[10,0,109,4],
 "symmetry__vector__halo_8c.html#a6a97b18ff91fea297304cdec42b99a84":[10,0,109,3],
 "symmetry__vector__halo_8c.html#a6e1bd2fc8ea746c3dc38b410bdd3103f":[10,0,109,8],
 "symmetry__vector__halo_8c.html#a8a76b50b0c2ed7968e8b713d3953ffda":[10,0,109,1],

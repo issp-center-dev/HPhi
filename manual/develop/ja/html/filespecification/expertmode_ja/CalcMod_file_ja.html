@@ -197,6 +197,9 @@ labelを1から開始し、以前の <code class="docutils literal notranslate">
 4: 三重対角行列の成分と再計算用ベクトルを読み込み再計算
 5: 三重対角行列の成分と再計算用ベクトルを読み込み再計算・再出力
 から選択することが出来ます。</p>
+<p>FullDiag のスペクトル計算では <code class="docutils literal notranslate"><span class="pre">CalcSpec=1</span></code> と入力固有ベクトルを指定します。
+2～5 は Krylov 法の再開データを扱うモードです。FullDiag は行列を定義から生成する場合も
+ファイルから読み込む場合も、これらのモードを入力時にエラーとして扱います。</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">OutputHam</span></code></p>
 <p><strong>形式 :</strong> int型 (デフォルト値 0)</p>

@@ -148,18 +148,18 @@ var NAVTREEINDEX =
 "functions_v.html",
 "global_8h.html#a8923dce039b47bcd0b4f2e8b29eea885",
 "hamstore_8h.html#a7d7f84f8950d1c52a3db18b1bdbbe8d7",
-"mltplyMPIBatched_8h.html#a9cc628effd5f8e3dbd527bf88103d2e0",
-"mltplySpinCore_8c.html#aed08fb8fab3890cb5b5f3cac897f64e6",
-"nbody__interall_8c.html#af12bb80635d1e1d02d412ca9b1b55b6c",
-"readdef_8h.html#aca2f9553356788ccc889b93685a31d9c",
-"structBiCGVectorDiag.html#a6fef026efd995bc4117a37d2cea8faec",
-"structDefineList.html#ada8d5e17f306387cf7191ccfd947af0a",
-"structRestartSeriesRule.html",
-"structSymmetryMatvecBlockView.html#ae09967424479e8a7d0c58cb681ec3f05",
-"structTraceCap.html#add664dbae90dffb314c43878dd9d8ab8",
-"symmetry__diagonal_8c.html#aa102f210ff274f577ec7b7c53fbe505a",
-"symmetry__matvec__plan_8c.html#acc41b0ece347e8da3e8d99269ae9dc80",
-"symmetry__vector__halo_8c.html#a6a97b18ff91fea297304cdec42b99a84"
+"mltplyMPIBatched_8h.html#a7d15a052749852d4fa9f9c6eb1ae6019",
+"mltplySpinCore_8c.html#ae7db368627c24d0c750ebf9ac4885b84",
+"nbody__interall_8c.html#aedbfc055fc60d78a182fbdbe1370642d",
+"readdef_8h.html#ac7c21de82671cc25f4319b55039c4e41",
+"structBiCGVectorDiag.html#a66beb63000e738d2b0137f11b295d51d",
+"structDefineList.html#ad7350b57d6c3359f8d3f5c5bc65cfb7f",
+"structRestartManifestRow.html#aa9d14ad277bc7efe24379c3ed6ac73a3",
+"structSymmetryMatvecBlockView.html#aaaa87ec7a39c243ad82694446f3a925c",
+"structTimeKeepStruct.html#abb4d510ac3897933e41b1d6610d5807d",
+"symmetry__diagonal_8c.html",
+"symmetry__matvec__plan_8c.html#aa4c623e924a61575a9b07b8abb391d2e",
+"symmetry__terms_8h_source.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

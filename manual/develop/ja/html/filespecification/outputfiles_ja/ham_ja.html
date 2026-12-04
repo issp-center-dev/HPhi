@@ -37,9 +37,13 @@
             
   <section id="ham-dat">
 <span id="subsec-ham"></span><h1>ham.dat<a class="headerlink" href="#ham-dat" title="Link to this heading">¶</a></h1>
-<p>(FullDiagでのみ出力)
-<code class="docutils literal notranslate"><span class="pre">CalcMod</span></code>ファイルで<code class="docutils literal notranslate"><span class="pre">OutputHam=1</span></code>の場合に、HΦ内部で計算されたハミルトニアンをMatrixMarket形式で出力します。<code class="docutils literal notranslate"><span class="pre">CalcMod</span></code>ファイルで<code class="docutils literal notranslate"><span class="pre">InputHam=1</span></code>とすると、定義ファイル一式と本ファイルを読み込み、再計算することができます。以下にファイル例を記載します。</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>%%%%MatrixMarket matrix coordinate complex hermitian
+<p>通常基底の FullDiag で <code class="docutils literal notranslate"><span class="pre">OutputHam=1</span></code> を指定すると、ハミルトニアンの下三角の非零要素を
+Matrix Market の座標形式で保存します。実部・虚部はそれぞれ有効数字17桁で書き出します。
+<code class="docutils literal notranslate"><span class="pre">InputHam=1</span></code> ではこの行列を固有値、エネルギー期待値、FullDiag スペクトルに使います。
+スペクトル計算には励起演算子を作用させた先の基底で表した行列を用意します。
+入力固有ベクトルは励起前のセクターのものを使います。HPhi は行数と列数を照合します。
+複数のセクターが同じ次元を持つ場合も、励起先のセクターと基底の順序を合わせてください。</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>%%MatrixMarket matrix coordinate complex hermitian
 28 28 56
 1 1 1.000000 0.000000
 2 1 0.500000 0.000000
@@ -55,7 +59,7 @@
 <section id="id1">
 <h2>ファイル名<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>##_ham.dat</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">output/##_Ham.dat</span></code></p></li>
 </ul>
 <p>##はModParaファイル内の[string02]で指定されるヘッダを表します。</p>
 </section>

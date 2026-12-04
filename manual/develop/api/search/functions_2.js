@@ -54,7 +54,7 @@ var searchData=
   ['cg_5frestore_51',['cg_restore',['../CalcByLOBPCG_8c.html#ab060886b60d5b05ee17f4452dc2796cc',1,'CalcByLOBPCG.c']]],
   ['check_52',['check',['../check_8c.html#a5b7fbf486ba8e11cfc972c2af0611193',1,'check(struct BindStruct *X):&#160;check.c'],['../check_8h.html#a5b7fbf486ba8e11cfc972c2af0611193',1,'check(struct BindStruct *X):&#160;check.c']]],
   ['check_5fidentity_53',['check_identity',['../restart__checkpoint_8c.html#adcbd3c938597b2400d9952a17abd9ff8',1,'restart_checkpoint.c']]],
-  ['check_5fmatrix_5fheader_54',['check_matrix_header',['../symmetry__hamiltonian__io_8c.html#a2d2d84cbc209b49b841b29c43de9dfb8',1,'symmetry_hamiltonian_io.c']]],
+  ['check_5fmatrix_5fheader_54',['check_matrix_header',['../symmetry__hamiltonian__io_8c.html#a862d5efd2f564910e67cd33e2d063ec8',1,'symmetry_hamiltonian_io.c']]],
   ['check_5fmemory_55',['check_memory',['../symmetry__correlation_8c.html#a27caf412931d87879f6f44584348510c',1,'symmetry_correlation.c']]],
   ['check_5fstate_56',['check_state',['../symmetry__fulldiag_8c.html#aeb879662d2c44d2490ada914d417a4c3',1,'symmetry_fulldiag.c']]],
   ['checkanomaloustermhermitepairs_57',['CheckAnomalousTermHermitePairs',['../anomalous__pair_8c.html#ae5e0f8fda4601a47880796543b05dc58',1,'CheckAnomalousTermHermitePairs(const struct DefineList *D):&#160;anomalous_pair.c'],['../anomalous__pair_8h.html#ae5e0f8fda4601a47880796543b05dc58',1,'CheckAnomalousTermHermitePairs(const struct DefineList *D):&#160;anomalous_pair.c']]],

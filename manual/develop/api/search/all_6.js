@@ -296,7 +296,7 @@ var searchData=
   ['check_2ec_293',['check.c',['../check_8c.html',1,'']]],
   ['check_2eh_294',['check.h',['../check_8h.html',1,'']]],
   ['check_5fidentity_295',['check_identity',['../restart__checkpoint_8c.html#adcbd3c938597b2400d9952a17abd9ff8',1,'restart_checkpoint.c']]],
-  ['check_5fmatrix_5fheader_296',['check_matrix_header',['../symmetry__hamiltonian__io_8c.html#a2d2d84cbc209b49b841b29c43de9dfb8',1,'symmetry_hamiltonian_io.c']]],
+  ['check_5fmatrix_5fheader_296',['check_matrix_header',['../symmetry__hamiltonian__io_8c.html#a862d5efd2f564910e67cd33e2d063ec8',1,'symmetry_hamiltonian_io.c']]],
   ['check_5fmemory_297',['check_memory',['../symmetry__correlation_8c.html#a27caf412931d87879f6f44584348510c',1,'symmetry_correlation.c']]],
   ['check_5fstate_298',['check_state',['../symmetry__fulldiag_8c.html#aeb879662d2c44d2490ada914d417a4c3',1,'symmetry_fulldiag.c']]],
   ['check_5fstorage_299',['CHECK_STORAGE',['../symmetry__terms_8c.html#a9ee77486e1413f842f4f7ce7235019f6',1,'symmetry_terms.c']]],

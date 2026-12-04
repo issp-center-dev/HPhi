@@ -201,36 +201,40 @@ $(function(){initNavTree('output_8c_source.html','',''); });
 <div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>  <span class="keywordtype">long</span> <span class="keywordtype">int</span> j=0;</div>
 <div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>  <span class="keywordtype">long</span> <span class="keywordtype">int</span> imax = <a class="code hl_variable" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>-&gt;Check.idim_max;</div>
 <div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>  <span class="keywordtype">long</span> <span class="keywordtype">int</span> ihermite=0;</div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>  <span class="keywordtype">char</span> cHeader[256];</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>  FILE *fp;</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>  <span class="keywordtype">char</span> sdt[<a class="code hl_define" href="global_8h.html#aa68aa1cfd58c60e5cb4877965fa41576">D_FileNameMax</a>];</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span> </div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span><span class="preprocessor">#pragma omp parallel for default(none) reduction(+:ihermite) firstprivate(imax) private(i, j) shared(Ham)</span></div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>  <span class="keywordflow">for</span> (i=1; i&lt;=imax; i++){</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    <span class="keywordflow">for</span> (j=1; j&lt;=i; j++){</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>      <span class="keywordflow">if</span>(cabs(<a class="code hl_variable" href="global_8c.html#aade638705bab07f8514708b0422133f0">Ham</a>[i][j])&gt;1.0e-13){</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>        ihermite += 1;</div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>      }</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    }</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>  }</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>  FILE *fp;</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>  <span class="keywordtype">char</span> sdt[<a class="code hl_define" href="global_8h.html#aa68aa1cfd58c60e5cb4877965fa41576">D_FileNameMax</a>];</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>  <span class="keywordtype">int</span> length = snprintf(sdt, <span class="keyword">sizeof</span>(sdt), <a class="code hl_variable" href="global_8c.html#aaaf912994205177d54302bb87cb1e6e4">cFileNamePhys_FullDiag_Ham</a>, <a class="code hl_variable" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>-&gt;Def.CDataFileHead);</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>  <span class="keywordflow">if</span> (length &lt; 0 || (<span class="keywordtype">size_t</span>)length &gt;= <span class="keyword">sizeof</span>(sdt) - strlen(<a class="code hl_variable" href="global_8c.html#a1c0b699f4f55f5b493718abbc96d35e4">cParentOutputFolder</a>)) {</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    fprintf(<a class="code hl_variable" href="global_8c.html#abacbc82cf67663cd6f3708f1274ac207">stdoutMPI</a>, <span class="stringliteral">&quot;Error: Hamiltonian output filename is too long.\n&quot;</span>);</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    <span class="keywordflow">return</span> -1;</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>  }</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>  <span class="keywordtype">int</span> failed = 0;</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="global_8c.html#aa8a2431e50f9fc7d8c78af300d5f3bee">myrank</a> == 0) {</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    <span class="keywordflow">if</span> (<a class="code hl_function" href="FileIO_8c.html#a7d23a0790b28a52d128e0b93bc832cfb">childfopenMPI</a>(sdt, <span class="stringliteral">&quot;w&quot;</span>, &amp;fp) != 0) failed = 1;</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>  }</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>  <span class="keywordflow">if</span> (<a class="code hl_function" href="wrapperMPI_8h.html#aeab38d65c1c82094276a9b250b9a5049">SumMPI_i</a>(failed) != 0) <span class="keywordflow">return</span> -1;</div>
 <div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span> </div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>  strcpy(cHeader, <span class="stringliteral">&quot;%%MatrixMarket matrix coordinate complex hermitian\n&quot;</span>);</div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>  sprintf(sdt,<a class="code hl_variable" href="global_8c.html#aaaf912994205177d54302bb87cb1e6e4">cFileNamePhys_FullDiag_Ham</a>, <a class="code hl_variable" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>-&gt;Def.CDataFileHead);</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>  <span class="keywordflow">if</span>(<a class="code hl_function" href="FileIO_8c.html#a7d23a0790b28a52d128e0b93bc832cfb">childfopenMPI</a>(sdt,<span class="stringliteral">&quot;w&quot;</span>,&amp;fp)!=0){</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    <span class="keywordflow">return</span> -1;</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>  }</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>  fprintf(fp, <span class="stringliteral">&quot;%s&quot;</span>, cHeader);</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>  fprintf(fp, <span class="stringliteral">&quot;%ld %ld %ld \n&quot;</span>, imax, imax, ihermite);</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>  <span class="keywordflow">for</span> (i=1; i&lt;=imax; i++){</div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    <span class="keywordflow">for</span> (j=1; j&lt;=i; j++){</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>      <span class="keywordflow">if</span>(cabs(<a class="code hl_variable" href="global_8c.html#aade638705bab07f8514708b0422133f0">Ham</a>[i][j])&gt;1.0e-13){</div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>        fprintf(fp, <span class="stringliteral">&quot;%ld %ld %lf %lf\n&quot;</span>,i,j,creal(<a class="code hl_variable" href="global_8c.html#aade638705bab07f8514708b0422133f0">Ham</a>[i][j]),cimag(<a class="code hl_variable" href="global_8c.html#aade638705bab07f8514708b0422133f0">Ham</a>[i][j]));</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>      }</div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    }</div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>  }</div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>  fclose(fp);</div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>  <span class="keywordflow">return</span> 0;</div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>}</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="global_8c.html#aa8a2431e50f9fc7d8c78af300d5f3bee">myrank</a> == 0) {</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span><span class="preprocessor">#pragma omp parallel for default(none) reduction(+:ihermite) firstprivate(imax) private(i, j) shared(Ham)</span></div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    <span class="keywordflow">for</span> (i = 1; i &lt;= imax; ++i) {</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>      <span class="keywordflow">for</span> (j = 1; j &lt;= i; ++j) {</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="global_8c.html#aade638705bab07f8514708b0422133f0">Ham</a>[i][j] != 0.0) ++ihermite;</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>      }</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    }</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>    fputs(<span class="stringliteral">&quot;%%MatrixMarket matrix coordinate complex hermitian\n&quot;</span>, fp);</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    fprintf(fp, <span class="stringliteral">&quot;%ld %ld %ld\n&quot;</span>, imax, imax, ihermite);</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    <span class="keywordflow">for</span> (i = 1; i &lt;= imax &amp;&amp; !ferror(fp); ++i) {</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>      <span class="keywordflow">for</span> (j = 1; j &lt;= i; ++j) {</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="global_8c.html#aade638705bab07f8514708b0422133f0">Ham</a>[i][j] != 0.0)</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>          fprintf(fp, <span class="stringliteral">&quot;%ld %ld %.17g %.17g\n&quot;</span>, i, j, creal(<a class="code hl_variable" href="global_8c.html#aade638705bab07f8514708b0422133f0">Ham</a>[i][j]), cimag(<a class="code hl_variable" href="global_8c.html#aade638705bab07f8514708b0422133f0">Ham</a>[i][j]));</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>      }</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    }</div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    failed = ferror(fp) != 0;</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    <span class="keywordflow">if</span> (fclose(fp) != 0) failed = 1;</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    <span class="keywordflow">if</span> (failed) fprintf(<a class="code hl_variable" href="global_8c.html#abacbc82cf67663cd6f3708f1274ac207">stdoutMPI</a>, <span class="stringliteral">&quot;Error: could not write Hamiltonian file %s.\n&quot;</span>, sdt);</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>  }</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="wrapperMPI_8h.html#aeab38d65c1c82094276a9b250b9a5049">SumMPI_i</a>(failed) == 0 ? 0 : -1;</div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>}</div>
 </div>
 <div class="ttc" id="aDefCommon_8h_html_a1518a9996ad08009b6ea9a6de5198b65"><div class="ttname"><a href="DefCommon_8h.html#a1518a9996ad08009b6ea9a6de5198b65">Hubbard</a></div><div class="ttdeci">#define Hubbard</div><div class="ttdef"><b>Definition</b> <a href="DefCommon_8h_source.html#l00044">DefCommon.h:44</a></div></div>
 <div class="ttc" id="aDefCommon_8h_html_a20155e0a89abd94eef1d35f4ae7c7c90"><div class="ttname"><a href="DefCommon_8h.html#a20155e0a89abd94eef1d35f4ae7c7c90">SpinlessFermionGC</a></div><div class="ttdeci">#define SpinlessFermionGC</div><div class="ttdef"><b>Definition</b> <a href="DefCommon_8h_source.html#l00052">DefCommon.h:52</a></div></div>
@@ -245,8 +249,10 @@ $(function(){initNavTree('output_8c_source.html','',''); });
 <div class="ttc" id="aDefCommon_8h_html_ad2bf5a74a6b8ccd9b93ff923d904d3e6"><div class="ttname"><a href="DefCommon_8h.html#ad2bf5a74a6b8ccd9b93ff923d904d3e6">Spin</a></div><div class="ttdeci">#define Spin</div><div class="ttdef"><b>Definition</b> <a href="DefCommon_8h_source.html#l00045">DefCommon.h:45</a></div></div>
 <div class="ttc" id="aFileIO_8c_html_a7d23a0790b28a52d128e0b93bc832cfb"><div class="ttname"><a href="FileIO_8c.html#a7d23a0790b28a52d128e0b93bc832cfb">childfopenMPI</a></div><div class="ttdeci">int childfopenMPI(const char *_cPathChild, const char *_cmode, FILE **_fp)</div><div class="ttdoc">Only the root process open file in output/ directory.</div><div class="ttdef"><b>Definition</b> <a href="FileIO_8c_source.html#l00027">FileIO.c:27</a></div></div>
 <div class="ttc" id="aFileIO_8h_html"><div class="ttname"><a href="FileIO_8h.html">FileIO.h</a></div></div>
+<div class="ttc" id="aglobal_8c_html_a1c0b699f4f55f5b493718abbc96d35e4"><div class="ttname"><a href="global_8c.html#a1c0b699f4f55f5b493718abbc96d35e4">cParentOutputFolder</a></div><div class="ttdeci">const char * cParentOutputFolder</div><div class="ttdef"><b>Definition</b> <a href="global_8c_source.html#l00020">global.c:20</a></div></div>
 <div class="ttc" id="aglobal_8c_html_a57906b940facbac6518c17e3eb653765"><div class="ttname"><a href="global_8c.html#a57906b940facbac6518c17e3eb653765">cFileNamePhys_FullDiag_GC</a></div><div class="ttdeci">const char * cFileNamePhys_FullDiag_GC</div><div class="ttdef"><b>Definition</b> <a href="global_8c_source.html#l00111">global.c:111</a></div></div>
 <div class="ttc" id="aglobal_8c_html_a5fe50ae22b7cd9d078eb221d097aebef"><div class="ttname"><a href="global_8c.html#a5fe50ae22b7cd9d078eb221d097aebef">cFileNamePhys_FullDiag_GeneralSpin</a></div><div class="ttdeci">const char * cFileNamePhys_FullDiag_GeneralSpin</div><div class="ttdef"><b>Definition</b> <a href="global_8c_source.html#l00110">global.c:110</a></div></div>
+<div class="ttc" id="aglobal_8c_html_aa8a2431e50f9fc7d8c78af300d5f3bee"><div class="ttname"><a href="global_8c.html#aa8a2431e50f9fc7d8c78af300d5f3bee">myrank</a></div><div class="ttdeci">int myrank</div><div class="ttdoc">Process ID, defined in InitializeMPI().</div><div class="ttdef"><b>Definition</b> <a href="global_8c_source.html#l00200">global.c:200</a></div></div>
 <div class="ttc" id="aglobal_8c_html_aaaf912994205177d54302bb87cb1e6e4"><div class="ttname"><a href="global_8c.html#aaaf912994205177d54302bb87cb1e6e4">cFileNamePhys_FullDiag_Ham</a></div><div class="ttdeci">const char * cFileNamePhys_FullDiag_Ham</div><div class="ttdef"><b>Definition</b> <a href="global_8c_source.html#l00126">global.c:126</a></div></div>
 <div class="ttc" id="aglobal_8c_html_aade638705bab07f8514708b0422133f0"><div class="ttname"><a href="global_8c.html#aade638705bab07f8514708b0422133f0">Ham</a></div><div class="ttdeci">double complex ** Ham</div><div class="ttdef"><b>Definition</b> <a href="global_8c_source.html#l00168">global.c:168</a></div></div>
 <div class="ttc" id="aglobal_8c_html_abacbc82cf67663cd6f3708f1274ac207"><div class="ttname"><a href="global_8c.html#abacbc82cf67663cd6f3708f1274ac207">stdoutMPI</a></div><div class="ttdeci">FILE * stdoutMPI</div><div class="ttdoc">File pointer to the standard output defined in InitializeMPI().</div><div class="ttdef"><b>Definition</b> <a href="global_8c_source.html#l00205">global.c:205</a></div></div>
@@ -259,6 +265,7 @@ $(function(){initNavTree('output_8c_source.html','',''); });
 <div class="ttc" id="astructBindStruct_html"><div class="ttname"><a href="structBindStruct.html">BindStruct</a></div><div class="ttdoc">Bind.</div><div class="ttdef"><b>Definition</b> <a href="struct_8h_source.html#l00542">struct.h:542</a></div></div>
 <div class="ttc" id="astruct_8h_html_a2e5276e30c3a9c9155e407ab3e645567"><div class="ttname"><a href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a></div><div class="ttdeci">struct EDMainCalStruct X</div><div class="ttdef"><b>Definition</b> <a href="struct_8c_source.html#l00020">struct.c:20</a></div></div>
 <div class="ttc" id="awrapperMPI_8h_html"><div class="ttname"><a href="wrapperMPI_8h.html">wrapperMPI.h</a></div><div class="ttdoc">Global variables related to MPI and OpenMP.</div></div>
+<div class="ttc" id="awrapperMPI_8h_html_aeab38d65c1c82094276a9b250b9a5049"><div class="ttname"><a href="wrapperMPI_8h.html#aeab38d65c1c82094276a9b250b9a5049">SumMPI_i</a></div><div class="ttdeci">int SumMPI_i(int idim)</div><div class="ttdoc">MPI wrapper function to obtain sum of integer across processes.</div><div class="ttdef"><b>Definition</b> <a href="wrapperMPI_8c_source.html#l00461">wrapperMPI.c:461</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

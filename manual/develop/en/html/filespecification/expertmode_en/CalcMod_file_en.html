@@ -216,6 +216,9 @@ Ground-state Lanczos and <code class="docutils literal notranslate"><span class=
 <div class="line">4: Input both components of triangular diagonal matrix and a restart vector</div>
 <div class="line">5: Input and output both components of triangular diagonal matrix and a restart vector.</div>
 </div>
+<p>FullDiag spectra use <code class="docutils literal notranslate"><span class="pre">CalcSpec=1</span></code> with an input eigenvector. Modes 2
+through 5 request Krylov restart data. FullDiag rejects these modes for
+both generated and imported Hamiltonians.</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">OutputHam</span></code></p>
 <p><strong>Type :</strong> Int (default value: 0)</p>

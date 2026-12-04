@@ -36,14 +36,15 @@
             
   <section id="ham-dat">
 <span id="subsec-ham"></span><h1>ham.dat<a class="headerlink" href="#ham-dat" title="Link to this heading">¶</a></h1>
-<div class="line-block">
-<div class="line">(For the FullDiag method) When <code class="docutils literal notranslate"><span class="pre">OutputHam=1</span></code> in the <code class="docutils literal notranslate"><span class="pre">CalcMod</span></code>
-file, the Hamiltonian calculated by <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span> is outputted by the
-MatrixMarket format. The recalculation by using this file can be down
-when <code class="docutils literal notranslate"><span class="pre">InputHam=1</span></code> in the <code class="docutils literal notranslate"><span class="pre">CalcMod</span></code> file. An example of the file
-format is as follows.</div>
-</div>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>%%%%MatrixMarket matrix coordinate complex hermitian
+<p>In raw FullDiag, <code class="docutils literal notranslate"><span class="pre">OutputHam=1</span></code> writes the nonzero lower triangle of the
+Hamiltonian in Matrix Market coordinate format. Each real and imaginary
+part is written with 17 significant digits. <code class="docutils literal notranslate"><span class="pre">InputHam=1</span></code> reads this file
+for eigenvalues, energy expectations and FullDiag spectra. For a spectrum,
+supply the Hamiltonian in the basis reached by the excitation operator.
+The input eigenvector belongs to the original sector. HPhi checks both
+matrix dimensions. Match the basis order and target sector even when
+several sectors have the same dimension.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>%%MatrixMarket matrix coordinate complex hermitian
 28 28 56
 1 1 1.000000 0.000000
 2 1 0.500000 0.000000
@@ -59,7 +60,7 @@ format is as follows.</div>
 <section id="file-name">
 <span id="file-name-15"></span><h2>File name<a class="headerlink" href="#file-name" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>##_ham.dat</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">output/##_Ham.dat</span></code></p></li>
 </ul>
 <p>## indicates [string02] in a ModPara file.</p>
 </section>
