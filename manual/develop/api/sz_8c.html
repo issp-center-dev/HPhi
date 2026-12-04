@@ -167,7 +167,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a6b08e0fd9e16a6ea84c201abe54ec187" id="r_a6b08e0fd9e16a6ea84c201abe54ec187"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6b08e0fd9e16a6ea84c201abe54ec187">compare_ulong</a> (const void *a, const void *b)</td></tr>
 <tr class="memitem:aa6a5be1419ef664749d7c2b2d4860631" id="r_aa6a5be1419ef664749d7c2b2d4860631"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa6a5be1419ef664749d7c2b2d4860631">count_localized_spins</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>)</td></tr>
 <tr class="memitem:a93cc15b67e42f1f9452550ee66c2b3e5" id="r_a93cc15b67e42f1f9452550ee66c2b3e5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93cc15b67e42f1f9452550ee66c2b3e5">calculate_jb_GeneralSpin</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, long unsigned int *list_jb, long int *list_2_1_Sz, long int *list_2_2_Sz, long unsigned int ihfbit, long unsigned int ilftdim, unsigned int N)</td></tr>
-<tr class="memitem:a996a8e3f3d124c2f5bc880199d0a06d6" id="r_a996a8e3f3d124c2f5bc880199d0a06d6"><td class="memItemLeft" align="right" valign="top">long unsigned int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a996a8e3f3d124c2f5bc880199d0a06d6">calculate_jb_Spin_m1</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, long unsigned int *list_jb, long unsigned int *list_1_, long unsigned int *list_2_1_, long unsigned int *list_2_2_, long unsigned int ihfbit, long unsigned int irght, long unsigned int ilft, long unsigned int ibpatn, unsigned int N)</td></tr>
+<tr class="memitem:a7bd31732c8b18fca88f08523bf1d2b1f" id="r_a7bd31732c8b18fca88f08523bf1d2b1f"><td class="memItemLeft" align="right" valign="top">unsigned long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7bd31732c8b18fca88f08523bf1d2b1f">calculate_jb_Spin_m1</a> (const struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, unsigned long *list_1_, unsigned long *list_2_1_, unsigned long *list_2_2_, unsigned long ihfbit)</td></tr>
 <tr class="memitem:ade23db71091fdafc55b38cdd5c7d01f4" id="r_ade23db71091fdafc55b38cdd5c7d01f4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ade23db71091fdafc55b38cdd5c7d01f4">calculate_jb_Spin_Hacker</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, long unsigned int *list_jb, long unsigned int ihfbit, unsigned int N)</td></tr>
 <tr class="memitem:aad36d61706e569f5badaf05422c82e6a" id="r_aad36d61706e569f5badaf05422c82e6a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aad36d61706e569f5badaf05422c82e6a">calculate_jb_Spin_Old</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, long unsigned int *list_jb, long unsigned int ihfbit, unsigned int N)</td></tr>
 <tr class="memitem:a14b241393d60017e9f7d6a142a0175b2" id="r_a14b241393d60017e9f7d6a142a0175b2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a14b241393d60017e9f7d6a142a0175b2">calculate_jb_Kondo</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, long unsigned int *list_jb, long unsigned int ihfbit)</td></tr>
@@ -241,9 +241,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l00651">651</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l00650">650</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l02483">calculate_jb_Hubbard()</a>, <a class="el" href="sz_8c_source.html#l02519">calculate_jb_Hubbard_Hacker()</a>, <a class="el" href="sz_8c_source.html#l02590">calculate_jb_HubbardNCoserved()</a>, <a class="el" href="sz_8c_source.html#l02636">calculate_jb_HubbardNCoserved_Hacker()</a>, <a class="el" href="sz_8c_source.html#l02270">calculate_jb_Kondo()</a>, <a class="el" href="sz_8c_source.html#l02359">calculate_jb_KondoNConserved()</a>, <a class="el" href="sz_8c_source.html#l02226">calculate_jb_Spin_Hacker()</a>, <a class="el" href="sz_8c_source.html#l02248">calculate_jb_Spin_Old()</a>, <a class="el" href="sz_8c_source.html#l02716">calculate_jb_tJ()</a>, <a class="el" href="sz_8c_source.html#l02782">calculate_jb_tJ_Hacker()</a>, <a class="el" href="sz_8c_source.html#l02878">calculate_jb_tJNConserved()</a>, <a class="el" href="sz_8c_source.html#l02955">calculate_jb_tJNConserved_Hacker()</a>, and <a class="el" href="check_8c_source.html#l00079">check()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l02443">calculate_jb_Hubbard()</a>, <a class="el" href="sz_8c_source.html#l02479">calculate_jb_Hubbard_Hacker()</a>, <a class="el" href="sz_8c_source.html#l02550">calculate_jb_HubbardNCoserved()</a>, <a class="el" href="sz_8c_source.html#l02596">calculate_jb_HubbardNCoserved_Hacker()</a>, <a class="el" href="sz_8c_source.html#l02230">calculate_jb_Kondo()</a>, <a class="el" href="sz_8c_source.html#l02319">calculate_jb_KondoNConserved()</a>, <a class="el" href="sz_8c_source.html#l02186">calculate_jb_Spin_Hacker()</a>, <a class="el" href="sz_8c_source.html#l02208">calculate_jb_Spin_Old()</a>, <a class="el" href="sz_8c_source.html#l02676">calculate_jb_tJ()</a>, <a class="el" href="sz_8c_source.html#l02742">calculate_jb_tJ_Hacker()</a>, <a class="el" href="sz_8c_source.html#l02838">calculate_jb_tJNConserved()</a>, <a class="el" href="sz_8c_source.html#l02915">calculate_jb_tJNConserved_Hacker()</a>, and <a class="el" href="check_8c_source.html#l00079">check()</a>.</p>
 
 </div>
 </div>
@@ -291,7 +291,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02135">2135</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02116">2116</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
 <p class="reference">References <a class="el" href="setmemory_8c_source.html#l00062">free_lui_1d_allocate()</a>, <a class="el" href="bitcalc_8c_source.html#l00496">GetLocal2Sz()</a>, <a class="el" href="setmemory_8c_source.html#l00053">lui_1d_allocate()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
@@ -328,9 +328,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02483">2483</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02443">2443</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
-<p class="reference">References <a class="el" href="sz_8c_source.html#l00651">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="sz_8c_source.html#l00650">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l00109">sz()</a>.</p>
 
@@ -365,9 +365,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02519">2519</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02479">2479</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
-<p class="reference">References <a class="el" href="sz_8c_source.html#l00651">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00062">free_lui_1d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00053">lui_1d_allocate()</a>, <a class="el" href="global_8c_source.html#l00201">nthreads</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="sz_8c_source.html#l00650">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00062">free_lui_1d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00053">lui_1d_allocate()</a>, <a class="el" href="global_8c_source.html#l00201">nthreads</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l00109">sz()</a>.</p>
 
@@ -402,9 +402,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02590">2590</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02550">2550</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
-<p class="reference">References <a class="el" href="sz_8c_source.html#l00651">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="sz_8c_source.html#l00650">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l00109">sz()</a>.</p>
 
@@ -439,9 +439,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02636">2636</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02596">2596</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
-<p class="reference">References <a class="el" href="sz_8c_source.html#l00651">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00062">free_lui_1d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00053">lui_1d_allocate()</a>, <a class="el" href="global_8c_source.html#l00201">nthreads</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="sz_8c_source.html#l00650">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00062">free_lui_1d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00053">lui_1d_allocate()</a>, <a class="el" href="global_8c_source.html#l00201">nthreads</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l00109">sz()</a>.</p>
 
@@ -471,9 +471,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02270">2270</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02230">2230</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
-<p class="reference">References <a class="el" href="sz_8c_source.html#l00651">Binomial()</a>, <a class="el" href="LogMessage_8c_source.html#l00034">cStateNupNdown</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="global_8h_source.html#l00031">ITINERANT</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="sz_8c_source.html#l00650">Binomial()</a>, <a class="el" href="LogMessage_8c_source.html#l00034">cStateNupNdown</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="global_8h_source.html#l00031">ITINERANT</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l00109">sz()</a>.</p>
 
@@ -508,7 +508,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02453">2453</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02413">2413</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8h_source.html#l00031">ITINERANT</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
@@ -540,9 +540,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02359">2359</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02319">2319</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
-<p class="reference">References <a class="el" href="sz_8c_source.html#l00651">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="global_8h_source.html#l00031">ITINERANT</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="sz_8c_source.html#l00650">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="global_8h_source.html#l00031">ITINERANT</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l00109">sz()</a>.</p>
 
@@ -577,74 +577,49 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02226">2226</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02186">2186</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
-<p class="reference">References <a class="el" href="sz_8c_source.html#l00651">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="sz_8c_source.html#l00650">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l00109">sz()</a>.</p>
 
 </div>
 </div>
-<a id="a996a8e3f3d124c2f5bc880199d0a06d6" name="a996a8e3f3d124c2f5bc880199d0a06d6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a996a8e3f3d124c2f5bc880199d0a06d6">&#9670;&#160;</a></span>calculate_jb_Spin_m1()</h2>
+<a id="a7bd31732c8b18fca88f08523bf1d2b1f" name="a7bd31732c8b18fca88f08523bf1d2b1f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7bd31732c8b18fca88f08523bf1d2b1f">&#9670;&#160;</a></span>calculate_jb_Spin_m1()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">long unsigned int calculate_jb_Spin_m1 </td>
+          <td class="memname">unsigned long calculate_jb_Spin_m1 </td>
           <td>(</td>
-          <td class="paramtype">struct <a class="el" href="structBindStruct.html">BindStruct</a> *</td>          <td class="paramname"><span class="paramname"><em>X</em></span>, </td>
+          <td class="paramtype">const struct <a class="el" href="structBindStruct.html">BindStruct</a> *</td>          <td class="paramname"><span class="paramname"><em>X</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">long unsigned int *</td>          <td class="paramname"><span class="paramname"><em>list_jb</em></span>, </td>
+          <td class="paramtype">unsigned long *</td>          <td class="paramname"><span class="paramname"><em>list_1_</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">long unsigned int *</td>          <td class="paramname"><span class="paramname"><em>list_1_</em></span>, </td>
+          <td class="paramtype">unsigned long *</td>          <td class="paramname"><span class="paramname"><em>list_2_1_</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">long unsigned int *</td>          <td class="paramname"><span class="paramname"><em>list_2_1_</em></span>, </td>
+          <td class="paramtype">unsigned long *</td>          <td class="paramname"><span class="paramname"><em>list_2_2_</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">long unsigned int *</td>          <td class="paramname"><span class="paramname"><em>list_2_2_</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">long unsigned int</td>          <td class="paramname"><span class="paramname"><em>ihfbit</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">long unsigned int</td>          <td class="paramname"><span class="paramname"><em>irght</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">long unsigned int</td>          <td class="paramname"><span class="paramname"><em>ilft</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">long unsigned int</td>          <td class="paramname"><span class="paramname"><em>ibpatn</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">unsigned int</td>          <td class="paramname"><span class="paramname"><em>N</em></span>&#160;)</td>
+          <td class="paramtype">unsigned long</td>          <td class="paramname"><span class="paramname"><em>ihfbit</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02182">2182</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02163">2163</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
 <p class="reference">References <a class="el" href="bitcalc_8c_source.html#l00521">snoob()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
@@ -681,9 +656,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02248">2248</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02208">2208</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
-<p class="reference">References <a class="el" href="sz_8c_source.html#l00651">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="sz_8c_source.html#l00650">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l00109">sz()</a>.</p>
 
@@ -718,9 +693,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02716">2716</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02676">2676</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
-<p class="reference">References <a class="el" href="sz_8c_source.html#l00651">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="sz_8c_source.html#l00650">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l00109">sz()</a>.</p>
 
@@ -763,9 +738,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02782">2782</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02742">2742</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
-<p class="reference">References <a class="el" href="sz_8c_source.html#l00651">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00062">free_lui_1d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00053">lui_1d_allocate()</a>, <a class="el" href="global_8c_source.html#l00201">nthreads</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="sz_8c_source.html#l00650">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00062">free_lui_1d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00053">lui_1d_allocate()</a>, <a class="el" href="global_8c_source.html#l00201">nthreads</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l00109">sz()</a>.</p>
 
@@ -800,7 +775,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l03061">3061</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l03021">3021</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
 <p class="reference">References <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
@@ -837,9 +812,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02878">2878</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02838">2838</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
-<p class="reference">References <a class="el" href="sz_8c_source.html#l00651">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="sz_8c_source.html#l00650">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l00109">sz()</a>.</p>
 
@@ -882,9 +857,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02955">2955</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02915">2915</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
-<p class="reference">References <a class="el" href="sz_8c_source.html#l00651">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00062">free_lui_1d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00053">lui_1d_allocate()</a>, <a class="el" href="global_8c_source.html#l00201">nthreads</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="sz_8c_source.html#l00650">Binomial()</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00062">free_lui_1d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00053">lui_1d_allocate()</a>, <a class="el" href="global_8c_source.html#l00201">nthreads</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l00109">sz()</a>.</p>
 
@@ -909,9 +884,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02116">2116</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02097">2097</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__correlation_8c_source.html#l00479">process_wave()</a>, and <a class="el" href="sz_8c_source.html#l01896">sz_hacker_for_large_systems()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__correlation_8c_source.html#l00479">process_wave()</a>, and <a class="el" href="sz_8c_source.html#l01877">sz_hacker_for_large_systems()</a>.</p>
 
 </div>
 </div>
@@ -930,7 +905,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02125">2125</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02106">2106</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8h_source.html#l00031">ITINERANT</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
@@ -974,9 +949,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The true spin representation (long unsigned int). </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02066">2066</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02047">2047</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l01896">sz_hacker_for_large_systems()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l01877">sz_hacker_for_large_systems()</a>.</p>
 
 </div>
 </div>
@@ -1057,7 +1032,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l00843">843</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l00842">842</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
 <p class="reference">References <a class="el" href="DefCommon_8h_source.html#l00044">Hubbard</a>, <a class="el" href="DefCommon_8h_source.html#l00050">HubbardNConserved</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
@@ -1143,7 +1118,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dl class="section return"><dt>Returns</dt><dd></dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Takahiro Misawa (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l01755">1755</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l01736">1736</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
 <p class="reference">References <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
@@ -1214,7 +1189,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dl class="section return"><dt>Returns</dt><dd></dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Takahiro Misawa (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l00939">939</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l00938">938</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
 <p class="reference">References <a class="el" href="DefCommon_8h_source.html#l00044">Hubbard</a>, <a class="el" href="DefCommon_8h_source.html#l00050">HubbardNConserved</a>, <a class="el" href="bitcalc_8c_source.html#l00521">snoob()</a>, <a class="el" href="DefCommon_8h_source.html#l00053">tJ</a>, <a class="el" href="DefCommon_8h_source.html#l00055">tJNConserved</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
@@ -1285,7 +1260,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dl class="section return"><dt>Returns</dt><dd></dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Takahiro Misawa (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l01300">1300</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l01299">1299</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8h_source.html#l00031">ITINERANT</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
@@ -1356,7 +1331,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dl class="section return"><dt>Returns</dt><dd></dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Takahiro Misawa (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l01412">1412</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l01411">1411</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8h_source.html#l00031">ITINERANT</a>, <a class="el" href="bitcalc_8c_source.html#l00521">snoob()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
@@ -1433,7 +1408,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l01533">1533</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l01532">1532</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8h_source.html#l00031">ITINERANT</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
@@ -1504,7 +1479,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dl class="section return"><dt>Returns</dt><dd></dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Takahiro Misawa (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l01185">1185</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l01184">1184</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8h_source.html#l00031">ITINERANT</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
@@ -1582,7 +1557,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dl class="section return"><dt>Returns</dt><dd></dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Takahiro Misawa (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l01622">1622</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l01621">1621</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
 <p class="reference">References <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
@@ -1660,7 +1635,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dl class="section return"><dt>Returns</dt><dd></dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Takahiro Misawa (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l01686">1686</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l01685">1685</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
 <p class="reference">References <a class="el" href="bitcalc_8c_source.html#l00521">snoob()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
@@ -1743,7 +1718,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l00698">698</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l00697">697</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
 <p class="reference">References <a class="el" href="DefCommon_8h_source.html#l00053">tJ</a>, <a class="el" href="DefCommon_8h_source.html#l00054">tJGC</a>, <a class="el" href="DefCommon_8h_source.html#l00055">tJNConserved</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
@@ -1801,7 +1776,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dd>
 Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l01799">1799</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l01780">1780</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
 <p class="reference">References <a class="el" href="ErrorMessage_8c_source.html#l00127">cErrSz_NoFile</a>, <a class="el" href="ErrorMessage_8c_source.html#l00128">cErrSz_NoFile_Show</a>, <a class="el" href="global_8c_source.html#l00132">cFileNameErrorSz</a>, <a class="el" href="global_8c_source.html#l00053">cFileNameListModel</a>, <a class="el" href="global_8c_source.html#l00024">cFileNameSzTimeKeep</a>, <a class="el" href="global_8c_source.html#l00023">cFileNameTimeKeep</a>, <a class="el" href="FileIO_8c_source.html#l00027">childfopenMPI()</a>, <a class="el" href="LogMessage_8c_source.html#l00040">cReadSzEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00039">cReadSzStart</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00315">fgetsMPI()</a>, <a class="el" href="DefCommon_8h_source.html#l00044">Hubbard</a>, <a class="el" href="DefCommon_8h_source.html#l00047">HubbardGC</a>, <a class="el" href="DefCommon_8h_source.html#l00046">Kondo</a>, <a class="el" href="DefCommon_8h_source.html#l00056">KondoNConserved</a>, <a class="el" href="global_8c_source.html#l00144">list_1</a>, <a class="el" href="global_8c_source.html#l00147">list_2_1</a>, <a class="el" href="global_8c_source.html#l00148">list_2_2</a>, <a class="el" href="DefCommon_8h_source.html#l00045">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00048">SpinGC</a>, <a class="el" href="DefCommon_8h_source.html#l00051">SpinlessFermion</a>, <a class="el" href="DefCommon_8h_source.html#l00052">SpinlessFermionGC</a>, <a class="el" href="log_8c_source.html#l00042">TimeKeeper()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
@@ -1898,7 +1873,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l00109">109</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
-<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00338">BarrierMPI()</a>, <a class="el" href="DefCommon_8h_source.html#l00081">CALCSPEC_NOT</a>, <a class="el" href="sz_8c_source.html#l02135">calculate_jb_GeneralSpin()</a>, <a class="el" href="sz_8c_source.html#l02483">calculate_jb_Hubbard()</a>, <a class="el" href="sz_8c_source.html#l02519">calculate_jb_Hubbard_Hacker()</a>, <a class="el" href="sz_8c_source.html#l02590">calculate_jb_HubbardNCoserved()</a>, <a class="el" href="sz_8c_source.html#l02636">calculate_jb_HubbardNCoserved_Hacker()</a>, <a class="el" href="sz_8c_source.html#l02270">calculate_jb_Kondo()</a>, <a class="el" href="sz_8c_source.html#l02453">calculate_jb_KondoGC()</a>, <a class="el" href="sz_8c_source.html#l02359">calculate_jb_KondoNConserved()</a>, <a class="el" href="sz_8c_source.html#l02226">calculate_jb_Spin_Hacker()</a>, <a class="el" href="sz_8c_source.html#l02182">calculate_jb_Spin_m1()</a>, <a class="el" href="sz_8c_source.html#l02248">calculate_jb_Spin_Old()</a>, <a class="el" href="sz_8c_source.html#l02716">calculate_jb_tJ()</a>, <a class="el" href="sz_8c_source.html#l02782">calculate_jb_tJ_Hacker()</a>, <a class="el" href="sz_8c_source.html#l03061">calculate_jb_tJGC()</a>, <a class="el" href="sz_8c_source.html#l02878">calculate_jb_tJNConserved()</a>, <a class="el" href="sz_8c_source.html#l02955">calculate_jb_tJNConserved_Hacker()</a>, <a class="el" href="ErrorMessage_8c_source.html#l00126">cErrSz</a>, <a class="el" href="ErrorMessage_8c_source.html#l00130">cErrSz_OutFile</a>, <a class="el" href="ErrorMessage_8c_source.html#l00129">cErrSz_ShowDim</a>, <a class="el" href="global_8c_source.html#l00132">cFileNameErrorSz</a>, <a class="el" href="global_8c_source.html#l00024">cFileNameSzTimeKeep</a>, <a class="el" href="global_8c_source.html#l00023">cFileNameTimeKeep</a>, <a class="el" href="FileIO_8c_source.html#l00027">childfopenMPI()</a>, <a class="el" href="LogMessage_8c_source.html#l00035">cInitalSz</a>, <a class="el" href="LogMessage_8c_source.html#l00038">cOMPSzFinish</a>, <a class="el" href="LogMessage_8c_source.html#l00037">cOMPSzMid</a>, <a class="el" href="LogMessage_8c_source.html#l00036">cOMPSzStart</a>, <a class="el" href="sz_8c_source.html#l02125">count_localized_spins()</a>, <a class="el" href="ProgressMessage_8c_source.html#l00030">cProEndCalcSz</a>, <a class="el" href="ProgressMessage_8c_source.html#l00029">cProStartCalcSz</a>, <a class="el" href="LogMessage_8c_source.html#l00033">cStateLocSpin</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="bitcalc_8c_source.html#l00091">GetSplitBitByModel()</a>, <a class="el" href="DefCommon_8h_source.html#l00044">Hubbard</a>, <a class="el" href="DefCommon_8h_source.html#l00047">HubbardGC</a>, <a class="el" href="DefCommon_8h_source.html#l00050">HubbardNConserved</a>, <a class="el" href="global_8c_source.html#l00204">iBasisGeneration</a>, <a class="el" href="DefCommon_8h_source.html#l00046">Kondo</a>, <a class="el" href="DefCommon_8h_source.html#l00049">KondoGC</a>, <a class="el" href="DefCommon_8h_source.html#l00056">KondoNConserved</a>, <a class="el" href="setmemory_8c_source.html#l00072">li_1d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00053">lui_1d_allocate()</a>, <a class="el" href="sz_8c_source.html#l00843">omp_sz()</a>, <a class="el" href="sz_8c_source.html#l01755">omp_sz_GeneralSpin()</a>, <a class="el" href="sz_8c_source.html#l00939">omp_sz_hacker()</a>, <a class="el" href="sz_8c_source.html#l01300">omp_sz_Kondo()</a>, <a class="el" href="sz_8c_source.html#l01412">omp_sz_Kondo_hacker()</a>, <a class="el" href="sz_8c_source.html#l01533">omp_sz_KondoGC()</a>, <a class="el" href="sz_8c_source.html#l01185">omp_sz_KondoNConserved()</a>, <a class="el" href="sz_8c_source.html#l01622">omp_sz_spin()</a>, <a class="el" href="sz_8c_source.html#l01686">omp_sz_spin_hacker()</a>, <a class="el" href="sz_8c_source.html#l00698">omp_sz_tJ()</a>, <a class="el" href="sz_8c_source.html#l01800">Read_sz()</a>, <a class="el" href="sz_8c_source.html#l00047">setup_tj_odd_split_guard()</a>, <a class="el" href="DefCommon_8h_source.html#l00045">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00048">SpinGC</a>, <a class="el" href="DefCommon_8h_source.html#l00051">SpinlessFermion</a>, <a class="el" href="DefCommon_8h_source.html#l00052">SpinlessFermionGC</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="sz_8c_source.html#l01896">sz_hacker_for_large_systems()</a>, <a class="el" href="log_8c_source.html#l00042">TimeKeeper()</a>, <a class="el" href="DefCommon_8h_source.html#l00053">tJ</a>, <a class="el" href="DefCommon_8h_source.html#l00054">tJGC</a>, <a class="el" href="DefCommon_8h_source.html#l00055">tJNConserved</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00338">BarrierMPI()</a>, <a class="el" href="DefCommon_8h_source.html#l00081">CALCSPEC_NOT</a>, <a class="el" href="sz_8c_source.html#l02116">calculate_jb_GeneralSpin()</a>, <a class="el" href="sz_8c_source.html#l02443">calculate_jb_Hubbard()</a>, <a class="el" href="sz_8c_source.html#l02479">calculate_jb_Hubbard_Hacker()</a>, <a class="el" href="sz_8c_source.html#l02550">calculate_jb_HubbardNCoserved()</a>, <a class="el" href="sz_8c_source.html#l02596">calculate_jb_HubbardNCoserved_Hacker()</a>, <a class="el" href="sz_8c_source.html#l02230">calculate_jb_Kondo()</a>, <a class="el" href="sz_8c_source.html#l02413">calculate_jb_KondoGC()</a>, <a class="el" href="sz_8c_source.html#l02319">calculate_jb_KondoNConserved()</a>, <a class="el" href="sz_8c_source.html#l02186">calculate_jb_Spin_Hacker()</a>, <a class="el" href="sz_8c_source.html#l02163">calculate_jb_Spin_m1()</a>, <a class="el" href="sz_8c_source.html#l02208">calculate_jb_Spin_Old()</a>, <a class="el" href="sz_8c_source.html#l02676">calculate_jb_tJ()</a>, <a class="el" href="sz_8c_source.html#l02742">calculate_jb_tJ_Hacker()</a>, <a class="el" href="sz_8c_source.html#l03021">calculate_jb_tJGC()</a>, <a class="el" href="sz_8c_source.html#l02838">calculate_jb_tJNConserved()</a>, <a class="el" href="sz_8c_source.html#l02915">calculate_jb_tJNConserved_Hacker()</a>, <a class="el" href="ErrorMessage_8c_source.html#l00126">cErrSz</a>, <a class="el" href="ErrorMessage_8c_source.html#l00130">cErrSz_OutFile</a>, <a class="el" href="ErrorMessage_8c_source.html#l00129">cErrSz_ShowDim</a>, <a class="el" href="global_8c_source.html#l00132">cFileNameErrorSz</a>, <a class="el" href="global_8c_source.html#l00024">cFileNameSzTimeKeep</a>, <a class="el" href="global_8c_source.html#l00023">cFileNameTimeKeep</a>, <a class="el" href="FileIO_8c_source.html#l00027">childfopenMPI()</a>, <a class="el" href="LogMessage_8c_source.html#l00035">cInitalSz</a>, <a class="el" href="LogMessage_8c_source.html#l00038">cOMPSzFinish</a>, <a class="el" href="LogMessage_8c_source.html#l00037">cOMPSzMid</a>, <a class="el" href="LogMessage_8c_source.html#l00036">cOMPSzStart</a>, <a class="el" href="sz_8c_source.html#l02106">count_localized_spins()</a>, <a class="el" href="ProgressMessage_8c_source.html#l00030">cProEndCalcSz</a>, <a class="el" href="ProgressMessage_8c_source.html#l00029">cProStartCalcSz</a>, <a class="el" href="LogMessage_8c_source.html#l00033">cStateLocSpin</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="bitcalc_8c_source.html#l00091">GetSplitBitByModel()</a>, <a class="el" href="DefCommon_8h_source.html#l00044">Hubbard</a>, <a class="el" href="DefCommon_8h_source.html#l00047">HubbardGC</a>, <a class="el" href="DefCommon_8h_source.html#l00050">HubbardNConserved</a>, <a class="el" href="global_8c_source.html#l00204">iBasisGeneration</a>, <a class="el" href="DefCommon_8h_source.html#l00046">Kondo</a>, <a class="el" href="DefCommon_8h_source.html#l00049">KondoGC</a>, <a class="el" href="DefCommon_8h_source.html#l00056">KondoNConserved</a>, <a class="el" href="setmemory_8c_source.html#l00072">li_1d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, <a class="el" href="setmemory_8c_source.html#l00053">lui_1d_allocate()</a>, <a class="el" href="sz_8c_source.html#l00842">omp_sz()</a>, <a class="el" href="sz_8c_source.html#l01736">omp_sz_GeneralSpin()</a>, <a class="el" href="sz_8c_source.html#l00938">omp_sz_hacker()</a>, <a class="el" href="sz_8c_source.html#l01299">omp_sz_Kondo()</a>, <a class="el" href="sz_8c_source.html#l01411">omp_sz_Kondo_hacker()</a>, <a class="el" href="sz_8c_source.html#l01532">omp_sz_KondoGC()</a>, <a class="el" href="sz_8c_source.html#l01184">omp_sz_KondoNConserved()</a>, <a class="el" href="sz_8c_source.html#l01621">omp_sz_spin()</a>, <a class="el" href="sz_8c_source.html#l01685">omp_sz_spin_hacker()</a>, <a class="el" href="sz_8c_source.html#l00697">omp_sz_tJ()</a>, <a class="el" href="sz_8c_source.html#l01781">Read_sz()</a>, <a class="el" href="sz_8c_source.html#l00047">setup_tj_odd_split_guard()</a>, <a class="el" href="DefCommon_8h_source.html#l00045">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00048">SpinGC</a>, <a class="el" href="DefCommon_8h_source.html#l00051">SpinlessFermion</a>, <a class="el" href="DefCommon_8h_source.html#l00052">SpinlessFermionGC</a>, <a class="el" href="global_8c_source.html#l00205">stdoutMPI</a>, <a class="el" href="sz_8c_source.html#l01877">sz_hacker_for_large_systems()</a>, <a class="el" href="log_8c_source.html#l00042">TimeKeeper()</a>, <a class="el" href="DefCommon_8h_source.html#l00053">tJ</a>, <a class="el" href="DefCommon_8h_source.html#l00054">tJGC</a>, <a class="el" href="DefCommon_8h_source.html#l00055">tJNConserved</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__observables_8c_source.html#l00008">EvaluateSymmetrySpinGCMoments()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00186">galloc()</a>, <a class="el" href="HPhiMain_8c_source.html#l00767">main()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l01394">MakeExcitedList()</a>, and <a class="el" href="expec__trace__ham_8c_source.html#l00515">TraceEnergyEvalState()</a>.</p>
 
@@ -1958,9 +1933,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dl class="section return"><dt>Returns</dt><dd>number of states i_cnt-1==X-&gt;Check.idim_max </dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Takahiro Misawa (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l01896">1896</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l01877">1877</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
-<p class="reference">References <a class="el" href="sz_8c_source.html#l02116">compare_ulong()</a>, <a class="el" href="DefCommon_8h_source.html#l00044">Hubbard</a>, <a class="el" href="DefCommon_8h_source.html#l00050">HubbardNConserved</a>, <a class="el" href="sz_8c_source.html#l02066">make_true_spin()</a>, <a class="el" href="bitcalc_8c_source.html#l00521">snoob()</a>, <a class="el" href="sz_8c_source.html#l02095">update_lists()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="sz_8c_source.html#l02097">compare_ulong()</a>, <a class="el" href="DefCommon_8h_source.html#l00044">Hubbard</a>, <a class="el" href="DefCommon_8h_source.html#l00050">HubbardNConserved</a>, <a class="el" href="sz_8c_source.html#l02047">make_true_spin()</a>, <a class="el" href="bitcalc_8c_source.html#l00521">snoob()</a>, <a class="el" href="sz_8c_source.html#l02076">update_lists()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l00109">sz()</a>.</p>
 
@@ -2039,9 +2014,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dl class="section return"><dt>Returns</dt><dd>void</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Takahiro Misawa (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02095">2095</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sz_8c_source.html#l02076">2076</a> of file <a class="el" href="sz_8c_source.html">sz.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l01896">sz_hacker_for_large_systems()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l01877">sz_hacker_for_large_systems()</a>.</p>
 
 </div>
 </div>
