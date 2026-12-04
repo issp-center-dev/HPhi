@@ -107,9 +107,8 @@ int GetPairExcitedState
 
     case SpinlessFermion:
     case SpinlessFermionGC:
-      /* GetPairExcitedState_SpinlessFermion returns 0 on success / -1 on error;
-         convert to the TRUE/FALSE convention expected by the caller. */
-      iret = (GetPairExcitedState_SpinlessFermion(X, tmp_v0, tmp_v1) == 0) ? TRUE : FALSE;
+      iret = GetPairExcitedState_SpinlessFermion(X, NPairExcitationOperator,
+                 PairExcitationOperator, ParaPairExcitationOperator, tmp_v0, tmp_v1);
       break;
 
     default:

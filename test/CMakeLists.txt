@@ -833,6 +833,11 @@ add_hphi_test(spectrum_hubbardgc_tri)
 add_hphi_test(spectrum_kondogc_chain)
 add_hphi_test(spectrum_spingc_honey)
 add_hphi_test_with_srcdir(spectrum_spinless_chain)
+add_test(NAME spectrum_spinless_pair
+    COMMAND /bin/sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:2
+            python3 ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_spinless_pair.py $<TARGET_FILE:HPhi>)
+set_tests_properties(spectrum_spinless_pair PROPERTIES
+    LABELS "spinless;spectrum" ENVIRONMENT "OMP_NUM_THREADS=1" SKIP_RETURN_CODE 77 TIMEOUT 120)
 
 # Off-diagonal dynamical Green function (bra excitation)
 add_hphi_test(spectrum_hubbard_offdiag_single)
