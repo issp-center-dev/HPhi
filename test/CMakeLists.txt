@@ -385,6 +385,11 @@ set_tests_properties(namelist_parse_validation
 add_hphi_test(lanczos_hubbard_chain_polarized_calchs2)
 add_hphi_mpi_test(tj_sz_output pow:4)
 set_tests_properties(tj_sz_output PROPERTIES LABELS "tj;lanczos;validation" TIMEOUT 300)
+add_test(NAME lanczos_fermion_sz
+    COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:4
+            python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/observable_output.py $<TARGET_FILE:HPhi> fermion_sz)
+set_tests_properties(lanczos_fermion_sz PROPERTIES
+    LABELS "lanczos;validation" SKIP_RETURN_CODE 77 TIMEOUT 180)
 add_hphi_mpi_test(spinless_number_output pow:2)
 set_tests_properties(spinless_number_output PROPERTIES LABELS "spinless;lobcg;validation" TIMEOUT 300)
 add_hphi_test_with_srcdir(version_option)
