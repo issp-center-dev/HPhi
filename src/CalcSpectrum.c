@@ -1434,6 +1434,7 @@ int MakeExcitedList(
             case HubbardNConserved:
             case HubbardGC:
             case KondoGC:
+            case KondoNConserved:
             case tJNConserved:
             case tJGC:
                 break;
@@ -1588,8 +1589,13 @@ int MakeExcitedList(
         return FALSE;
     }
 
-    if(X->Def.iCalcModel==HubbardNConserved){
-        X->Def.iCalcModel=Hubbard;
+    /* The basis lists now encode the particle-number constraint. Use the
+       corresponding Hamiltonian and pair-operator kernels on these lists. */
+    if (X->Def.iCalcModel == HubbardNConserved) {
+        X->Def.iCalcModel = Hubbard;
+    } else if (X->Def.NPairExcitationOperator > 0) {
+        if (X->Def.iCalcModel == tJNConserved) X->Def.iCalcModel = tJ;
+        if (X->Def.iCalcModel == KondoNConserved) X->Def.iCalcModel = Kondo;
     }
 
 #ifdef _DEBUG
