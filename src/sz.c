@@ -1694,46 +1694,28 @@ int omp_sz_spin_hacker(
                              long unsigned int *list_jb_
                              )
 {
-  long unsigned int i,j,div; 
-  long unsigned int ia,ja,jb;
-  long unsigned int num_up;
-  unsigned int tmp_num_up;
-  
-  jb = list_jb_[ib];
-  i  = ib*ihfbit;
-  num_up=0;
-  for(j=0;j<N;j++){
-    div=i & X->Def.Tpow[j];
-    div=div/X->Def.Tpow[j];
-    num_up+=div;
-  }
-  ja=1;
-  tmp_num_up   = num_up;
-  
-  // using hacker's delight
-  if(tmp_num_up<=X->Def.Ne && (X->Def.Ne-tmp_num_up)<= X->Def.Nsite-1){ // do not exceed Ne
-    ia = X->Def.Tpow[X->Def.Ne-tmp_num_up]-1;
-    if(ia<ihfbit ){          // do not exceed Ne
-      list_1_[ja+jb] = ia+ib*ihfbit;
-      list_2_1_[ia]  = ja+1;
-      list_2_2_[ib]  = jb+1;
-      ja           += 1;
+  const unsigned long left_word = ib * ihfbit;
+  const unsigned long offset = list_jb_[ib];
+  unsigned int left_up = 0;
+  for (unsigned long bits = ib; bits != 0; bits &= bits - 1) ++left_up;
+  if (left_up > X->Def.Ne) return 0;
+  const unsigned int right_up = X->Def.Ne - left_up;
+  if (right_up > (N + 1) / 2) return 0;
 
-      if(ia!=0){
-        ia = snoob(ia);
-        while(ia < ihfbit){
-          //fprintf(stdoutMPI, " X: ia= %ld ia=%ld \n", ia,ia);
-          list_1_[ja+jb]    = ia+ib*ihfbit;
-          list_2_1_[ia]     = ja+1;
-          list_2_2_[ib]     = jb+1;
-          ja+=1;
-          ia = snoob(ia);
-        }
-      }
-    }
+  /* Tpow[Nsite] addresses a rank bit under MPI. Use the local bit count here. */
+  unsigned long right_word = (1UL << right_up) - 1;
+  unsigned long count = 0;
+  /* Left words with the same population share one inverse map. Let the first fill it. */
+  const int fill_right_map = ib == (1UL << left_up) - 1;
+  list_2_2_[ib] = offset + 1;
+  while (right_word < ihfbit) {
+    ++count;
+    list_1_[offset + count] = left_word + right_word;
+    if (fill_right_map) list_2_1_[right_word] = count + 1;
+    if (right_word == 0) break;
+    right_word = snoob(right_word);
   }
-  ja=ja-1;
-  return ja; 
+  return count;
 }
 
 /** 
