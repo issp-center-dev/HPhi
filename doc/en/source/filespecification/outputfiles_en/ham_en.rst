@@ -5,15 +5,18 @@
 ham.dat
 -------
 
-| (For the FullDiag method) When ``OutputHam=1`` in the ``CalcMod``
-  file, the Hamiltonian calculated by :math:`{\mathcal H}\Phi` is outputted by the
-  MatrixMarket format. The recalculation by using this file can be down
-  when ``InputHam=1`` in the ``CalcMod`` file. An example of the file
-  format is as follows.
+In raw FullDiag, ``OutputHam=1`` writes the nonzero lower triangle of the
+Hamiltonian in Matrix Market coordinate format. Each real and imaginary
+part is written with 17 significant digits. ``InputHam=1`` reads this file
+for eigenvalues, energy expectations and FullDiag spectra. For a spectrum,
+supply the Hamiltonian in the basis reached by the excitation operator.
+The input eigenvector belongs to the original sector. HPhi checks both
+matrix dimensions. Match the basis order and target sector even when
+several sectors have the same dimension.
 
 ::
 
-    %%%%MatrixMarket matrix coordinate complex hermitian
+    %%MatrixMarket matrix coordinate complex hermitian
     28 28 56
     1 1 1.000000 0.000000
     2 1 0.500000 0.000000
@@ -30,7 +33,7 @@ ham.dat
 File name
 ~~~~~~~~~
 
-*  ##_ham.dat
+*  ``output/##_Ham.dat``
 
 ## indicates [string02] in a ModPara file.
 

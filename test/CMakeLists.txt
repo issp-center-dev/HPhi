@@ -777,6 +777,16 @@ add_test(
     NAME fulldiag_Hamiltonian_IO
     COMMAND ${CMAKE_SOURCE_DIR}/test/fulldiag_ham_io.sh
 )
+add_test(NAME fulldiag_raw_matrix
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/fulldiag_raw_matrix.py $<TARGET_FILE:HPhi>)
+set_tests_properties(fulldiag_raw_matrix PROPERTIES LABELS "fulldiag;validation")
+if(USE_SCALAPACK)
+    add_test(NAME fulldiag_raw_matrix_scalapack
+        COMMAND /bin/sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh exact:2
+                python3 ${CMAKE_CURRENT_SOURCE_DIR}/fulldiag_raw_matrix.py $<TARGET_FILE:HPhi> --scalapack)
+    set_tests_properties(fulldiag_raw_matrix_scalapack PROPERTIES
+        LABELS "fulldiag;scalapack;validation" SKIP_RETURN_CODE 77)
+endif()
 add_hphi_test(fulldiag_kondo_chain)
 add_hphi_test(kondo_nconserved_dimension)
 add_hphi_test(fulldiag_kondo_nconserved_layout)

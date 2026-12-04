@@ -5,12 +5,16 @@
 ham.dat
 ~~~~~~~
 
-(FullDiagでのみ出力)
-``CalcMod``\ ファイルで\ ``OutputHam=1``\ の場合に、HΦ内部で計算されたハミルトニアンをMatrixMarket形式で出力します。\ ``CalcMod``\ ファイルで\ ``InputHam=1``\ とすると、定義ファイル一式と本ファイルを読み込み、再計算することができます。以下にファイル例を記載します。
+通常基底の FullDiag で ``OutputHam=1`` を指定すると、ハミルトニアンの下三角の非零要素を
+Matrix Market の座標形式で保存します。実部・虚部はそれぞれ有効数字17桁で書き出します。
+``InputHam=1`` ではこの行列を固有値、エネルギー期待値、FullDiag スペクトルに使います。
+スペクトル計算には励起演算子を作用させた先の基底で表した行列を用意します。
+入力固有ベクトルは励起前のセクターのものを使います。HPhi は行数と列数を照合します。
+複数のセクターが同じ次元を持つ場合も、励起先のセクターと基底の順序を合わせてください。
 
 ::
 
-    %%%%MatrixMarket matrix coordinate complex hermitian
+    %%MatrixMarket matrix coordinate complex hermitian
     28 28 56
     1 1 1.000000 0.000000
     2 1 0.500000 0.000000
@@ -25,7 +29,7 @@ ham.dat
 ファイル名
 ^^^^^^^^^^
 
--  ##\_ham.dat
+-  ``output/##_Ham.dat``
 
 ##はModParaファイル内の[string02]で指定されるヘッダを表します。
 
