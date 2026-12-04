@@ -167,6 +167,9 @@ if(OpenMP_C_FOUND OR OPENMP_FOUND)
       return creal(sum) == cimag(sum);
     }
   ]=])
+  # Reconfiguring can change the compiler or linker flags (e.g. -mcx16).
+  unset(HPHI_OPENMP_COMPLEX_LINKS CACHE)
+  unset(HPHI_OPENMP_COMPLEX_LINKS_WITH_ATOMIC CACHE)
   check_c_source_compiles("${_hphi_complex_reduction}" HPHI_OPENMP_COMPLEX_LINKS)
   if(NOT HPHI_OPENMP_COMPLEX_LINKS)
     list(APPEND CMAKE_REQUIRED_LIBRARIES atomic)
