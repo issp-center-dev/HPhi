@@ -134,10 +134,9 @@ satisfied.</p>
 <p><strong>Description :</strong> The convergence criterion for the Lanczos method is
 specified with this parameter. If the difference between the old and
 the new target eigenvalue falls below
-<span class="math notranslate nohighlight">\(10^{- {\tt LanczosEps}}\)</span>, the Lanczos step will finish. For
-<code class="docutils literal notranslate"><span class="pre">method=&quot;CG&quot;</span></code>, we assume the calculation is converged when the
-2-norm of the residual vector becomes smaller than
-<span class="math notranslate nohighlight">\(10^{-{\tt LanczosEps}/2}\)</span>.</p>
+<span class="math notranslate nohighlight">\(10^{- {\tt LanczosEps}}\)</span>, the Lanczos step will finish. For <code class="docutils literal notranslate"><span class="pre">method=&quot;CG&quot;</span></code>, see
+<a class="reference internal" href="#cg-correlation-convergence"><span class="std std-ref">Checking CG convergence near closely spaced levels</span></a> for the residual criterion and an
+example of checking the observables.</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">LanczosTarget</span></code></p>
 <p><strong>Type :</strong> Positive integer (default value: <code class="docutils literal notranslate"><span class="pre">2</span></code>)</p>
@@ -223,6 +222,50 @@ function).</p>
 </div>
 </li>
 </ul>
+<section id="checking-cg-convergence-near-closely-spaced-levels">
+<span id="cg-correlation-convergence"></span><h2>Checking CG convergence near closely spaced levels<a class="headerlink" href="#checking-cg-convergence-near-closely-spaced-levels" title="Link to this heading">¶</a></h2>
+<p>For the <code class="docutils literal notranslate"><span class="pre">exct</span></code> requested states, let <span class="math notranslate nohighlight">\(v_j\)</span> and <span class="math notranslate nohighlight">\(\theta_j\)</span> be
+the current normalized vectors and Ritz values. CG stops when</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-standardmode-en-parameters-for-the-numerical-condition-0">
+<span class="eqno">(4.5)<a class="headerlink" href="#equation-filespecification-standardmode-en-parameters-for-the-numerical-condition-0" title="Link to this equation">¶</a></span>\[\max_j \|H v_j-\theta_j v_j\|_2
+&lt; 10^{-\mathrm{LanczosEps}/2}\max(1,\max_j |\theta_j|).\]</div>
+<p>The CG step file reports the maximum residual and the threshold at each
+iteration. When the next level is close to the last requested one, a small
+residual can give accurate energies while the corresponding eigenvector
+still mixes the two states. Request an additional state, increase
+<code class="docutils literal notranslate"><span class="pre">LanczosEps</span></code>, and compare the energy <strong>and the observable of interest for
+the same state</strong>. Increase <code class="docutils literal notranslate"><span class="pre">Lanczos_max</span></code> if the run reaches the iteration
+limit. For an exactly degenerate multiplet, individual eigenvectors can
+rotate within its subspace. Compare a sum over the multiplet or resolve the
+states using another conserved quantity.</p>
+<p>The <a class="reference download internal" download="" href="../../_downloads/445357eaffb43f64287efc2559484ced/make_ring.py"><code class="xref download docutils literal notranslate"><span class="pre">ring</span> <span class="pre">input</span> <span class="pre">generator</span></code></a>
+prepares eight free spinless fermions on a 16-site ring at momentum
+<span class="math notranslate nohighlight">\(2\pi\times4/16\)</span>. With <code class="docutils literal notranslate"><span class="pre">HPhi</span></code> on your PATH, compare three runs in
+new directories:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>make_ring.py<span class="w"> </span>three<span class="w"> </span>--states<span class="w"> </span><span class="m">3</span><span class="w"> </span>--precision<span class="w"> </span><span class="m">16</span>
+python3<span class="w"> </span>make_ring.py<span class="w"> </span>four<span class="w"> </span>--states<span class="w"> </span><span class="m">4</span><span class="w"> </span>--precision<span class="w"> </span><span class="m">16</span>
+python3<span class="w"> </span>make_ring.py<span class="w"> </span>tight<span class="w"> </span>--states<span class="w"> </span><span class="m">4</span><span class="w"> </span>--precision<span class="w"> </span><span class="m">18</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="nv">HPHI_SYMMETRY_BASIS_LAYOUT</span><span class="o">=</span>replicated
+<span class="k">for</span><span class="w"> </span>dir<span class="w"> </span><span class="k">in</span><span class="w"> </span>three<span class="w"> </span>four<span class="w"> </span>tight<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="o">(</span><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mpiexec<span class="w"> </span>-n<span class="w"> </span><span class="m">3</span><span class="w"> </span>HPhi<span class="w"> </span>-e<span class="w"> </span>names.def<span class="o">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">break</span>
+<span class="w">  </span>awk<span class="w"> </span><span class="s1">'$1=="State" {s=$2} $1=="Energy" &amp;&amp; s==2 {print $2}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">/output/zvo_energy.dat"</span>
+<span class="w">  </span>awk<span class="w"> </span><span class="s1">'{print $9, $10}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">/output/zvo_cisajscktalt_eigen2.dat"</span>
+<span class="k">done</span>
+</pre></div>
+</div>
+<p>The commands print the third state’s energy and the real and imaginary
+parts of <span class="math notranslate nohighlight">\(\langle n_9 n_{13}\rangle\)</span>. The exact third energy is
+<span class="math notranslate nohighlight">\(-7.70699673066295\)</span>, only <span class="math notranslate nohighlight">\(2.8711\times10^{-4}\)</span> below the fourth.
+The third state occupies momenta <span class="math notranslate nohighlight">\(2\pi m/16\)</span> with
+<span class="math notranslate nohighlight">\(m=0,1,8,9,11,12,13,14\)</span>. Sites 9 and 13 are neighbors on this ring,
+so Wick’s theorem gives <span class="math notranslate nohighlight">\((8/16)^2-|\sum_m e^{2\pi i m/16}/16|^2
+=0.198683315685375\)</span>. Compare all three runs with these references to see
+how block size and tolerance affect the density correlation.</p>
+<p>In one three-rank run the third energy agreed within <span class="math notranslate nohighlight">\(5\times10^{-14}\)</span>
+in all three cases. The absolute errors of the density correlation were
+<span class="math notranslate nohighlight">\(1.17\times10^{-7}\)</span>, <span class="math notranslate nohighlight">\(1.61\times10^{-9}\)</span> and
+<span class="math notranslate nohighlight">\(3.15\times10^{-10}\)</span>, respectively. The last digits can vary with the build.</p>
+</section>
 </section>
 
 

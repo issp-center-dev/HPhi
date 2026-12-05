@@ -41,7 +41,7 @@ group <span class="math notranslate nohighlight">\(G\)</span> of site permutatio
 <span class="math notranslate nohighlight">\(\chi(g)\)</span> (a complex number of unit modulus) for every element
 <span class="math notranslate nohighlight">\(g\)</span>. HPhi then works in the basis of symmetry-adapted states</p>
 <div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-transsym-file-en-0">
-<span class="eqno">(4.7)<a class="headerlink" href="#equation-filespecification-expertmode-en-transsym-file-en-0" title="Link to this equation">¶</a></span>\[|r;\chi\rangle \propto \sum_{g\in G}\chi(g)^{*}\,T_g|r\rangle ,\]</div>
+<span class="eqno">(4.8)<a class="headerlink" href="#equation-filespecification-expertmode-en-transsym-file-en-0" title="Link to this equation">¶</a></span>\[|r;\chi\rangle \propto \sum_{g\in G}\chi(g)^{*}\,T_g|r\rangle ,\]</div>
 <p>where <span class="math notranslate nohighlight">\(T_g\)</span> moves the content of each site <span class="math notranslate nohighlight">\(i\)</span> to the site
 <span class="math notranslate nohighlight">\(g(i)\)</span> and <span class="math notranslate nohighlight">\(|r\rangle\)</span> runs over the representative
 configurations. Every state of the sector satisfies
@@ -434,7 +434,7 @@ occupied bit. Let <span class="math notranslate nohighlight">\(F_g\)</span> be t
 its fermion sign and <span class="math notranslate nohighlight">\(\epsilon_L(g)\)</span> the parity of the permutation
 of localized sites. The physical operation is</p>
 <div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-transsym-file-en-1">
-<span class="eqno">(4.8)<a class="headerlink" href="#equation-filespecification-expertmode-en-transsym-file-en-1" title="Link to this equation">¶</a></span>\[T_{\rm phys}(g)=\epsilon_L(g)F_g,\qquad
+<span class="eqno">(4.9)<a class="headerlink" href="#equation-filespecification-expertmode-en-transsym-file-en-1" title="Link to this equation">¶</a></span>\[T_{\rm phys}(g)=\epsilon_L(g)F_g,\qquad
 \chi(g)=\exp(-2\pi i m g/P),\qquad k=2\pi m/P.\]</div>
 <p>The physical momentum requires no extra shift for an even number of
 localized spins. Projected states use <span class="math notranslate nohighlight">\(\overline{\chi(g)}\)</span> and the
@@ -580,7 +580,7 @@ terms that change total <span class="math notranslate nohighlight">\(S_z\)</span
 still required. For <span class="math notranslate nohighlight">\(E_i^{ab}=|a\rangle_i\langle b|\)</span>, one real
 <code class="docutils literal notranslate"><span class="pre">PairLift</span></code> row <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">j</span> <span class="pre">J</span></code> means</p>
 <div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-transsym-file-en-2">
-<span class="eqno">(4.9)<a class="headerlink" href="#equation-filespecification-expertmode-en-transsym-file-en-2" title="Link to this equation">¶</a></span>\[J(E_i^{10}E_j^{10}+E_i^{01}E_j^{01}).\]</div>
+<span class="eqno">(4.10)<a class="headerlink" href="#equation-filespecification-expertmode-en-transsym-file-en-2" title="Link to this equation">¶</a></span>\[J(E_i^{10}E_j^{10}+E_i^{01}E_j^{01}).\]</div>
 <p>There is no additional factor of one-half. Reversed and duplicate rows add;
 a same-site row vanishes. These rules do not relax the fixed-Sz restriction
 of canonical <code class="docutils literal notranslate"><span class="pre">Spin</span></code>.</p>
@@ -722,7 +722,7 @@ This example does not add or require a Standard-mode keyword.</p>
 <span id="subsec-transsymspinflip"></span><h2>Global spin flip Px (spin one-half, expert mode)<a class="headerlink" href="#global-spin-flip-px-spin-one-half-expert-mode" title="Link to this heading">¶</a></h2>
 <p>The global spin flip</p>
 <div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-transsym-file-en-3">
-<span class="eqno">(4.10)<a class="headerlink" href="#equation-filespecification-expertmode-en-transsym-file-en-3" title="Link to this equation">¶</a></span>\[P_x=\prod_{i=0}^{N_{\rm site}-1}\sigma^x_i ,\qquad P_x^2=1,\]</div>
+<span class="eqno">(4.11)<a class="headerlink" href="#equation-filespecification-expertmode-en-transsym-file-en-3" title="Link to this equation">¶</a></span>\[P_x=\prod_{i=0}^{N_{\rm site}-1}\sigma^x_i ,\qquad P_x^2=1,\]</div>
 <p>exchanges up and down at every site with amplitude <span class="math notranslate nohighlight">\(+1\)</span>. It keeps
 <span class="math notranslate nohighlight">\(S^x_i\)</span> and reverses <span class="math notranslate nohighlight">\(S^y_i\)</span> and <span class="math notranslate nohighlight">\(S^z_i\)</span>. <code class="docutils literal notranslate"><span class="pre">SpinFlipParity</span></code>
 of the ModPara file selects its eigenvalue <span class="math notranslate nohighlight">\(p=+1\)</span> or <span class="math notranslate nohighlight">\(p=-1\)</span> inside
@@ -758,7 +758,7 @@ not used for it.</p>
 <p>HPhi extends the group <span class="math notranslate nohighlight">\(G\)</span> of the file to <span class="math notranslate nohighlight">\(G\times Z_2\)</span>. The
 operation <span class="math notranslate nohighlight">\((g,f)\)</span> applies <span class="math notranslate nohighlight">\(T_g\)</span> and then <span class="math notranslate nohighlight">\(P_x^f\)</span>, with</p>
 <div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-transsym-file-en-4">
-<span class="eqno">(4.11)<a class="headerlink" href="#equation-filespecification-expertmode-en-transsym-file-en-4" title="Link to this equation">¶</a></span>\[(g,f)(h,e)=(gh, f\oplus e),\qquad \chi(g,f)=\chi(g)\,p^f,\]</div>
+<span class="eqno">(4.12)<a class="headerlink" href="#equation-filespecification-expertmode-en-transsym-file-en-4" title="Link to this equation">¶</a></span>\[(g,f)(h,e)=(gh, f\oplus e),\qquad \chi(g,f)=\chi(g)\,p^f,\]</div>
 <p>so the projector is <span class="math notranslate nohighlight">\(\Pi_\chi(1+pP_x)/2\)</span>. The first <span class="math notranslate nohighlight">\(|G|\)</span>
 operations are the file’s ones and the next <span class="math notranslate nohighlight">\(|G|\)</span> are their products
 with <span class="math notranslate nohighlight">\(P_x\)</span>; <code class="docutils literal notranslate"><span class="pre">group_order</span></code> in the manifest and the log is <span class="math notranslate nohighlight">\(2|G|\)</span>.

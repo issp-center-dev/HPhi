@@ -81,8 +81,10 @@
 <dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">LanczosEps</span></code></dt><dd><p>収束閾値を制御する整数。Lanczos法では、固有値と一つ前のステップの
 固有値との相対誤差が <span class="math notranslate nohighlight">\(10^{- {\rm LanczosEps}}\)</span> を下回ると収束した
-と判定します（デフォルト: <code class="docutils literal notranslate"><span class="pre">LanczosEps</span> <span class="pre">=</span> <span class="pre">14</span></code>）。 <code class="docutils literal notranslate"><span class="pre">method=&quot;CG&quot;</span></code> の場合は、
-残差ベクトルの2-ノルムが <span class="math notranslate nohighlight">\(10^{- {\rm LanczosEps}/2}\)</span> を下回ると計算を終了します。</p>
+と判定します（デフォルト: <code class="docutils literal notranslate"><span class="pre">LanczosEps</span> <span class="pre">=</span> <span class="pre">14</span></code>）。
+CG は求める状態の残差ノルムの最大値を、固有値の大きさに応じたしきい値と
+比較します。判定式と状態ごとの物理量の確認例は <a class="reference internal" href="../filespecification/standardmode_ja/Parameters_for_the_numerical_condition.html#cg-correlation-convergence"><span class="std std-ref">近接準位における CG の収束と相関の確認</span></a>
+を参照してください。</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">LanczosTarget</span></code></dt><dd><p>収束判定の対象とする固有値を指定する整数（例: <code class="docutils literal notranslate"><span class="pre">1</span></code> で基底状態、
 <code class="docutils literal notranslate"><span class="pre">2</span></code> で第一励起状態）。</p>
@@ -101,6 +103,11 @@
 <li><p>粒子数と <span class="math notranslate nohighlight">\(S_z\)</span> の保存</p></li>
 <li><p>異なる計算方法間の一貫性</p></li>
 </ul>
+<p>分散 halo 行列ベクトル積の試験では、実行ファイル、入力ベクトル、MPI と
+OpenMP の構成、加算順を固定し、同じ計算計画を繰り返してビット単位の一致を
+確認します。独立に計算した和では、コンパイラが積和を1命令にまとめることで
+最終ビットに差が出ることがあります。CG の再開試験では残差の表示桁への
+丸めを考慮し、最終エネルギーはエネルギーファイルを使って別に比較します。</p>
 </section>
 <section id="id7">
 <h2><span class="section-number">6.5.6. </span>推奨事項<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h2>

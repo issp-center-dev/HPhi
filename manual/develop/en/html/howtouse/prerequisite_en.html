@@ -62,6 +62,26 @@
 </div>
 <p>Please read the manuals of your compiler/library for more information.</p>
 </div>
+<section id="mpi-regression-tests">
+<h2><span class="section-number">2.1.1. </span>MPI regression tests<a class="headerlink" href="#mpi-regression-tests" title="Link to this heading">¶</a></h2>
+<p>The symmetry and restart tests use Python 3.10 or later with NumPy.
+The shell tests use POSIX utilities including <code class="docutils literal notranslate"><span class="pre">awk</span></code>. To run the SpinGC
+and Kondo time-evolution fixtures together, build with MPI and C OpenMP,
+then run from the source directory:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">MPIRUN</span><span class="o">=</span><span class="s2">"mpiexec -np 4"</span><span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">2</span><span class="w"> </span>ctest<span class="w"> </span>--test-dir<span class="w"> </span>build<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output-on-failure<span class="w"> </span>-R<span class="w"> </span><span class="s1">'^symmetry_(spingc|kondo)_te$'</span>
+</pre></div>
+</div>
+<p>SpinGC supports 1, 4 and 16 ranks in this fixture. Kondo supports 1, 2, 4
+and 16. CTest reports other positive rank counts as skipped. With multiple
+threads, the SpinGC test checks the thread count reported by HPhi.</p>
+<p>For FullDiag tests, <code class="docutils literal notranslate"><span class="pre">HPHI_FD_REQUIRE_BACKENDS=LAPACK,ScaLAPACK,ELPA</span></code>
+requires a successful numerical comparison using each listed backend.
+Build with the corresponding libraries and use at least two ranks for
+distributed backends. <code class="docutils literal notranslate"><span class="pre">HPHI_FD_CASES=boundary</span></code> selects the small symmetry
+sectors in the sector FullDiag tests. The Spin sector has dimension 10.
+The raw spinless test also exercises a grand-canonical basis of dimension 32.</p>
+</section>
 </section>
 
 
@@ -89,7 +109,10 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../introduction_en.html">1. What is <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span>?</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="ho-index.html">2. How to use <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span></a><ul class="current">
-<li class="toctree-l2 current"><a class="current reference internal" href="#">2.1. Prerequisite</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">2.1. Prerequisite</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#mpi-regression-tests">2.1.1. MPI regression tests</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="installation_en.html">2.2. Installation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="directorystructure_en.html">2.3. Directory structure</a></li>
 <li class="toctree-l2"><a class="reference internal" href="basicusage_en.html">2.4. Basic usage</a></li>

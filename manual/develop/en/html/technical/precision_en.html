@@ -83,8 +83,9 @@ through reorthogonalization.</p>
 the iteration is judged to have converged when the relative error
 between an eigenvalue and that of the previous step becomes smaller
 than <span class="math notranslate nohighlight">\(10^{- {\tt LanczosEps}}\)</span> (default: <code class="docutils literal notranslate"><span class="pre">LanczosEps</span> <span class="pre">=</span> <span class="pre">14</span></code>).
-For <code class="docutils literal notranslate"><span class="pre">method=&quot;CG&quot;</span></code>, the calculation finishes when the 2-norm of the
-residual vector becomes smaller than <span class="math notranslate nohighlight">\(10^{- {\tt LanczosEps}/2}\)</span>.</p>
+CG compares the largest residual norm of the requested states with an
+energy-scaled threshold. See <a class="reference internal" href="../filespecification/standardmode_en/Parameters_for_the_numerical_condition.html#cg-correlation-convergence"><span class="std std-ref">Checking CG convergence near closely spaced levels</span></a> for the
+criterion and a comparison of state-resolved observables.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">LanczosTarget</span></code></dt><dd><p>Integer giving the target eigenvalue used to judge convergence
 (e.g. <code class="docutils literal notranslate"><span class="pre">1</span></code> for the ground state, <code class="docutils literal notranslate"><span class="pre">2</span></code> for the first excited state).</p>
@@ -104,6 +105,12 @@ once the threshold above is reached.</p>
 <li><p>Conservation of particle number and <span class="math notranslate nohighlight">\(S_z\)</span></p></li>
 <li><p>Consistency between different calculation methods</p></li>
 </ul>
+<p>The distributed halo matrix-vector test compares repeated applications of the
+same plan bit for bit for a fixed executable, input vector, MPI and OpenMP
+configuration, and summation order. An independently evaluated sum can differ
+in its last bits when the compiler contracts a multiply and add. CG restart
+comparisons allow rounding in the printed residual and separately check the final
+energies from the energy file.</p>
 </section>
 <section id="recommendations">
 <h2><span class="section-number">6.5.6. </span>Recommendations<a class="headerlink" href="#recommendations" title="Link to this heading">¶</a></h2>

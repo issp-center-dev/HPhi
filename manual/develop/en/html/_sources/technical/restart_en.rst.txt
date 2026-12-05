@@ -168,7 +168,8 @@ Per-set files and CG/TimeEvolution histories reproduce uninterrupted row
 order. Shared TPQ aggregate files follow execution order, so compare them by
 sorted ``(set, step, observable)`` keys when several sets resume.
 
-The ``CalcTimer.dat`` rows ``Restart write`` (7100), ``Restart read`` (7110)
+MPI-enabled builds record these timings even on one rank. The ``CalcTimer.dat``
+rows ``Restart write`` (7100), ``Restart read`` (7110)
 and ``Restart recover outputs`` (7120) measure v3 publication, continuation
 vector loading, and time-series validation/rewrite respectively. They are
 instrumentation totals, not a controlled storage benchmark.

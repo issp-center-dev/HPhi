@@ -183,7 +183,8 @@ new rows can then be written; a missing prefix cannot be reconstructed.
 Per-set files and CG/TimeEvolution histories reproduce uninterrupted row
 order. Shared TPQ aggregate files follow execution order, so compare them by
 sorted <code class="docutils literal notranslate"><span class="pre">(set,</span> <span class="pre">step,</span> <span class="pre">observable)</span></code> keys when several sets resume.</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">CalcTimer.dat</span></code> rows <code class="docutils literal notranslate"><span class="pre">Restart</span> <span class="pre">write</span></code> (7100), <code class="docutils literal notranslate"><span class="pre">Restart</span> <span class="pre">read</span></code> (7110)
+<p>MPI-enabled builds record these timings even on one rank. The <code class="docutils literal notranslate"><span class="pre">CalcTimer.dat</span></code>
+rows <code class="docutils literal notranslate"><span class="pre">Restart</span> <span class="pre">write</span></code> (7100), <code class="docutils literal notranslate"><span class="pre">Restart</span> <span class="pre">read</span></code> (7110)
 and <code class="docutils literal notranslate"><span class="pre">Restart</span> <span class="pre">recover</span> <span class="pre">outputs</span></code> (7120) measure v3 publication, continuation
 vector loading, and time-series validation/rewrite respectively. They are
 instrumentation totals, not a controlled storage benchmark.</p>

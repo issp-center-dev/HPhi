@@ -122,8 +122,8 @@ TPQステップ数、時間発展ステップ数、BiCGステップの上限を�
 <p><strong>説明 :</strong> ランチョスの収束判定条件を指定します。
 ひとつ前のステップの固有値との相対誤差が,
 <span class="math notranslate nohighlight">\(10^{-{\tt LanczosEps}}\)</span>以下になったら収束したと判断します。
-<code class="docutils literal notranslate"><span class="pre">method=&quot;CG&quot;</span></code>の時には残差ベクトルの2-ノルムが
-<span class="math notranslate nohighlight">\(10^{-{\tt LanczosEps}/2}\)</span>以下になったら収束したと判断します。</p>
+<code class="docutils literal notranslate"><span class="pre">method=&quot;CG&quot;</span></code> の残差による判定条件と物理量の確認例は
+<a class="reference internal" href="#cg-correlation-convergence"><span class="std std-ref">近接準位における CG の収束と相関の確認</span></a> を参照してください。</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">LanczosTarget</span></code></p>
 <p><strong>形式 :</strong> 整数(デフォルト値は<code class="docutils literal notranslate"><span class="pre">2</span></code>)</p>
@@ -205,6 +205,48 @@ CG法でも、エキスパートモードの入力で対角前処理を有効に
 <code class="docutils literal notranslate"><span class="pre">&quot;Out&quot;</span></code>では出力あり。</p>
 </li>
 </ul>
+<section id="cg">
+<span id="cg-correlation-convergence"></span><h2>近接準位における CG の収束と相関の確認<a class="headerlink" href="#cg" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">exct</span></code> で指定した各状態について、現在の規格化ベクトルを <span class="math notranslate nohighlight">\(v_j\)</span>、
+対応する近似固有値を <span class="math notranslate nohighlight">\(\theta_j\)</span> とすると、CG の収束条件は次式です。</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-standardmode-ja-parameters-for-the-numerical-condition-0">
+<span class="eqno">(4.5)<a class="headerlink" href="#equation-filespecification-standardmode-ja-parameters-for-the-numerical-condition-0" title="Link to this equation">¶</a></span>\[\max_j \|H v_j-\theta_j v_j\|_2
+&lt; 10^{-\mathrm{LanczosEps}/2}\max(1,\max_j |\theta_j|).\]</div>
+<p>CG のステップファイルには各反復の最大残差としきい値が記録されます。
+求める最後の準位とその次の準位が近い場合、エネルギーがよく一致していても、
+固有ベクトルには隣の状態の成分が残り得ます。<code class="docutils literal notranslate"><span class="pre">exct</span></code> を1つ増やし、
+<code class="docutils literal notranslate"><span class="pre">LanczosEps</span></code> を大きくして、<strong>同じ状態のエネルギーと目的の物理量</strong> を
+比較してください。反復上限に達した場合は <code class="docutils literal notranslate"><span class="pre">Lanczos_max</span></code> も増やします。
+厳密に縮退した準位では、縮退部分空間内のベクトルの取り方に自由度があります。
+縮退準位全体での物理量の和を比較するか、別の保存量で状態を識別してください。</p>
+<p><a class="reference download internal" download="" href="../../_downloads/445357eaffb43f64287efc2559484ced/make_ring.py"><code class="xref download docutils literal notranslate"><span class="pre">環の入力生成スクリプト</span></code></a>
+は16サイトの自由スピンレス環に8粒子を置き、運動量 <span class="math notranslate nohighlight">\(2\pi\times4/16\)</span>
+のセクターを指定します。<code class="docutils literal notranslate"><span class="pre">HPhi</span></code> を PATH 上に置き、次の3条件をそれぞれ
+新しいディレクトリで実行します。</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>make_ring.py<span class="w"> </span>three<span class="w"> </span>--states<span class="w"> </span><span class="m">3</span><span class="w"> </span>--precision<span class="w"> </span><span class="m">16</span>
+python3<span class="w"> </span>make_ring.py<span class="w"> </span>four<span class="w"> </span>--states<span class="w"> </span><span class="m">4</span><span class="w"> </span>--precision<span class="w"> </span><span class="m">16</span>
+python3<span class="w"> </span>make_ring.py<span class="w"> </span>tight<span class="w"> </span>--states<span class="w"> </span><span class="m">4</span><span class="w"> </span>--precision<span class="w"> </span><span class="m">18</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="nv">HPHI_SYMMETRY_BASIS_LAYOUT</span><span class="o">=</span>replicated
+<span class="k">for</span><span class="w"> </span>dir<span class="w"> </span><span class="k">in</span><span class="w"> </span>three<span class="w"> </span>four<span class="w"> </span>tight<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="o">(</span><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mpiexec<span class="w"> </span>-n<span class="w"> </span><span class="m">3</span><span class="w"> </span>HPhi<span class="w"> </span>-e<span class="w"> </span>names.def<span class="o">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">break</span>
+<span class="w">  </span>awk<span class="w"> </span><span class="s1">'$1=="State" {s=$2} $1=="Energy" &amp;&amp; s==2 {print $2}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">/output/zvo_energy.dat"</span>
+<span class="w">  </span>awk<span class="w"> </span><span class="s1">'{print $9, $10}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">/output/zvo_cisajscktalt_eigen2.dat"</span>
+<span class="k">done</span>
+</pre></div>
+</div>
+<p>この例は第3状態のエネルギーと、密度相関 <span class="math notranslate nohighlight">\(\langle n_9 n_{13}\rangle\)</span>
+の実部・虚部を表示します。第3準位の厳密なエネルギーは
+<span class="math notranslate nohighlight">\(-7.70699673066295\)</span> で、第4準位との間隔は <span class="math notranslate nohighlight">\(2.8711\times10^{-4}\)</span>
+です。第3状態が占有する運動量は <span class="math notranslate nohighlight">\(2\pi m/16\)</span>
+（<span class="math notranslate nohighlight">\(m=0,1,8,9,11,12,13,14\)</span>）で、サイト9と13は環上で隣り合います。
+したがって Wick の定理による密度相関の厳密値は
+<span class="math notranslate nohighlight">\((8/16)^2-|\sum_m e^{2\pi i m/16}/16|^2=0.198683315685375\)</span> です。
+3条件をこの厳密値と照合すると、状態数と要求精度が相関に与える影響を確認できます。</p>
+<p>3ランクでの実行例では、3条件とも第3状態のエネルギーは
+<span class="math notranslate nohighlight">\(5\times10^{-14}\)</span> 以内で一致しました。密度相関の絶対誤差は順に
+<span class="math notranslate nohighlight">\(1.17\times10^{-7}\)</span>、<span class="math notranslate nohighlight">\(1.61\times10^{-9}\)</span>、
+<span class="math notranslate nohighlight">\(3.15\times10^{-10}\)</span> でした。末尾の桁はビルド環境によって変わります。</p>
+</section>
 </section>
 
 

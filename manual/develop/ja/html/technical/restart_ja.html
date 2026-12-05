@@ -157,7 +157,8 @@ legacy TPQ/cTPQとraw TimeEvolutionは、可能な場合に検証済みの次ste
 書かれます。失われたprefixは再構成できません。set別fileとCG/TimeEvolution履歴は
 中断なし実行と同じ行順です。共有TPQ aggregateは実行順なので、複数setの継続結果は
 <code class="docutils literal notranslate"><span class="pre">(set,</span> <span class="pre">step,</span> <span class="pre">observable)</span></code> keyでsortして比較してください。</p>
-<p><code class="docutils literal notranslate"><span class="pre">CalcTimer.dat</span></code> の <code class="docutils literal notranslate"><span class="pre">Restart</span> <span class="pre">write</span></code> (7100)、<code class="docutils literal notranslate"><span class="pre">Restart</span> <span class="pre">read</span></code> (7110)、
+<p>MPI 有効ビルドでは1ランクでも再開処理の時間を記録します。
+<code class="docutils literal notranslate"><span class="pre">CalcTimer.dat</span></code> の <code class="docutils literal notranslate"><span class="pre">Restart</span> <span class="pre">write</span></code> (7100)、<code class="docutils literal notranslate"><span class="pre">Restart</span> <span class="pre">read</span></code> (7110)、
 <code class="docutils literal notranslate"><span class="pre">Restart</span> <span class="pre">recover</span> <span class="pre">outputs</span></code> (7120)は、それぞれv3公開、継続vector読込、時系列の
 検証・書換えを計測します。これは機能別の計測値であり、管理されたstorage benchmark
 ではありません。</p>

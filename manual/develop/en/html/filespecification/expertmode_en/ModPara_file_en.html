@@ -273,9 +273,9 @@ this upper-limit no-op does not assert current convergence.</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">LanczosEps</span></code></p>
 <p><strong>Type :</strong> Int (positive integer)</p>
-<p><strong>Description :</strong> For <code class="docutils literal notranslate"><span class="pre">method=&quot;CG&quot;</span></code>, the calculation finishes when
-the 2-norm of the residual vector becomes smaller than
-<span class="math notranslate nohighlight">\(10^{- \verb|LanczosEps|/2}\)</span>.</p>
+<p><strong>Description :</strong> CG checks the largest residual against an
+energy-scaled threshold. For the formula and a worked example, see
+<a class="reference internal" href="../standardmode_en/Parameters_for_the_numerical_condition.html#cg-correlation-convergence"><span class="std std-ref">Checking CG convergence near closely spaced levels</span></a>.</p>
 </li>
 </ul>
 </section>
@@ -315,7 +315,7 @@ calculating the correlation functions in the TPQ method.</div>
 <p><strong>Description :</strong> An integer giving the expansion order <span class="math notranslate nohighlight">\(n_{\rm max}\)</span> for
 cTPQ method;</p>
 <div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-0">
-<span class="eqno">(4.5)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-0" title="Link to this equation">¶</a></span>\[U(\Delta\tau) = \sum_{n=0}^{n_{\rm max}}\frac{1}{n!}\left(-\frac{\Delta\tau}{2}\mathcal{H}\right)^n .\]</div>
+<span class="eqno">(4.6)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-0" title="Link to this equation">¶</a></span>\[U(\Delta\tau) = \sum_{n=0}^{n_{\rm max}}\frac{1}{n!}\left(-\frac{\Delta\tau}{2}\mathcal{H}\right)^n .\]</div>
 <p>See <a class="reference internal" href="../../algorithm/al-index.html#ch-algorithm"><span class="std std-ref">Algorithm</span></a> for the details of the cTPQ method.</p>
 </li>
 </ul>
@@ -442,7 +442,7 @@ first-order Taylor propagation. Such inputs now fail validation; set
 after checking convergence. Standard-mode inputs are unaffected because
 StdFace always writes this parameter.</p>
 <div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-1">
-<span class="eqno">(4.6)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-1" title="Link to this equation">¶</a></span>\[\exp\left(-i \mathcal{H} \Delta t \right) = \sum_{i=0}^{N}\frac{1}{n!}\left(-i \mathcal{H} \Delta t \right)^n.\]</div>
+<span class="eqno">(4.7)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-1" title="Link to this equation">¶</a></span>\[\exp\left(-i \mathcal{H} \Delta t \right) = \sum_{i=0}^{N}\frac{1}{n!}\left(-i \mathcal{H} \Delta t \right)^n.\]</div>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">ExpecInterval</span></code></p>
 <p><strong>Type :</strong> Int (positive integer)</p>
