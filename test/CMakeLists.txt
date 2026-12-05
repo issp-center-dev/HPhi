@@ -867,6 +867,10 @@ add_hphi_test(spectrum_spin_offdiag_szsz)
 add_hphi_test(spectrum_spingc_offdiag_szsz)
 add_hphi_test(spectrum_offdiag_invalid_reject)
 add_hphi_test(spectrum_bicg_nonconvergence_reject)
+add_test(NAME spectrum_bicg_coefficient_replay
+    COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_bicg_coefficient_replay.py $<TARGET_FILE:HPhi>)
+set_tests_properties(spectrum_bicg_coefficient_replay PROPERTIES
+    LABELS "spectrum;hubbard;restart" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 120)
 add_hphi_test(spectrum_loop_multiop_reader_validation)
 add_hphi_test(spectrum_hubbard_nconserved_calchs2_boundary)
 

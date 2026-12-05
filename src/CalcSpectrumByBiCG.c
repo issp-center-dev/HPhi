@@ -25,6 +25,7 @@
 #include "common/setmemory.h"
 #include "komega/komega.h"
 #include "mltply.h"
+#include <limits.h>
 #include <math.h>
 #ifdef MPI
 #include <mpi.h>
@@ -264,91 +265,167 @@ static void PrintBiCGResidualSummary(
           initial_residual, max_unshifted_residual, ratio, first_spike_iter,
           BICG_SPIKE_RATIO_WARN);
 }
-/**@brief
-Read @f$\alpha, \beta@f$, projected residual for restart
-*/
-void ReadTMComponents_BiCG(
-  struct EDMainCalStruct *X,//!<[inout]
-  double complex *v2,//!<[inout] [CheckList::idim_max] Residual vector
-  double complex *v4,//!<[inout] [CheckList::idim_max] Shadow esidual vector
-  double complex *v12,//!<[inout] [CheckList::idim_max] Old residual vector
-  double complex *v14,//!<[inout] [CheckList::idim_max] Old shadow residual vector
-  int nBra,//!<[in] Number of left (bra) vectors (Komega nl). Restart paths only ever run with nBra==1.
-  int Nomega,//!<[in] Number of frequencies
-  double complex *dcSpectrum,//!<[inout] [nBra*Nomega] Projected result vector, spectrum
-  double complex *dcomega//!<[in] [Nomega] Frequency
-) {
-  char sdt[D_FileNameMax];
-  char ctmp[256];
+/* LAPACK tridiagonal solve with partial pivoting. */
+extern void zgtsv_(const int *n, const int *nrhs, double complex *lower,
+                   double complex *diag, double complex *upper,
+                   double complex *rhs, const int *ldb, int *info);
 
-  int status[3], idim_max2int, max_step, iter_old;
-  unsigned long int idx;
-  double complex *alphaCG, *betaCG, *res_save, z_seed;
-  double z_seed_r, z_seed_i, alpha_r, alpha_i, beta_r, beta_i, res_r, res_i;
-  FILE *fp;
-  int comm;
-
-#if defined(MPI)
-  comm = MPI_Comm_c2f(MPI_COMM_WORLD);
-#else
-  comm = 0;
-#endif
-  idim_max2int = (int)X->Bind.Check.idim_max;
-
-  if (X->Bind.Def.iFlgCalcSpec == RECALC_FROM_TMComponents ||
-      X->Bind.Def.iFlgCalcSpec == RECALC_FROM_TMComponents_VEC ||
-      X->Bind.Def.iFlgCalcSpec == RECALC_INOUT_TMComponents_VEC)  {
-    sprintf(sdt, cFileNameTridiagonalMatrixComponents, X->Bind.Def.CDataFileHead);
-    if (childfopenALL(sdt, "rb", &fp) != 0) {
-      fprintf(stdoutMPI, "INFO: File for the restart is not found.\n");
-      fprintf(stdoutMPI, "      Start from SCRATCH.\n");
-      max_step = (int)X->Bind.Def.Lanczos_max;
-      komega_bicg_init(&idim_max2int, &nBra, &Nomega, dcSpectrum, dcomega, &max_step, &eps_Lanczos, &comm);
+/* In the residual basis R, (seed-H) R = R L diag(1/alpha) U up to the
+ * last Krylov residual. L has subdiagonal -1, U has superdiagonal -beta,
+ * and both have unit diagonal. For the coordinates c at a new z solve
+ *   (z-seed) c + L y = e_1,   U c - diag(alpha) y = 0.
+ * Interleaving c[j], y[j] makes this system tridiagonal without dividing
+ * by intermediate shifted residual polynomials. */
+static int ReplayBiCGSpectrum(int steps, const double complex *alpha,
+    const double complex *beta, const double complex *projected, double complex seed,
+    int Nomega, const double complex *omega, double complex *spectrum) {
+  if (steps > INT_MAX / 2) {
+    fprintf(stderr, "Error: too many saved BiCG steps for LAPACK.\n");
+    return FALSE;
+  }
+  const int n = 2 * steps;
+  const int nrhs = 1;
+  double complex *work = calloc((size_t)n, 4 * sizeof(*work));
+  if (work == NULL) {
+    fprintf(stderr, "Error: could not allocate BiCG replay workspace for %d steps.\n", steps);
+    return FALSE;
+  }
+  double complex *lower = work;
+  double complex *diag = lower + n;
+  double complex *upper = diag + n;
+  double complex *rhs = upper + n;
+  int ok = TRUE;
+  for (int i = 0; i < Nomega; ++i) {
+    const double complex shift = omega[i] - seed;
+    if (!IsFiniteComplex(shift)) {
+      fprintf(stderr, "Error: nonfinite BiCG replay shift at frequency %d.\n", i + 1);
+      ok = FALSE;
+      break;
     }
-    else {
-      fgetsMPI(ctmp, sizeof(ctmp) / sizeof(char), fp);
-      sscanf(ctmp, "%d", &iter_old);
-      if (X->Bind.Def.iFlgCalcSpec > RECALC_FROM_TMComponents) {
-        alphaCG = (double complex*)malloc((iter_old + X->Bind.Def.Lanczos_max) * sizeof(double complex));
-        betaCG = (double complex*)malloc((iter_old + X->Bind.Def.Lanczos_max) * sizeof(double complex));
-        res_save = (double complex*)malloc((iter_old + X->Bind.Def.Lanczos_max) * sizeof(double complex));
+    for (int j = 0; j < steps; ++j) {
+      const int k = 2 * j;
+      diag[k] = shift;
+      diag[k+1] = -alpha[j];
+      upper[k] = lower[k] = 1.0;
+      if (j > 0) {
+        lower[k-1] = -1.0;
+        upper[k-1] = -beta[j];
       }
-      else {
-        alphaCG = (double complex*)malloc(iter_old * sizeof(double complex));
-        betaCG = (double complex*)malloc(iter_old * sizeof(double complex));
-        res_save = (double complex*)malloc(iter_old * sizeof(double complex));
-      }
-      fgetsMPI(ctmp, sizeof(ctmp) / sizeof(char), fp);
-      sscanf(ctmp, "%lf %lf\n", &z_seed_r, &z_seed_i);
-      z_seed = z_seed_r + I * z_seed_i;
+      rhs[k] = rhs[k+1] = 0.0;
+    }
+    rhs[0] = 1.0;
+    int info;
+    zgtsv_(&n, &nrhs, lower, diag, upper, rhs, &n, &info);
+    double complex value = 0.0;
+    if (info == 0) {
+      for (int j = 0; j < steps; ++j) value += projected[j] * rhs[2*j];
+    }
+    if (info != 0 || !IsFiniteComplex(value)) {
+      fprintf(stderr, "Error: BiCG coefficient replay failed at frequency %d "
+              "(%.17g %+.17gi, LAPACK info=%d).\n", i + 1, creal(omega[i]), cimag(omega[i]), info);
+      ok = FALSE;
+      break;
+    }
+    spectrum[i] = value;
+  }
+  free(work);
+  return ok;
+}
 
-      idx = 0;
-      while (fgetsMPI(ctmp, sizeof(ctmp) / sizeof(char), fp) != NULL) {
-        sscanf(ctmp, "%lf %lf %lf %lf %lf %lf\n",
-          &alpha_r, &alpha_i, &beta_r, &beta_i, &res_r, &res_i);
-        alphaCG[idx] = alpha_r + I * alpha_i;
-        betaCG[idx] = beta_r + I * beta_i;
-        res_save[idx] = res_r + I * res_i;
-        idx += 1;
-      }
-      fclose(fp);
+enum BiCGStart { BICG_INPUT_ERROR, BICG_ITERATE, BICG_REPLAYED };
 
-      if (X->Bind.Def.iFlgCalcSpec == RECALC_FROM_TMComponents) X->Bind.Def.Lanczos_max = 0;
-      max_step = (int)(iter_old + X->Bind.Def.Lanczos_max);
-
-      komega_bicg_restart(&idim_max2int, &nBra, &Nomega, dcSpectrum, dcomega, &max_step, &eps_Lanczos, status,
-        &iter_old, &v2[1], &v12[1], &v4[1], &v14[1], alphaCG, betaCG, &z_seed, res_save, &comm);
-      free(alphaCG);
-      free(betaCG);
-      free(res_save);
-    }/*if (childfopenALL(sdt, "rb", &fp) == 0)*/
-  }/*if (X->Bind.Def.iFlgCalcSpec > RECALC_NOT)*/
-  else {
-    max_step = (int)X->Bind.Def.Lanczos_max;
+/** Read saved BiCG coefficients for replay or continuation, or initialize a fresh solve. */
+static enum BiCGStart ReadTMComponents_BiCG(
+  struct EDMainCalStruct *X, double complex *v2, double complex *v4,
+  double complex *v12, double complex *v14, int nBra, int Nomega,
+  double complex *dcSpectrum, double complex *dcomega
+) {
+  int comm = 0;
+#ifdef MPI
+  comm = MPI_Comm_c2f(MPI_COMM_WORLD);
+#endif
+  int idim_max2int = (int)X->Bind.Check.idim_max;
+  int max_step = (int)X->Bind.Def.Lanczos_max;
+  const int mode = X->Bind.Def.iFlgCalcSpec;
+  FILE *fp = NULL;
+  if (mode == RECALC_FROM_TMComponents || mode == RECALC_FROM_TMComponents_VEC ||
+      mode == RECALC_INOUT_TMComponents_VEC) {
+    char name[D_FileNameMax];
+    sprintf(name, cFileNameTridiagonalMatrixComponents, X->Bind.Def.CDataFileHead);
+    int missing = childfopenMPI(name, "r", &fp);
+    if (SumMPI_i(missing != 0)) {
+      if (fp != NULL) fclose(fp);
+      fp = NULL;
+      fprintf(stdoutMPI, "INFO: File for the restart is not found.\n      Start from SCRATCH.\n");
+    }
+  }
+  if (fp == NULL) {
     komega_bicg_init(&idim_max2int, &nBra, &Nomega, dcSpectrum, dcomega, &max_step, &eps_Lanczos, &comm);
+    return BICG_ITERATE;
   }
 
-}/*int ReadTMComponents_BiCG*/
+  char line[256];
+  int steps;
+  double sr, si;
+  if (!fgetsMPI(line, sizeof(line), fp) || sscanf(line, "%d", &steps) != 1 || steps < 1 ||
+      !fgetsMPI(line, sizeof(line), fp) || sscanf(line, "%lf %lf", &sr, &si) != 2 ||
+      !isfinite(sr) || !isfinite(si)) {
+    fprintf(stdoutMPI, "Error: invalid BiCG coefficient header.\n");
+    fclose(fp);
+    return BICG_INPUT_ERROR;
+  }
+  double complex seed = sr + I * si;
+  double complex *alpha = malloc((size_t)steps * sizeof(*alpha));
+  double complex *beta = malloc((size_t)steps * sizeof(*beta));
+  double complex *projected = malloc((size_t)steps * sizeof(*projected));
+  enum BiCGStart result = BICG_INPUT_ERROR;
+  if (SumMPI_i(alpha == NULL || beta == NULL || projected == NULL)) {
+    fprintf(stdoutMPI, "Error: could not allocate %d saved BiCG steps.\n", steps);
+    goto cleanup;
+  }
+  for (int j = 0; j < steps; ++j) {
+    double ar, ai, br, bi, rr, ri;
+    if (!fgetsMPI(line, sizeof(line), fp) ||
+        sscanf(line, "%lf %lf %lf %lf %lf %lf", &ar, &ai, &br, &bi, &rr, &ri) != 6 ||
+        !isfinite(ar) || !isfinite(ai) || !isfinite(br) || !isfinite(bi) ||
+        !isfinite(rr) || !isfinite(ri)) {
+      fprintf(stdoutMPI, "Error: invalid saved BiCG coefficients at step %d.\n", j + 1);
+      goto cleanup;
+    }
+    alpha[j] = ar + I * ai;
+    beta[j] = br + I * bi;
+    projected[j] = rr + I * ri;
+  }
+
+  if (mode == RECALC_FROM_TMComponents) {
+    int ok = TRUE;
+    if (myrank == 0) ok = ReplayBiCGSpectrum(steps, alpha, beta, projected, seed, Nomega, dcomega, dcSpectrum);
+    if (BcastMPI_i(0, ok)) {
+#ifdef MPI
+      if (MPI_Bcast(dcSpectrum, Nomega, MPI_C_DOUBLE_COMPLEX, 0, MPI_COMM_WORLD) != MPI_SUCCESS)
+        exitMPI(-1);
+#endif
+      result = BICG_REPLAYED;
+    }
+  } else {
+    int status[3];
+    if (steps > INT_MAX - max_step) {
+      fprintf(stdoutMPI, "Error: BiCG restart exceeds the maximum iteration count.\n");
+      goto cleanup;
+    }
+    max_step += steps;
+    komega_bicg_restart(&idim_max2int, &nBra, &Nomega, dcSpectrum, dcomega, &max_step, &eps_Lanczos, status,
+                        &steps, &v2[1], &v12[1], &v4[1], &v14[1], alpha, beta, &seed, projected, &comm);
+    result = BICG_ITERATE;
+  }
+
+cleanup:
+  fclose(fp);
+  free(alpha);
+  free(beta);
+  free(projected);
+  return result;
+}
 /**@brief
 write @f$\alpha, \beta@f$, projected residual for restart
 */
@@ -371,7 +448,7 @@ int OutputTMComponents_BiCG(
   sprintf(sdt, cFileNameTridiagonalMatrixComponents, X->Bind.Def.CDataFileHead);
   childfopenMPI(sdt, "w", &fp);
   fprintf(fp, "%d \n", liLanczosStp);
-  fprintf(fp, "%.10lf %.10lf\n", creal(z_seed), cimag(z_seed));
+  fprintf(fp, "%.17g %.17g\n", creal(z_seed), cimag(z_seed));
   for (stp = 0; stp < liLanczosStp; stp++) {
     fprintf(fp, "%25.16le %25.16le %25.16le %25.16le %25.16le %25.16le\n",
       creal(alphaCG[stp]), cimag(alphaCG[stp]),
@@ -558,7 +635,14 @@ int CalcSpectrumByBiCG(
   /**
   <li>Input @f$\alpha, \beta@f$, projected residual, or start from scratch</li>
   */
-  ReadTMComponents_BiCG(X, v2, v4, v12, v14, nBra, Nomega, dcSpectrum, dcomega);
+  enum BiCGStart start = ReadTMComponents_BiCG(X, v2, v4, v12, v14, nBra, Nomega, dcSpectrum, dcomega);
+  if (start != BICG_ITERATE) {
+    free(resz);
+    free(res_proj);
+    free(v12);
+    free(v14);
+    return start == BICG_REPLAYED;
+  }
   initial_residual_sq = creal(VecProdMPI(X->Bind.Check.idim_max, v2, v2));
   if (isfinite(initial_residual_sq) == TRUE && initial_residual_sq >= 0.0) {
     initial_residual = sqrt(initial_residual_sq);
