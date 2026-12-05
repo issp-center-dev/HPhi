@@ -873,6 +873,7 @@ set_tests_properties(spectrum_bicg_coefficient_replay PROPERTIES
     LABELS "spectrum;hubbard;restart" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 120)
 add_hphi_test(spectrum_loop_multiop_reader_validation)
 add_hphi_test(spectrum_hubbard_nconserved_calchs2_boundary)
+add_hphi_test_with_srcdir(spectrum_hubbardgc_pair_multibra_project)
 
 # Spectrum test labels
 set_tests_properties(

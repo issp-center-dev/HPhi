@@ -50,10 +50,16 @@ Use rules
    file must also share the same sector change. Otherwise the program is
    terminated.
 
-*  Supported models: Hubbard, Spin, and SpinGC. (Other models are not yet
+*  Supported models: Hubbard, HubbardGC, Spin, and SpinGC. (Other models are not yet
    supported for the off-diagonal Green's function; the program is terminated for
    them.) ``SingleExcitationBra`` and ``PairExcitationBra`` cannot be specified
    at the same time.
+
+*  Several bra sets can be projected from one BiCG solve with ``SpectrumNumBra``
+   :math:`>1` (and several ket sets with ``SpectrumNumOp`` :math:`>1`) in the
+   finite-temperature loop (``SpectrumLoopExct``); the additional sets are read
+   from ``pair_ex_bra_<b>.def`` (and ``pair_ex_<op>.def``). See
+   :ref:`ModPara <Subsec:modpara>`.
 
 .. raw:: latex
 

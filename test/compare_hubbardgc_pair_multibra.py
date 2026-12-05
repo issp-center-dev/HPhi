@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""
+Pair-excitation spectra in HubbardGC with several kets and bras, and the projected spectrum.
+
+1. One finite-temperature run with SpectrumNumOp = SpectrumNumBra = 3 (pair excitations, including
+   a spin flip and an inter-site term) must reproduce the spectra of separate runs with one ket and
+   one bra (PairExcitation + PairExcitationBra) for every (eigenstate, ket, bra).
+2. The same run with SpectrumProjectWindow > 0 gives the spectrum without the eigenstates in the
+   window; adding back sum_m w_m / (z - E_m) from ProjectedWeight_*.dat must give the spectrum of 1.
+
+Usage: compare_hubbardgc_pair_multibra.py <HPhi> [<MPI launcher>]
+"""
+
+import os
+import shlex
+import subprocess
+import sys
+
+NLOOP = 4                      # eigenstates looped over (SpectrumLoopExct)
+NOMEGA = 5
+OMEGA_MIN = (-1.0, 0.2)
+OMEGA_MAX = (1.0, 0.2)
+WINDOW = 0.5
+# c^+_{i s1} c_{j s2}: density, spin flip, inter-site
+OPS = [(0, 0, 0, 0), (0, 0, 0, 1), (1, 0, 0, 0)]
+
+STAN = """model = "HubbardGC"
+method = "CG"
+lattice = "chain"
+L = 2
+t = 1.0
+U = 4.0
+mu = 1.5
+exct = 16
+EigenVecIO = "out"
+"""
+
+
+def run(cmd, cwd):
+    result = subprocess.run(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            universal_newlines=True)
+    if result.returncode != 0:
+        sys.stdout.write(result.stdout[-3000:])
+        raise SystemExit("HPhi failed in {} (exit {})".format(cwd, result.returncode))
+
+
+def write_pair(path, keyword, ops):
+    with open(path, "w") as f:
+        f.write("=============================================\n")
+        f.write("{} {}\n".format(keyword, len(ops)))
+        f.write("=============================================\n")
+        f.write("=============== Pair Excitation =============\n")
+        f.write("=============================================\n")
+        for (i, s1, j, s2) in ops:
+            f.write("{} {} {} {} 1 1.0 0.0\n".format(i, s1, j, s2))
+
+
+def spectrum_dir(parent, name, kets, bras, window=0.0):
+    """Expert-mode finite-temperature spectrum run in parent/name; returns the directory."""
+    d = os.path.join(parent, name)
+    os.makedirs(os.path.join(d, "output"), exist_ok=True)
+    with open(os.path.join(parent, "output", "zvo_energy.dat")) as f_in, \
+            open(os.path.join(d, "output", "zvo_energy.dat"), "w") as f_out:
+        f_out.write(f_in.read())
+    with open(os.path.join(d, "namelist.def"), "w") as f:
+        for key, fn in (("LocSpin", "locspn.def"), ("Trans", "trans.def"), ("CoulombIntra", "coulombintra.def")):
+            f.write("{} ../{}\n".format(key, fn))
+        f.write("ModPara modpara.def\nCalcMod calcmod.def\nSpectrumVec ../../output/zvo_eigenvec\n")
+        f.write("PairExcitation pair_ex.def\nPairExcitationBra pair_ex_bra.def\n")
+    with open(os.path.join(parent, "calcmod.def")) as f:
+        lines = [l for l in f if not (l.split() and l.split()[0] in ("CalcSpec", "OutputEigenVec"))]
+    with open(os.path.join(d, "calcmod.def"), "w") as f:
+        f.writelines(lines)
+        f.write("CalcSpec 1\nOutputEigenVec 0\n")
+    with open(os.path.join(parent, "modpara.def")) as f:
+        lines = [l for l in f if not (l.split() and l.split()[0] in ("NOmega", "OmegaMax", "OmegaMin", "OmegaOrg"))]
+    with open(os.path.join(d, "modpara.def"), "w") as f:
+        f.writelines(lines)
+        f.write("NOmega {}\nOmegaMin {} {}\nOmegaMax {} {}\nOmegaOrg 0.0 0.0\n".format(
+            NOMEGA, OMEGA_MIN[0], OMEGA_MIN[1], OMEGA_MAX[0], OMEGA_MAX[1]))
+        f.write("SpectrumLoopExct {}\n".format(NLOOP))
+        if len(kets) > 1:
+            f.write("SpectrumNumOp {}\n".format(len(kets)))
+        if len(bras) > 1:
+            f.write("SpectrumNumBra {}\n".format(len(bras)))
+        if window > 0.0:
+            f.write("SpectrumProjectWindow {}\n".format(window))
+    write_pair(os.path.join(d, "pair_ex.def"), "NPair", [kets[0]])
+    for k in range(1, len(kets)):
+        write_pair(os.path.join(d, "pair_ex_{}.def".format(k)), "NPair", [kets[k]])
+    write_pair(os.path.join(d, "pair_ex_bra.def"), "NPairExcitationBra", [bras[0]])
+    for b in range(1, len(bras)):
+        write_pair(os.path.join(d, "pair_ex_bra_{}.def".format(b)), "NPairExcitationBra", [bras[b]])
+    return d
+
+
+def read_spectrum(path):
+    out = []
+    with open(path) as f:
+        for line in f:
+            w = line.split()
+            if len(w) >= 4:
+                out.append((complex(float(w[0]), float(w[1])), complex(float(w[2]), float(w[3]))))
+    return out
+
+
+def read_weights(path):
+    out = []
+    with open(path) as f:
+        for line in f:
+            w = line.split()
+            if len(w) >= 4:
+                out.append((int(w[0]), float(w[1]), complex(float(w[2]), float(w[3]))))
+    return out
+
+
+def main():
+    hphi = os.path.abspath(sys.argv[1])
+    launcher = shlex.split(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2] else []
+    top = os.getcwd()
+    with open("stan.in", "w") as f:
+        f.write(STAN)
+    run(launcher + [hphi, "-s", "stan.in"], top)
+    energies = []
+    with open(os.path.join("output", "zvo_energy.dat")) as f:
+        for line in f:
+            w = line.split()
+            if len(w) >= 2 and w[0] == "Energy":
+                energies.append(float(w[1]))
+
+    nops = len(OPS)
+    multi = spectrum_dir(top, "multi", OPS, OPS)
+    run(launcher + [hphi, "-e", "namelist.def"], multi)
+    proj = spectrum_dir(top, "projected", OPS, OPS, window=WINDOW)
+    run(launcher + [hphi, "-e", "namelist.def"], proj)
+
+    # 1. multi-ket/multi-bra vs one ket and one bra per run
+    worst_single = 0.0
+    for k in range(nops):
+        for b in range(nops):
+            single = spectrum_dir(top, "single_{}_{}".format(k, b), [OPS[k]], [OPS[b]])
+            run(launcher + [hphi, "-e", "namelist.def"], single)
+            for n in range(NLOOP):
+                ref = read_spectrum(os.path.join(single, "output", "zvo_DynamicalGreen_{}.dat".format(n)))
+                got = read_spectrum(os.path.join(multi, "output", "zvo_DynamicalGreen_{}_{}_{}.dat".format(n, k, b)))
+                assert len(ref) == len(got) == NOMEGA
+                worst_single = max(worst_single, max(abs(g[1] - r[1]) for g, r in zip(got, ref)))
+
+    # 2. projected spectrum + removed terms vs the full spectrum
+    worst_proj = 0.0
+    n_weights = 0
+    for n in range(NLOOP):
+        for k in range(nops):
+            for b in range(nops):
+                full = read_spectrum(os.path.join(multi, "output", "zvo_DynamicalGreen_{}_{}_{}.dat".format(n, k, b)))
+                reg = read_spectrum(os.path.join(proj, "output", "zvo_DynamicalGreen_{}_{}_{}.dat".format(n, k, b)))
+                weights = read_weights(os.path.join(proj, "output", "zvo_ProjectedWeight_{}_{}_{}.dat".format(n, k, b)))
+                assert any(m == n for m, _, _ in weights), "eigenstate {} missing in its own window".format(n)
+                n_weights += len(weights)
+                for (omega, g_full), (_, g_reg) in zip(full, reg):
+                    z = energies[n] + omega
+                    g = g_reg + sum(w / (z - e_m) for _, e_m, w in weights)
+                    worst_proj = max(worst_proj, abs(g - g_full))
+
+    print("multi-ket/multi-bra vs single runs: max |diff| = {:.3e}".format(worst_single))
+    print("projected + removed terms vs full:  max |diff| = {:.3e} ({} weights)".format(worst_proj, n_weights))
+    if worst_single > 1e-10 or worst_proj > 1e-8:
+        raise SystemExit("compare_hubbardgc_pair_multibra: FAILED")
+    print("compare_hubbardgc_pair_multibra: OK")
+
+
+if __name__ == "__main__":
+    main()

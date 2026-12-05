@@ -34,6 +34,17 @@ zero-based indices are appended to the file name:
 
 The file format described below is identical for all of these variants.
 
+With ``SpectrumProjectWindow``\ :math:`>0` (projected spectrum), the spectra
+contain only the part orthogonal to the eigenstates within the window, and the
+removed terms are written to
+
+*  ##_ProjectedWeight\_\ *idx*\ \_\ *op*\ \_\ *bra*\ .dat — one line
+   ``m  E_m  Re(w)  Im(w)`` per eigenstate :math:`m` within the window of
+   eigenstate *idx*, with
+   :math:`w=\langle m|B|idx\rangle^{*}\langle m|A|idx\rangle`. The full spectrum is
+   :math:`G(z)=G_Q(z)+\sum_m w/(z-E_m)`, where :math:`z` is the frequency including
+   the shift :math:`E_{idx}` (i.e. :math:`E_{idx}` + [double01] + i [double02]).
+
 .. _file_format_44:
 
 File format
