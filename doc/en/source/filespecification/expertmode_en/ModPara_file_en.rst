@@ -493,8 +493,11 @@ Calculating dynamical Green’s functions
    (see :ref:`DynamicalGreen <Subsec:dynamicalG>`), from which the full spectrum
    is recovered as
    :math:`G(z)=G_Q(z)+\sum_m w_m/(z-E_m)`. Since the poles at :math:`z=E_m` within the
-   window are removed, the spectrum can be evaluated at :math:`z=E_n` (e.g. at a
-   vanishing bosonic Matsubara frequency for susceptibilities). All eigenstates in
+   window are removed, the spectrum can be evaluated near :math:`z=E_n`, e.g. at a
+   vanishing bosonic Matsubara frequency for susceptibilities, with a tiny imaginary part
+   (e.g. ``OmegaMin`` = (0, 1e-8)); an exactly real :math:`z=E_n` is not recommended,
+   since the finite accuracy of the eigenvectors leaves tiny components along the
+   projected states. All eigenstates in
    the window must have been computed (``exct``); a warning is printed when the
    window of a state reaches the highest computed eigenstate. This option requires
    ``SpectrumLoopExct``\ :math:`>0`, ``SpectrumNumBra``\ :math:`>1`, and

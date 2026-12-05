@@ -57,7 +57,7 @@ def write_pair(path, keyword, ops):
             f.write("{} {} {} {} 1 1.0 0.0\n".format(i, s1, j, s2))
 
 
-def spectrum_dir(parent, name, kets, bras, window=0.0):
+def spectrum_dir(parent, name, kets, bras, window=0.0, omega=None):
     """Expert-mode finite-temperature spectrum run in parent/name; returns the directory."""
     d = os.path.join(parent, name)
     os.makedirs(os.path.join(d, "output"), exist_ok=True)
@@ -78,8 +78,9 @@ def spectrum_dir(parent, name, kets, bras, window=0.0):
         lines = [l for l in f if not (l.split() and l.split()[0] in ("NOmega", "OmegaMax", "OmegaMin", "OmegaOrg"))]
     with open(os.path.join(d, "modpara.def"), "w") as f:
         f.writelines(lines)
+        o_min, o_max = (OMEGA_MIN, OMEGA_MAX) if omega is None else omega
         f.write("NOmega {}\nOmegaMin {} {}\nOmegaMax {} {}\nOmegaOrg 0.0 0.0\n".format(
-            NOMEGA, OMEGA_MIN[0], OMEGA_MIN[1], OMEGA_MAX[0], OMEGA_MAX[1]))
+            NOMEGA, o_min[0], o_min[1], o_max[0], o_max[1]))
         f.write("SpectrumLoopExct {}\n".format(NLOOP))
         if len(kets) > 1:
             f.write("SpectrumNumOp {}\n".format(len(kets)))
@@ -179,9 +180,25 @@ def main():
                         raise SystemExit("non-finite reconstructed spectrum")
                     worst_proj = max(worst_proj, err)
 
+    # 3. with the projection, z = E_n + i eta with a tiny eta (zero frequency) is regular: the values
+    #    for eta = 1e-8 and 1e-6 agree (the projected spectrum is analytic within the window)
+    zero_real = spectrum_dir(top, "zero_real", OPS, OPS, window=WINDOW, omega=((0.0, 1e-8), (0.5, 1e-8)))
+    run(launcher + [hphi, "-e", "namelist.def"], zero_real)
+    zero_imag = spectrum_dir(top, "zero_imag", OPS, OPS, window=WINDOW, omega=((0.0, 1e-6), (0.5, 1e-6)))
+    run(launcher + [hphi, "-e", "namelist.def"], zero_imag)
+    worst_zero = 0.0
+    for n in range(NLOOP):
+        for k in range(nops):
+            for b in range(nops):
+                gr = read_spectrum(os.path.join(zero_real, "output", "zvo_DynamicalGreen_{}_{}_{}.dat".format(n, k, b)))
+                gi = read_spectrum(os.path.join(zero_imag, "output", "zvo_DynamicalGreen_{}_{}_{}.dat".format(n, k, b)))
+                worst_zero = max(worst_zero, abs(gr[0][1] - gi[0][1]))
+
     print("multi-ket/multi-bra vs single runs: max |diff| = {:.3e}".format(worst_single))
+    print("projected, z = E_n + 1e-8 i vs E_n + 1e-6 i: max |diff| = {:.3e}".format(worst_zero))
     print("projected + removed terms vs full:  max |diff| = {:.3e} ({} weights)".format(worst_proj, n_weights))
-    if not (finite(worst_single) and finite(worst_proj)) or worst_single > 1e-10 or worst_proj > 1e-8:
+    if not (finite(worst_single) and finite(worst_proj) and finite(worst_zero)) \
+            or worst_single > 1e-10 or worst_proj > 1e-8 or worst_zero > 1e-4:
         raise SystemExit("compare_hubbardgc_pair_multibra: FAILED")
     print("compare_hubbardgc_pair_multibra: OK")
 

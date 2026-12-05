@@ -1049,7 +1049,7 @@ static int RunMultiOpFiniteTLoop(
     bra_para = (double complex **) malloc(sizeof(double complex *) * nBra);
     if (bra_N == NULL || bra_ops == NULL || bra_para == NULL) {
       fprintf(stderr, "Error: out of memory allocating bra-set tables (SpectrumNumBra=%d).\n", nBra);
-      iret = FALSE;
+      exitMPI(-1);
     }
     else {
       SectorShift sh0 = GetExcitationOperatorSetShift(
