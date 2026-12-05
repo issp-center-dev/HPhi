@@ -192,6 +192,8 @@ def main():
             for b in range(nops):
                 gr = read_spectrum(os.path.join(zero_real, "output", "zvo_DynamicalGreen_{}_{}_{}.dat".format(n, k, b)))
                 gi = read_spectrum(os.path.join(zero_imag, "output", "zvo_DynamicalGreen_{}_{}_{}.dat".format(n, k, b)))
+                if abs(gr[0][0] - 1e-8j) > 1e-9 or abs(gi[0][0] - 1e-6j) > 1e-9:
+                    raise SystemExit("unexpected frequencies {} {}".format(gr[0][0], gi[0][0]))
                 worst_zero = max(worst_zero, abs(gr[0][1] - gi[0][1]))
 
     print("multi-ket/multi-bra vs single runs: max |diff| = {:.3e}".format(worst_single))
