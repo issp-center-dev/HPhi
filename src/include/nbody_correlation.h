@@ -15,6 +15,8 @@ int ParseNBodyGLine(
   int **factors
 );
 
+int ParseFixedBodyGLine(const struct DefineList *D, const char *keyword,
+                        const char *line, unsigned int body_order, int *indices);
 int ValidateNBodyGScope(const struct DefineList *D);
 int NormalizeNBodyGTerms(struct DefineList *D);
 int CheckNBodyGSpinConservation(const struct DefineList *D);

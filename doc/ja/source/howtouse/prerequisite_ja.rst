@@ -27,3 +27,27 @@
  
 等を\ ``~/.bashrc``\ に記載してください。
 詳しくはお手持ちのコンパイラ、ライブラリのマニュアルをお読みください。
+
+MPI 回帰試験
+------------
+
+対称性と再開の試験には Python 3.10 以降と NumPy を使用します。
+シェル試験には ``awk`` などの POSIX ユーティリティを使用します。
+SpinGC と Kondo の時間発展試験を一緒に実行するには、MPI と C の OpenMP を
+有効にしてビルドし、ソースディレクトリで次を実行します。
+
+.. code-block:: sh
+
+   MPIRUN="mpiexec -np 4" OMP_NUM_THREADS=2 ctest --test-dir build \
+     --output-on-failure -R '^symmetry_(spingc|kondo)_te$'
+
+この試験入力が対応するランク数は SpinGC が 1・4・16、Kondo が 1・2・4・16
+です。それ以外の正のランク数は CTest でスキップされます。
+SpinGC の試験は、マルチスレッド時に HPhi が報告するスレッド数も確認します。
+
+FullDiag の ``HPHI_FD_REQUIRE_BACKENDS=LAPACK,ScaLAPACK,ELPA`` は、
+指定したすべてのバックエンドで数値比較が成功することを要求します。
+対応するライブラリを有効にしてビルドし、分散バックエンドには2ランク以上を
+使用してください。``HPHI_FD_CASES=boundary`` はセクター FullDiag 試験で
+小さい対称性セクターを選びます。この Spin セクターの次元は10です。
+通常基底のスピンレス試験では次元32のグランドカノニカル基底も検査します。

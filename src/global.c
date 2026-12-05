@@ -107,6 +107,8 @@ const char* cFileNameFlct="Flct.dat";
 
 //For FullDiag
 const char* cFileNamePhys_FullDiag="%s_phys_Nup%d_Ndown%d.dat";
+const char* cFileNamePhys_FullDiag_GeneralSpin="%s_phys_2Sz%d.dat";
+const char* cFileNamePhys_FullDiag_NCond="%s_phys_Ncond%u.dat";
 const char* cFileNamePhys_FullDiag_GC="%s_phys.dat";
 const char* cFileName1BGreen_FullDiag="%s_cisajs_eigen%d.dat";
 const char* cFileName2BGreen_FullDiag="%s_cisajscktalt_eigen%d.dat";

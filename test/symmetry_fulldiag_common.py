@@ -476,14 +476,14 @@ def require_available_backends(backends) -> None:
                                    sorted(required - available), sorted(available))
 
 
-def require_backends(exercised) -> None:
+def require_backends(exercised, *, sector_boundary=False) -> None:
     """HPHI_FD_REQUIRE_BACKENDS lists backends that must have run a case
     to a normal exit with independent numerical checks passed. Rejections
     (for example ELPA's process-grid check) never count."""
     required = required_backends()
     assert required <= set(exercised), ('required backends not exercised',
                                         sorted(required), sorted(exercised))
-    if selected_cases() == 'boundary' and 'ELPA' in required:
+    if sector_boundary and 'ELPA' in required:
         # Mandatory ELPA success: Spin L8, 2Sz=0, k=0 (raw 70, D=10).
         runs = [run for run in exercised['ELPA'] if run[0] == 'Spin_L8_k0']
         assert runs and all(dim == 10 for _, dim, _ in runs), exercised['ELPA']

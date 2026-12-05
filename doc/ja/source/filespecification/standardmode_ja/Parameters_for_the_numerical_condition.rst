@@ -11,6 +11,15 @@
    スピン模型での局在スピンの大きさ\ :math:`S`\ の2倍を指定します。 (例/
    :math:`1/2`\ スピンならば\ ``1``)
 
+*  ``Solver``, ``ExpecMode``
+
+   ``method = "FullDiag"`` のとき、``Solver`` は対角化バックエンド（0 LAPACK、
+   1 ScaLAPACK、2 MAGMA、3 ELPA）、``ExpecMode`` は物理量の計算法（0 逐次、
+   1 固有状態ごとの並列、2 トレース）を指定します。モード1・2はScaLAPACKかELPAを
+   必要とし、1プロセス実行ではモード0になります。例えばScaLAPACKビルドでは
+   ``Solver = 1`` と ``ExpecMode = 1`` を指定できます。省略時は既存のバックエンド
+   選択規則を使い、物理量はモード0で計算します。詳細は :ref:`Subsec:calcmod` を参照してください。
+
 *  ``Restart``
 
    **形式 :** 文字列(\ ``"None"``, ``"Restart_out"``, ``"Restart_in"``,
@@ -96,8 +105,8 @@
    **説明 :** ランチョスの収束判定条件を指定します。
    ひとつ前のステップの固有値との相対誤差が,
    :math:`10^{-{\tt LanczosEps}}`\ 以下になったら収束したと判断します。
-   ``method="CG"``\ の時には残差ベクトルの2-ノルムが
-   :math:`10^{-{\tt LanczosEps}/2}`\ 以下になったら収束したと判断します。
+   ``method="CG"`` の残差による判定条件と物理量の確認例は
+   :ref:`cg-correlation-convergence` を参照してください。
 
 *  ``LanczosTarget``
 
@@ -111,10 +120,12 @@
    **形式 :** 実数(デフォルト値は下記参照)
 
    **説明 :**
-   (TPQ法のみで使用) :math:`l-\mathcal{H}/N_{s}`\ の\ :math:`l`\ 。
+   mTPQ法で使う :math:`l-\mathcal{H}/N_{s}`\ の\ :math:`l`\ 。
    ハミルトニアンの各項の係数の絶対値の総和をサイト数で割ったものがデフォルト値になります。
    cTPQ計算では, ``LargeValue`` は虚時間発展の刻み幅として使われます( :math:`\Delta\tau=1/LargeValue`).
    :math:`\Delta\tau` の定義はアルゴリズムの章を見てください(:ref:`Ch:algorithm`) 。
+   CG法でも、エキスパートモードの入力で対角前処理を有効にすると ``LargeValue`` を使用します。
+   入力の生成後にN体項を追加する場合は :ref:`NBodyInterAllのCG設定 <nbodyinterall_cg>` を参照してください。
 
 *  ``NumAve``
 
@@ -190,3 +201,55 @@
 .. raw:: latex
 
    \newpage
+
+.. _cg-correlation-convergence:
+
+近接準位における CG の収束と相関の確認
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+``exct`` で指定した各状態について、現在の規格化ベクトルを :math:`v_j`、
+対応する近似固有値を :math:`\theta_j` とすると、CG の収束条件は次式です。
+
+.. math::
+
+   \max_j \|H v_j-\theta_j v_j\|_2
+   < 10^{-\mathrm{LanczosEps}/2}\max(1,\max_j |\theta_j|).
+
+CG のステップファイルには各反復の最大残差としきい値が記録されます。
+求める最後の準位とその次の準位が近い場合、エネルギーがよく一致していても、
+固有ベクトルには隣の状態の成分が残り得ます。``exct`` を1つ増やし、
+``LanczosEps`` を大きくして、**同じ状態のエネルギーと目的の物理量** を
+比較してください。反復上限に達した場合は ``Lanczos_max`` も増やします。
+厳密に縮退した準位では、縮退部分空間内のベクトルの取り方に自由度があります。
+縮退準位全体での物理量の和を比較するか、別の保存量で状態を識別してください。
+
+:download:`環の入力生成スクリプト <../../../../../samples/cg_convergence/make_ring.py>`
+は16サイトの自由スピンレス環に8粒子を置き、運動量 :math:`2\pi\times4/16`
+のセクターを指定します。``HPhi`` を PATH 上に置き、次の3条件をそれぞれ
+新しいディレクトリで実行します。
+
+.. code-block:: sh
+
+   python3 make_ring.py three --states 3 --precision 16
+   python3 make_ring.py four --states 4 --precision 16
+   python3 make_ring.py tight --states 4 --precision 18
+   export OMP_NUM_THREADS=2 HPHI_SYMMETRY_BASIS_LAYOUT=replicated
+   for dir in three four tight; do
+     (cd "$dir" && mpiexec -n 3 HPhi -e names.def) || break
+     awk '$1=="State" {s=$2} $1=="Energy" && s==2 {print $2}' "$dir/output/zvo_energy.dat"
+     awk '{print $9, $10}' "$dir/output/zvo_cisajscktalt_eigen2.dat"
+   done
+
+この例は第3状態のエネルギーと、密度相関 :math:`\langle n_9 n_{13}\rangle`
+の実部・虚部を表示します。第3準位の厳密なエネルギーは
+:math:`-7.70699673066295` で、第4準位との間隔は :math:`2.8711\times10^{-4}`
+です。第3状態が占有する運動量は :math:`2\pi m/16`
+（:math:`m=0,1,8,9,11,12,13,14`）で、サイト9と13は環上で隣り合います。
+したがって Wick の定理による密度相関の厳密値は
+:math:`(8/16)^2-|\sum_m e^{2\pi i m/16}/16|^2=0.198683315685375` です。
+3条件をこの厳密値と照合すると、状態数と要求精度が相関に与える影響を確認できます。
+
+3ランクでの実行例では、3条件とも第3状態のエネルギーは
+:math:`5\times10^{-14}` 以内で一致しました。密度相関の絶対誤差は順に
+:math:`1.17\times10^{-7}`、:math:`1.61\times10^{-9}`、
+:math:`3.15\times10^{-10}` でした。末尾の桁はビルド環境によって変わります。

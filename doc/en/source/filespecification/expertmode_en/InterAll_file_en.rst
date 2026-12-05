@@ -13,7 +13,10 @@ integrals :math:`I_{ijkl\sigma_1\sigma_2\sigma_3\sigma_4}`,
    {\mathcal H}+=\sum_{i,j,k,l}\sum_{\sigma_1,\sigma_2, \sigma_3, \sigma_4}
    I_{ijkl\sigma_1\sigma_2\sigma_3\sigma_4}c_{i\sigma_1}^{\dagger}c_{j\sigma_2}c_{k\sigma_3}^{\dagger}c_{l\sigma_4}.
 
-For the off-diagonal component, be sure to provide a pair of i1 sigma1 i2 sigma2 i3 sigma3 i4 sigma4 and i4 sigma4 i3 sigma3 i2 sigma2 i1 sigma1.
+For each off-diagonal term, read the eight indices as four (site, spin)
+pairs ``A B C D``. Write its Hermitian conjugate as ``D C B A`` and
+conjugate the coefficient (keep its real part and reverse the sign of its
+imaginary part).
 For spin, the conditions :math:`i=j` and :math:`k=l` must be satisfied.
 
 Fermionic terms are interpreted in the operator order written above. For
@@ -40,34 +43,42 @@ The same rule applies to each ``TETwoBody`` time slice.
    Inputs already rewritten as spin-preserving bilinears plus the explicit
    one-body contraction remain valid.
 
-An example of the file format is as follows.
+.. note::
+
+   HPhi v3.6.0 and later require this reversed order. Some v3.5.x
+   spin-exchange inputs used ``B A D C`` for the conjugate when the two
+   factors acted on separate sites. To migrate such a pair, change its
+   conjugate row to ``D C B A`` and keep that row's conjugated coefficient.
+
+This six-site spin-1/2 example specifies three independent Heisenberg bonds
+with :math:`J=1` on sites (0, 1), (2, 3), and (4, 5). For a single
+two-site bond, set ``NInterAll`` to 6 and keep the first six data rows.
 
 ::
 
     ====================== 
-    NInterAll      36  
+    NInterAll      18
     ====================== 
     ========zInterAll===== 
     ====================== 
     0    0    0    1    1    1    1    0   0.50  0.0
-    0    1    0    0    1    0    1    1   0.50  0.0
+    1    0    1    1    0    1    0    0   0.50  0.0
     0    0    0    0    1    0    1    0   0.25  0.0
     0    0    0    0    1    1    1    1  -0.25  0.0
     0    1    0    1    1    0    1    0  -0.25  0.0
     0    1    0    1    1    1    1    1   0.25  0.0
     2    0    2    1    3    1    3    0   0.50  0.0
-    2    1    2    0    3    0    3    1   0.50  0.0
+    3    0    3    1    2    1    2    0   0.50  0.0
     2    0    2    0    3    0    3    0   0.25  0.0
     2    0    2    0    3    1    3    1  -0.25  0.0
     2    1    2    1    3    0    3    0  -0.25  0.0
     2    1    2    1    3    1    3    1   0.25  0.0
     4    0    4    1    5    1    5    0   0.50  0.0
-    4    1    4    0    5    0    5    1   0.50  0.0
+    5    0    5    1    4    1    4    0   0.50  0.0
     4    0    4    0    5    0    5    0   0.25  0.0
     4    0    4    0    5    1    5    1  -0.25  0.0
     4    1    4    1    5    0    5    0  -0.25  0.0
     4    1    4    1    5    1    5    1   0.25  0.0
-    ...
 
 .. _file_format_5:
 
@@ -140,6 +151,15 @@ Use rules
 
 *  Headers cannot be omitted.
 
+*  For ``SpinlessFermion`` and ``SpinlessFermionGC``, set all spin indices
+   to 0. Without ``TransSym``, ``InterAll`` accepts diagonal products such
+   as :math:`n_i n_j`. For an off-diagonal product, use
+   :ref:`NBodyInterAll <Subsec:nbodyinterall>`: prefix the row with ``2``
+   and place its Hermitian conjugate on the next row, also prefixed with
+   ``2``. This alternative is unavailable in time evolution. With
+   ``TransSym``, symmetry-compatible off-diagonal ``InterAll`` pairs are
+   supported directly.
+
 *  Since the Hamiltonian must be Hermitian, the relation
    :math:`I_{ijkl\sigma_1\sigma_2\sigma_3\sigma_4}=I_{lkji\sigma_4\sigma_3\sigma_2\sigma_1}^{\dagger}`
    must be satisfied. A program is terminated when this relation is
@@ -152,8 +172,14 @@ Use rules
 *  A program is terminated when the conditions :math:`i=j` and
    :math:`k=l` are not satisfied for the spin model.
 
-*  A program is terminated when the components of the on-site
-   interactions are double counted.
+*  HPhi adds the coefficients of rows with the same site and spin indices
+   in the same order. For a ``Spin`` calculation at fixed total :math:`S^z`
+   without ``TransSym``, each row with a nonzero summed coefficient must satisfy
+   :math:`\sigma_1+\sigma_3=\sigma_2+\sigma_4`.
+   For spin 1/2, omit the same-site products :math:`(S_i^+)^2` and
+   :math:`(S_i^-)^2` because they are zero. The same-site product
+   :math:`S_i^+ S_i^-` is a valid diagonal projector. For a Hamiltonian
+   with nonzero terms that change total :math:`S^z`, use ``SpinGC`` and omit ``2Sz``.
 
 *  A program is terminated when [int01] is different
    from the total number of generalized two-body interactions defined in

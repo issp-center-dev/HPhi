@@ -29,6 +29,27 @@ the operator product. An example of the file format is as follows.
     1 1 0 0 0 -1.0 0.0
     2 0 0 0 0 1 1 1 1 0.5 0.0
 
+.. _nbodyinterall_cg:
+
+CG calculations with added N-body terms
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+By default, standard mode estimates ``LargeValue`` from the interactions
+in ``stan.in``. If you add N-body terms to the generated files, the
+estimate can be too small or even zero for the full Hamiltonian.
+Using ``PreCG 1`` with ``LargeValue 0`` can prevent LOBPCG from converging.
+
+1. Set ``method = "CG"`` in ``stan.in`` and generate the expert-mode files
+   with ``HPhi -sdry stan.in``.
+2. Write the N-body terms in ``nbodyinterall.def`` and add the line
+   ``NBodyInterAll nbodyinterall.def`` to ``namelist.def``.
+3. In ``modpara.def``, use ``PreCG 0`` (the default) for CG without
+   preconditioning. To enable preconditioning, set ``PreCG 1``
+   and set ``LargeValue`` to a positive energy scale per site appropriate
+   for the full Hamiltonian, including the added terms.
+4. Run ``HPhi -e namelist.def`` with the edited files. Running standard
+   mode again regenerates the files and overwrites the edits.
+
 .. _file_format_nbodyinterall:
 
 File format

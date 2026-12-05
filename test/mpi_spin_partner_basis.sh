@@ -7,7 +7,7 @@
 # inter-process region and are bonded (terms with both sites there), and
 # sites 7-0 and 6-5 give terms with one site there.
 
-TOL="1e-10"
+test_dir=$(CDPATH= cd "$(dirname "$0")" && pwd)
 
 if [ -z "${MPIRUN}" ]; then
     echo "Error: MPIRUN is not set (e.g. MPIRUN=\"mpirun -np 4\")."
@@ -18,30 +18,7 @@ mkdir -p mpi_spin_partner_basis/
 cd mpi_spin_partner_basis
 rm -rf cache nocache serial
 
-# maxdiff FILE1 FILE2: largest absolute difference over all numeric fields
-maxdiff() {
-    paste "$1" "$2" | awk '
-    { n = NF / 2
-      for (i = 1; i <= n; i++) {
-        a = $i; b = $(i + n)
-        if (a ~ /^[-+0-9.eE]+$/ && b ~ /^[-+0-9.eE]+$/) {
-          d = a - b; if (d < 0) d = -d; if (d > m) m = d
-        } } }
-    END { printf "%.3e", m + 0 }'
-}
-
 fail=0
-check() { # LABEL FILE1 FILE2
-    if [ ! -s "$2" ] || [ ! -s "$3" ]; then
-        echo "FAIL $1: missing output ($2 / $3)"; fail=1; return
-    fi
-    d=$(maxdiff "$2" "$3")
-    if awk -v d="$d" -v t="$TOL" 'BEGIN { exit !(d < t) }'; then
-        echo "ok   $1: max difference $d"
-    else
-        echo "FAIL $1: max difference $d >= $TOL"; fail=1
-    fi
-}
 
 common() {
     cat <<EOF
@@ -101,11 +78,7 @@ if grep -q "basis lists of partner processes are kept in memory" nocache/cg.log;
     fail=1
 fi
 
-check "CG energy"              cache/cg_energy.dat  nocache/cg_energy.dat
-check "CG two-body Green"      cache/cg_green2.dat  nocache/cg_green2.dat
-check "S+S- spectrum"          cache/spec_green.dat nocache/spec_green.dat
-check "Lanczos, no batching"   cache/lz_energy.dat  nocache/lz_energy.dat
-check "TPQ"                    cache/tpq_ss.dat     nocache/tpq_ss.dat
+python3 "$test_dir/compare_spin_partner_basis.py" cache nocache || fail=1
 
 if [ $fail -ne 0 ]; then
     echo "mpi_spin_partner_basis FAILED"

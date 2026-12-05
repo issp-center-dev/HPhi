@@ -25,7 +25,7 @@
 @brief inversed power method with CG
 @author Takahiro Misawa (The University of Tokyo)
 @author Kazuyoshi Yoshimi (The University of Tokyo)
-@return -1 if file can not be opened, 0 for other.
+@return 0 on success, -1 on an I/O or Hamiltonian-vector product failure.
 */
 int CG_EigenVector(struct BindStruct *X/**<[inout]*/){
 
@@ -143,8 +143,13 @@ int CG_EigenVector(struct BindStruct *X/**<[inout]*/){
         y[j]=(-Eig+eps_CG)*vg[j];   //y = -E*p
       }
       StartTimer(4401);
-      mltply(X,y,vg);      // y += H*p
+      int status = mltply(X, y, vg); // y += H*p
       StopTimer(4401);
+      if (status != 0) {
+        free(b);
+        free(y);
+        return -1;
+      }
       // (H-E)p=y finish!
       rp=0.0;
       yp=0.0;

@@ -175,45 +175,36 @@ int GetSpectrumByTridiagonalMatrixComponents(
     unsigned long int ilLanczosStp
     )
 {
-    unsigned long int istp=2;
-    double complex dcDn;
-    double complex dcb0;
-    double complex dcbn, dcan;
-    double complex dcDeltahn;
-    double complex dch;
-
     if(ilLanczosStp < 1){
-        fprintf(stdoutMPI, "Error: LanczosStep must be greater than 1.\n");
+        fprintf(stdoutMPI, "Error: LanczosStep must be at least 1.\n");
         return FALSE;
     }
 
-    dcb0 = dcomega-tmp_alpha[1];
-    if(ilLanczosStp ==1) {
-        if(cabs(dcb0)<eps_Energy){
-            dcb0=eps_Energy;
+    /* Only the block containing the first basis vector contributes to G_11. */
+    unsigned long int last = ilLanczosStp;
+    for (unsigned long int i = 1; i < last; ++i) {
+        if (tmp_beta[i] == 0.0) {
+            last = i;
+            break;
         }
-        *dcSpectrum = dnorm / (dcb0);
-        return TRUE;
     }
 
-    dcbn = dcomega-tmp_alpha[2];
-    dcan = -pow(tmp_beta[1],2);
-    dcDn=1.0/dcbn;
-    dcDeltahn = dcan*dcDn;
-    dch=dcb0+dcDeltahn;
-
-    for(istp=2; istp<=ilLanczosStp; istp++){
-        dcbn = dcomega-tmp_alpha[istp+1];
-        dcan =-pow(tmp_beta[istp],2);
-        dcDn = (dcbn+dcan*dcDn);
-        if(cabs(dcDn)<eps_Energy){
-            dcDn=eps_Energy;
-        }
-        dcDn =1.0/dcDn;
-        dcDeltahn = (dcbn*dcDn-1.0)*dcDeltahn;
-        dch += dcDeltahn;
-        if(cabs(dcDeltahn/dch)<cabs(dcb0)*eps) break;
+    /* For each trailing block, G_ii = 1/(z-alpha_i-beta_i^2 G_(i+1,i+1)).
+       Keep G as a ratio so a pole of a trailing block needs no division.
+       Rescale both parts together to avoid growth with the matrix size. */
+    double complex numerator = 1.0;
+    double complex denominator = dcomega - tmp_alpha[last];
+    for (unsigned long int i = last - 1; i > 0; --i) {
+        double scale = fmax(cabs(numerator), cabs(denominator));
+        numerator /= scale;
+        denominator /= scale;
+        double complex next = (dcomega - tmp_alpha[i]) * denominator
+                            - tmp_beta[i] * (tmp_beta[i] * numerator);
+        numerator = denominator;
+        denominator = next;
     }
-    *dcSpectrum = dnorm/(dch);
-  return TRUE;
+    if (last == 1 && cabs(denominator) < eps_Energy)
+        denominator = eps_Energy;
+    *dcSpectrum = dnorm * (numerator / denominator);
+    return TRUE;
 }

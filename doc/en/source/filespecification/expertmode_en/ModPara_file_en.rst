@@ -265,6 +265,15 @@ Lanczos method
 CG method
 ~~~~~~~~~
 
+*  ``PreCG``
+
+   **Type :** Int (0 or 1, default 0)
+
+   **Description :** Set to 1 to enable diagonal preconditioning in
+   LOBPCG, or 0 to disable it. With preconditioning enabled,
+   ``LargeValue`` sets the energy scale per site used in the shift.
+   See :ref:`CG calculations with added N-body terms <nbodyinterall_cg>`.
+
 *  ``exct``
 
    **Type :** Int (positive integer)
@@ -288,9 +297,9 @@ CG method
 
    **Type :** Int (positive integer)
 
-   **Description :** For ``method="CG"``, the calculation finishes when
-   the 2-norm of the residual vector becomes smaller than
-   :math:`10^{- \verb|LanczosEps|/2}`.
+   **Description :** CG checks the largest residual against an
+   energy-scaled threshold. For the formula and a worked example, see
+   :ref:`cg-correlation-convergence`.
 
  
 
@@ -381,6 +390,9 @@ Calculating dynamical Green’s functions
    ``OmegaOrg``. Specify the real and imaginary parts in that order
    separated by a space, and if there is no imaginary part, a real part
    of the frequency is only given.
+
+   For a :ref:`FullDiag spectrum <fulldiag-spectrum>`, both ``OmegaMin``
+   and ``OmegaMax`` must be present in ModPara.
 
 *  ``NOmega``
 

@@ -77,6 +77,12 @@ void child_GC_general_hopp_SpinlessFermion_MPIsingle_per_site(unsigned long int 
                                                                double complex *tmp_v0, double complex *tmp_v1);
 
 // One-body Green's function MPI functions for SpinlessFermion
+/* With an output vector, accumulate coefficient * c^dagger_i c_j |vec>.
+ * Otherwise return its local expectation for reduction by the caller. */
+double complex ApplySpinlessOneBody(int create_site, int annihilate_site,
+                                    struct BindStruct *X, double complex coefficient,
+                                    double complex *output, const double complex *vec);
+
 double complex X_CisAjt_SpinlessFermion_MPI(int org_isite1, int org_isite2,
                                              struct BindStruct *X, double complex *vec);
 

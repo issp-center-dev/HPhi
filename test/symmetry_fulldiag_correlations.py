@@ -131,7 +131,7 @@ def main():
     for label, runs in exercised.items():
         print(f'{label} exercised: ' + ', '.join(f'{name}(D={dim},np={n})' for name, dim, n in runs),
               flush=True)
-    common.require_backends(exercised)
+    common.require_backends(exercised, sector_boundary=(selection == 'boundary'))
     print(f'sector FullDiag correlations ({selection}): {len(models)} models PASS', flush=True)
 
 

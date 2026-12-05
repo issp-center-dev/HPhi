@@ -175,6 +175,36 @@ static int nbodyg_is_general_spin(const struct DefineList *D)
          (D->iCalcModel == Spin || D->iCalcModel == SpinGC);
 }
 
+int ParseFixedBodyGLine(const struct DefineList *D, const char *keyword,
+                        const char *line, unsigned int body_order, int *indices)
+{
+  for (unsigned int op = 0; op < 2 * body_order; ++op) {
+    int site, spin;
+    if (parse_int_token(&line, &site) != 0 || !isspace((unsigned char)*line) ||
+        parse_int_token(&line, &spin) != 0 ||
+        (*line != '\0' && *line != '#' && !isspace((unsigned char)*line))) {
+      fprintf(stdoutMPI, "Error: %s operator %u requires integer site and spin indices.\n",
+              keyword, op + 1);
+      return -1;
+    }
+    if (site < 0 || (unsigned int)site >= D->Nsite) {
+      fprintf(stdoutMPI, "Error: %s operator %u has site index %d outside [0, %u).\n",
+              keyword, op + 1, site, D->Nsite);
+      return -1;
+    }
+    int max_spin = D->LocSpn[site] == ITINERANT ? 1 : D->LocSpn[site];
+    if (nbodyg_is_spinless_model(D)) max_spin = 0;
+    if (spin < 0 || spin > max_spin) {
+      fprintf(stdoutMPI, "Error: %s operator %u has spin index %d outside [0, %d] at site %d.\n",
+              keyword, op + 1, spin, max_spin, site);
+      return -1;
+    }
+    indices[2 * op] = site;
+    indices[2 * op + 1] = spin;
+  }
+  return 0;
+}
+
 int ValidateNBodyGScope(const struct DefineList *D)
 {
   unsigned int t, k;

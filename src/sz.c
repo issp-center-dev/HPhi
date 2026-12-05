@@ -170,7 +170,6 @@ int sz(
     int hacker;
     long unsigned int tmp_i,tmp_j,tmp_pow,max_tmp_i;
     long unsigned int ia,ja;
-    long unsigned int ibpatn=0;
     /*hacker*/
 
     int iSpnup, iMinup,iAllup;
@@ -526,7 +525,7 @@ int sz(
                       if(X->Def.iFlgGeneralSpin==FALSE){
                           hacker = X->Def.read_hacker;
                           if(hacker        ==  -1){
-                              icnt = calculate_jb_Spin_m1(X,list_jb,list_1_,list_2_1_,list_2_2_,ihfbit,irght,ilft,ibpatn, N);
+                              icnt = calculate_jb_Spin_m1(X, list_1_, list_2_1_, list_2_2_, ihfbit);
                           }else if(hacker  ==  1){
                               calculate_jb_Spin_Hacker(X,list_jb,ihfbit,N);
                               TimeKeeper(X, cFileNameSzTimeKeep, cOMPSzMid, "a");
@@ -1694,46 +1693,28 @@ int omp_sz_spin_hacker(
                              long unsigned int *list_jb_
                              )
 {
-  long unsigned int i,j,div; 
-  long unsigned int ia,ja,jb;
-  long unsigned int num_up;
-  unsigned int tmp_num_up;
-  
-  jb = list_jb_[ib];
-  i  = ib*ihfbit;
-  num_up=0;
-  for(j=0;j<N;j++){
-    div=i & X->Def.Tpow[j];
-    div=div/X->Def.Tpow[j];
-    num_up+=div;
-  }
-  ja=1;
-  tmp_num_up   = num_up;
-  
-  // using hacker's delight
-  if(tmp_num_up<=X->Def.Ne && (X->Def.Ne-tmp_num_up)<= X->Def.Nsite-1){ // do not exceed Ne
-    ia = X->Def.Tpow[X->Def.Ne-tmp_num_up]-1;
-    if(ia<ihfbit ){          // do not exceed Ne
-      list_1_[ja+jb] = ia+ib*ihfbit;
-      list_2_1_[ia]  = ja+1;
-      list_2_2_[ib]  = jb+1;
-      ja           += 1;
+  const unsigned long left_word = ib * ihfbit;
+  const unsigned long offset = list_jb_[ib];
+  unsigned int left_up = 0;
+  for (unsigned long bits = ib; bits != 0; bits &= bits - 1) ++left_up;
+  if (left_up > X->Def.Ne) return 0;
+  const unsigned int right_up = X->Def.Ne - left_up;
+  if (right_up > (N + 1) / 2) return 0;
 
-      if(ia!=0){
-        ia = snoob(ia);
-        while(ia < ihfbit){
-          //fprintf(stdoutMPI, " X: ia= %ld ia=%ld \n", ia,ia);
-          list_1_[ja+jb]    = ia+ib*ihfbit;
-          list_2_1_[ia]     = ja+1;
-          list_2_2_[ib]     = jb+1;
-          ja+=1;
-          ia = snoob(ia);
-        }
-      }
-    }
+  /* Tpow[Nsite] addresses a rank bit under MPI. Use the local bit count here. */
+  unsigned long right_word = (1UL << right_up) - 1;
+  unsigned long count = 0;
+  /* Left words with the same population share one inverse map. Let the first fill it. */
+  const int fill_right_map = ib == (1UL << left_up) - 1;
+  list_2_2_[ib] = offset + 1;
+  while (right_word < ihfbit) {
+    ++count;
+    list_1_[offset + count] = left_word + right_word;
+    if (fill_right_map) list_2_1_[right_word] = count + 1;
+    if (right_word == 0) break;
+    right_word = snoob(right_word);
   }
-  ja=ja-1;
-  return ja; 
+  return count;
 }
 
 /** 
@@ -2179,48 +2160,27 @@ void calculate_jb_GeneralSpin(struct BindStruct *X, long unsigned int *list_jb, 
     free_lui_1d_allocate(HilbertNumToSz);
 }
 
-long unsigned int calculate_jb_Spin_m1(struct BindStruct *X, long unsigned int *list_jb, long unsigned int *list_1_, long unsigned int *list_2_1_,long unsigned int *list_2_2_,\
-long unsigned int ihfbit,long unsigned int irght,long unsigned int ilft,long unsigned int ibpatn, unsigned int N){
-    long unsigned int ia,ja,ib,jb,div_up,i,j,tmp_1;
-    long unsigned int tmp_pow,tmp_i,tmp_j,icnt,max_tmp_i;
-    int num_up,all_up;
+unsigned long calculate_jb_Spin_m1(const struct BindStruct *X, unsigned long *list_1_,
+                                   unsigned long *list_2_1_, unsigned long *list_2_2_,
+                                   unsigned long ihfbit)
+{
+    unsigned long word = (1UL << X->Def.Ne) - 1;
+    const unsigned long last = word << (X->Def.Nsite - X->Def.Ne);
+    unsigned long count = 0, offset = 0, previous_left = 0;
 
-    icnt    = 1;
-    tmp_pow = 1;
-    tmp_i   = 0;
-    jb      = 0;
-    ja      = 0;
-    while(tmp_pow < X->Def.Tpow[X->Def.Ne]){
-        tmp_i   += tmp_pow;
-        tmp_pow  = tmp_pow*2;
-    }
-    if(X->Def.Nsite%2==0){
-        max_tmp_i = X->Check.sdim*X->Check.sdim;
-    }else{
-        max_tmp_i = X->Check.sdim*X->Check.sdim*2-1;
-    }  
-    while(tmp_i<max_tmp_i){
-        list_1_[icnt]=tmp_i;
-                  
-        ia= tmp_i & irght;
-        ib= tmp_i & ilft;
-        ib= ib/ihfbit; 
-        if(ib==ibpatn){
-            ja=ja+1;
-        }else{
-            ibpatn = ib;
-            ja     = 1;
-            jb     = icnt-1;
+    for (;;) {
+        const unsigned long left = word / ihfbit;
+        if (left != previous_left) {
+            offset = count;
+            previous_left = left;
         }
-                  
-        list_2_1_[ia] = ja+1;
-        list_2_2_[ib] = jb+1;
-        tmp_j         = snoob(tmp_i);
-        tmp_i         = tmp_j;
-        icnt         += 1;
+        list_1_[++count] = word;
+        list_2_1_[word % ihfbit] = count - offset + 1;
+        list_2_2_[left] = offset + 1;
+        /* Empty and fully occupied local sectors each have just one word. */
+        if (word == last) return count;
+        word = snoob(word);
     }
-    // old version + hacker's delight
-    return icnt-1;
 }
 
 void calculate_jb_Spin_Hacker(struct BindStruct *X, long unsigned int *list_jb, long unsigned int ihfbit,unsigned int N){

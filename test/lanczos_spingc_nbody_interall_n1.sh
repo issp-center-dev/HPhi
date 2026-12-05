@@ -85,7 +85,7 @@ awk 'NR>2 && $1 != $2 {found=1} END{exit found ? 0 : 1}' output/zvo_Ham.dat || {
   exit 1
 }
 # The N=1 net-diagonal field must be folded into the diagonal as 0.2.
-awk 'NR>2 && $1 == $2 && $3 == "0.200000" {found=1} END{exit found ? 0 : 1}' output/zvo_Ham.dat || {
+awk 'NR>2 && $1 == $2 && $3 == 0.2 && $4 == 0 {found=1} END{exit found ? 0 : 1}' output/zvo_Ham.dat || {
   echo "N=1 net-diagonal NBodyInterAll field was not folded into the diagonal"
   cat output/zvo_Ham.dat
   exit 1

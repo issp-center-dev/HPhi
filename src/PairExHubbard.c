@@ -96,14 +96,8 @@ int GetPairExcitedStateHubbardGC(
             }
         }
         else if (org_isite2 > X->Def.Nsite || org_isite1 > X->Def.Nsite) {
-            if (org_isite1 < org_isite2) {
-                child_GC_general_hopp_MPIsingle(org_isite1 - 1, org_sigma1, org_isite2 - 1, org_sigma2, -tmp_trans, X,
-                                                  tmp_v0, tmp_v1);
-            }
-            else {
-                child_GC_general_hopp_MPIsingle(org_isite2 - 1, org_sigma2, org_isite1 - 1, org_sigma1,
-                                                  -conj(tmp_trans), X, tmp_v0, tmp_v1);
-            }
+            child_CisAjt_MPIsingle(org_isite1 - 1, org_sigma1, org_isite2 - 1, org_sigma2,
+                                   tmp_trans, X, tmp_v0, tmp_v1, v1buf, NULL, NULL, NULL, NULL);
         }
         else {
 
@@ -166,7 +160,7 @@ int GetPairExcitedStateHubbard(
     X->Large.mode=M_CALCSPEC;
 //    X->Large.mode     = M_MLTPLY;
 
-    double complex *tmp_v1bufOrg;
+    double complex *tmp_v1bufOrg = NULL;
     //set size
 #ifdef MPI
     idim_maxMPI = MaxMPI_li(X->Check.idim_maxOrg);
@@ -185,22 +179,21 @@ int GetPairExcitedStateHubbard(
         Asum = X->Large.isA_spin;
         Adiff = X->Large.A_spin;
 
-        if(X->Def.iFlagListModified == TRUE // Not to adopt HubbrdNConserved
-           && org_sigma1 != org_sigma2){
+        const int changed_basis = X->Def.iFlagListModified == TRUE && org_sigma1 != org_sigma2;
+        if ((org_isite1 > X->Def.Nsite) != (org_isite2 > X->Def.Nsite)) {
+            child_CisAjt_MPIsingle(org_isite1 - 1, org_sigma1, org_isite2 - 1, org_sigma2,
+                                   tmp_trans, X, tmp_v0, tmp_v1,
+                                   changed_basis ? tmp_v1bufOrg : v1buf,
+                                   changed_basis ? list_1_org : list_1,
+                                   changed_basis ? list_1buf_org : list_1buf, list_2_1, list_2_2);
+            continue;
+        }
+
+        if (changed_basis) {
             if (org_isite1  > X->Def.Nsite &&
                 org_isite2  > X->Def.Nsite)
             {
               child_CisAjt_MPIdouble(org_isite1-1, org_sigma1, org_isite2-1, org_sigma2, -tmp_trans, X, tmp_v0, tmp_v1, tmp_v1bufOrg, list_1_org, list_1buf_org, list_2_1, list_2_2);
-            }
-            else if (org_isite2  > X->Def.Nsite
-                     || org_isite1  > X->Def.Nsite)
-            {
-                if(org_isite1 < org_isite2) {
-                    child_CisAjt_MPIsingle(org_isite1 - 1, org_sigma1, org_isite2 - 1, org_sigma2, -tmp_trans, X, tmp_v0,
-                                             tmp_v1, tmp_v1bufOrg, list_1_org, list_1buf_org, list_2_1, list_2_2);
-                } else{
-                    child_CisAjt_MPIsingle(org_isite2 - 1, org_sigma2, org_isite1 - 1, org_sigma1, -conj(tmp_trans), X, tmp_v0,
-                                             tmp_v1, tmp_v1bufOrg, list_1_org, list_1buf_org, list_2_1, list_2_2); }
             }
             else{
 #pragma omp parallel for default(none) shared(tmp_v0, tmp_v1,stdoutMPI)	\
@@ -235,14 +228,6 @@ int GetPairExcitedStateHubbard(
                 }
                 else{
                     child_general_hopp_MPIdouble(org_isite1-1, org_sigma1, org_isite2-1, org_sigma2, -tmp_trans, X, tmp_v0, tmp_v1);
-                }
-            }
-            else if (org_isite2  > X->Def.Nsite || org_isite1  > X->Def.Nsite){
-                if(org_isite1 < org_isite2){
-                    child_general_hopp_MPIsingle(org_isite1-1, org_sigma1,org_isite2-1, org_sigma2, -tmp_trans, X, tmp_v0, tmp_v1);
-                }
-                else{
-                    child_general_hopp_MPIsingle(org_isite2-1, org_sigma2, org_isite1-1, org_sigma1, -conj(tmp_trans), X, tmp_v0, tmp_v1);
                 }
             }
             else{

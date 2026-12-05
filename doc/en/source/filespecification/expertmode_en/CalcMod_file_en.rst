@@ -113,9 +113,13 @@ The parameters correlated with the keywords are as follows.
    Fermion Hubbard model (**not** a power of three), because the internal
    representation keeps four states per site.
 
-   For the spinless fermion model, only Trans (hopping) and CoulombInter
-   (inter-site interaction) terms are valid. CoulombIntra, Hund, Exchange,
-   and PairHop cannot be used since there are no spin degrees of freedom.
+   Spinless fermions (7, 8) accept ``Trans`` (hopping), ``CoulombInter``
+   (intersite density interactions), and diagonal :ref:`InterAll <Subsec:interall>`
+   terms. Without ``TransSym``, specify off-diagonal two-body products using
+   :ref:`NBodyInterAll <Subsec:nbodyinterall>` with ``N=2``. With ``TransSym``,
+   symmetry-compatible off-diagonal ``InterAll`` terms are supported directly.
+   ``NBodyInterAll`` is unavailable in time evolution. CoulombIntra, Hund,
+   Exchange, and PairHop require spin degrees of freedom.
 
 *  ``CalcEigenVec``
 
@@ -203,6 +207,10 @@ The parameters correlated with the keywords are as follows.
    | 4: Input both components of triangular diagonal matrix and a restart vector
    | 5: Input and output both components of triangular diagonal matrix and a restart vector.
 
+   FullDiag spectra use ``CalcSpec=1`` with an input eigenvector. Modes 2
+   through 5 request Krylov restart data. FullDiag rejects these modes for
+   both generated and imported Hamiltonians.
+
 *  ``OutputHam``
 
    **Type :** Int (default value: 0)
@@ -285,19 +293,13 @@ The parameters correlated with the keywords are as follows.
 
        mpiexec -np 4 HPhi -e namelist.def
 
-   | **Usage from standard mode:** the standard-mode input file does not
-     accept the ``Solver``/``ExpecMode`` keywords. Generate the expert-mode
-     files once with ``HPhi -sdry stan.in``, append the keywords to the
-     generated ``calcmod.def``, and **run in expert mode (**\ ``-e``\ **)**
-     as above (running in standard mode ``-s`` regenerates the def files,
-     so the edits would not take effect). For the same reason, re-running
-     ``HPhi -sdry`` after changing ``stan.in`` overwrites ``calcmod.def``
-     and discards the appended keywords, so they must be appended again.
-     If ``stan.in`` contained the legacy ``Scalapack``/``NGPU`` keywords,
-     we recommend removing those lines from the generated ``calcmod.def``
-     and specifying ``Solver`` instead.
-     See :ref:`Sec:ParallelFullDiag` for the parallel algorithms and a
-     performance comparison of the backends.
+   In Standard mode, add ``Solver = 3`` and ``ExpecMode = 2`` to the
+   FullDiag input for the example above. Run ``HPhi -s stan.in`` with
+   the desired process count, or inspect the generated ``calcmod.def``
+   with ``HPhi -sdry stan.in``. An explicit ``Solver`` selects the
+   backend even when the legacy ``Scalapack`` option is present. ``NGPU``
+   sets the device count where supported. See :ref:`Sec:ParallelFullDiag`
+   for the parallel algorithms and backend comparison.
 
 *  ``Scalapack``
 

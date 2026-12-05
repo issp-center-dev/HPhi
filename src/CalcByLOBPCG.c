@@ -428,6 +428,7 @@ int LOBPCG_Main(
   FILE *fp;
   int iconv = -1;
   int diagonal_status = 0;
+  int solve_status = -1;
   long int idim, i_max;
   int ii, jj, ie, je, nsub, stp, mythread, nsub_cut;
   double complex ***wxp/*[0] w, [1] x, [2] p of Ref.1*/, 
@@ -477,6 +478,7 @@ int LOBPCG_Main(
   free(v0);
   free(v1);
   free(vg);
+  v0 = v1 = vg = NULL;
   wxp = cd_3d_allocate(3, X->Def.k_exct, X->Check.idim_max + 1);
   hwxp = cd_3d_allocate(3, X->Def.k_exct, X->Check.idim_max + 1);
   /**@brief
@@ -486,19 +488,22 @@ int LOBPCG_Main(
   */
   int stp_start = 1, converged_flag = 0;
   int restored = cg_restore(X, wxp, eig, &stp_start, &converged_flag);
-  if (restored < 0) return -1;
+  if (restored < 0) goto cleanup;
   if (restored == 0) Initialize_wave(X, wxp[1]);
 
   TimeKeeper(X, cFileNameTimeKeep, cLanczos_EigenValueStart, "a");
 
   for (ie = 0; ie < X->Def.k_exct; ie++)
     for (idim = 1; idim <= i_max; idim++) hwxp[1][ie][idim] = 0.0;
-  for (ie = 0; ie < X->Def.k_exct; ie++) 
-    mltply(X, hwxp[1][ie], wxp[1][ie]);
+  for (ie = 0; ie < X->Def.k_exct; ie++) {
+    if (mltply(X, hwxp[1][ie], wxp[1][ie]) != 0) goto cleanup;
+  }
   TimeKeeperWithStep(X, cFileNameTimeKeep, cLanczos_EigenValueStep, "a", stp_start - 1);
   for (ie = 0; ie < X->Def.k_exct; ie++) {
     for (idim = 1; idim <= i_max; idim++) hwxp[2][ie][idim] = 0.0;
-    if (restored == 1) mltply(X, hwxp[2][ie], wxp[2][ie]);
+    if (restored == 1) {
+      if (mltply(X, hwxp[2][ie], wxp[2][ie]) != 0) goto cleanup;
+    }
     else {
       for (idim = 1; idim <= i_max; idim++) wxp[2][ie][idim] = 0.0;
       eig[ie] = creal(VecProdMPI(i_max, wxp[1][ie], hwxp[1][ie]));
@@ -527,7 +532,7 @@ int LOBPCG_Main(
   if (restored == 1) {
     struct RestartSeriesRule rule = {0, (uint64_t)stp_start + (uint64_t)converged_now};
     struct RestartSeriesSpec spec = {"Step", -1, 0, 1, &rule, 0};
-    if (RestartRecoverTimeSeries(X, sdt_2, &spec) != 0) return -1;
+    if (RestartRecoverTimeSeries(X, sdt_2, &spec) != 0) goto cleanup;
   } else {
     childfopenMPI(sdt_2, "w", &fp);
     fprintf(fp, "    Step   Residual-2-norm     Threshold      Energy\n");
@@ -625,8 +630,9 @@ int LOBPCG_Main(
       for (ie = 0; ie < X->Def.k_exct; ie++)
         for (idim = 1; idim <= i_max; idim++)  hwxp[0][ie][idim] = 0.0;
     }
-    for (ie = 0; ie < X->Def.k_exct; ie++)
-      mltply(X, hwxp[0][ie], wxp[0][ie]);
+    for (ie = 0; ie < X->Def.k_exct; ie++) {
+      if (mltply(X, hwxp[0][ie], wxp[0][ie]) != 0) goto cleanup;
+    }
 
     TimeKeeperWithStep(X, cFileNameTimeKeep, cLanczos_EigenValueStep, "a", stp);
     /**@brief
@@ -737,11 +743,11 @@ int LOBPCG_Main(
     /* X/P and Ritz values now describe the next iteration. */
     if (write_checkpoints && X->Def.Param.CheckpointInterval > 0 &&
         stp % X->Def.Param.CheckpointInterval == 0 &&
-        cg_checkpoint_write(X, wxp, eig, (uint64_t)stp + 1, 0) != 0) return -1;
+        cg_checkpoint_write(X, wxp, eig, (uint64_t)stp + 1, 0) != 0) goto cleanup;
   }
   /* Preserve the iteration state before final degenerate-block orthogonalization. */
   if (!noop && write_checkpoints &&
-      cg_checkpoint_write(X, wxp, eig, (uint64_t)stp, iconv == 0 ? 1 : 0) != 0) return -1;
+      cg_checkpoint_write(X, wxp, eig, (uint64_t)stp, iconv == 0 ? 1 : 0) != 0) goto cleanup;
   /**@brief
   </ul>
   <li>@b END @b DO LOBPCG iteration
@@ -796,18 +802,18 @@ int LOBPCG_Main(
     }
   }
 
+  /* A non-converged checkpoint-only run has no final observables. */
+  solve_status = (!noop && write_checkpoints && iconv != 0) ? 1 : 0;
+cleanup:
   free_d_1d_allocate(eig);
   free_d_1d_allocate(eigsub);
   free_cd_1d_allocate(hsub);
   free_cd_1d_allocate(ovlp);
   free_cd_2d_allocate(work);
   free_cd_3d_allocate(hwxp);
-  /**@brief
-  <li>A non-converged checkpoint-only run has no final observables.</li>
-  */
-  if (!noop && write_checkpoints && iconv != 0) {
+  if (solve_status != 0) {
     free_cd_3d_allocate(wxp);
-    return 1;
+    return solve_status;
   }
   /**@brief
   <li>Just Move wxp[1] into ::L_vec. The latter must be start from 0-index (the same as FullDiag)</li>
@@ -828,7 +834,7 @@ int LOBPCG_Main(
   v1 = cd_1d_allocate(X->Check.idim_max + 1);
   vg = cd_1d_allocate(X->Check.idim_max + 1);
   if (iconv != 0 && !noop) {
-    sprintf(sdt, "%s", cLogLanczos_EigenValueNotConverged);
+    fprintf(stdoutMPI, "  LOBPCG is not converged in this process.\n");
     return -1;
   }
   else {
@@ -886,13 +892,8 @@ int CalcByLOBPCG(
     }
 
     int iret = LOBPCG_Main(&(X->Bind));
-    if (iret != 0) {
-      if(iret ==1) return (TRUE);
-      else{
-          fprintf(stdoutMPI, "  LOBPCG is not converged in this process.\n");
-          return(FALSE);
-      }
-    }
+    if (iret == 1) return TRUE;
+    if (iret != 0) return FALSE;
   }/*if (X->Bind.Def.iInputEigenVec == FALSE)*/
   else {// X->Bind.Def.iInputEigenVec=true :input v1:
     /**@brief

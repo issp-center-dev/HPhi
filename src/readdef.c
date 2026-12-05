@@ -119,6 +119,35 @@ static int AppendTransfer(unsigned int *count, unsigned int capacity,
   return 0;
 }
 
+/* Each factor is (site, spin_out, site, spin_in). Identical rows have
+ * already been summed. Remove cancelled off-sector terms before the matvec. */
+static int FilterFixedSzTerms(const char *keyword, int factors, unsigned int *count,
+                              int **indices, double complex *values)
+{
+  unsigned int kept = 0;
+  for (unsigned int i = 0; i < *count; ++i) {
+    const int *row = indices[i];
+    long long spin_change = 0;
+    for (int f = 0; f < factors; ++f) {
+      spin_change += (long long)row[4 * f + 1] - row[4 * f + 3];
+    }
+    if (spin_change != 0) {
+      if (values[i] == 0.0) continue;
+      fprintf(stdoutMPI, "Error: %s term does not conserve total Sz:", keyword);
+      for (int j = 0; j < 4 * factors; ++j) fprintf(stdoutMPI, " %d", row[j]);
+      fprintf(stdoutMPI, "\n");
+      return -1;
+    }
+    if (kept != i) {
+      memcpy(indices[kept], row, 4 * factors * sizeof(*row));
+      values[kept] = values[i];
+    }
+    ++kept;
+  }
+  *count = kept;
+  return 0;
+}
+
 int CheckTETransferHermite(struct DefineList *X,
                            const int NTETrans,
                            const int idx);
@@ -595,6 +624,13 @@ int ReadcalcmodFile(
      SOLVER_SCALAPACK with nproc==1 is fine: lapack_diag() falls back to the
      replicated ZHEEVall()/L_vec path in that case. */
   if (X->iCalcType == FullDiag && X->iFlgCalcSpec != CALCSPEC_NOT) {
+    /* The Lehmann solver reads an excited vector and diagonalizes the
+       Hamiltonian directly. It has no Krylov restart data to read or save. */
+    if (X->iFlgCalcSpec != RECALC_NOT) {
+      fprintf(stdoutMPI, "Error: FullDiag spectra require CalcSpec=1 and an input eigenvector. "
+              "CalcSpec=%d requests Krylov restart data.\n", X->iFlgCalcSpec);
+      return -1;
+    }
     if (X->iSolver == SOLVER_ELPA ||
         (X->iSolver == SOLVER_SCALAPACK && nproc > 1)) {
       fprintf(stdoutMPI, cErrSpectrumFullDiagSolver, defname, X->iSolver);
@@ -800,6 +836,39 @@ static char *ReadNBodyLineMPI(FILE *fp, size_t *len)
 #endif
   if (len != NULL) *len = (size_t)blen - 1;
   return line;
+}
+
+static int ReadFixedBodyG(FILE *fp, const struct DefineList *X, const char *keyword,
+                          unsigned int body_order, unsigned int count, int **rows)
+{
+  unsigned int idx = 0;
+  char *line;
+  while ((line = ReadNBodyLineMPI(fp, NULL)) != NULL) {
+    if (idx == count) {
+      free(line);
+      fprintf(stdoutMPI, "Error: %s has more than %u rows.\n", keyword, count);
+      return -1;
+    }
+    int *row = rows[idx];
+    int status = ParseFixedBodyGLine(X, keyword, line, body_order, row);
+    free(line);
+    if (status != 0) return -1;
+
+    if (body_order == 3 && (X->iCalcModel == Spin || X->iCalcModel == SpinGC)) {
+      if (CheckFormatForSpinInt(row[0], row[2], row[4], row[6]) != 0) return -1;
+      if (row[8] != row[10]) {
+        fprintf(stdoutMPI,
+                "Error: ThreeBodyG for Spin/SpinGC requires the 5th and 6th operators to be on the same site.\n");
+        return -1;
+      }
+    }
+    ++idx;
+  }
+  if (idx != count) {
+    fprintf(stdoutMPI, "Error: %s declares %u rows but contains %u.\n", keyword, count, idx);
+    return -1;
+  }
+  return 0;
 }
 
 /* Restart identity words are normalized here, after every definition file was interpreted and
@@ -1746,8 +1815,8 @@ int ReadDefFileIdxPara(
   int xitmp[8];
   int iKWidx=0;
   int iboolLoc=0;
-  int isite1, isite2, isite3, isite4,isite5,isite6,isite7,isite8,isite9,isite10,isite11,isite12;
-  int isigma1, isigma2, isigma3, isigma4,isigma5,isigma6,isigma7,isigma8,isigma9,isigma10,isigma11,isigma12;
+  int isite1, isite2, isite3, isite4;
+  int isigma1, isigma2, isigma3, isigma4;
   double dvalue_re, dvalue_im;
   double dArrayValue_re[3]; 
   int icnt_diagonal=0;
@@ -1767,6 +1836,11 @@ int ReadDefFileIdxPara(
   double nbody_re=0.0, nbody_im=0.0;
   int anomalous_pair[5];
 
+  /* The model has already been normalized for Ncond and Nup/Ndown.
+   * TransSym checks conservation on the combined Hamiltonian. */
+  const int raw_fixed_sz = !X->iFlgSymmetryBasis &&
+      (X->iCalcModel == Spin || X->iCalcModel == Hubbard ||
+       X->iCalcModel == Kondo || X->iCalcModel == tJ);
   unsigned int iloop=0;
 
   for(iKWidx=KWLocSpin; iKWidx< D_iKWNumDef; iKWidx++){
@@ -2035,6 +2109,11 @@ int ReadDefFileIdxPara(
 
     case KWIsing:
       /*ising.def--------------------------------------*/
+      if (X->iCalcModel == SpinlessFermion || X->iCalcModel == SpinlessFermionGC) {
+        fprintf(stdoutMPI, "Ising is not active in SpinlessFermion/SpinlessFermionGC.\n");
+        fclose(fp);
+        return -1;
+      }
       if(X->NIsingCoupling>0){
         while(fgetsMPI(ctmp2,256,fp) != NULL){
           if(idx==X->NIsingCoupling){
@@ -2148,12 +2227,31 @@ int ReadDefFileIdxPara(
           ) != 0) {
             icnt_diagonal += 1;
           }
+          if (icnt_interall > icnt_diagonal && !X->iFlgSymmetryBasis &&
+              (X->iCalcModel == SpinlessFermion || X->iCalcModel == SpinlessFermionGC)) {
+            fprintf(stdoutMPI,
+                    "Error: %s, InterAll data row %u: off-diagonal InterAll is unsupported "
+                    "for %s without TransSym.\n"
+                    "  Use NBodyInterAll with N=2 for this term (except in TimeEvolution).\n"
+                    "  Input: %s",
+                    defname, idx + 1,
+                    X->iCalcModel == SpinlessFermion ? "SpinlessFermion" : "SpinlessFermionGC",
+                    ctmp2);
+            InterAllRowIndexFree(&interall_index);
+            fclose(fp);
+            return -1;
+          }
           idx++;
         }
         InterAllRowIndexFree(&interall_index);
       }
 
       X->NInterAll = icnt_interall;
+      if (raw_fixed_sz && X->iCalcModel == Spin &&
+          FilterFixedSzTerms("InterAll", 2, &X->NInterAll, X->InterAll, X->ParaInterAll) != 0) {
+        fclose(fp);
+        return ReadDefFileError(defname);
+      }
       X->NInterAll_Diagonal=icnt_diagonal;
       X->NInterAll_OffDiagonal = X->NInterAll-X->NInterAll_Diagonal;
 
@@ -2501,210 +2599,21 @@ int ReadDefFileIdxPara(
       break;
 
     case KWThreeBodyG:
-      /*cisajscktaltdc.def--------------------------------*/
-      if(X->NTBody>0){
-        while(fgetsMPI(ctmp2, 256, fp) != NULL){
-          if(idx==X->NTBody){
-            fclose(fp);
-            return ReadDefFileError(defname);
-          }
-
-          sscanf(ctmp2, "%d %d %d %d %d %d %d %d %d %d %d %d\n",
-                 &isite1,
-                 &isigma1,
-                 &isite2,
-                 &isigma2,
-                 &isite3,
-                 &isigma3,
-                 &isite4,
-                 &isigma4,
-                 &isite5,
-                 &isigma5,
-                 &isite6,
-                 &isigma6
-                 );
-          if(CheckQuadSite(isite1, isite2, isite3, isite4, X->Nsite) !=0 ||
-             CheckPairSite(isite5, isite6, X->Nsite) !=0){
-            fclose(fp);
-            return ReadDefFileError(defname);
-          }
-
-          if(X->iCalcModel == Spin || X->iCalcModel == SpinGC){
-            if(CheckFormatForSpinInt(isite1, isite2, isite3, isite4)!=0){
-              fclose(fp);
-              return ReadDefFileError(defname);
-            }
-            if(isite5 != isite6){
-              fprintf(stdoutMPI,
-                      "Error: ThreeBodyG for Spin/SpinGC requires the 5th and 6th operators to be on the same site.\n");
-              fclose(fp);
-              return ReadDefFileError(defname);
-            }
-          }
-
-          X->TBody[idx][0]  = isite1;
-          X->TBody[idx][1]  = isigma1;
-          X->TBody[idx][2]  = isite2;
-          X->TBody[idx][3]  = isigma2;
-          X->TBody[idx][4]  = isite3;
-          X->TBody[idx][5]  = isigma3;
-          X->TBody[idx][6]  = isite4;
-          X->TBody[idx][7]  = isigma4;
-          X->TBody[idx][8]  = isite5;
-          X->TBody[idx][9]  = isigma5;
-          X->TBody[idx][10] = isite6;
-          X->TBody[idx][11] = isigma6;
-
-          idx++;
-        }
+      if (ReadFixedBodyG(fp, X, "ThreeBodyG", 3, X->NTBody, X->TBody) != 0) {
+        fclose(fp);
+        return ReadDefFileError(defname);
       }
       break;
-
-      case KWFourBodyG:
-      /*cisajscktaltdc.def--------------------------------*/
-      if(X->NFBody>0){
-        while(fgetsMPI(ctmp2, 256, fp) != NULL){
-          if(idx==X->NFBody){
-            fclose(fp);
-            return ReadDefFileError(defname);
-          }
-
-          sscanf(ctmp2, "%d %d %d %d %d %d %d %d %d %d %d %d  %d %d %d %d\n",
-                 &isite1,
-                 &isigma1,
-                 &isite2,
-                 &isigma2,
-                 &isite3,
-                 &isigma3,
-                 &isite4,
-                 &isigma4,
-                 &isite5,
-                 &isigma5,
-                 &isite6,
-                 &isigma6,
-                 &isite7,
-                 &isigma7,
-                 &isite8,
-                 &isigma8
-                 );
-          /*
-          if(X->iCalcModel == Spin || X->iCalcModel == SpinGC){
-            if(CheckFormatForSpinInt(isite1, isite2, isite3, isite4)!=0){
-                exitMPI(-1);
-              //X->NCisAjtCkuAlvDC--;
-              //continue;
-            }
-          }
-          */
-
-          X->FBody[idx][0]  = isite1;
-          X->FBody[idx][1]  = isigma1;
-          X->FBody[idx][2]  = isite2;
-          X->FBody[idx][3]  = isigma2;
-          X->FBody[idx][4]  = isite3;
-          X->FBody[idx][5]  = isigma3;
-          X->FBody[idx][6]  = isite4;
-          X->FBody[idx][7]  = isigma4;
-          X->FBody[idx][8]  = isite5;
-          X->FBody[idx][9]  = isigma5;
-          X->FBody[idx][10] = isite6;
-          X->FBody[idx][11] = isigma6;
-          X->FBody[idx][12] = isite7;
-          X->FBody[idx][13] = isigma7;
-          X->FBody[idx][14] = isite8;
-          X->FBody[idx][15] = isigma8;
-          //printf("%d \n",isite8);
-
-          /*
-          if(CheckQuadSite(isite1, isite2, isite3, isite4,X->Nsite) !=0){
-            fclose(fp);
-            return ReadDefFileError(defname);
-          }
-          */
-          idx++;
-        }
+    case KWFourBodyG:
+      if (ReadFixedBodyG(fp, X, "FourBodyG", 4, X->NFBody, X->FBody) != 0) {
+        fclose(fp);
+        return ReadDefFileError(defname);
       }
       break;
-
-      case KWSixBodyG:
-      /*cisajscktaltdc.def--------------------------------*/
-      if(X->NSBody>0){
-        while(fgetsMPI(ctmp2, 256, fp) != NULL){
-          if(idx==X->NSBody){
-            fclose(fp);
-            return ReadDefFileError(defname);
-          }
-
-          sscanf(ctmp2, "%d %d %d %d %d %d %d %d %d %d %d %d  %d %d %d %d  %d %d %d %d %d %d %d %d\n",
-                 &isite1,
-                 &isigma1,
-                 &isite2,
-                 &isigma2,
-                 &isite3,
-                 &isigma3,
-                 &isite4,
-                 &isigma4,
-                 &isite5,
-                 &isigma5,
-                 &isite6,
-                 &isigma6,
-                 &isite7,
-                 &isigma7,
-                 &isite8,
-                 &isigma8,
-                 &isite9,
-                 &isigma9,
-                 &isite10,
-                 &isigma10,
-                 &isite11,
-                 &isigma11,
-                 &isite12,
-                 &isigma12
-                 );
-          /*
-          if(X->iCalcModel == Spin || X->iCalcModel == SpinGC){
-            if(CheckFormatForSpinInt(isite1, isite2, isite3, isite4)!=0){
-                exitMPI(-1);
-              //X->NCisAjtCkuAlvDC--;
-              //continue;
-            }
-          }
-          */
-
-          X->SBody[idx][0]  = isite1;
-          X->SBody[idx][1]  = isigma1;
-          X->SBody[idx][2]  = isite2;
-          X->SBody[idx][3]  = isigma2;
-          X->SBody[idx][4]  = isite3;
-          X->SBody[idx][5]  = isigma3;
-          X->SBody[idx][6]  = isite4;
-          X->SBody[idx][7]  = isigma4;
-          X->SBody[idx][8]  = isite5;
-          X->SBody[idx][9]  = isigma5;
-          X->SBody[idx][10] = isite6;
-          X->SBody[idx][11] = isigma6;
-          X->SBody[idx][12] = isite7;
-          X->SBody[idx][13] = isigma7;
-          X->SBody[idx][14] = isite8;
-          X->SBody[idx][15] = isigma8;
-          X->SBody[idx][16] = isite9;
-          X->SBody[idx][17] = isigma9;
-          X->SBody[idx][18] = isite10;
-          X->SBody[idx][19] = isigma10;
-          X->SBody[idx][20] = isite11;
-          X->SBody[idx][21] = isigma11;
-          X->SBody[idx][22] = isite12;
-          X->SBody[idx][23] = isigma12;
-          //printf("%d \n",isite8);
-
-          /*
-          if(CheckQuadSite(isite1, isite2, isite3, isite4,X->Nsite) !=0){
-            fclose(fp);
-            return ReadDefFileError(defname);
-          }
-          */
-          idx++;
-        }
+    case KWSixBodyG:
+      if (ReadFixedBodyG(fp, X, "SixBodyG", 6, X->NSBody, X->SBody) != 0) {
+        fclose(fp);
+        return ReadDefFileError(defname);
       }
       break;
 
@@ -3138,6 +3047,10 @@ int ReadDefFileIdxPara(
   }
 
   if (CheckSpinIndexForTrans(X) == FALSE) return -1;
+  if (raw_fixed_sz && FilterFixedSzTerms("Trans", 1, &X->NTransfer,
+                                         X->GeneralTransfer, X->ParaGeneralTransfer) != 0) {
+    return ReadDefFileError(cFileNameListFile[KWTrans]);
+  }
   if (CheckTransferHermite(X) != 0) {
     fprintf(stdoutMPI, "%s", cErrNonHermiteTransForAll);
     return -1;

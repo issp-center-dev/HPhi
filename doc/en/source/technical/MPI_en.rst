@@ -62,6 +62,60 @@ Operations in the Hamiltonian are classified by the MPI communication they requi
   .. math::
      \text{origin} = \text{myrank} \oplus (T_{\rm pow}[\text{site}_1] + T_{\rm pow}[\text{site}_2])
 
+Site numbering for nearest-neighbor spin exchange
+-------------------------------------------------
+
+In a spin-1/2 model with :math:`2^k` MPI processes, the rank fixes the spins
+on the last :math:`k` sites. An off-diagonal Heisenberg exchange between two
+of these sites acts only on ranks where their spins are opposite. Choosing
+sites with no exchange bonds between them for the last :math:`k` indices can
+therefore reduce the imbalance between ranks.
+
+Consider the periodic :math:`4\times8` square lattice with nearest-neighbor
+exchange and :math:`2S^z=0`. At 64 ranks the inter-process sites are 26–31.
+With Standard mode numbering, 7 of the 64 bonds connect two of these sites.
+Move original sites 0, 2, 9, 11, 16 and 18 to indices 26–31 in that order,
+keeping the other sites in their original relative order. This leaves zero
+bonds between inter-process sites and increases the number with one
+inter-process endpoint from 10 to 24.
+
+Download :download:`stan.in <../../../../samples/mpi_site_numbering/stan.in>`
+and :download:`renumber_sites.py <../../../../samples/mpi_site_numbering/renumber_sites.py>`
+to the same directory. This example uses the canonical spin-1/2 model.
+Generate the definitions, apply the permutation and start a fresh Expert
+mode calculation in the new directory.
+
+.. code-block:: console
+
+   $ mkdir standard
+   $ (cd standard && HPhi -sdry ../stan.in)
+   $ python3 renumber_sites.py standard reordered --high-sites 0 2 9 11 16 18
+   $ (cd reordered && mpiexec -np 64 HPhi -e namelist.def)
+
+The script applies the same permutation to the sites in the local-spin,
+interaction, excitation and observable definitions. For example, old sites
+0 and 1 become 26 and 0. The spin indices and exchange coupling retain their
+values.
+
+* In ``exchange.def``, ``0 1 0.5`` becomes ``26 0 0.5``.
+* In ``greentwo.def``, ``0 0 0 1 1 1 1 0`` becomes ``26 0 26 1 0 1 0 0``.
+
+The two columns of ``reordered/site-map.dat`` give the old and new site
+numbers. To compare correlations with the original run or plot them on the
+original lattice, look up each output site in the second column and use the
+first column as its label. For two-body output, the site indices are in
+columns 1, 3, 5 and 7. Eigenvectors, TPQ states and restart files also depend
+on the basis ordering. Generate them with the numbering of the run that
+will use them.
+
+For a smaller check, set ``L = 4``, use 8 MPI ranks and move sites 0, 2 and 8
+to the highest indices. Compare the CG ground-state energy and the relabeled
+correlations with a run using the original definitions. For performance,
+compare ``All mltply`` in ``output/CalcTimer.dat`` at the intended process count.
+On the 4×8 lattice, this timer fell from 40.3 s to 28.9 s in a 20-step TPQ
+run on 8 nodes with 8 MPI ranks and 16 threads per rank on each node.
+See `issue #360 <https://github.com/issp-center-dev/HPhi/issues/360>`_.
+
 Batched MPI Communication
 -------------------------
 

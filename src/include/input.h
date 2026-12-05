@@ -14,6 +14,12 @@
 /* You should have received a copy of the GNU General Public License */
 /* along with this program.  If not, see <http://www.gnu.org/licenses/>. */
 #pragma once
+#include <stdint.h>
 #include "Common.h"
 
 int inputHam(struct BindStruct *X);
+
+/* Collectively read a Hermitian coordinate matrix into FullDiag storage.
+ * Raw files have no sector identity. TransSym supplies the expected words. */
+int ReadFullDiagHamiltonianMatrix(const char *path, unsigned long dim,
+                                  const uint64_t *sector_identity);

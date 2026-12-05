@@ -543,9 +543,11 @@ Modify Definelist::Tpow in the inter process region
 */
 void CheckMPI_Summary(struct BindStruct *X/**< [inout] */) {
 
-  int isite, iproc, SmallDim, SpinNum, Nelec;
+  int isite, iproc, SmallDim, SpinNum;
   int has_doublon_state;
   unsigned long int idimMPI;
+  const int spin_model = X->Def.iCalcModel == Spin || X->Def.iCalcModel == SpinGC;
+  const int general_spin = spin_model && X->Def.iFlgGeneralSpin;
 
   if(X->Def.iFlgScaLAPACK == 0) {
     fprintf(stdoutMPI, "\n\n######  MPI site separation summary  ######\n\n");
@@ -622,26 +624,25 @@ void CheckMPI_Summary(struct BindStruct *X/**< [inout] */) {
 
       if (myrank == iproc) idimMPI = X->Check.idim_max;
       else idimMPI = 0;
-      fprintf(stdoutMPI, " %15ld", SumMPI_li(idimMPI));
+      fprintf(stdoutMPI, " %15lu", SumMPI_li(idimMPI));
 
-      if (myrank == iproc) Nelec = X->Def.Nup;
-      else Nelec = 0;
-      fprintf(stdoutMPI, "  %4d", SumMPI_i(Nelec));
-
-      if (myrank == iproc) Nelec = X->Def.Ndown;
-      else Nelec = 0;
-      fprintf(stdoutMPI, "  %5d", SumMPI_i(Nelec));
-
-      if (myrank == iproc) {
-        Nelec = X->Def.Ne; //X->Def.Nup
-        if (X->Def.iCalcModel == Spin || X->Def.iCalcModel == SpinGC) Nelec += X->Def.Ndown;
-      } else Nelec = 0;
-
-      fprintf(stdoutMPI, "  %5d", SumMPI_i(Nelec));
-
-      if (myrank == iproc) Nelec = X->Def.Total2Sz;
-      else Nelec = 0;
-      fprintf(stdoutMPI, "  %8d   ", SumMPI_i(Nelec));
+      if (general_spin) {
+        fprintf(stdoutMPI, "  %4s  %5s  %5s", "N/A", "N/A", "N/A");
+      } else {
+        int nelec = 0;
+        if (myrank == iproc) {
+          nelec = X->Def.Ne;
+          if (spin_model) nelec += X->Def.Ndown;
+        }
+        fprintf(stdoutMPI, "  %4d", SumMPI_i(myrank == iproc ? X->Def.Nup : 0));
+        fprintf(stdoutMPI, "  %5d", SumMPI_i(myrank == iproc ? X->Def.Ndown : 0));
+        fprintf(stdoutMPI, "  %5d", SumMPI_i(nelec));
+      }
+      if (general_spin && X->Def.iCalcModel == SpinGC) {
+        fprintf(stdoutMPI, "  %8s   ", "N/A");
+      } else {
+        fprintf(stdoutMPI, "  %8d   ", SumMPI_i(myrank == iproc ? X->Def.Total2Sz : 0));
+      }
       /**@brief
        Print the configuration in the inter process region of each PE
        as a binary (excepting general spin) format.

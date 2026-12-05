@@ -147,8 +147,9 @@ int CalcByLanczos(
 
     if(X->Bind.Check.idim_maxMPI != 1){
       StartTimer(4200);
-      Lanczos_EigenVector(&(X->Bind));
+      iret = Lanczos_EigenVector(&(X->Bind));
       StopTimer(4200);
+      if (iret != 0) return FALSE;
 
       StartTimer(4300);
       iret=expec_energy_flct(&(X->Bind));
@@ -244,7 +245,7 @@ int CalcByLanczos(
     TimeKeeper(&(X->Bind), cFileNameTimeKeep, cReadEigenVecFinish, "a");
     if (byte_size == 0) printf("byte_size: %d \n", (int)byte_size);
     /*[s]mltply*/
-    mltply(&(X->Bind), v0, v1); // v0+=H*v1
+    if (mltply(&(X->Bind), v0, v1) != 0) return FALSE;
     /*[e]mltply*/
     dnorm = 0.0;
 #pragma omp parallel for reduction(+:dnorm) default(none) private(i) shared(v0) firstprivate(i_max)

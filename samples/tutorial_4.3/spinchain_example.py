@@ -20,6 +20,7 @@
 # [Note] We check that this python script works in HPhi ver.3.0.0.
 # If this script does not work, please report it in HPhi-garally's issue.
 
+import shutil
 import subprocess
 import math
 import sys
@@ -47,14 +48,14 @@ J = 1.0
 """
 f.write(std_text)
 f.close()
-subprocess.call([path_to_HPhi,'-sdry','StdFace.def'])
+subprocess.check_call([path_to_HPhi,'-sdry','StdFace.def'])
 
 f = open('calcmod.def','a')
 f.write('OutputEigenVec 1\n')
 f.close()
 
 # first run (get eigenvalues, eigenvectors)
-subprocess.call([path_to_HPhi,'-e','namelist.def'])
+subprocess.check_call([path_to_HPhi,'-e','namelist.def'])
 # get the ground-state energy
 f = open('output/zvo_energy.dat','r')
 energy = 0.0
@@ -91,8 +92,8 @@ NCisAitCjtAjs      %i
         f.write('%i 1 %i 1 0 %f %f\n' % (j,j,-wr,-wi))        
     f.close()
     print('Wavenumber %i\n' % (i))
-    subprocess.call([path_to_HPhi,'-e','namelist.def'])
-    subprocess.call(['cp','output/zvo_DynamicalGreen.dat','spectrum%i.dat' % (i)])
+    subprocess.check_call([path_to_HPhi,'-e','namelist.def'])
+    shutil.copyfile('output/zvo_DynamicalGreen.dat', 'spectrum%i.dat' % i)
 f = open('spectrum.dat','w')
 for i in range(1, L):
     g = open('spectrum%i.dat' % (i % L),'r')
@@ -101,9 +102,7 @@ for i in range(1, L):
         f.write('%i %f %f\n' % (i,float(line_array[0])-energy,-float(line_array[3])))
     g.close()
     f.write('\n')
-subprocess.call(["mv", "spectrum.dat", "spectrum.dat.bak"])
-subprocess.call(["rm spectrum*.dat"], shell=True)
-subprocess.call(["mv", "spectrum.dat.bak", "spectrum.dat"])
-subprocess.call(["cp", "spectrum.dat", "output/spectrum.dat"])
-
 f.close()
+shutil.copyfile("spectrum.dat", "output/spectrum.dat")
+for i in range(1, L):
+    os.remove("spectrum%i.dat" % i)

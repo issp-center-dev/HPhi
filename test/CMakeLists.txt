@@ -71,12 +71,9 @@ target_include_directories(unittest_restart_manifest_io PRIVATE
     ${CMAKE_SOURCE_DIR}/test/unit)
 target_compile_definitions(unittest_restart_manifest_io PRIVATE
     DSFMT_MEXP=19937 HPHI_TEST_RESTART_IO)
-target_link_libraries(unittest_restart_manifest_io m)
+target_link_libraries(unittest_restart_manifest_io m ${HPHI_OPENMP_C_LIBRARIES})
 if(MPI_FOUND)
     target_link_libraries(unittest_restart_manifest_io ${MPI_C_LIBRARIES})
-endif()
-if(TARGET OpenMP::OpenMP_C)
-    target_link_libraries(unittest_restart_manifest_io OpenMP::OpenMP_C)
 endif()
 add_test(NAME unittest_restart_manifest_io COMMAND unittest_restart_manifest_io)
 set_tests_properties(unittest_restart_manifest_io PROPERTIES LABELS "unit;restart")
@@ -128,12 +125,9 @@ target_include_directories(unittest_symmetry_kondo
     PRIVATE ${CMAKE_SOURCE_DIR}/src/include)
 target_compile_definitions(unittest_symmetry_kondo PRIVATE
     DSFMT_MEXP=19937)
-target_link_libraries(unittest_symmetry_kondo m)
+target_link_libraries(unittest_symmetry_kondo m ${HPHI_OPENMP_C_LIBRARIES})
 if(MPI_FOUND)
     target_link_libraries(unittest_symmetry_kondo ${MPI_C_LIBRARIES})
-endif()
-if(TARGET OpenMP::OpenMP_C)
-    target_link_libraries(unittest_symmetry_kondo OpenMP::OpenMP_C)
 endif()
 add_test(NAME unittest_symmetry_kondo
     COMMAND unittest_symmetry_kondo)
@@ -167,12 +161,9 @@ target_compile_definitions(unittest_symmetry_basis PRIVATE
     HPHI_SYMMETRY_DISTRIBUTION_MEMORY_BYTES=16384
     HPHI_SYMMETRY_DIRECTORY_MEMORY_BYTES=16384
     HPHI_SYMMETRY_PLAN_BLOCK_MEMORY_BYTES=1073741824)
-target_link_libraries(unittest_symmetry_basis m)
+target_link_libraries(unittest_symmetry_basis m ${HPHI_OPENMP_C_LIBRARIES})
 if(MPI_FOUND)
     target_link_libraries(unittest_symmetry_basis ${MPI_C_LIBRARIES})
-endif()
-if(TARGET OpenMP::OpenMP_C)
-    target_link_libraries(unittest_symmetry_basis OpenMP::OpenMP_C)
 endif()
 add_test(NAME unittest_symmetry_basis
     COMMAND unittest_symmetry_basis)
@@ -188,12 +179,9 @@ add_executable(unittest_symmetry_kondo_terms
 target_include_directories(unittest_symmetry_kondo_terms
     PRIVATE ${CMAKE_SOURCE_DIR}/src/include)
 target_compile_definitions(unittest_symmetry_kondo_terms PRIVATE DSFMT_MEXP=19937)
-target_link_libraries(unittest_symmetry_kondo_terms m)
+target_link_libraries(unittest_symmetry_kondo_terms m ${HPHI_OPENMP_C_LIBRARIES})
 if(MPI_FOUND)
     target_link_libraries(unittest_symmetry_kondo_terms ${MPI_C_LIBRARIES})
-endif()
-if(TARGET OpenMP::OpenMP_C)
-    target_link_libraries(unittest_symmetry_kondo_terms OpenMP::OpenMP_C)
 endif()
 add_test(NAME unittest_symmetry_kondo_terms COMMAND unittest_symmetry_kondo_terms)
 set_tests_properties(unittest_symmetry_kondo_terms PROPERTIES LABELS "unit;symmetry")
@@ -208,12 +196,9 @@ target_include_directories(unittest_symmetry_spingc_terms
     PRIVATE ${CMAKE_SOURCE_DIR}/src/include)
 target_compile_definitions(unittest_symmetry_spingc_terms PRIVATE
     DSFMT_MEXP=19937)
-target_link_libraries(unittest_symmetry_spingc_terms m)
+target_link_libraries(unittest_symmetry_spingc_terms m ${HPHI_OPENMP_C_LIBRARIES})
 if(MPI_FOUND)
     target_link_libraries(unittest_symmetry_spingc_terms ${MPI_C_LIBRARIES})
-endif()
-if(TARGET OpenMP::OpenMP_C)
-    target_link_libraries(unittest_symmetry_spingc_terms OpenMP::OpenMP_C)
 endif()
 add_test(NAME unittest_symmetry_spingc_terms
     COMMAND unittest_symmetry_spingc_terms)
@@ -249,12 +234,9 @@ target_compile_definitions(unittest_symmetry_correlation PRIVATE
     HPHI_SYMMETRY_DISTRIBUTION_MEMORY_BYTES=16384
     HPHI_SYMMETRY_DIRECTORY_MEMORY_BYTES=16384
     HPHI_SYMMETRY_PLAN_BLOCK_MEMORY_BYTES=0)
-target_link_libraries(unittest_symmetry_correlation m)
+target_link_libraries(unittest_symmetry_correlation m ${HPHI_OPENMP_C_LIBRARIES})
 if(MPI_FOUND)
     target_link_libraries(unittest_symmetry_correlation ${MPI_C_LIBRARIES})
-endif()
-if(TARGET OpenMP::OpenMP_C)
-    target_link_libraries(unittest_symmetry_correlation OpenMP::OpenMP_C)
 endif()
 add_test(NAME unittest_symmetry_correlation
     COMMAND unittest_symmetry_correlation)
@@ -333,12 +315,9 @@ target_compile_definitions(unittest_symmetry_directory PRIVATE
     DSFMT_MEXP=19937
     HPHI_SYMMETRY_EXCHANGE_MESSAGE_BYTES=256
     HPHI_SYMMETRY_DIRECTORY_MEMORY_BYTES=16384)
-target_link_libraries(unittest_symmetry_directory m)
+target_link_libraries(unittest_symmetry_directory m ${HPHI_OPENMP_C_LIBRARIES})
 if(MPI_FOUND)
     target_link_libraries(unittest_symmetry_directory ${MPI_C_LIBRARIES})
-endif()
-if(TARGET OpenMP::OpenMP_C)
-    target_link_libraries(unittest_symmetry_directory OpenMP::OpenMP_C)
 endif()
 add_test(NAME unittest_symmetry_directory
     COMMAND unittest_symmetry_directory)
@@ -385,7 +364,7 @@ if(MPI_FOUND)
         PRIVATE ${CMAKE_SOURCE_DIR}/src/include)
     target_compile_definitions(unittest_exitmpi_abort_grace PRIVATE
         DSFMT_MEXP=19937)
-    target_link_libraries(unittest_exitmpi_abort_grace m ${MPI_C_LIBRARIES})
+    target_link_libraries(unittest_exitmpi_abort_grace m ${MPI_C_LIBRARIES} ${HPHI_OPENMP_C_LIBRARIES})
     add_hphi_mpi_test(exitmpi_abort_grace_mpi min:2)
     set_tests_properties(exitmpi_abort_grace_mpi
         PROPERTIES LABELS "unit;mpi")
@@ -406,16 +385,30 @@ set_tests_properties(namelist_parse_validation
 add_hphi_test(lanczos_hubbard_chain_polarized_calchs2)
 add_hphi_mpi_test(tj_sz_output pow:4)
 set_tests_properties(tj_sz_output PROPERTIES LABELS "tj;lanczos;validation" TIMEOUT 300)
+add_test(NAME lanczos_fermion_sz
+    COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:4
+            python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/observable_output.py $<TARGET_FILE:HPhi> fermion_sz)
+set_tests_properties(lanczos_fermion_sz PROPERTIES
+    LABELS "lanczos;validation" SKIP_RETURN_CODE 77 TIMEOUT 180)
 add_hphi_mpi_test(spinless_number_output pow:2)
 set_tests_properties(spinless_number_output PROPERTIES LABELS "spinless;lobcg;validation" TIMEOUT 300)
 add_hphi_test_with_srcdir(version_option)
 add_hphi_test_with_srcdir(dist_archive_failure)
+add_test(NAME packaged_tools COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/packaged_tools.py)
+set_tests_properties(packaged_tools PROPERTIES LABELS "unit;tools")
+add_test(NAME tutorial_driver
+    COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/tutorial_driver.py $<TARGET_FILE:HPhi>)
+set_tests_properties(tutorial_driver PROPERTIES LABELS "tools;tutorial" ENVIRONMENT "OMP_NUM_THREADS=1")
 add_test(
     NAME version_git_hash
     COMMAND ${CMAKE_SOURCE_DIR}/test/version_git_hash.sh ${CMAKE_SOURCE_DIR} ${CMAKE_COMMAND}
 )
 add_hphi_test(calchs2_unsupported_reject)
 add_hphi_test(threebody_calcmodel_validation)
+add_test(NAME fixed_body_green_indices
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/fixed_body_green_indices.py $<TARGET_FILE:HPhi>)
+set_tests_properties(fixed_body_green_indices PROPERTIES
+    LABELS "correlation;validation" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 120)
 add_hphi_test(lanczos_small_dimension_regression)
 add_hphi_test(symmetry_spin_chain_validation)
 add_hphi_test(symmetry_spin_chain_standard_generation)
@@ -449,6 +442,11 @@ add_hphi_mpi_test(kondogc_mpi_localspin_reject min:4)
 set_tests_properties(kondogc_mpi_localspin_reject PROPERTIES
     LABELS "kondo;mpi;validation")
 add_hphi_test(lanczos_spin_calchs_minus1)
+add_test(NAME fixed_sector_basis
+    COMMAND /bin/sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:2
+            python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/fixed_sector_mpi.py $<TARGET_FILE:HPhi> basis)
+set_tests_properties(fixed_sector_basis PROPERTIES LABELS "basis;spin;spinless"
+    ENVIRONMENT "OMP_NUM_THREADS=1" SKIP_RETURN_CODE 77 TIMEOUT 180)
 add_hphi_test(symmetry_spin_chain_lanczos)
 add_hphi_test(lanczos_spin_ladder_DM)
 add_hphi_test(lanczos_genspin_ladder)
@@ -472,6 +470,11 @@ set_tests_properties(matvec_csr_mpi_equiv PROPERTIES
 if(USE_SCALAPACK)
   set_property(TEST matvec_csr_mpi_equiv APPEND PROPERTY ENVIRONMENT "HPHI_HAS_SCALAPACK=1")
 endif(USE_SCALAPACK)
+add_test(NAME spinone_process_summary
+    COMMAND /bin/sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:3
+        python3 ${CMAKE_CURRENT_SOURCE_DIR}/spinone_process_summary.py $<TARGET_FILE:HPhi>)
+set_tests_properties(spinone_process_summary PROPERTIES SKIP_RETURN_CODE 77
+    LABELS "spin;validation" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 120)
 add_hphi_test(lanczos_hubbardgc_tri)
 add_hphi_test(lanczos_hubbardgc_nbody_interall)
 add_hphi_test(lanczos_hubbardgc_nbodyg)
@@ -508,6 +511,10 @@ add_hphi_test_with_srcdir(lanczos_spinless_nbody_interall)
 add_hphi_test_with_srcdir(lanczos_spinless_nbodyg)
 add_hphi_test_with_srcdir(nbody_spinless_validation)
 add_hphi_test_with_srcdir(spinless_interall_diagonal)
+add_test(NAME spinless_ising_diagonal_errors
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/spinless_ising_diagonal_errors.py $<TARGET_FILE:HPhi>)
+set_tests_properties(spinless_ising_diagonal_errors PROPERTIES
+    LABELS "spinless;spectrum;validation" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 120)
 add_hphi_test(interall_large_input)
 # An O(N^2) InterAll reader takes minutes on this input; the indexed one, seconds.
 set_tests_properties(interall_large_input PROPERTIES
@@ -529,6 +536,10 @@ add_hphi_test(fulldiag_backend_requirements)
 set_tests_properties(fulldiag_backend_requirements PROPERTIES
     LABELS "fulldiag;validation" TIMEOUT 60)
 add_hphi_test_with_srcdir(lanczos_spinless_calchs0)
+add_test(NAME spinless_interall_scope
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/spinless_interall_scope.py $<TARGET_FILE:HPhi>)
+set_tests_properties(spinless_interall_scope PROPERTIES
+    LABELS "spinless;interall;validation" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 120)
 add_hphi_test_with_srcdir(spinless_onebody_sigma_validation)
 add_hphi_test_with_srcdir(spinless_onebody_offdiag_compare)
 add_hphi_test_with_srcdir(green_output_format)
@@ -690,12 +701,9 @@ add_executable(unittest_kondo_basis unit/kondo_basis_check.c
     ${CMAKE_SOURCE_DIR}/src/splash.c)
 target_include_directories(unittest_kondo_basis PRIVATE ${CMAKE_SOURCE_DIR}/src/include)
 target_compile_definitions(unittest_kondo_basis PRIVATE DSFMT_MEXP=19937)
-target_link_libraries(unittest_kondo_basis m)
+target_link_libraries(unittest_kondo_basis m ${HPHI_OPENMP_C_LIBRARIES})
 if(MPI_FOUND)
     target_link_libraries(unittest_kondo_basis ${MPI_C_LIBRARIES})
-endif()
-if(OpenMP_C_FOUND)
-    target_link_libraries(unittest_kondo_basis OpenMP::OpenMP_C)
 endif()
 add_test(NAME unittest_kondo_basis COMMAND unittest_kondo_basis)
 set_tests_properties(unittest_kondo_basis PROPERTIES LABELS "unit;kondo" TIMEOUT 60)
@@ -775,6 +783,18 @@ add_test(
     NAME fulldiag_Hamiltonian_IO
     COMMAND ${CMAKE_SOURCE_DIR}/test/fulldiag_ham_io.sh
 )
+foreach(output_test IN ITEMS fulldiag_raw_matrix fulldiag_phys_output)
+    add_test(NAME ${output_test}
+        COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/${output_test}.py $<TARGET_FILE:HPhi>)
+    set_tests_properties(${output_test} PROPERTIES LABELS "fulldiag;validation")
+    if(USE_SCALAPACK)
+        add_test(NAME ${output_test}_scalapack
+            COMMAND /bin/sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh exact:2
+                    python3 ${CMAKE_CURRENT_SOURCE_DIR}/${output_test}.py $<TARGET_FILE:HPhi> --scalapack)
+        set_tests_properties(${output_test}_scalapack PROPERTIES
+            LABELS "fulldiag;scalapack;validation" SKIP_RETURN_CODE 77)
+    endif()
+endforeach()
 add_hphi_test(fulldiag_kondo_chain)
 add_hphi_test(kondo_nconserved_dimension)
 add_hphi_test(fulldiag_kondo_nconserved_layout)
@@ -825,17 +845,44 @@ set_tests_properties(
 # Spectrum
 #
 add_hphi_test(spectrum_hubbard_square)
+add_test(NAME spectrum_spin_half_flip
+    COMMAND /bin/sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:2
+            python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/fixed_sector_mpi.py $<TARGET_FILE:HPhi> 2)
+add_test(NAME spectrum_spinone_flip
+    COMMAND /bin/sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:3
+            python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/fixed_sector_mpi.py $<TARGET_FILE:HPhi> 3)
+set_tests_properties(spectrum_spin_half_flip spectrum_spinone_flip PROPERTIES LABELS "spin;spectrum"
+    ENVIRONMENT "OMP_NUM_THREADS=1" SKIP_RETURN_CODE 77 TIMEOUT 120)
 add_hphi_test(spectrum_kondo_chain)
 add_hphi_test(spectrum_spin_kagome)
+add_test(NAME spectrum_fulldiag_frequency
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_fulldiag_frequency.py $<TARGET_FILE:HPhi>)
+set_tests_properties(spectrum_fulldiag_frequency PROPERTIES
+    LABELS "spectrum;fulldiag" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 120)
 add_hphi_test(spectrum_genspin_ladder)
 add_hphi_test(spectrum_hubbardgc_tri)
 add_hphi_test(spectrum_kondogc_chain)
 add_hphi_test(spectrum_spingc_honey)
 add_hphi_test_with_srcdir(spectrum_spinless_chain)
+add_test(NAME spectrum_spinless_pair
+    COMMAND /bin/sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:2
+            python3 ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_spinless_pair.py $<TARGET_FILE:HPhi>)
+set_tests_properties(spectrum_spinless_pair PROPERTIES
+    LABELS "spinless;spectrum" ENVIRONMENT "OMP_NUM_THREADS=1" SKIP_RETURN_CODE 77 TIMEOUT 120)
 
 # Off-diagonal dynamical Green function (bra excitation)
 add_hphi_test(spectrum_hubbard_offdiag_single)
 add_hphi_test(spectrum_hubbard_offdiag_pair_density)
+add_test(NAME spectrum_hubbard_pair_direction
+    COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:4
+            python3 ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_hubbard_pair_direction.py $<TARGET_FILE:HPhi>)
+set_tests_properties(spectrum_hubbard_pair_direction PROPERTIES
+    LABELS "spectrum;hubbard" SKIP_RETURN_CODE 77 TIMEOUT 180)
+add_test(NAME spectrum_nconserved_mixed
+    COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:4
+            python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_nconserved_mixed.py $<TARGET_FILE:HPhi>)
+set_tests_properties(spectrum_nconserved_mixed PROPERTIES
+    LABELS "spectrum;hubbard;offdiag" SKIP_RETURN_CODE 77 TIMEOUT 180)
 add_hphi_test(spectrum_spin_offdiag_szsz)
 add_hphi_test(spectrum_spingc_offdiag_szsz)
 add_hphi_test(spectrum_offdiag_invalid_reject)
@@ -925,7 +972,7 @@ add_executable(expec_trace_map_check unit/expec_trace_map_check.c
 target_include_directories(expec_trace_map_check PRIVATE
     ${CMAKE_SOURCE_DIR}/src/include)
 target_compile_definitions(expec_trace_map_check PRIVATE DSFMT_MEXP=19937)
-target_link_libraries(expec_trace_map_check m)
+target_link_libraries(expec_trace_map_check m ${HPHI_OPENMP_C_LIBRARIES})
 # expec_trace.c's clock_gettime may live in librt on older glibc -- same
 # check-and-link as the HPhi target (src/CMakeLists.txt).
 include(CheckLibraryExists)
@@ -1001,7 +1048,6 @@ add_executable(expec_trace_ham_check unit/expec_trace_ham_check.c
     ${CMAKE_SOURCE_DIR}/src/version.c
     ${CMAKE_SOURCE_DIR}/src/sz.c
     ${CMAKE_SOURCE_DIR}/src/xsetmem.c
-    ${CMAKE_SOURCE_DIR}/src/input.c
     ${CMAKE_SOURCE_DIR}/src/output.c
     ${CMAKE_SOURCE_DIR}/src/output_list.c
     ${CMAKE_SOURCE_DIR}/src/nbody_correlation.c
@@ -1047,7 +1093,7 @@ add_executable(expec_trace_ham_check unit/expec_trace_ham_check.c
 target_include_directories(expec_trace_ham_check PRIVATE
     ${CMAKE_SOURCE_DIR}/src/include ${STDFACE_DIR})
 target_compile_definitions(expec_trace_ham_check PRIVATE DSFMT_MEXP=19937 _HPhi)
-target_link_libraries(expec_trace_ham_check m)
+target_link_libraries(expec_trace_ham_check m ${HPHI_OPENMP_C_LIBRARIES})
 if(HPHI_CLOCK_GETTIME_IN_RT)
   target_link_libraries(expec_trace_ham_check rt)
 endif()
@@ -1059,9 +1105,6 @@ if(MPI_FOUND)
     # find_package(LAPACK), same source the HPhi target links.
     target_link_libraries(expec_trace_ham_check ${MPI_C_LIBRARIES} ${LAPACK_LIBRARIES})
 endif(MPI_FOUND)
-if(TARGET OpenMP::OpenMP_C)
-    target_link_libraries(expec_trace_ham_check OpenMP::OpenMP_C)
-endif()
 add_test(NAME expec_trace_ham_check COMMAND expec_trace_ham_check)
 set_tests_properties(expec_trace_ham_check
     PROPERTIES LABELS "unit;fulldiag;expecmode")
@@ -1113,14 +1156,11 @@ add_executable(unittest_tpq_failure
     ${CMAKE_SOURCE_DIR}/src/dSFMT.c)
 target_include_directories(unittest_tpq_failure PRIVATE ${CMAKE_SOURCE_DIR}/src/include)
 target_compile_definitions(unittest_tpq_failure PRIVATE DSFMT_MEXP=19937)
-target_link_libraries(unittest_tpq_failure m)
+target_link_libraries(unittest_tpq_failure m ${HPHI_OPENMP_C_LIBRARIES})
 if(MPI_FOUND)
     target_link_libraries(unittest_tpq_failure ${MPI_C_LIBRARIES})
     add_hphi_mpi_test(unittest_tpq_failure_mpi min:2)
     set_tests_properties(unittest_tpq_failure_mpi PROPERTIES LABELS "unit;tpq;mpi")
-endif()
-if(TARGET OpenMP::OpenMP_C)
-    target_link_libraries(unittest_tpq_failure OpenMP::OpenMP_C)
 endif()
 add_test(NAME unittest_tpq_failure COMMAND unittest_tpq_failure)
 set_tests_properties(unittest_tpq_failure PROPERTIES LABELS "unit;tpq")
@@ -1310,12 +1350,19 @@ set_tests_properties(restart_ctpq_contract
 add_hphi_test_with_srcdir(precheck_modes)
 set_tests_properties(precheck_modes PROPERTIES LABELS "validation")
 
+add_test(NAME spin_partner_basis_output_comparison
+    COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/test_compare_spin_partner_basis.py)
+set_tests_properties(spin_partner_basis_output_comparison PROPERTIES LABELS "unit;spin")
+
 add_hphi_test(restart_input_validation)
 set_tests_properties(
     restart_input_validation
     PROPERTIES LABELS "restart;validation;input")
 
 # spin-1 model: MPI ranks must be a power of 3 (serial run is also allowed).
+add_hphi_mpi_test(spinone_matvec_failure pow:3)
+set_tests_properties(spinone_matvec_failure PROPERTIES
+    LABELS "validation;spin;lobcg;lanczos;tpq" TIMEOUT 120)
 add_hphi_mpi_test_with_srcdir(lobcg_spinone_chain_threebody pow:3)
 set_tests_properties(
     lobcg_spinone_chain_threebody
@@ -1359,6 +1406,7 @@ if(MPI_FOUND)
     add_hphi_mpi_test(mpi_consistency_hubbard min:2)
     add_hphi_mpi_test(mpi_consistency_hubbardgc min:2)
     add_hphi_mpi_test(mpi_consistency_spin min:2)
+    add_hphi_mpi_test(mpi_spin_partner_basis exact:4)
     add_hphi_mpi_test(mpi_consistency_spingc min:2)
     add_hphi_mpi_test(mpi_consistency_kondo min:2)
     add_hphi_mpi_test(mpi_consistency_kondo_nconserved_cg exact:4)
@@ -1378,7 +1426,6 @@ if(MPI_FOUND)
     add_hphi_mpi_test(mpi_nobatch_equivalence_interall exact:4)
     add_hphi_mpi_test(mpi_nobatch_equivalence_interall_selfterm exact:4)
     add_hphi_mpi_test(mpi_consistency_interall_selfterm exact:4)
-    add_hphi_mpi_test(mpi_spin_partner_basis exact:4)
     add_hphi_mpi_test(mpi_nobatch_equivalence_pairlift exact:4)
     add_hphi_mpi_test_with_srcdir(mpi_nobatch_equivalence_spinless exact:4)
     add_hphi_mpi_test(mpi_nbody_interall_spingc exact:4)
@@ -1477,7 +1524,7 @@ if(MPI_FOUND)
     target_include_directories(green_partial_merge_check PRIVATE
         ${CMAKE_SOURCE_DIR}/src/include)
     target_compile_definitions(green_partial_merge_check PRIVATE -DMPI -DGREEN_OUTPUT_TESTING)
-    target_link_libraries(green_partial_merge_check ${MPI_C_LIBRARIES} m)
+    target_link_libraries(green_partial_merge_check ${MPI_C_LIBRARIES} m ${HPHI_OPENMP_C_LIBRARIES})
     # Same run_with_mpi_precheck.sh + SKIP_RETURN_CODE 77 convention as the
     # other MPI unit tests. min:2 (not exact:2): every scenario in
     # unit/green_partial_merge_check.c is written to generalize to any
@@ -1783,6 +1830,7 @@ set_tests_properties(symmetry_kondo_checkpoint PROPERTIES LABELS "symmetry;kondo
 
 add_hphi_test(symmetry_kondo_te)
 set_tests_properties(symmetry_kondo_te PROPERTIES LABELS "symmetry;kondo;te;checkpoint;correlation")
+set_tests_properties(symmetry_spingc_te symmetry_kondo_te PROPERTIES SKIP_RETURN_CODE 77)
 
 if(USE_SCALAPACK)
     set_property(TEST symmetry_kondo_fulldiag APPEND PROPERTY
@@ -1887,7 +1935,7 @@ add_executable(unittest_restart_checkpoint
 target_include_directories(unittest_restart_checkpoint PRIVATE
     ${CMAKE_SOURCE_DIR}/src/include ${CMAKE_SOURCE_DIR}/test/unit)
 target_compile_definitions(unittest_restart_checkpoint PRIVATE DSFMT_MEXP=19937)
-target_link_libraries(unittest_restart_checkpoint m)
+target_link_libraries(unittest_restart_checkpoint m ${HPHI_OPENMP_C_LIBRARIES})
 if(MPI_FOUND)
     target_link_libraries(unittest_restart_checkpoint ${MPI_C_LIBRARIES})
 endif()
@@ -1904,6 +1952,9 @@ endif()
 
 add_hphi_test(restart_cg_contract)
 set_tests_properties(restart_cg_contract PROPERTIES LABELS "restart;cg;validation" TIMEOUT 900)
+if(NOT ENABLE_MPI OR NOT MPI_FOUND)
+    set_property(TEST restart_cg_contract APPEND PROPERTY ENVIRONMENT "HPHI_TEST_MPI_TIMERS=0")
+endif()
 
 add_hphi_test(restart_cg_noop)
 set_tests_properties(restart_cg_noop PROPERTIES LABELS "restart;cg;validation" TIMEOUT 900)
@@ -1931,9 +1982,20 @@ add_hphi_test(interall_contraction)
 set_tests_properties(interall_contraction PROPERTIES
     LABELS "interall;fulldiag;lobcg;te" TIMEOUT 900)
 
+add_test(NAME fixed_sz_term_validation
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/fixed_sz_term_validation.py $<TARGET_FILE:HPhi>)
+set_tests_properties(fixed_sz_term_validation PROPERTIES
+    LABELS "spin;hubbard;kondo;tj;validation" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 120)
+
 add_hphi_test(interall_diagonal_hermite)
 set_tests_properties(interall_diagonal_hermite PROPERTIES
     LABELS "interall;validation" TIMEOUT 120 ENVIRONMENT "OMP_NUM_THREADS=1")
+
+add_test(NAME interall_manual_example
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/interall_manual_example.py
+        $<TARGET_FILE:HPhi> ${CMAKE_SOURCE_DIR}/doc)
+set_tests_properties(interall_manual_example PROPERTIES
+    LABELS "interall;fulldiag" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 120)
 
 add_hphi_mpi_test(restart_redistribute min:4)
 set_tests_properties(restart_redistribute PROPERTIES

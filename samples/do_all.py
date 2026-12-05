@@ -1,55 +1,59 @@
-import os
-import sys
+"""Run each tutorial in the current directory and verify the outputs it declares."""
+import argparse
+from pathlib import Path
 import subprocess
-import glob
+import sys
 import time
 
-#Set path(command) to Hphi
-if len(sys.argv) == 2:
-    path_to_HPhi = os.path.abspath(sys.argv[1])
-else:
-    print("Error")
-    print("Usage: python do_all.py path_to_HPhi.")
-    print("path_to_HPhi: relative or absolute path to HPhi.")
-    exit(1)
 
-#get all dictioary of tutorials
-dir_all = sorted(glob.glob("tutorial*"))
-#dir_all = sorted(glob.glob("tutorial_1.6"))
-current_dir = os.getcwd()
-for idx, dir_name in enumerate(dir_all):
-    #if dir_name != "tutorial_4.3":
-    #    continue
-    print("#########Test {}/{}#############".format(idx+1, len(dir_all)))
-    print("Check: {}".format(dir_name))
-    dir_name = os.path.join(current_dir, dir_name) 
-    os.chdir(dir_name)
-    #Run script
-    if os.path.exists("run.sh"):
-        print("Start calculation.")
-        start = time.time()
-        with open("run.sh", "r") as fr:
-            lines = fr.readlines()
-            for line in lines[1:]:
-                line = line.replace("$1", path_to_HPhi)
-                cmd = line.split()
-                if not cmd:
-                    continue
-                if cmd[0].startswith('#'):
-                    continue
-                with open("std.out", "w") as fw:
-                    subprocess.call(cmd, stdout=fw)
-        with open("check_file.txt", "r") as fr:
-            lines = fr.readlines()
-            bool_test = True
-            for line in lines:
-                path_to_file = os.path.join(dir_name, "output", line.strip())
-                if path_to_file is False:
-                    bool_test = False
-                    print("Error: {} does not exist".format(line.strip()))
-        elapsed_time = time.time() - start
-        print ("elapsed_time:{0}".format(elapsed_time) + "[sec]")
-        if bool_test is True:
-            print("  OK  : {}".format(dir_name))
-    else:
-        print("Error : run.sh does not exist in {}".format(dir_name))
+def file_stamp(path):
+    try:
+        stat = path.stat()
+    except FileNotFoundError:
+        return None
+    return stat.st_ino, stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size
+
+
+def run_tutorial(folder, executable):
+    manifest = folder / "check_file.txt"
+    outputs = [folder / "output" / name.strip()
+               for name in manifest.read_text().splitlines() if name.strip()]
+    if not outputs:
+        raise ValueError(f"{manifest} lists no expected outputs")
+    before = {path: file_stamp(path) for path in outputs}
+    log_path = folder / "std.out"
+    with log_path.open("w") as log:
+        result = subprocess.run(["sh", "-e", "run.sh", str(executable)], cwd=folder,
+                                stdout=log, stderr=subprocess.STDOUT)
+    if result.returncode:
+        raise ValueError(f"run.sh exited with status {result.returncode} (see {log_path})")
+    for path in outputs:
+        if not path.is_file() or path.stat().st_size == 0:
+            raise ValueError(f"missing or empty output: {path}")
+        if file_stamp(path) == before[path]:
+            raise ValueError(f"this run did not update {path}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("HPhi", type=Path, help="relative or absolute path to the HPhi executable")
+    executable = parser.parse_args().HPhi.resolve()
+    folders = sorted(p for p in Path.cwd().glob("tutorial*") if p.is_dir())
+    if not folders:
+        parser.exit(1, "No tutorial directories found. Run from the samples directory.\n")
+    failed = False
+    for folder in folders:
+        print(f"Running {folder.name}", flush=True)
+        start = time.monotonic()
+        try:
+            run_tutorial(folder, executable)
+        except (OSError, ValueError) as error:
+            print(f"FAILED {folder.name}: {error}", file=sys.stderr, flush=True)
+            failed = True
+        else:
+            print(f"OK {folder.name} ({time.monotonic() - start:.2f} s)", flush=True)
+    return int(failed)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

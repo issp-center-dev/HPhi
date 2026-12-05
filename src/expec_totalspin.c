@@ -683,16 +683,20 @@ int expec_totalSz(
  double complex *vec
 ) {
   X->Large.mode = M_TOTALS;
-  /* Sectors without fixed Sz evaluate it from the state. */
-  if (X->Def.iFlgSymmetryBasis == TRUE &&
-      (X->Def.iCalcModel == Kondo || X->Def.iCalcModel == KondoGC ||
-       X->Def.iCalcModel == KondoNConserved ||
-       X->Def.iCalcModel == HubbardNConserved || X->Def.iCalcModel == tJNConserved ||
-       X->Def.iCalcModel == HubbardGC))
-    return EvaluateHubbardMoments(X, vec);
-  if (X->Def.iFlgSymmetryBasis == TRUE && X->Def.iCalcModel == SpinlessFermionGC)
-    return EvaluateSymmetrySpinlessGCMoments(X, vec);
-  switch (X->Def.iCalcModel) {
+  /* sz() normalizes number-only models after constructing their basis lists. */
+  switch (X->Def.iCalcModelInput) {
+    case HubbardNConserved:
+    case tJNConserved:
+    case KondoNConserved:
+    case tJGC:
+    case KondoGC:
+      return EvaluateHubbardMoments(X, vec);
+    case Kondo:
+      if (X->Def.iFlgSymmetryBasis == TRUE)
+        return EvaluateHubbardMoments(X, vec);
+      /* fall through */
+    case Hubbard:
+    case tJ:
     case Spin:
       X->Phys.Sz = X->Def.Total2SzMPI / 2.;
       break;
@@ -701,17 +705,15 @@ int expec_totalSz(
         return EvaluateSymmetrySpinGCMoments(X, vec);
       totalSz_SpinGC(X, vec);
       break;
-    case Hubbard:
-    case tJ:
-    case Kondo:
-    case KondoNConserved:
-      X->Phys.Sz = X->Def.Total2SzMPI / 2.;
-
-      break;
     case HubbardGC:
-    case KondoGC:
+      if (X->Def.iFlgSymmetryBasis == TRUE)
+        return EvaluateHubbardMoments(X, vec);
       totalSz_HubbardGC(X, vec);
       break;
+    case SpinlessFermionGC:
+      if (X->Def.iFlgSymmetryBasis == TRUE)
+        return EvaluateSymmetrySpinlessGCMoments(X, vec);
+      /* fall through */
     default:
       X->Phys.Sz = 0.0;
   }
