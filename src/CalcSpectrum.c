@@ -1119,12 +1119,18 @@ static int RunMultiOpFiniteTLoop(
     else {
       while (ReadEigenEnergyQuiet(X, nEne, &Etmp) == TRUE) nEne++;
       Eall = (double *)malloc(sizeof(double) * (nEne > 0 ? nEne : 1));
-      for (m = 0; m < nEne; m++) ReadEigenEnergy(X, m, &Eall[m]);
       projE = (double *)malloc(sizeof(double) * (nEne > 0 ? nEne : 1));
       projIdx = (int *)malloc(sizeof(int) * (nEne > 0 ? nEne : 1));
       projVecs = (double complex **)malloc(sizeof(double complex *) * (nEne > 0 ? nEne : 1));
       projWeight = cd_1d_allocate((unsigned long int)nBra * (nEne > 0 ? nEne : 1));
+      if (Eall == NULL || projE == NULL || projIdx == NULL || projVecs == NULL || projWeight == NULL) {
+        fprintf(stderr, "Error: out of memory allocating the projection tables (%d eigenstates).\n", nEne);
+        exitMPI(-1);
+      }
       for (m = 0; m < nEne; m++) projVecs[m] = NULL;
+      for (m = 0; iret == TRUE && m < nEne; m++) {
+        if (ReadEigenEnergy(X, m, &Eall[m]) != TRUE) iret = FALSE;
+      }
       fprintf(stdoutMPI, "  Projected spectrum: window %g, %d computed eigenstates.\n", projWindow, nEne);
     }
   }
@@ -1140,14 +1146,22 @@ static int RunMultiOpFiniteTLoop(
       for (m = 0; m < nEne; m++) {
         if (fabs(Eall[m] - Eidx) < projWindow) {
           projVecs[nProj] = cd_1d_allocate(X->Bind.Check.idim_max + 1);
-          if (ReadEigenVector(X, m, TRUE, projVecs[nProj]) != TRUE) { iret = FALSE; break; }
+          if (projVecs[nProj] == NULL) {
+            fprintf(stderr, "Error: out of memory allocating a projected eigenvector.\n");
+            exitMPI(-1);
+          }
+          if (ReadEigenVector(X, m, TRUE, projVecs[nProj]) != TRUE) {
+            free_cd_1d_allocate(projVecs[nProj]); projVecs[nProj] = NULL;
+            iret = FALSE; break;
+          }
           projIdx[nProj] = m; projE[nProj] = Eall[m];
           nProj++;
         }
       }
       if (iret != TRUE) break;
-      if (nProj > 0 && (projIdx[nProj - 1] == nEne - 1) && nEne < X->Bind.Check.idim_max) {
-        fprintf(stderr, "Warning: the projection window of eigenstate %d reaches the highest computed "
+      if (nProj > 0 && (projIdx[nProj - 1] == nEne - 1)
+          && (unsigned long int)nEne < X->Bind.Check.idim_maxMPI) {
+        fprintf(stdoutMPI, "Warning: the projection window of eigenstate %d reaches the highest computed "
                         "eigenstate %d; increase exct if the window is not complete.\n", idx, nEne - 1);
       }
     }
@@ -1347,6 +1361,24 @@ int CalcSpectrum(
      Like SpectrumNumOp it only runs inside the finite-T loop, needs BiCG (CalcType CG), a
      single-excitation ket, and a namelist SingleExcitationBra as bra set 0. It composes with
      SpectrumNumOp (the full ket x bra grid is processed in one run). */
+  /* Projected spectrum (SpectrumProjectWindow): only in the multi-bra finite-T loop. */
+  if (X->Bind.Def.dSpectrumProjectWindow < 0.0) {
+    fprintf(stderr, "Error: SpectrumProjectWindow must be >= 0 (got %g).\n", X->Bind.Def.dSpectrumProjectWindow);
+    exitMPI(-1);
+  }
+  if (X->Bind.Def.dSpectrumProjectWindow > 0.0 &&
+      (X->Bind.Def.iSpectrumLoopExct == 0 || X->Bind.Def.iSpectrumNumBra <= 1)) {
+    fprintf(stderr, "Error: SpectrumProjectWindow>0 requires SpectrumLoopExct>0 and SpectrumNumBra>1.\n");
+    exitMPI(-1);
+  }
+  /* Additional pair-excitation sets (pair_ex_<op>.def, pair_ex_bra_<b>.def) are read with spin
+     indices 0/1 only. */
+  if ((X->Bind.Def.iSpectrumNumOp > 1 || X->Bind.Def.iSpectrumNumBra > 1) &&
+      X->Bind.Def.NPairExcitationOperator > 0 && X->Bind.Def.iFlgGeneralSpin == TRUE) {
+    fprintf(stderr, "Error: SpectrumNumOp>1 / SpectrumNumBra>1 with PairExcitation is not supported "
+                    "for general-spin models.\n");
+    exitMPI(-1);
+  }
   if (X->Bind.Def.iSpectrumNumBra > 1) {
     if (X->Bind.Def.iSpectrumLoopExct == 0) {
       fprintf(stderr, "Error: SpectrumNumBra>1 requires SpectrumLoopExct>0 "

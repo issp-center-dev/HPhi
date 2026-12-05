@@ -489,7 +489,7 @@ Calculating dynamical Green’s functions
    :math:`A|n\rangle` and from the bras :math:`B_b|n\rangle` before the BiCG solve,
    i.e. :math:`\langle n|B_b^{\dagger}Q(z-H)^{-1}QA|n\rangle` with
    :math:`Q=1-\sum_m|m\rangle\langle m|` is computed. The removed terms are written
-   to ``**_ProjectedWeight_``\ :math:`n`\ ``_``\ :math:`m`\ ``_``\ :math:`b`\ ``.dat``
+   to ``**_ProjectedWeight_``\ :math:`n`\ ``_``\ :math:`op`\ ``_``\ :math:`b`\ ``.dat``
    (see :ref:`DynamicalGreen <Subsec:dynamicalG>`), from which the full spectrum
    is recovered as
    :math:`G(z)=G_Q(z)+\sum_m w_m/(z-E_m)`. Since the poles at :math:`z=E_m` within the

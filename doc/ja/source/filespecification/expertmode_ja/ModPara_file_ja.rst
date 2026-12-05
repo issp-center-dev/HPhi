@@ -440,7 +440,7 @@ TPQ法で使用するパラメータ
    成分を、BiCG で解く前に ket :math:`A|n\rangle`\ と bra :math:`B_b|n\rangle`\ から
    取り除きます。すなわち\ :math:`Q=1-\sum_m|m\rangle\langle m|`\ として
    :math:`\langle n|B_b^{\dagger}Q(z-H)^{-1}QA|n\rangle`\ を計算します。取り除いた項は
-   ``**_ProjectedWeight_``\ :math:`n`\ ``_``\ :math:`m`\ ``_``\ :math:`b`\ ``.dat``\ に
+   ``**_ProjectedWeight_``\ :math:`n`\ ``_``\ :math:`op`\ ``_``\ :math:`b`\ ``.dat``\ に
    出力され(\ :ref:`DynamicalGreen <Subsec:dynamicalG>`\ を参照)、元のスペクトルは
    :math:`G(z)=G_Q(z)+\sum_m w_m/(z-E_m)`\ で復元できます。窓の中の\ :math:`z=E_m`\ の極が
    取り除かれるため、\ :math:`z=E_n`\ (例えば感受率でのボソン松原振動数 0)でもスペクトルを

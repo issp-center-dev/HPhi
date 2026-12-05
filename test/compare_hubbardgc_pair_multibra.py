@@ -11,6 +11,8 @@ Pair-excitation spectra in HubbardGC with several kets and bras, and the project
 Usage: compare_hubbardgc_pair_multibra.py <HPhi> [<MPI launcher>]
 """
 
+import cmath
+import math
 import os
 import shlex
 import subprocess
@@ -94,13 +96,20 @@ def spectrum_dir(parent, name, kets, bras, window=0.0):
     return d
 
 
+def finite(x):
+    return cmath.isfinite(x) if isinstance(x, complex) else math.isfinite(x)
+
+
 def read_spectrum(path):
+    """[(omega, G)] with NOMEGA rows of finite values"""
     out = []
     with open(path) as f:
         for line in f:
             w = line.split()
             if len(w) >= 4:
                 out.append((complex(float(w[0]), float(w[1])), complex(float(w[2]), float(w[3]))))
+    if len(out) != NOMEGA or not all(finite(o) and finite(g) for o, g in out):
+        raise SystemExit("{}: expected {} rows of finite values".format(path, NOMEGA))
     return out
 
 
@@ -111,6 +120,8 @@ def read_weights(path):
             w = line.split()
             if len(w) >= 4:
                 out.append((int(w[0]), float(w[1]), complex(float(w[2]), float(w[3]))))
+    if not all(finite(e) and finite(x) for _, e, x in out):
+        raise SystemExit("{}: non-finite values".format(path))
     return out
 
 
@@ -127,6 +138,8 @@ def main():
             w = line.split()
             if len(w) >= 2 and w[0] == "Energy":
                 energies.append(float(w[1]))
+    if len(energies) < NLOOP or not all(finite(e) for e in energies):
+        raise SystemExit("eigen-energies missing or non-finite")
 
     nops = len(OPS)
     multi = spectrum_dir(top, "multi", OPS, OPS)
@@ -143,8 +156,8 @@ def main():
             for n in range(NLOOP):
                 ref = read_spectrum(os.path.join(single, "output", "zvo_DynamicalGreen_{}.dat".format(n)))
                 got = read_spectrum(os.path.join(multi, "output", "zvo_DynamicalGreen_{}_{}_{}.dat".format(n, k, b)))
-                assert len(ref) == len(got) == NOMEGA
-                worst_single = max(worst_single, max(abs(g[1] - r[1]) for g, r in zip(got, ref)))
+                assert all(abs(g[0] - r[0]) < 1e-9 for g, r in zip(got, ref)), "frequency grids differ"
+                worst_single = max([worst_single] + [abs(g[1] - r[1]) for g, r in zip(got, ref)])
 
     # 2. projected spectrum + removed terms vs the full spectrum
     worst_proj = 0.0
@@ -157,14 +170,18 @@ def main():
                 weights = read_weights(os.path.join(proj, "output", "zvo_ProjectedWeight_{}_{}_{}.dat".format(n, k, b)))
                 assert any(m == n for m, _, _ in weights), "eigenstate {} missing in its own window".format(n)
                 n_weights += len(weights)
+                assert all(abs(f[0] - r[0]) < 1e-9 for f, r in zip(full, reg)), "frequency grids differ"
                 for (omega, g_full), (_, g_reg) in zip(full, reg):
                     z = energies[n] + omega
                     g = g_reg + sum(w / (z - e_m) for _, e_m, w in weights)
-                    worst_proj = max(worst_proj, abs(g - g_full))
+                    err = abs(g - g_full)
+                    if not finite(err):
+                        raise SystemExit("non-finite reconstructed spectrum")
+                    worst_proj = max(worst_proj, err)
 
     print("multi-ket/multi-bra vs single runs: max |diff| = {:.3e}".format(worst_single))
     print("projected + removed terms vs full:  max |diff| = {:.3e} ({} weights)".format(worst_proj, n_weights))
-    if worst_single > 1e-10 or worst_proj > 1e-8:
+    if not (finite(worst_single) and finite(worst_proj)) or worst_single > 1e-10 or worst_proj > 1e-8:
         raise SystemExit("compare_hubbardgc_pair_multibra: FAILED")
     print("compare_hubbardgc_pair_multibra: OK")
 
