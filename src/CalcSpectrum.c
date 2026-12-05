@@ -836,6 +836,10 @@ static int CalcSpectrumMultiBra(
     double complex ovl;
     dnorm0 = NormMPI_dc(X->Bind.Check.idim_max, v0);
     projKet = cd_1d_allocate(nProj);
+    if (projKet == NULL) {
+      fprintf(stderr, "Error: out of memory allocating the projection overlaps.\n");
+      exitMPI(-1);
+    }
     for (m = 0; m < nProj; m++) projKet[m] = 0;
     /* Two passes of Gram-Schmidt so that the residual components along |m> are at the rounding
        level; they would otherwise be amplified at z = E_m. */
@@ -870,6 +874,10 @@ static int CalcSpectrumMultiBra(
   for (b = 0; b < nBra; b++) { braVecs[b] = NULL; braList[b] = NULL; }
   for (b = 0; b < nBra; b++) {
     braVecs[b] = cd_1d_allocate(X->Bind.Check.idim_max + 1);
+    if (braVecs[b] == NULL) {
+      fprintf(stderr, "Error: out of memory allocating bra excited vector %d.\n", b);
+      exitMPI(-1);
+    }
     for (i = 0; i <= X->Bind.Check.idim_max; i++) braVecs[b][i] = 0;
     {
       ExcitationOperatorSet braSet = {0, NULL, NULL, 0, NULL, NULL};
@@ -1362,8 +1370,9 @@ int CalcSpectrum(
      single-excitation ket, and a namelist SingleExcitationBra as bra set 0. It composes with
      SpectrumNumOp (the full ket x bra grid is processed in one run). */
   /* Projected spectrum (SpectrumProjectWindow): only in the multi-bra finite-T loop. */
-  if (X->Bind.Def.dSpectrumProjectWindow < 0.0) {
-    fprintf(stderr, "Error: SpectrumProjectWindow must be >= 0 (got %g).\n", X->Bind.Def.dSpectrumProjectWindow);
+  if (!isfinite(X->Bind.Def.dSpectrumProjectWindow) || X->Bind.Def.dSpectrumProjectWindow < 0.0) {
+    fprintf(stderr, "Error: SpectrumProjectWindow must be a finite value >= 0 (got %g).\n",
+            X->Bind.Def.dSpectrumProjectWindow);
     exitMPI(-1);
   }
   if (X->Bind.Def.dSpectrumProjectWindow > 0.0 &&
