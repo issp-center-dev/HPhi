@@ -394,7 +394,7 @@ def main():
                 negatives_done.add(f'kondo_{label}')
     assert not generated or quenches > 0, 'no noncommuting quench was exercised'
     assert not external or externals > 0, 'no InputHam source was exercised'
-    common.require_backends(exercised)
+    common.require_backends(exercised, sector_boundary=(selection == 'boundary'))
     print(f'sector FullDiag reuse ({selection}, {mode}): {len(seen)} models, {quenches} quenches, '
           f'{externals} InputHam sources, worst state error {worst:.2e} PASS', flush=True)
 

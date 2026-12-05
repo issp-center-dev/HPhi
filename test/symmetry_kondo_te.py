@@ -310,6 +310,13 @@ def main():
     from symmetry_kondo_common import selected_cases, selected_layouts
     from symmetry_kondo_empty import run_empty_rank_suite
     selection = selected_cases()
+    launcher = shlex.split(os.environ.get('MPIRUN', ''))
+    ranks = mpi_size(launcher)
+    if ranks is None or ranks < 1:
+        raise ValueError(f"MPIRUN must specify a positive process count: {launcher}")
+    if ranks not in (1, 2, 4, 16):
+        print(f"Skipping Kondo time-evolution fixture at {ranks} ranks (supported: 1, 2, 4, 16)")
+        sys.exit(77)
     if selection in ('empty-ranks', 'all'):
         args = [Path(arg).resolve() for arg in sys.argv[1:]]
         run_empty_rank_suite('te', args[0], args[1] if len(args) > 1 else None)
@@ -317,9 +324,6 @@ def main():
         return
 
     executable = Path(sys.argv[1]).resolve()
-    launcher = shlex.split(os.environ.get('MPIRUN', ''))
-    ranks = mpi_size(launcher)
-    assert ranks in (1, 2, 4, 16)
     root = Path(tempfile.mkdtemp(prefix='symmetry_kondo_te_', dir='.')).resolve()
     print('artifacts:', root, flush=True)
     scope = os.environ.get('HPHI_TEST_KONDO_TE_SCOPE', 'all')

@@ -1,5 +1,7 @@
 #!/bin/sh -e
 
+compare_rows=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/fulldiag_compare_rows.awk
+
 mkdir -p fulldiag_solver_keyword/
 cd fulldiag_solver_keyword
 
@@ -24,10 +26,7 @@ cat > reference_energy.dat <<EOF
   -1.806424
   -1.068140
 EOF
-awk 'NR>1 && NR<=4 {printf "%11.6f\n", $1}' output/zvo_phys_Nup2_Ndown2.dat > energy.dat
-paste energy.dat reference_energy.dat > paste_e.dat
-diff=`awk 'BEGIN{max=0}{d=$1-$2; if(d<0)d=-d; if(d>max)max=d}END{print max}' paste_e.dat`
-test "`echo "$diff < 0.000001" | bc`" = "1"
+awk -v header=1 -f "$compare_rows" reference_energy.dat output/zvo_phys_Nup2_Ndown2.dat
 
 # (2) 範囲外 Solver 9 はエラー終了すること
 cd ..
@@ -246,10 +245,7 @@ if [ "${HPHI_HAS_ELPA:-0}" = "1" ]; then
     cat expecmode.log
     exit 1
   }
-  awk 'NR>1 && NR<=4 {printf "%11.6f\n", $1}' output/zvo_phys_Nup2_Ndown2.dat > energy.dat
-  paste energy.dat ../fulldiag_solver_keyword/reference_energy.dat > paste_e.dat
-  diff=`awk 'BEGIN{max=0}{d=$1-$2; if(d<0)d=-d; if(d>max)max=d}END{print max}' paste_e.dat`
-  test "`echo "$diff < 0.000001" | bc`" = "1"
+  awk -v header=1 -f "$compare_rows" ../fulldiag_solver_keyword/reference_energy.dat output/zvo_phys_Nup2_Ndown2.dat
 fi
 
 echo "fulldiag_solver_keyword: OK"

@@ -360,7 +360,7 @@ def io_mode(hphi, launcher, ranks):
         models = {model for model, _ in edited}
         assert len(models) == 8 and precise == chunked == set(exercised), \
             (sorted(models), precise, chunked)
-    common.require_backends(exercised)
+    common.require_backends(exercised, sector_boundary=(selection == 'boundary'))
 
 
 def main():

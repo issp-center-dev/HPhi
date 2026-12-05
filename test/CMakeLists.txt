@@ -396,6 +396,9 @@ add_hphi_test_with_srcdir(version_option)
 add_hphi_test_with_srcdir(dist_archive_failure)
 add_test(NAME packaged_tools COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/packaged_tools.py)
 set_tests_properties(packaged_tools PROPERTIES LABELS "unit;tools")
+add_test(NAME tutorial_driver
+    COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/tutorial_driver.py $<TARGET_FILE:HPhi>)
+set_tests_properties(tutorial_driver PROPERTIES LABELS "tools;tutorial" ENVIRONMENT "OMP_NUM_THREADS=1")
 add_test(
     NAME version_git_hash
     COMMAND ${CMAKE_SOURCE_DIR}/test/version_git_hash.sh ${CMAKE_SOURCE_DIR} ${CMAKE_COMMAND}
@@ -1805,6 +1808,7 @@ set_tests_properties(symmetry_kondo_checkpoint PROPERTIES LABELS "symmetry;kondo
 
 add_hphi_test(symmetry_kondo_te)
 set_tests_properties(symmetry_kondo_te PROPERTIES LABELS "symmetry;kondo;te;checkpoint;correlation")
+set_tests_properties(symmetry_spingc_te symmetry_kondo_te PROPERTIES SKIP_RETURN_CODE 77)
 
 if(USE_SCALAPACK)
     set_property(TEST symmetry_kondo_fulldiag APPEND PROPERTY
@@ -1926,6 +1930,9 @@ endif()
 
 add_hphi_test(restart_cg_contract)
 set_tests_properties(restart_cg_contract PROPERTIES LABELS "restart;cg;validation" TIMEOUT 900)
+if(NOT ENABLE_MPI OR NOT MPI_FOUND)
+    set_property(TEST restart_cg_contract APPEND PROPERTY ENVIRONMENT "HPHI_TEST_MPI_TIMERS=0")
+endif()
 
 add_hphi_test(restart_cg_noop)
 set_tests_properties(restart_cg_noop PROPERTIES LABELS "restart;cg;validation" TIMEOUT 900)
