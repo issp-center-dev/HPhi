@@ -1,5 +1,11 @@
 var NAVTREEINDEX15 =
 {
+"structSymmetryMatvecBlock.html#a321a043733e6a577f559eddb2149e7d8":[9,0,68,4],
+"structSymmetryMatvecBlock.html#a4002641a0195ba2acbf32ec1025d8be7":[9,0,68,1],
+"structSymmetryMatvecBlock.html#a47b4c22e362b0a45db3162f263cbfaf4":[9,0,68,5],
+"structSymmetryMatvecBlock.html#a61551d78778cadd1112329e5e1e23106":[9,0,68,0],
+"structSymmetryMatvecBlock.html#a7762ef18a1391cc12d8bdeb8dc1eb6f0":[9,0,68,7],
+"structSymmetryMatvecBlockView.html":[9,0,69],
 "structSymmetryMatvecBlockView.html#a462afa05c63729eda3bb8ffd37478093":[9,0,69,7],
 "structSymmetryMatvecBlockView.html#a72b19fef4a9c39412c2543ecdbd14dd5":[9,0,69,0],
 "structSymmetryMatvecBlockView.html#a9f7e469c06bab0d8fb17dbae1c301fac":[9,0,69,6],
@@ -243,11 +249,5 @@ var NAVTREEINDEX15 =
 "structSymmetryVectorHaloPlan.html#ad95461ac7c2ef25b984374054f9ca902":[9,0,97,16],
 "structSymmetryVectorHaloPlan.html#ae80faff3b7eb9ce2704ae3aabf3d9dfc":[9,0,97,22],
 "structTPQRestartPlan.html":[9,0,99],
-"structTPQRestartPlan.html#a114915ecd02048da8bde750f687b413d":[9,0,99,0],
-"structTPQRestartPlan.html#a623a75253b72dcbbff74615818c0017a":[9,0,99,5],
-"structTPQRestartPlan.html#a71677238358280649e213449b5b64d2a":[9,0,99,4],
-"structTPQRestartPlan.html#a8efbe352156419f296ab7877f6d2eadd":[9,0,99,3],
-"structTPQRestartPlan.html#aaadc8ef60ac86c2dbd2f072151158f4a":[9,0,99,1],
-"structTPQRestartPlan.html#ac3ceaeaa39783fc01b153a491a9b092f":[9,0,99,2],
-"structTPQRestartPlan.html#af69fcec49414b73cf78ca37009e79428":[9,0,99,6]
+"structTPQRestartPlan.html#a114915ecd02048da8bde750f687b413d":[9,0,99,0]
 };

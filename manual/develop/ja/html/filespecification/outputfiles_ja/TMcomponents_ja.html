@@ -37,8 +37,8 @@
             
   <section id="tmcomponents-dat">
 <h1>TMcomponents.dat<a class="headerlink" href="#tmcomponents-dat" title="Link to this heading">¶</a></h1>
-<p>Lanczos法のリスタートおよび再計算に用いる三重対角行列の要素と初期ノルムを
-保存するテキストファイルです。</p>
+<p>Lanczos 法または BiCG 法のリスタートおよび再計算に用いる係数を保存する
+テキストファイルです。形式は計算手法によって異なります。</p>
 <section id="id1">
 <h2>ファイル名<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
 <ul class="simple">
@@ -46,8 +46,8 @@
 </ul>
 <p><code class="docutils literal notranslate"><span class="pre">##</span></code> はModParaファイルの <code class="docutils literal notranslate"><span class="pre">CDataFileHead</span></code> です。</p>
 </section>
-<section id="id2">
-<h2>ファイル形式<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
+<section id="lanczos">
+<h2>Lanczos 法のファイル形式<a class="headerlink" href="#lanczos" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p>1行目: <code class="docutils literal notranslate"><span class="pre">step</span></code></p></li>
 <li><p>2行目: <code class="docutils literal notranslate"><span class="pre">dnorm</span></code></p></li>
@@ -61,8 +61,17 @@
 基底状態リスタートでは、プロセス数またはスレッド数が異なる場合は拒否します。
 この行を持たない旧形式ファイルは警告付きで読み込むため、保存時と同じ実行環境を
 使用してください。</p>
-<p>スペクトル計算の <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> ファイルは従来のテキスト形式を維持し、
-実行環境のコメント行を含みません。</p>
+</section>
+<section id="bicg">
+<h2>BiCG スペクトルの保存係数<a class="headerlink" href="#bicg" title="Link to this heading">¶</a></h2>
+<p>BiCG スペクトル（<code class="docutils literal notranslate"><span class="pre">CalcType=3</span></code>）では、1行目は保存した反復数、
+2行目はシード周波数の実部と虚部です。続く各行には <code class="docutils literal notranslate"><span class="pre">alpha</span></code>、
+<code class="docutils literal notranslate"><span class="pre">beta</span></code>、残差と bra の内積を、それぞれ実部・虚部の順に保存します。
+<code class="docutils literal notranslate"><span class="pre">CalcSpec=2</span></code> は保存した Krylov 空間で指定周波数の応答を計算します。
+その周波数で射影した連立方程式が特異になると、計算はエラー終了します。</p>
+<p>シードを小数点以下10桁で保存した旧ファイルも読み込めます。
+丸めでシードの値が変わっている場合は、現行版で係数を再生成すると
+元の計算の精度を復元できます。スペクトルのファイルには実行環境のコメント行はありません。</p>
 </section>
 </section>
 

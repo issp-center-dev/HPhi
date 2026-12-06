@@ -1,4 +1,7 @@
 var searchData=
 [
-  ['identity_5fwords_0',['IDENTITY_WORDS',['../symmetry__hamiltonian__io_8c.html#a54e60c1e7bf8409d7d7fc037ed57b243ab689b8cee20da19eb4c3235918256075',1,'symmetry_hamiltonian_io.c']]]
+  ['ham_5fsink_5fdense_5fpanel_0',['HAM_SINK_DENSE_PANEL',['../hamstore_8h.html#a93afae9febac18e27c75aa3ef2116424a66b511bf37d385b2a676101e644bad48',1,'hamstore.h']]],
+  ['ham_5fsink_5fdense_5freplicated_1',['HAM_SINK_DENSE_REPLICATED',['../hamstore_8h.html#a93afae9febac18e27c75aa3ef2116424a028d2b12563c573a0f3a60e7a8d4d2fc',1,'hamstore.h']]],
+  ['ham_5fsink_5ftrace_5fcollect_2',['HAM_SINK_TRACE_COLLECT',['../hamstore_8h.html#a93afae9febac18e27c75aa3ef2116424a61ad74e165b8a5ecddd6151eb93d2c96',1,'hamstore.h']]],
+  ['hamiltonian_3',['HAMILTONIAN',['../symmetry__checkpoint_8c.html#aa3712442ca75ef81cc72530ed3d42791a8da81d7d892d7d715b3d1a588db951fd',1,'symmetry_checkpoint.c']]]
 ];

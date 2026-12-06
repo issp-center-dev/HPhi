@@ -1,5 +1,11 @@
 var NAVTREEINDEX14 =
 {
+"structRestartManifest.html#a00f502712e0ed2bb8310f35f2ca82fec":[9,0,41,4],
+"structRestartManifest.html#a0ca6d87eb0e447fb8e742383226c4df7":[9,0,41,3],
+"structRestartManifest.html#a153bb362cade8a6c97fbbbafe6b7ed00":[9,0,41,1],
+"structRestartManifest.html#a533269dde2e34ebc469754a0da5ecfd4":[9,0,41,0],
+"structRestartManifest.html#a5e7b1ead790df3a5a4357f8f005d6b32":[9,0,41,2],
+"structRestartManifestRow.html":[9,0,42],
 "structRestartManifestRow.html#a34d453802d6669cd70efc534850614a2":[9,0,42,1],
 "structRestartManifestRow.html#a8819c6183ef6596382bdcd63e358240a":[9,0,42,0],
 "structRestartManifestRow.html#a9feef0fd23d09645908ed16b41989dc2":[9,0,42,2],
@@ -243,11 +249,5 @@ var NAVTREEINDEX14 =
 "structSymmetryMatvecBlock.html":[9,0,68],
 "structSymmetryMatvecBlock.html#a1063e23c8b23ba1bc287ae1fee524756":[9,0,68,3],
 "structSymmetryMatvecBlock.html#a141e723ba4fe99e92f2a2e5b2eb39c0f":[9,0,68,2],
-"structSymmetryMatvecBlock.html#a28fc3340ffa2483d339d801aaf77d0cc":[9,0,68,6],
-"structSymmetryMatvecBlock.html#a321a043733e6a577f559eddb2149e7d8":[9,0,68,4],
-"structSymmetryMatvecBlock.html#a4002641a0195ba2acbf32ec1025d8be7":[9,0,68,1],
-"structSymmetryMatvecBlock.html#a47b4c22e362b0a45db3162f263cbfaf4":[9,0,68,5],
-"structSymmetryMatvecBlock.html#a61551d78778cadd1112329e5e1e23106":[9,0,68,0],
-"structSymmetryMatvecBlock.html#a7762ef18a1391cc12d8bdeb8dc1eb6f0":[9,0,68,7],
-"structSymmetryMatvecBlockView.html":[9,0,69]
+"structSymmetryMatvecBlock.html#a28fc3340ffa2483d339d801aaf77d0cc":[9,0,68,6]
 };

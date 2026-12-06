@@ -128,6 +128,7 @@ $(function(){initNavTree('CalcSpectrumByBiCG_8c.html','',''); });
 <code>#include &quot;<a class="el" href="setmemory_8h_source.html">common/setmemory.h</a>&quot;</code><br />
 <code>#include &quot;komega/komega.h&quot;</code><br />
 <code>#include &quot;<a class="el" href="mltply_8h_source.html">mltply.h</a>&quot;</code><br />
+<code>#include &lt;limits.h&gt;</code><br />
 <code>#include &lt;math.h&gt;</code><br />
 <code>#include &lt;mpi.h&gt;</code><br />
 </div>
@@ -143,6 +144,13 @@ Macros</h2></td></tr>
 <tr class="memitem:a9377823c3aebb92fb4dfd38934679408" id="r_a9377823c3aebb92fb4dfd38934679408"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9377823c3aebb92fb4dfd38934679408">BICG_DIAG_SAMPLES</a>&#160;&#160;&#160;3</td></tr>
 <tr class="memitem:a81724e2f35a6766943a6b5fcd27fb5e9" id="r_a81724e2f35a6766943a6b5fcd27fb5e9"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a81724e2f35a6766943a6b5fcd27fb5e9">BICG_SPIKE_RATIO_WARN</a>&#160;&#160;&#160;1.0e3</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:a8e33e6f7571d45f5190a9fed97eca99a" id="r_a8e33e6f7571d45f5190a9fed97eca99a"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8e33e6f7571d45f5190a9fed97eca99a">BiCGStart</a> { <a class="el" href="#a8e33e6f7571d45f5190a9fed97eca99aa315a132a3486bbf716638b60b30bf61e">BICG_INPUT_ERROR</a>
+, <a class="el" href="#a8e33e6f7571d45f5190a9fed97eca99aa5f609807454216e871a59d788970aaff">BICG_ITERATE</a>
+, <a class="el" href="#a8e33e6f7571d45f5190a9fed97eca99aad37c1262ba2a3323fce9af49cdb16c19">BICG_REPLAYED</a>
+ }</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a4e1228841c27f81510971b5550f7b814" id="r_a4e1228841c27f81510971b5550f7b814"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e1228841c27f81510971b5550f7b814">IsFiniteComplex</a> (double complex z)</td></tr>
@@ -155,8 +163,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a3f1159342d85f30d044a9c61f477fdf6" id="r_a3f1159342d85f30d044a9c61f477fdf6"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3f1159342d85f30d044a9c61f477fdf6">PrintBiCGStatusHeader</a> (FILE *fp, const struct <a class="el" href="structEDMainCalStruct.html">EDMainCalStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, int nBra, int Nomega, const double complex *dcomega, double initial_residual)</td></tr>
 <tr class="memitem:a5deaaa09c542f19558df8912c03964da" id="r_a5deaaa09c542f19558df8912c03964da"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5deaaa09c542f19558df8912c03964da">PrintBiCGStatusTrace</a> (FILE *fp, int stp, const int status[3], double unshifted_residual, double initial_residual, double max_unshifted_residual, int first_spike_iter, int Nomega, const double *shifted_residual)</td></tr>
 <tr class="memitem:a64a1f2cf6dcc3aac5e2e834e7e7a5977" id="r_a64a1f2cf6dcc3aac5e2e834e7e7a5977"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a64a1f2cf6dcc3aac5e2e834e7e7a5977">PrintBiCGResidualSummary</a> (FILE *stream, const char *prefix, int last_iter, const int status[3], double initial_residual, double max_unshifted_residual, int first_spike_iter)</td></tr>
-<tr class="memitem:a4a03d2def0e0600c4e9bfc9f0c79dd70" id="r_a4a03d2def0e0600c4e9bfc9f0c79dd70"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a03d2def0e0600c4e9bfc9f0c79dd70">ReadTMComponents_BiCG</a> (struct <a class="el" href="structEDMainCalStruct.html">EDMainCalStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, double complex *<a class="el" href="global_8c.html#a97fbc83d45f0e9674962f580b99ce67d">v2</a>, double complex *v4, double complex *v12, double complex *v14, int nBra, int Nomega, double complex *dcSpectrum, double complex *dcomega)</td></tr>
-<tr class="memdesc:a4a03d2def0e0600c4e9bfc9f0c79dd70"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read \(\alpha, \beta\), projected residual for restart.  <br /></td></tr>
+<tr class="memitem:ac3fd822f250318716e3fa5aecfd158d9" id="r_ac3fd822f250318716e3fa5aecfd158d9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac3fd822f250318716e3fa5aecfd158d9">zgtsv_</a> (const int *n, const int *nrhs, double complex *lower, double complex *diag, double complex *upper, double complex *rhs, const int *ldb, int *info)</td></tr>
+<tr class="memitem:a297a0b68f88c5f0317f5776fea3465d1" id="r_a297a0b68f88c5f0317f5776fea3465d1"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a297a0b68f88c5f0317f5776fea3465d1">ReplayBiCGSpectrum</a> (int steps, const double complex *<a class="el" href="global_8c.html#aa56b7099de1b08ef9d76d944334f02d4">alpha</a>, const double complex *<a class="el" href="global_8c.html#a5c7b96103ba8c775791fd817c42782ae">beta</a>, const double complex *projected, double complex seed, int Nomega, const double complex *omega, double complex *spectrum)</td></tr>
+<tr class="memitem:a864e8b92d9790a7975f9fa2153ca3fa5" id="r_a864e8b92d9790a7975f9fa2153ca3fa5"><td class="memItemLeft" align="right" valign="top">static enum <a class="el" href="#a8e33e6f7571d45f5190a9fed97eca99a">BiCGStart</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a864e8b92d9790a7975f9fa2153ca3fa5">ReadTMComponents_BiCG</a> (struct <a class="el" href="structEDMainCalStruct.html">EDMainCalStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, double complex *<a class="el" href="global_8c.html#a97fbc83d45f0e9674962f580b99ce67d">v2</a>, double complex *v4, double complex *v12, double complex *v14, int nBra, int Nomega, double complex *dcSpectrum, double complex *dcomega)</td></tr>
 <tr class="memitem:aff7084decdcdad72ca2dfa626e62ca8c" id="r_aff7084decdcdad72ca2dfa626e62ca8c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aff7084decdcdad72ca2dfa626e62ca8c">OutputTMComponents_BiCG</a> (struct <a class="el" href="structEDMainCalStruct.html">EDMainCalStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, int liLanczosStp)</td></tr>
 <tr class="memdesc:aff7084decdcdad72ca2dfa626e62ca8c"><td class="mdescLeft">&#160;</td><td class="mdescRight">write \(\alpha, \beta\), projected residual for restart  <br /></td></tr>
 <tr class="memitem:ad1927d2e76ab856a12ac639417c4c99f" id="r_ad1927d2e76ab856a12ac639417c4c99f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad1927d2e76ab856a12ac639417c4c99f">InitShadowRes</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, double complex *v4)</td></tr>
@@ -182,9 +191,9 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00034">34</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00035">35</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00054">AnalyzeBiCGVector()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00055">AnalyzeBiCGVector()</a>.</p>
 
 </div>
 </div>
@@ -200,9 +209,9 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00035">35</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00036">36</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00445">CalcSpectrumByBiCG()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00249">PrintBiCGResidualSummary()</a>, and <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00193">PrintBiCGStatusHeader()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00522">CalcSpectrumByBiCG()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00250">PrintBiCGResidualSummary()</a>, and <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00194">PrintBiCGStatusHeader()</a>.</p>
 
 </div>
 </div>
@@ -218,9 +227,31 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00033">33</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00034">34</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00085">BiCGStatusReason()</a>, and <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00445">CalcSpectrumByBiCG()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00086">BiCGStatusReason()</a>, and <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00522">CalcSpectrumByBiCG()</a>.</p>
+
+</div>
+</div>
+<a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
+<a id="a8e33e6f7571d45f5190a9fed97eca99a" name="a8e33e6f7571d45f5190a9fed97eca99a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8e33e6f7571d45f5190a9fed97eca99a">&#9670;&#160;</a></span>BiCGStart</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="#a8e33e6f7571d45f5190a9fed97eca99a">BiCGStart</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a8e33e6f7571d45f5190a9fed97eca99aa315a132a3486bbf716638b60b30bf61e" name="a8e33e6f7571d45f5190a9fed97eca99aa315a132a3486bbf716638b60b30bf61e"></a>BICG_INPUT_ERROR&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a8e33e6f7571d45f5190a9fed97eca99aa5f609807454216e871a59d788970aaff" name="a8e33e6f7571d45f5190a9fed97eca99aa5f609807454216e871a59d788970aaff"></a>BICG_ITERATE&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a8e33e6f7571d45f5190a9fed97eca99aad37c1262ba2a3323fce9af49cdb16c19" name="a8e33e6f7571d45f5190a9fed97eca99aad37c1262ba2a3323fce9af49cdb16c19"></a>BICG_REPLAYED&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00335">335</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
 
 </div>
 </div>
@@ -257,11 +288,11 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00054">54</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00055">55</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
 
-<p class="reference">References <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00034">BICG_DIAG_SAMPLES</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00050">IsFiniteComplex()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00043">BiCGVectorDiag::nbad</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00044">BiCGVectorDiag::nsample</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00047">BiCGVectorDiag::sample_imag</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00045">BiCGVectorDiag::sample_index</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00046">BiCGVectorDiag::sample_real</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00038">BiCGVectorDiag::sum2</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00040">BiCGVectorDiag::sum_imag</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00039">BiCGVectorDiag::sum_real</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00042">BiCGVectorDiag::weighted_sum_imag</a>, and <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00041">BiCGVectorDiag::weighted_sum_real</a>.</p>
+<p class="reference">References <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00035">BICG_DIAG_SAMPLES</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00051">IsFiniteComplex()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00044">BiCGVectorDiag::nbad</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00045">BiCGVectorDiag::nsample</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00048">BiCGVectorDiag::sample_imag</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00046">BiCGVectorDiag::sample_index</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00047">BiCGVectorDiag::sample_real</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00039">BiCGVectorDiag::sum2</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00041">BiCGVectorDiag::sum_imag</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00040">BiCGVectorDiag::sum_real</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00043">BiCGVectorDiag::weighted_sum_imag</a>, and <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00042">BiCGVectorDiag::weighted_sum_real</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00445">CalcSpectrumByBiCG()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00522">CalcSpectrumByBiCG()</a>.</p>
 
 </div>
 </div>
@@ -292,11 +323,11 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00185">185</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00186">186</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8h_source.html#l00025">FALSE</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00445">CalcSpectrumByBiCG()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00249">PrintBiCGResidualSummary()</a>, and <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00214">PrintBiCGStatusTrace()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00522">CalcSpectrumByBiCG()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00250">PrintBiCGResidualSummary()</a>, and <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00215">PrintBiCGStatusTrace()</a>.</p>
 
 </div>
 </div>
@@ -323,9 +354,9 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00097">97</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00098">98</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00118">PrintBiCGScalarStageDiag()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00119">PrintBiCGScalarStageDiag()</a>.</p>
 
 </div>
 </div>
@@ -352,11 +383,11 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00085">85</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00086">86</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
 
-<p class="reference">References <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00033">BICG_STATUS_NONFINITE</a>.</p>
+<p class="reference">References <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00034">BICG_STATUS_NONFINITE</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00445">CalcSpectrumByBiCG()</a>, and <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00249">PrintBiCGResidualSummary()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00522">CalcSpectrumByBiCG()</a>, and <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00250">PrintBiCGResidualSummary()</a>.</p>
 
 </div>
 </div>
@@ -441,7 +472,7 @@ Functions</h2></td></tr>
 <li>
 </li>
 </ul>
-591  </li>
+675  </li>
 <li>
 <p class="startli">\({\bf v}_{2}={\hat H}{\bf v}_{12}, {\bf v}_{4}={\hat H}{\bf v}_{14}\), where \({\bf v}_{12}, {\bf v}_{14}\) are old (shadow) residual vector.</p>
 <p class="endli"></p>
@@ -473,9 +504,9 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00445">445</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00522">522</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
 
-<p class="reference">References <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00054">AnalyzeBiCGVector()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00035">BICG_SPIKE_RATIO_WARN</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00033">BICG_STATUS_NONFINITE</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00185">BiCGResidualRatio()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00085">BiCGStatusReason()</a>, <a class="el" href="LogMessage_8c_source.html#l00067">c_GetTridiagonalEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00066">c_GetTridiagonalStart</a>, <a class="el" href="LogMessage_8c_source.html#l00073">c_InputSpectrumRecalcvecEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00072">c_InputSpectrumRecalcvecStart</a>, <a class="el" href="LogMessage_8c_source.html#l00071">c_OutputSpectrumRecalcvecEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00070">c_OutputSpectrumRecalcvecStart</a>, <a class="el" href="global_8c_source.html#l00130">cFileNameOutputRestartVec</a>, <a class="el" href="global_8c_source.html#l00023">cFileNameTimeKeep</a>, <a class="el" href="FileIO_8c_source.html#l00050">childfopenALL()</a>, <a class="el" href="FileIO_8c_source.html#l00027">childfopenMPI()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00050">IsFiniteComplex()</a>, <a class="el" href="mltply_8c_source.html#l00091">mltply()</a>, <a class="el" href="global_8c_source.html#l00201">myrank</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00355">OutputTMComponents_BiCG()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00147">PrintBiCGIteration1Diag()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00249">PrintBiCGResidualSummary()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00118">PrintBiCGScalarStageDiag()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00193">PrintBiCGStatusHeader()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00214">PrintBiCGStatusTrace()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00270">ReadTMComponents_BiCG()</a>, <a class="el" href="DefCommon_8h_source.html#l00083">RECALC_FROM_TMComponents</a>, <a class="el" href="DefCommon_8h_source.html#l00085">RECALC_FROM_TMComponents_VEC</a>, <a class="el" href="DefCommon_8h_source.html#l00086">RECALC_INOUT_TMComponents_VEC</a>, <a class="el" href="DefCommon_8h_source.html#l00082">RECALC_NOT</a>, <a class="el" href="DefCommon_8h_source.html#l00084">RECALC_OUTPUT_TMComponents_VEC</a>, <a class="el" href="global_8c_source.html#l00206">stdoutMPI</a>, <a class="el" href="log_8c_source.html#l00042">TimeKeeper()</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00137">v2</a>, <a class="el" href="wrapperMPI_8c_source.html#l00554">VecProdMPI()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00055">AnalyzeBiCGVector()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00335">BICG_ITERATE</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00335">BICG_REPLAYED</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00036">BICG_SPIKE_RATIO_WARN</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00034">BICG_STATUS_NONFINITE</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00186">BiCGResidualRatio()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00086">BiCGStatusReason()</a>, <a class="el" href="LogMessage_8c_source.html#l00067">c_GetTridiagonalEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00066">c_GetTridiagonalStart</a>, <a class="el" href="LogMessage_8c_source.html#l00073">c_InputSpectrumRecalcvecEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00072">c_InputSpectrumRecalcvecStart</a>, <a class="el" href="LogMessage_8c_source.html#l00071">c_OutputSpectrumRecalcvecEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00070">c_OutputSpectrumRecalcvecStart</a>, <a class="el" href="global_8c_source.html#l00130">cFileNameOutputRestartVec</a>, <a class="el" href="global_8c_source.html#l00023">cFileNameTimeKeep</a>, <a class="el" href="FileIO_8c_source.html#l00050">childfopenALL()</a>, <a class="el" href="FileIO_8c_source.html#l00027">childfopenMPI()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00051">IsFiniteComplex()</a>, <a class="el" href="mltply_8c_source.html#l00091">mltply()</a>, <a class="el" href="global_8c_source.html#l00201">myrank</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00432">OutputTMComponents_BiCG()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00148">PrintBiCGIteration1Diag()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00250">PrintBiCGResidualSummary()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00119">PrintBiCGScalarStageDiag()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00194">PrintBiCGStatusHeader()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00215">PrintBiCGStatusTrace()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00338">ReadTMComponents_BiCG()</a>, <a class="el" href="DefCommon_8h_source.html#l00083">RECALC_FROM_TMComponents</a>, <a class="el" href="DefCommon_8h_source.html#l00085">RECALC_FROM_TMComponents_VEC</a>, <a class="el" href="DefCommon_8h_source.html#l00086">RECALC_INOUT_TMComponents_VEC</a>, <a class="el" href="DefCommon_8h_source.html#l00082">RECALC_NOT</a>, <a class="el" href="DefCommon_8h_source.html#l00084">RECALC_OUTPUT_TMComponents_VEC</a>, <a class="el" href="global_8c_source.html#l00206">stdoutMPI</a>, <a class="el" href="log_8c_source.html#l00042">TimeKeeper()</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00137">v2</a>, <a class="el" href="wrapperMPI_8c_source.html#l00554">VecProdMPI()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00099">CalcOneSpectrum()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00958">CalcSpectrum()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l00639">CalcSpectrumMultiBra()</a>.</p>
 
@@ -509,7 +540,7 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00391">391</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00468">468</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
 
 <p class="reference">References <a class="el" href="dSFMT_8h_source.html#l00295">dsfmt_genrand_close_open()</a>, <a class="el" href="dSFMT_8h_source.html#l00437">dsfmt_init_gen_rand()</a>, <a class="el" href="global_8c_source.html#l00201">myrank</a>, <a class="el" href="global_8c_source.html#l00202">nthreads</a>, <a class="el" href="wrapperMPI_8c_source.html#l00554">VecProdMPI()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
@@ -538,9 +569,9 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00050">50</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00051">51</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00054">AnalyzeBiCGVector()</a>, and <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00445">CalcSpectrumByBiCG()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00055">AnalyzeBiCGVector()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00522">CalcSpectrumByBiCG()</a>, and <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00279">ReplayBiCGSpectrum()</a>.</p>
 
 </div>
 </div>
@@ -572,11 +603,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00355">355</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00432">432</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
 
 <p class="reference">References <a class="el" href="global_8c_source.html#l00057">cFileNameTridiagonalMatrixComponents</a>, <a class="el" href="FileIO_8c_source.html#l00027">childfopenMPI()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00445">CalcSpectrumByBiCG()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00522">CalcSpectrumByBiCG()</a>.</p>
 
 </div>
 </div>
@@ -627,11 +658,11 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00147">147</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00148">148</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
 
-<p class="reference">References <a class="el" href="global_8c_source.html#l00201">myrank</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00043">BiCGVectorDiag::nbad</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00044">BiCGVectorDiag::nsample</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00047">BiCGVectorDiag::sample_imag</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00045">BiCGVectorDiag::sample_index</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00046">BiCGVectorDiag::sample_real</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00038">BiCGVectorDiag::sum2</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00040">BiCGVectorDiag::sum_imag</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00039">BiCGVectorDiag::sum_real</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00042">BiCGVectorDiag::weighted_sum_imag</a>, and <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00041">BiCGVectorDiag::weighted_sum_real</a>.</p>
+<p class="reference">References <a class="el" href="global_8c_source.html#l00201">myrank</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00044">BiCGVectorDiag::nbad</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00045">BiCGVectorDiag::nsample</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00048">BiCGVectorDiag::sample_imag</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00046">BiCGVectorDiag::sample_index</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00047">BiCGVectorDiag::sample_real</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00039">BiCGVectorDiag::sum2</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00041">BiCGVectorDiag::sum_imag</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00040">BiCGVectorDiag::sum_real</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00043">BiCGVectorDiag::weighted_sum_imag</a>, and <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00042">BiCGVectorDiag::weighted_sum_real</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00445">CalcSpectrumByBiCG()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00522">CalcSpectrumByBiCG()</a>.</p>
 
 </div>
 </div>
@@ -687,11 +718,11 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00249">249</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00250">250</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
 
-<p class="reference">References <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00035">BICG_SPIKE_RATIO_WARN</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00185">BiCGResidualRatio()</a>, and <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00085">BiCGStatusReason()</a>.</p>
+<p class="reference">References <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00036">BICG_SPIKE_RATIO_WARN</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00186">BiCGResidualRatio()</a>, and <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00086">BiCGStatusReason()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00445">CalcSpectrumByBiCG()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00522">CalcSpectrumByBiCG()</a>.</p>
 
 </div>
 </div>
@@ -718,11 +749,11 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00118">118</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00119">119</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
 
-<p class="reference">References <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00097">BiCGStageName()</a>, and <a class="el" href="global_8c_source.html#l00201">myrank</a>.</p>
+<p class="reference">References <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00098">BiCGStageName()</a>, and <a class="el" href="global_8c_source.html#l00201">myrank</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00445">CalcSpectrumByBiCG()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00522">CalcSpectrumByBiCG()</a>.</p>
 
 </div>
 </div>
@@ -773,11 +804,11 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00193">193</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00194">194</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
 
-<p class="reference">References <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00035">BICG_SPIKE_RATIO_WARN</a>, <a class="el" href="global_8c_source.html#l00190">eps_Lanczos</a>, <a class="el" href="global_8c_source.html#l00203">iFlgMPIBatch</a>, <a class="el" href="global_8c_source.html#l00200">nproc</a>, <a class="el" href="global_8c_source.html#l00202">nthreads</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00036">BICG_SPIKE_RATIO_WARN</a>, <a class="el" href="global_8c_source.html#l00190">eps_Lanczos</a>, <a class="el" href="global_8c_source.html#l00203">iFlgMPIBatch</a>, <a class="el" href="global_8c_source.html#l00200">nproc</a>, <a class="el" href="global_8c_source.html#l00202">nthreads</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00445">CalcSpectrumByBiCG()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00522">CalcSpectrumByBiCG()</a>.</p>
 
 </div>
 </div>
@@ -843,22 +874,25 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00214">214</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00215">215</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
 
-<p class="reference">References <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00185">BiCGResidualRatio()</a>, <a class="el" href="global_8c_source.html#l00190">eps_Lanczos</a>, and <a class="el" href="global_8h_source.html#l00025">FALSE</a>.</p>
+<p class="reference">References <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00186">BiCGResidualRatio()</a>, <a class="el" href="global_8c_source.html#l00190">eps_Lanczos</a>, and <a class="el" href="global_8h_source.html#l00025">FALSE</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00445">CalcSpectrumByBiCG()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00522">CalcSpectrumByBiCG()</a>.</p>
 
 </div>
 </div>
-<a id="a4a03d2def0e0600c4e9bfc9f0c79dd70" name="a4a03d2def0e0600c4e9bfc9f0c79dd70"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4a03d2def0e0600c4e9bfc9f0c79dd70">&#9670;&#160;</a></span>ReadTMComponents_BiCG()</h2>
+<a id="a864e8b92d9790a7975f9fa2153ca3fa5" name="a864e8b92d9790a7975f9fa2153ca3fa5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a864e8b92d9790a7975f9fa2153ca3fa5">&#9670;&#160;</a></span>ReadTMComponents_BiCG()</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void ReadTMComponents_BiCG </td>
+          <td class="memname">enum <a class="el" href="#a8e33e6f7571d45f5190a9fed97eca99a">BiCGStart</a> ReadTMComponents_BiCG </td>
           <td>(</td>
           <td class="paramtype">struct <a class="el" href="structEDMainCalStruct.html">EDMainCalStruct</a> *</td>          <td class="paramname"><span class="paramname"><em>X</em></span>, </td>
         </tr>
@@ -903,29 +937,145 @@ Functions</h2></td></tr>
           <td class="paramtype">double complex *</td>          <td class="paramname"><span class="paramname"><em>dcomega</em></span>&#160;)</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Read saved BiCG coefficients for replay or continuation, or initialize a fresh solve. </p>
+
+<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00338">338</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
+
+<p class="reference">References <a class="el" href="global_8c_source.html#l00141">alpha</a>, <a class="el" href="wrapperMPI_8c_source.html#l00481">BcastMPI_i()</a>, <a class="el" href="global_8c_source.html#l00142">beta</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00335">BICG_INPUT_ERROR</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00335">BICG_ITERATE</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00335">BICG_REPLAYED</a>, <a class="el" href="global_8c_source.html#l00057">cFileNameTridiagonalMatrixComponents</a>, <a class="el" href="FileIO_8c_source.html#l00027">childfopenMPI()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="global_8c_source.html#l00190">eps_Lanczos</a>, <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00315">fgetsMPI()</a>, <a class="el" href="global_8c_source.html#l00201">myrank</a>, <a class="el" href="restart__manifest_8c_source.html#l00012">name</a>, <a class="el" href="DefCommon_8h_source.html#l00083">RECALC_FROM_TMComponents</a>, <a class="el" href="DefCommon_8h_source.html#l00085">RECALC_FROM_TMComponents_VEC</a>, <a class="el" href="DefCommon_8h_source.html#l00086">RECALC_INOUT_TMComponents_VEC</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00279">ReplayBiCGSpectrum()</a>, <a class="el" href="global_8c_source.html#l00206">stdoutMPI</a>, <a class="el" href="wrapperMPI_8c_source.html#l00461">SumMPI_i()</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00137">v2</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00522">CalcSpectrumByBiCG()</a>.</p>
+
+</div>
+</div>
+<a id="a297a0b68f88c5f0317f5776fea3465d1" name="a297a0b68f88c5f0317f5776fea3465d1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a297a0b68f88c5f0317f5776fea3465d1">&#9670;&#160;</a></span>ReplayBiCGSpectrum()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int ReplayBiCGSpectrum </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>steps</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const double complex *</td>          <td class="paramname"><span class="paramname"><em>alpha</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const double complex *</td>          <td class="paramname"><span class="paramname"><em>beta</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const double complex *</td>          <td class="paramname"><span class="paramname"><em>projected</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double complex</td>          <td class="paramname"><span class="paramname"><em>seed</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>Nomega</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const double complex *</td>          <td class="paramname"><span class="paramname"><em>omega</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double complex *</td>          <td class="paramname"><span class="paramname"><em>spectrum</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
-<p>Read \(\alpha, \beta\), projected residual for restart. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">X</td><td></td></tr>
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">v2</td><td>[<a class="el" href="structCheckList.html#a5d8a1e6a9e9064ae7dab52310d2cce11" title="The dimension of the Hilbert space of this process.">CheckList::idim_max</a>] Residual vector  </td></tr>
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">v4</td><td>[<a class="el" href="structCheckList.html#a5d8a1e6a9e9064ae7dab52310d2cce11" title="The dimension of the Hilbert space of this process.">CheckList::idim_max</a>] Shadow esidual vector  </td></tr>
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">v12</td><td>[<a class="el" href="structCheckList.html#a5d8a1e6a9e9064ae7dab52310d2cce11" title="The dimension of the Hilbert space of this process.">CheckList::idim_max</a>] Old residual vector  </td></tr>
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">v14</td><td>[<a class="el" href="structCheckList.html#a5d8a1e6a9e9064ae7dab52310d2cce11" title="The dimension of the Hilbert space of this process.">CheckList::idim_max</a>] Old shadow residual vector  </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">nBra</td><td>Number of left (bra) vectors (Komega nl). Restart paths only ever run with nBra==1.  </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">Nomega</td><td>Number of frequencies  </td></tr>
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">dcSpectrum</td><td>[nBra*Nomega] Projected result vector, spectrum  </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">dcomega</td><td>[Nomega] Frequency </td></tr>
-  </table>
-  </dd>
-</dl>
+<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00279">279</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00270">270</a> of file <a class="el" href="CalcSpectrumByBiCG_8c_source.html">CalcSpectrumByBiCG.c</a>.</p>
+<p class="reference">References <a class="el" href="global_8c_source.html#l00141">alpha</a>, <a class="el" href="global_8c_source.html#l00142">beta</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00051">IsFiniteComplex()</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="#ac3fd822f250318716e3fa5aecfd158d9">zgtsv_()</a>.</p>
 
-<p class="reference">References <a class="el" href="global_8c_source.html#l00057">cFileNameTridiagonalMatrixComponents</a>, <a class="el" href="FileIO_8c_source.html#l00050">childfopenALL()</a>, <a class="el" href="global_8h_source.html#l00023">D_FileNameMax</a>, <a class="el" href="global_8c_source.html#l00190">eps_Lanczos</a>, <a class="el" href="wrapperMPI_8c_source.html#l00315">fgetsMPI()</a>, <a class="el" href="DefCommon_8h_source.html#l00083">RECALC_FROM_TMComponents</a>, <a class="el" href="DefCommon_8h_source.html#l00085">RECALC_FROM_TMComponents_VEC</a>, <a class="el" href="DefCommon_8h_source.html#l00086">RECALC_INOUT_TMComponents_VEC</a>, <a class="el" href="global_8c_source.html#l00206">stdoutMPI</a>, <a class="el" href="global_8c_source.html#l00137">v2</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00338">ReadTMComponents_BiCG()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00445">CalcSpectrumByBiCG()</a>.</p>
+</div>
+</div>
+<a id="ac3fd822f250318716e3fa5aecfd158d9" name="ac3fd822f250318716e3fa5aecfd158d9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac3fd822f250318716e3fa5aecfd158d9">&#9670;&#160;</a></span>zgtsv_()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void zgtsv_ </td>
+          <td>(</td>
+          <td class="paramtype">const int *</td>          <td class="paramname"><span class="paramname"><em>n</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const int *</td>          <td class="paramname"><span class="paramname"><em>nrhs</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double complex *</td>          <td class="paramname"><span class="paramname"><em>lower</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double complex *</td>          <td class="paramname"><span class="paramname"><em>diag</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double complex *</td>          <td class="paramname"><span class="paramname"><em>upper</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double complex *</td>          <td class="paramname"><span class="paramname"><em>rhs</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const int *</td>          <td class="paramname"><span class="paramname"><em>ldb</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int *</td>          <td class="paramname"><span class="paramname"><em>info</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel extern">extern</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00279">ReplayBiCGSpectrum()</a>.</p>
 
 </div>
 </div>

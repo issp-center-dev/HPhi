@@ -36,8 +36,8 @@
             
   <section id="tmcomponents-dat">
 <h1>TMcomponents.dat<a class="headerlink" href="#tmcomponents-dat" title="Link to this heading">¶</a></h1>
-<p>This text file stores the tridiagonal-matrix components and the initial
-norm used by Lanczos restart and recalculation.</p>
+<p>This text file stores the coefficients used by Lanczos or BiCG for
+restart and recalculation. The format depends on the solver.</p>
 <section id="file-name">
 <h2>File name<a class="headerlink" href="#file-name" title="Link to this heading">¶</a></h2>
 <ul class="simple">
@@ -45,8 +45,8 @@ norm used by Lanczos restart and recalculation.</p>
 </ul>
 <p><code class="docutils literal notranslate"><span class="pre">##</span></code> is <code class="docutils literal notranslate"><span class="pre">CDataFileHead</span></code> in the ModPara file.</p>
 </section>
-<section id="file-format">
-<h2>File format<a class="headerlink" href="#file-format" title="Link to this heading">¶</a></h2>
+<section id="lanczos-file-format">
+<h2>Lanczos file format<a class="headerlink" href="#lanczos-file-format" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p>Line 1: <code class="docutils literal notranslate"><span class="pre">step</span></code></p></li>
 <li><p>Line 2: <code class="docutils literal notranslate"><span class="pre">dnorm</span></code></p></li>
@@ -60,8 +60,20 @@ process and OpenMP thread counts used to write the corresponding
 <code class="docutils literal notranslate"><span class="pre">recalcvec</span></code> files. A ground-state restart rejects a different process
 or thread count. Older files without this comment are accepted with a
 warning and therefore must be restarted with the same environment.</p>
-<p>Spectrum <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> files retain their existing text format and do not
-contain the environment comment.</p>
+</section>
+<section id="bicg-spectrum-coefficients">
+<h2>BiCG spectrum coefficients<a class="headerlink" href="#bicg-spectrum-coefficients" title="Link to this heading">¶</a></h2>
+<p>For BiCG spectra (<code class="docutils literal notranslate"><span class="pre">CalcType=3</span></code>), line 1 gives the number of saved steps.
+Line 2 holds the real and imaginary parts of the seed frequency. Each
+step then stores three complex numbers as real/imaginary pairs:
+<code class="docutils literal notranslate"><span class="pre">alpha</span></code>, <code class="docutils literal notranslate"><span class="pre">beta</span></code> and the residual projected onto the bra.
+With <code class="docutils literal notranslate"><span class="pre">CalcSpec=2</span></code>, HPhi evaluates the saved Krylov projection on the
+requested frequency grid. A singular projected system at a requested
+frequency causes the calculation to fail.</p>
+<p>The reader accepts older files with ten fractional digits on line 2.
+If this rounding changed the seed, regenerate the coefficients with the
+current writer to recover the precision of the original calculation.
+Spectrum files have no environment comment.</p>
 </section>
 </section>
 

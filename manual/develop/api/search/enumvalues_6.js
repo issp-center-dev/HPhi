@@ -1,10 +1,7 @@
 var searchData=
 [
-  ['magic_0',['MAGIC',['../symmetry__checkpoint_8c.html#aa3712442ca75ef81cc72530ed3d42791acdf7c3b3f5b40606c8505b942a31a1ba',1,'symmetry_checkpoint.c']]],
-  ['manifest_5fabsent_1',['MANIFEST_ABSENT',['../restart__manifest__io_8c.html#ae6d0d38244babcf718d7b8d58d693fe5a46d07c38201ed1f6b09247a1581f5c90',1,'restart_manifest_io.c']]],
-  ['manifest_5ferror_2',['MANIFEST_ERROR',['../restart__manifest__io_8c.html#ae6d0d38244babcf718d7b8d58d693fe5a495bde444d748c5d399579942d50a2bd',1,'restart_manifest_io.c']]],
-  ['manifest_5fok_3',['MANIFEST_OK',['../restart__manifest__io_8c.html#ae6d0d38244babcf718d7b8d58d693fe5a3b5b874533034b262a0febcab0072403',1,'restart_manifest_io.c']]],
-  ['max_5fwords_4',['MAX_WORDS',['../symmetry__checkpoint_8c.html#aa3712442ca75ef81cc72530ed3d42791adfe2539010de62183234e01d8f6ac7fe',1,'symmetry_checkpoint.c']]],
-  ['method_5',['METHOD',['../symmetry__checkpoint_8c.html#aa3712442ca75ef81cc72530ed3d42791aab8ec12ae9fe16e1151412938f611a19',1,'symmetry_checkpoint.c']]],
-  ['model_6',['MODEL',['../symmetry__checkpoint_8c.html#aa3712442ca75ef81cc72530ed3d42791a536a1f6ce30489b6a9ebc993d206e32a',1,'symmetry_checkpoint.c']]]
+  ['layout_0',['LAYOUT',['../symmetry__checkpoint_8c.html#aa3712442ca75ef81cc72530ed3d42791af8f713bc0d10a2d2d7b7e61860816992',1,'symmetry_checkpoint.c']]],
+  ['line_5flength_1',['LINE_LENGTH',['../symmetry__hamiltonian__io_8c.html#a62217def5a3472398c4fea2a4b19e9c0a5ca5296e852ff9e7ec1523c2cdae6889',1,'symmetry_hamiltonian_io.c']]],
+  ['local_5fdim_2',['LOCAL_DIM',['../symmetry__checkpoint_8c.html#aa3712442ca75ef81cc72530ed3d42791a2dc424af0c2b06f094803902580904f6',1,'symmetry_checkpoint.c']]],
+  ['local_5fsite_5fmask_3',['LOCAL_SITE_MASK',['../symmetry__checkpoint_8c.html#aa3712442ca75ef81cc72530ed3d42791a96d0b7f30d7bd17e19c8614c2cb58db0',1,'symmetry_checkpoint.c']]]
 ];

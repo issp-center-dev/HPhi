@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['greenoutputkind_0',['GreenOutputKind',['../green__output_8h.html#a7aa7e113532582a034a8340e9f9bcce3',1,'green_output.h']]],
-  ['greenoutputtpqdatakind_1',['GreenOutputTPQDataKind',['../green__output_8h.html#ac94a98dd43b6bb40823275a7f8d0f917',1,'green_output.h']]]
+  ['bicgstart_0',['BiCGStart',['../CalcSpectrumByBiCG_8c.html#a8e33e6f7571d45f5190a9fed97eca99a',1,'CalcSpectrumByBiCG.c']]]
 ];
