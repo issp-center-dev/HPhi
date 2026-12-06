@@ -43,7 +43,17 @@ removed terms are written to
    eigenstate *idx*, with
    :math:`w=\langle m|B|idx\rangle^{*}\langle m|A|idx\rangle`. The full spectrum is
    :math:`G(z)=G_Q(z)+\sum_m w/(z-E_m)`, where :math:`z` is the frequency including
-   the shift :math:`E_{idx}` (i.e. :math:`E_{idx}` + [double01] + i [double02]).
+   the shift of eigenstate *idx*,
+
+   .. math::
+
+      z = E_{idx} + [\text{double01}] + i\,([\text{double02}] + \eta).
+
+   Here :math:`\eta` is the imaginary part of the shift ``OmegaOrg`` used in the run:
+   the imaginary part of ``OmegaOrg`` plus ``OmegaIm``, or, when neither is given,
+   :math:`\mathrm{Re}(` ``OmegaMax`` :math:`-` ``OmegaMin`` :math:`)/N_{\omega}`. The
+   eigenstate loop replaces only the real part of ``OmegaOrg`` by :math:`E_{idx}`;
+   [double01] and [double02] do not include :math:`\eta`.
 
 .. _file_format_44:
 

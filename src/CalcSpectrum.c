@@ -13,6 +13,7 @@
 
 /* You should have received a copy of the GNU General Public License */
 /* along with this program.  If not, see <http://www.gnu.org/licenses/>. */
+#include <float.h>
 #include "mltply.h"
 #include "CalcSpectrum.h"
 #include "CalcSpectrumByLanczos.h"
@@ -584,6 +585,30 @@ static int ValidateSingleExcitationSet(
   return TRUE;
 }/*int ValidateSingleExcitationSet*/
 
+/// \brief Check that an operator file has no operator lines after the N declared ones.
+///
+/// Reads the rest of \p fp; blank lines are allowed, any other line is an error (the main
+/// SingleExcitation/PairExcitation readers in readdef also reject a count that differs from the
+/// header). fgetsMPI gives every process the same lines, so all processes return the same value.
+///
+/// \retval TRUE  only blank lines follow.
+/// \retval FALSE a further non-blank line was found.
+static int CheckNoExtraOperatorLines(FILE *fp, const char *fname, unsigned int N)
+{
+  char ctmp[256];
+  const char *p;
+  while (fgetsMPI(ctmp, 256, fp) != NULL) {
+    for (p = ctmp; *p == ' ' || *p == '\t' || *p == '\r' || *p == '\n'; p++) ;
+    if (*p != '\0') {
+      if (myrank == 0)
+        fprintf(stderr, "Error: %s declares %u operator line(s) in its header but contains "
+                        "more operator lines.\n", fname, N);
+      return FALSE;
+    }
+  }
+  return TRUE;
+}/*int CheckNoExtraOperatorLines*/
+
 /// \brief Read one single-excitation operator set from an HPhi single_ex-format def file.
 ///
 /// File layout: 5 header lines, the 2nd being "<keyword> <N>",
@@ -640,7 +665,10 @@ static int ReadSingleExcitationSet(
     if (myrank == 0) fprintf(stderr, "Error: %s is truncated (incomplete header).\n", fname);
     fclose(fp); return FALSE;
   }
-  if (N == 0) { fclose(fp); *pN = 0; *pOps = NULL; *pPara = NULL; return TRUE; }
+  if (N == 0) {
+    int ok = CheckNoExtraOperatorLines(fp, fname, N);
+    fclose(fp); *pN = 0; *pOps = NULL; *pPara = NULL; return ok;
+  }
   /* Bound NSingle (read from an external file) before allocating: a single-excitation set
      cannot have more than 2*Nsite distinct (site, spin) operators, so a larger value is a
      corrupt file. The codebase allocators abort on a failed malloc rather than returning a
@@ -671,6 +699,12 @@ static int ReadSingleExcitationSet(
     }
     ops[k][0] = site; ops[k][1] = spin; ops[k][2] = type;
     para[k] = re + I * im;
+  }
+  if (CheckNoExtraOperatorLines(fp, fname, N) != TRUE) {
+    fclose(fp);
+    free_i_2d_allocate(ops);
+    free_cd_1d_allocate(para);
+    return FALSE;
   }
   fclose(fp);
   *pN = N; *pOps = ops; *pPara = para;
@@ -729,7 +763,10 @@ static int ReadPairExcitationSet(
     if (myrank == 0) fprintf(stderr, "Error: %s is truncated (incomplete header).\n", fname);
     fclose(fp); return FALSE;
   }
-  if (N == 0) { fclose(fp); *pN = 0; *pOps = NULL; *pPara = NULL; return TRUE; }
+  if (N == 0) {
+    int ok = CheckNoExtraOperatorLines(fp, fname, N);
+    fclose(fp); *pN = 0; *pOps = NULL; *pPara = NULL; return ok;
+  }
   /* At most (2*Nsite)^2 distinct (site1, spin1, site2, spin2) operators. */
   maxN = 4u * nSiteTotal * nSiteTotal;
   if (maxN > 0 && N > maxN) {
@@ -760,6 +797,12 @@ static int ReadPairExcitationSet(
       ops[k][0] = site2; ops[k][1] = spin2; ops[k][2] = site1; ops[k][3] = spin1; ops[k][4] = type;
       para[k] = -(re + I * im);
     }
+  }
+  if (CheckNoExtraOperatorLines(fp, fname, N) != TRUE) {
+    fclose(fp);
+    free_i_2d_allocate(ops);
+    free_cd_1d_allocate(para);
+    return FALSE;
   }
   fclose(fp);
   *pN = N; *pOps = ops; *pPara = para;
@@ -860,8 +903,18 @@ static int CalcSpectrumMultiBra(
     TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_CalcExcitedStateEnd, "a");
     return TRUE;
   }
-  /* With projection, a ket that lies (up to rounding) in the projected space has no regular part. */
-  int ketZero = (fabs(dnorm) < pow(10.0, -15)) || (nProj > 0 && dnorm < 1e-10 * dnorm0);
+  /* With projection, a ket that lies in the projected space up to rounding has no regular part.
+     The rounding left by the projection is of order DBL_EPSILON * dnorm0, so only a remainder at
+     that level counts as zero; a larger remainder is the regular part even when the projection
+     removed most of the norm (e.g. the ket n + c N with a large c on a state of fixed N). Its
+     relative accuracy is then about DBL_EPSILON * dnorm0 / dnorm. */
+  int ketZero = (fabs(dnorm) < pow(10.0, -15)) ||
+                (nProj > 0 && dnorm <= 100.0 * DBL_EPSILON * dnorm0);
+  if (nProj > 0 && !ketZero && dnorm < 1e-8 * dnorm0) {
+    fprintf(stdoutMPI, "Warning: the projection removed all but %.3e of the ket norm; the projected "
+                       "spectrum keeps about %d significant digits.\n",
+            dnorm / dnorm0, (int)floor(log10(dnorm / (DBL_EPSILON * dnorm0))));
+  }
 
   /* Build the nBra bras B_b|phi> (un-normalized; single or pair excitations, same type as the ket). */
   braVecs = (double complex **)malloc(nBra * sizeof(double complex *));

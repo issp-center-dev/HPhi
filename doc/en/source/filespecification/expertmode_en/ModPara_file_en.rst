@@ -413,8 +413,9 @@ Calculating dynamical Green’s functions
    ``eigenvec_0`` ... ``eigenvec_``\ :math:`(N-1)` in turn (so the
    ``SpectrumVec`` keyword must give the *base* name shared by all of
    them, e.g. ``zvo_eigenvec``), uses each eigen-energy :math:`E_n`
-   (read from ``**_energy.dat``) as the spectral shift ``OmegaOrg`` for
-   that state, and writes one ``**_DynamicalGreen_``\ :math:`n`\ ``.dat``
+   (read from ``**_energy.dat``) as the real part of the spectral shift
+   ``OmegaOrg`` for that state (the imaginary part of the shift is kept),
+   and writes one ``**_DynamicalGreen_``\ :math:`n`\ ``.dat``
    per eigenstate. This computes the spectra of the
    :math:`N` lowest eigenstates in a single run (typically used to
    assemble a finite-temperature, Boltzmann-weighted spectrum) instead
@@ -492,7 +493,8 @@ Calculating dynamical Green’s functions
    to ``**_ProjectedWeight_``\ :math:`n`\ ``_``\ :math:`op`\ ``_``\ :math:`b`\ ``.dat``
    (see :ref:`DynamicalGreen <Subsec:dynamicalG>`), from which the full spectrum
    is recovered as
-   :math:`G(z)=G_Q(z)+\sum_m w_m/(z-E_m)`. Since the poles at :math:`z=E_m` within the
+   :math:`G(z)=G_Q(z)+\sum_m w_m/(z-E_m)`, with :math:`z` including the
+   imaginary part of the shift as given there. Since the poles at :math:`z=E_m` within the
    window are removed, the spectrum can be evaluated near :math:`z=E_n`, e.g. at a
    vanishing bosonic Matsubara frequency for susceptibilities, with a tiny imaginary part
    (e.g. ``OmegaMin`` = (0, 1e-8)); an exactly real :math:`z=E_n` is not recommended,
