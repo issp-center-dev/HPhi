@@ -1228,6 +1228,15 @@ add_test(NAME unittest_komega_bicg_nonfinite
 set_tests_properties(unittest_komega_bicg_nonfinite
     PROPERTIES LABELS "unit;spectrum")
 
+add_executable(unittest_komega_bicg_first_step unittest_komega_bicg_first_step.c)
+target_include_directories(unittest_komega_bicg_first_step PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(unittest_komega_bicg_first_step komega m)
+if(MPI_FOUND)
+    target_link_libraries(unittest_komega_bicg_first_step ${MPI_C_LIBRARIES})
+endif()
+add_test(NAME unittest_komega_bicg_first_step COMMAND unittest_komega_bicg_first_step)
+set_tests_properties(unittest_komega_bicg_first_step PROPERTIES LABELS "unit;spectrum")
+
 # MPI consistency for the off-diagonal spectrum (4-site Hubbard needs np=4)
 if(MPI_FOUND)
     add_hphi_mpi_test(spectrum_hubbard_offdiag_single_mpi exact:4)

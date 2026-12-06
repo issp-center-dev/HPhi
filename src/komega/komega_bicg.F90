@@ -534,7 +534,7 @@ SUBROUTINE komega_BICG_update(v12, v2, v14, v4, x, r_l, status) BIND(C)
   USE komega_parameter, ONLY : iter, itermax, ndim, nl, nz, iz_seed, &
   &                            threshold, almost0, lz_conv, resnorm
   USE komega_vals_c, ONLY : alpha, alpha_old, alpha_save, &
-  &                         beta, beta_save, rho, z_seed, pi
+  &                         beta, beta_save, rho, z, z_seed, pi
   USE komega_vecs_c, ONLY : r_l_save, v3, v5
   USE komega_math, ONLY : zdotcMPI, zcopy
   !
@@ -546,7 +546,8 @@ SUBROUTINE komega_BICG_update(v12, v2, v14, v4, x, r_l, status) BIND(C)
   !
   INTEGER :: iz
   REAL(8) :: res_shift
-  COMPLEX(8) :: rho_old, alpha_inner, alpha_denom, resdot
+  COMPLEX(8) :: rho_old, alpha_inner, alpha_denom, resdot, rayleigh
+  LOGICAL :: centered_first_step
   !
   iter = iter + 1
   status(1:3) = 0
@@ -585,8 +586,6 @@ SUBROUTINE komega_BICG_update(v12, v2, v14, v4, x, r_l, status) BIND(C)
   END IF
   bicg_diag_values(3) = beta
   bicg_diag_stage = 3
-  v12(1:ndim) = z_seed * v2(1:ndim) - v12(1:ndim)
-  v14(1:ndim) = CONJG(z_seed) * v4(1:ndim) - v14(1:ndim)
   alpha_old = alpha
   bicg_diag_values(7) = alpha_old
   bicg_diag_stage = 4
@@ -598,7 +597,29 @@ SUBROUTINE komega_BICG_update(v12, v2, v14, v4, x, r_l, status) BIND(C)
      CALL komega_BICG_set_failure(status, 2)
      RETURN
   END IF
-  alpha_inner = zdotcMPI(ndim,v4,v12,bicg_diag_values(4))
+  centered_first_step = .FALSE.
+  IF(iter == 1 .AND. ABS(rho) >= almost0) THEN
+     alpha_inner = zdotcMPI(ndim,v4,v12,bicg_diag_values(4))
+     rayleigh = alpha_inner / rho
+     ! Near a pole the detuning can be lost in the quotient or the first
+     ! shift factor. Retain the direct shifted product for such grids.
+     IF(komega_BICG_isfinite_c(rayleigh)) THEN
+        centered_first_step = ALL(ABS(z - rayleigh) > SQRT(EPSILON(1d0)) * &
+        & MAX(ABS(z_seed), ABS(rayleigh), ABS(z_seed - rayleigh)))
+     END IF
+  END IF
+  IF(centered_first_step) THEN
+     ! beta_1 = 0. Form (H - rayleigh) r before the seed switch amplifies
+     ! roundoff in the subtraction r - alpha * (z_seed - H) r.
+     bicg_diag_values(4) = z_seed * bicg_diag_values(1) - bicg_diag_values(4)
+     alpha_inner = (z_seed - rayleigh) * rho
+     v12(1:ndim) = rayleigh * v2(1:ndim) - v12(1:ndim)
+     v14(1:ndim) = CONJG(rayleigh) * v4(1:ndim) - v14(1:ndim)
+  ELSE
+     v12(1:ndim) = z_seed * v2(1:ndim) - v12(1:ndim)
+     v14(1:ndim) = CONJG(z_seed) * v4(1:ndim) - v14(1:ndim)
+     alpha_inner = zdotcMPI(ndim,v4,v12,bicg_diag_values(4))
+  END IF
   bicg_diag_values(5) = alpha_inner
   alpha_denom = alpha_inner - beta * rho / alpha
   bicg_diag_values(6) = alpha_denom
@@ -645,14 +666,19 @@ SUBROUTINE komega_BICG_update(v12, v2, v14, v4, x, r_l, status) BIND(C)
   !
   ! Update residual
   !
-  v12(1:ndim) = (1d0 + alpha * beta / alpha_old) * v2(1:ndim) &
-  &           - alpha * v12(1:ndim) &
-  &           - alpha * beta / alpha_old * v3(1:ndim)
+  IF(centered_first_step) THEN
+     v12(1:ndim) = -alpha * v12(1:ndim)
+     v14(1:ndim) = -CONJG(alpha) * v14(1:ndim)
+  ELSE
+     v12(1:ndim) = (1d0 + alpha * beta / alpha_old) * v2(1:ndim) &
+     &           - alpha * v12(1:ndim) &
+     &           - alpha * beta / alpha_old * v3(1:ndim)
+     v14(1:ndim) = (1d0 + CONJG(alpha * beta / alpha_old)) * v4(1:ndim) &
+     &           - CONJG(alpha) * v14(1:ndim) &
+     &           - CONJG(alpha * beta / alpha_old) * v5(1:ndim)
+  END IF
   CALL zcopy(ndim,v2,1,v3,1)
   CALL zcopy(ndim,v12,1,v2,1)
-  v14(1:ndim) = (1d0 + CONJG(alpha * beta / alpha_old)) * v4(1:ndim) &
-  &           - CONJG(alpha) * v14(1:ndim) &
-  &           - CONJG(alpha * beta / alpha_old) * v5(1:ndim)
   CALL zcopy(ndim,v4,1,v5,1)
   CALL zcopy(ndim,v14,1,v4,1)
   IF(ndim > 0) THEN

@@ -703,7 +703,8 @@ int CalcSpectrumByBiCG(
       PrintBiCGScalarStageDiag(status);
       scalar_stage_diag_printed = TRUE;
     }
-    if (has_local_residual) unshifted_residual = creal(v12[1]);
+    /* Komega writes the norm into v12 only after a completed update. */
+    if (has_local_residual && status[1] < 2) unshifted_residual = creal(v12[1]);
     if (stp == 1) iter1_residual = unshifted_residual;
 
     if (stp == 1 && have_iter1_diag == TRUE) {
