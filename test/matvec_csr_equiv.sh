@@ -14,7 +14,7 @@ set -e
 #   - that the stored matrix is the same with 4 threads, for every model
 #     and interaction type,
 #   - the INFO line for unsupported runs (symmetry basis, spectrum).
-# Single process only (MatvecMode 1 reverts to 0 for nproc > 1).
+# Single process only; the multi-process path is tested by matvec_csr_mpi_*.
 
 LC_ALL=C; export LC_ALL
 
