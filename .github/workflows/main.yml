@@ -46,7 +46,7 @@ jobs:
           MPIRUN: mpiexec --oversubscribe -np 2
         run: |
           ctest --test-dir "$RUNNER_TEMP/hphi-elpa-build" --output-on-failure \
-            -R '^(fulldiag_solver_keyword|green_partial_merge_check|elpa_configure_check|fulldiag_elpa_hubbard_chain|fulldiag_output_open_failure|fulldiag_output_open_failure_scalapack|fulldiag_eigenvector_output_elpa_np2|fulldiag_eigenvector_output_scalapack_np2|elpa_redist_check|elpa_statepanel_check|fulldiag_expecmode_equiv_np2|fulldiag_expecmode_scalapack_np2|symmetry_spingc_fulldiag|symmetry_kondo_fulldiag)$'
+            -R '^(fulldiag_solver_keyword|green_partial_merge_check|elpa_configure_check|fulldiag_elpa_hubbard_chain|fulldiag_output_open_failure|fulldiag_output_open_failure_scalapack|fulldiag_eigenvector_output_elpa_np2|fulldiag_eigenvector_output_scalapack_np2|elpa_redist_check|elpa_statepanel_check|elpa_redist_check_tiles|elpa_statepanel_check_tiles|fulldiag_expecmode_equiv_np2|fulldiag_expecmode_scalapack_np2|symmetry_spingc_fulldiag|symmetry_kondo_fulldiag)$'
 
       - name: NConserved sector FullDiag backends (2 ranks)
         env:
@@ -132,7 +132,7 @@ jobs:
           MPIRUN: mpiexec --oversubscribe -np 3
         run: |
           ctest --test-dir "$RUNNER_TEMP/hphi-elpa-build" --output-on-failure \
-            -R '^(elpa_eigen_check|elpa_statepanel_zero_owner|fulldiag_expecmode_equiv_np3|fulldiag_expecmode_scalapack_np3)$'
+            -R '^(elpa_eigen_check|elpa_statepanel_zero_owner|elpa_redist_check_tiles_np3|elpa_statepanel_check_tiles_np3|elpa_statepanel_zero_owner_tiles|fulldiag_expecmode_equiv_np3|fulldiag_expecmode_scalapack_np3)$'
 
   ctest:
     runs-on: ${{ matrix.os }}

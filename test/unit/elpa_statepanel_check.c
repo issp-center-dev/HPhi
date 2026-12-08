@@ -26,7 +26,10 @@
    pure data movement. NDIM defaults to 97 (non-divisible vs both the
    process count and the capped block size) but can be overridden at
    compile time (-DNDIM=...) for small deliberate edge cases such as the
-   zero-state-owner scenario. Run with any np. */
+   zero-state-owner scenario. Run with any np.
+   Building this file and matrixscalapack.c with
+   -DHPHI_REDIST_MAX_ELEMENTS_PER_CALL=<small> -DREDIST_EXPECT_TILED
+   runs the same comparison through several pzgemr2d_ calls. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -97,6 +100,18 @@ int main(int argc, char **argv) {
   ncols = (je > jb) ? (je - jb) : 0;
   lde = n;
   panel = malloc((((n * ncols) > 0) ? n * ncols : 1) * sizeof(double complex));
+
+#ifdef REDIST_EXPECT_TILED
+  /* The comparison below must go through more than one pzgemr2d_ call. */
+  if (RedistTileColumns(n) >= n) {
+    fprintf(stderr, "rank %d: %ld columns per call does not split N=%ld\n",
+            rank, RedistTileColumns(n), n);
+    ok = 0;
+  }
+#endif
+
+  /* Poison the destination: an element that no call writes is detected. */
+  for (i = 0; i < n * ncols; i++) panel[i] = -7.0 - 7.0 * I;
 
   redist_rc = RedistBlockCyclicToStatePanel(n, Z_ref, descZ, jb + 1, ncols, lde, panel);
   if (redist_rc != 0) {
