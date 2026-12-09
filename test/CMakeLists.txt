@@ -1686,6 +1686,50 @@ if(USE_ELPA)
         PROPERTIES SKIP_RETURN_CODE 77 LABELS "fulldiag;elpa;unit"
     )
 
+    # The two redistribution checks above, run through several pzgemr2d_
+    # calls. Production moves at most 2^26 elements per call, so it splits
+    # the matrix only for N > 8192: one call for N=48620 (N*N > 2^31 - 1)
+    # returned a wrong matrix with exit code 0. Here matrixscalapack.c is
+    # compiled with a small limit. 1000 elements gives 10-column calls at
+    # N=97; calls then straddle the boundary between panel owners (column
+    # 49/50 with 2 ranks, 33/34 and 66/67 with 3) and the last call has 7
+    # columns. A limit of 2 at N=2 with 3 ranks gives one column per call
+    # while rank 2 owns no state. REDIST_EXPECT_TILED makes each check fail
+    # if its limit does not split the matrix.
+    function(add_elpa_redist_tile_check exe source max_elements)
+        add_executable(${exe} unit/${source}.c
+            ${CMAKE_SOURCE_DIR}/src/matrixscalapack.c
+            ${CMAKE_SOURCE_DIR}/src/matrixlapack_elpa.c)
+        target_include_directories(${exe} PRIVATE
+            ${CMAKE_SOURCE_DIR}/src/include ${ELPA_INCLUDE_DIRS})
+        target_compile_options(${exe} PRIVATE ${ELPA_COMPILE_OPTIONS})
+        target_compile_definitions(${exe} PRIVATE -D_ELPA -D_SCALAPACK -DMPI
+            -DHPHI_REDIST_MAX_ELEMENTS_PER_CALL=${max_elements}
+            -DREDIST_EXPECT_TILED ${ARGN})
+        target_link_libraries(${exe} ${ELPA_LIBRARIES}
+            ${_ec_sc_libs} ${LAPACK_LIBRARIES} ${MPI_C_LIBRARIES}
+            ${MPI_Fortran_LIBRARIES} ${HPHI_FORTRAN_RUNTIME_LIBRARIES} m)
+    endfunction()
+    function(add_elpa_redist_tile_test name exe mode nranks)
+        add_test(
+            NAME ${name}
+            COMMAND /bin/sh ${CMAKE_SOURCE_DIR}/test/run_with_mpi_precheck.sh
+                    ${mode} ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${nranks}
+                    ${MPIEXEC_PREFLAGS} $<TARGET_FILE:${exe}>
+                    ${MPIEXEC_POSTFLAGS}
+        )
+        set_tests_properties(${name}
+            PROPERTIES SKIP_RETURN_CODE 77 LABELS "fulldiag;elpa;unit")
+    endfunction()
+    add_elpa_redist_tile_check(elpa_redist_check_tiles elpa_redist_check 1000)
+    add_elpa_redist_tile_check(elpa_statepanel_check_tiles elpa_statepanel_check 1000)
+    add_elpa_redist_tile_check(elpa_statepanel_zero_owner_tiles elpa_statepanel_check 2 -DNDIM=2)
+    add_elpa_redist_tile_test(elpa_redist_check_tiles elpa_redist_check_tiles min:2 2)
+    add_elpa_redist_tile_test(elpa_redist_check_tiles_np3 elpa_redist_check_tiles exact:3 3)
+    add_elpa_redist_tile_test(elpa_statepanel_check_tiles elpa_statepanel_check_tiles min:2 2)
+    add_elpa_redist_tile_test(elpa_statepanel_check_tiles_np3 elpa_statepanel_check_tiles exact:3 3)
+    add_elpa_redist_tile_test(elpa_statepanel_zero_owner_tiles elpa_statepanel_zero_owner_tiles exact:3 3)
+
     # ExpecMode 0/1/(2) equivalence (phase 3a Task 7): same FullDiag problem,
     # ExpecMode 0 (serial) vs ExpecMode 1 (state-task-parallel) vs a single
     # ExpecMode 2 sanity case (3a: 2 downgrades to 1, so it must reproduce

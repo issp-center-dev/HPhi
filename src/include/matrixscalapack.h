@@ -64,6 +64,7 @@ int GetEigenVectorBlock(long int idx, long int xNsize,
                         double complex *vec);
 void FreeEigenVectorGatherContext(void);
 void FreeDistributedEigenvectors(double complex **Z, int *descZ, int *used);
+long int RedistTileColumns(long int xNsize);
 int RedistPanelToBlockCyclic(long int xNsize, long int jbegin,
                              long int ncols_panel, long int panel_ld,
                              double complex *panel,

@@ -18,7 +18,11 @@
    (i) replicated + DivMat/pzelset and (ii) as a 1D column panel +
    pzgemr2d, then compare the resulting 2D block-cyclic local arrays
    element-wise. N=97 exercises non-divisible N vs both the process
-   count and the (capped) block size. Run with any np. */
+   count and the (capped) block size. Run with any np.
+   The default build checks the column count per pzgemr2d_ call that
+   production uses. Building this file and matrixscalapack.c with
+   -DHPHI_REDIST_MAX_ELEMENTS_PER_CALL=<small> -DREDIST_EXPECT_TILED
+   runs the same comparison through several calls. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -89,6 +93,31 @@ int main(int argc, char **argv) {
   for (j = jb; j < je; j++)
     for (i = 0; i < n; i++)
       panel[(j - jb) * lde + i] = MatElem(i, j);
+
+#ifdef REDIST_EXPECT_TILED
+  /* The comparison below must go through more than one pzgemr2d_ call. */
+  if (RedistTileColumns(n) >= n) {
+    fprintf(stderr, "rank %d: %ld columns per call does not split N=%ld\n",
+            rank, RedistTileColumns(n), n);
+    ok = 0;
+  }
+#else
+  /* Production limit: one call up to N=8192, then at most 2^26 elements
+     per call. N=48620 is the dimension where one call for the whole
+     matrix left three quarters of the elements wrong. */
+  if (RedistTileColumns(n) != (1L << 26) / n ||
+      RedistTileColumns(8192) != 8192 ||
+      RedistTileColumns(8193) != 8191 ||
+      RedistTileColumns(48620) != 1380 ||
+      RedistTileColumns((1L << 26) + 1) != 1 ||
+      RedistTileColumns(0) != 1) {
+    fprintf(stderr, "rank %d: unexpected columns per pzgemr2d_ call\n", rank);
+    ok = 0;
+  }
+#endif
+
+  /* Poison the destination: an element that no call writes is detected. */
+  for (k = 0; k < mp * nq; k++) B_panel2d[k] = -7.0 - 7.0 * I;
 
   redist_rc = RedistPanelToBlockCyclic(n, jb + 1, ncols, lde, panel, B_panel2d, descB);
   if (redist_rc != 0) {

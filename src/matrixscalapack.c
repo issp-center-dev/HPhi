@@ -392,10 +392,66 @@ void FreeDistributedEigenvectors(double complex **Z, int *descZ, int *used) {
   *used = 0;
 }
 
+/* Upper bound on the number of matrix elements moved by one pzgemr2d_
+   call. A single call for the whole matrix returned a wrong matrix at
+   N = 48620 (N * N > 2^31 - 1) with Intel MPI and MKL ScaLAPACK (LP64):
+   three quarters of the elements were wrong and no error was reported.
+   N = 32768 in one call and N = 48620 in 2048-column calls were exact.
+   2^26 elements (1 GiB of double complex) keeps every element count and
+   byte count of one call below 2^31. Unit tests compile this file with a
+   small value to run the multi-call path at small N. */
+#ifndef HPHI_REDIST_MAX_ELEMENTS_PER_CALL
+#define HPHI_REDIST_MAX_ELEMENTS_PER_CALL (1L << 26)
+#endif
+
+/**
+ * @brief Number of columns moved by one pzgemr2d_ call of the panel
+ * redistributions. Depends only on N, so every rank gets the same value
+ * and issues the same sequence of collective calls.
+ * @param[in] xNsize global matrix dimension N
+ * @return column count per call (>= 1)
+ */
+long int RedistTileColumns(long int xNsize) {
+  long int ncols;
+
+  if (xNsize <= 0) return 1;
+  ncols = (long int)(HPHI_REDIST_MAX_ELEMENTS_PER_CALL) / xNsize;
+  return (ncols > 0) ? ncols : 1;
+}
+
+/**
+ * @brief Copy the full N x N matrix from one distribution to another in
+ * column tiles of RedistTileColumns(N) columns, one pzgemr2d_ call per
+ * tile. Tile boundaries are independent of both distributions.
+ * @param[in] xNsize global matrix dimension N
+ * @param[in] src local part of the source matrix
+ * @param[in] desc_src descriptor of the source matrix
+ * @param[in, out] dst local part of the destination matrix
+ * @param[in] desc_dst descriptor of the destination matrix
+ * @param[in] ictxt context containing all processes of both grids
+ */
+static void RedistByColumnTiles(long int xNsize,
+                                double complex *src, int *desc_src,
+                                double complex *dst, int *desc_dst,
+                                int *ictxt) {
+  const long int tile = RedistTileColumns(xNsize);
+  long int jcol;
+
+  for (jcol = 1; jcol <= xNsize; jcol += tile) {
+    long int m = xNsize, ia = 1, ib = 1;
+    long int ja = jcol, jb = jcol;
+    long int ncol = xNsize - jcol + 1;
+
+    if (ncol > tile) ncol = tile;
+    pzgemr2d_(&m, &ncol, src, &ia, &ja, desc_src,
+              dst, &ib, &jb, desc_dst, ictxt);
+  }
+}
+
 /**
  * @brief Redistribute a 1D column-block panel into an existing 2D
- * block-cyclic matrix with a single pzgemr2d_ call (design doc sec. 3
- * phase 2). The 1D source: a 1 x P grid ('R'), MB = N (all rows in one
+ * block-cyclic matrix in column tiles (RedistByColumnTiles; design doc
+ * sec. 3 phase 2). The 1D source: a 1 x P grid ('R'), MB = N (all rows in one
  * block), NB = NC = ceil(N/P) (one column block per rank), RSRC=CSRC=0,
  * LLD = panel_ld. Ranks owning zero columns still participate (their
  * local part is an unused 1-element buffer); pzgemr2d_ only touches the
@@ -422,7 +478,6 @@ int RedistPanelToBlockCyclic(long int xNsize, long int jbegin,
   int desc1d[9];
   int lld;
   long int NC, mb1, nb1;
-  const long int i_one = 1;
   int size;
 
   MPI_Comm_size(MPI_COMM_WORLD, &size);
@@ -493,10 +548,8 @@ int RedistPanelToBlockCyclic(long int xNsize, long int jbegin,
     }
   }
 
-  pzgemr2d_(&xNsize, &xNsize,
-           panel, (long int *)&i_one, (long int *)&i_one, desc1d,
-           A_distr, (long int *)&i_one, (long int *)&i_one, descA_2d,
-           &descA_2d[1]);
+  RedistByColumnTiles(xNsize, panel, desc1d, A_distr, descA_2d,
+                      &descA_2d[1]);
 
   blacs_gridexit_(&ictxt_1d);
   return 0;
@@ -505,7 +558,7 @@ int RedistPanelToBlockCyclic(long int xNsize, long int jbegin,
 /**
  * @brief Redistribute an existing 2D block-cyclic matrix Z (e.g. the
  * eigenvector matrix produced by diag_scalapack_cmp/diag_elpa_cmp) into
- * a 1D state-column panel with a single pzgemr2d_ call -- the mirror
+ * a 1D state-column panel in column tiles -- the mirror
  * image of RedistPanelToBlockCyclic (source and destination roles
  * swapped; Z/descZ is the source here, panel is the destination). Same
  * 1 x P 'R' 1D grid, ownership formula, and zero-owner-participates
@@ -541,7 +594,6 @@ int RedistBlockCyclicToStatePanel(long int xNsize,
   int desc1d[9];
   int lld;
   long int NC, mb1, nb1;
-  const long int i_one = 1;
   int size;
 
   MPI_Comm_size(MPI_COMM_WORLD, &size);
@@ -607,10 +659,7 @@ int RedistBlockCyclicToStatePanel(long int xNsize,
     }
   }
 
-  pzgemr2d_(&xNsize, &xNsize,
-           Z, (long int *)&i_one, (long int *)&i_one, descZ,
-           panel, (long int *)&i_one, (long int *)&i_one, desc1d,
-           &descZ[1]);
+  RedistByColumnTiles(xNsize, Z, descZ, panel, desc1d, &descZ[1]);
 
   blacs_gridexit_(&ictxt_1d);
   return 0;
