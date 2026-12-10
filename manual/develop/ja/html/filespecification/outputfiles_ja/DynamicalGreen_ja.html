@@ -57,6 +57,22 @@
 ket 演算子セット <em>op</em>、bra 演算子セット <em>bra</em>(<code class="docutils literal notranslate"><span class="pre">SpectrumNumBra</span></code>)。</p></li>
 </ul>
 <p>以下のファイル形式はこれらすべての変種で共通です。</p>
+<p><code class="docutils literal notranslate"><span class="pre">SpectrumProjectWindow</span></code><span class="math notranslate nohighlight">\(&gt;0\)</span>(射影つきスペクトル)のときは、スペクトルは窓の中の
+固有状態と直交する部分だけを含み、取り除いた項は次のファイルに出力されます。</p>
+<ul>
+<li><p>##_ProjectedWeight_<em>idx</em>_<em>op</em>_<em>bra</em>.dat — 固有状態 <em>idx</em> の窓の中の各固有状態
+<span class="math notranslate nohighlight">\(m\)</span>について1行 <code class="docutils literal notranslate"><span class="pre">m</span>&#160; <span class="pre">E_m</span>&#160; <span class="pre">Re(w)</span>&#160; <span class="pre">Im(w)</span></code>。ここで
+<span class="math notranslate nohighlight">\(w=\langle m|B|idx\rangle^{*}\langle m|A|idx\rangle\)</span>です。元のスペクトルは
+<span class="math notranslate nohighlight">\(G(z)=G_Q(z)+\sum_m w/(z-E_m)\)</span>で、<span class="math notranslate nohighlight">\(z\)</span>は固有状態 <em>idx</em> のずらしを含む振動数</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-outputfiles-ja-dynamicalgreen-ja-0">
+<span class="eqno">(4.38)<a class="headerlink" href="#equation-filespecification-outputfiles-ja-dynamicalgreen-ja-0" title="Link to this equation">¶</a></span>\[z = E_{idx} + [\text{double01}] + i\,([\text{double02}] + \eta)\]</div>
+<p>です。<span class="math notranslate nohighlight">\(\eta\)</span>は計算で使うずらし <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code> の虚部で、<code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code> の虚部と
+<code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code> の和です。どちらも指定しないときは
+<span class="math notranslate nohighlight">\(\mathrm{Re}(\)</span><code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code><span class="math notranslate nohighlight">\(-\)</span><code class="docutils literal notranslate"><span class="pre">OmegaMin</span></code><span class="math notranslate nohighlight">\()/N_{\omega}\)</span>です。固有状態の
+ループが<span class="math notranslate nohighlight">\(E_{idx}\)</span>で置き換えるのは <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code> の実部だけで、[double01]、[double02]
+は<span class="math notranslate nohighlight">\(\eta\)</span>を含みません。</p>
+</li>
+</ul>
 </section>
 <section id="id2">
 <h2>ファイル形式<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>

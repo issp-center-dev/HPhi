@@ -53,5 +53,6 @@ var searchData=
   ['dsfmt_5fglobal_5fdata_50',['dsfmt_global_data',['../dSFMT_8c.html#adfee3c4c3505ddcfc334251f94968737',1,'dsfmt_global_data:&#160;dSFMT.c'],['../dSFMT_8h.html#adfee3c4c3505ddcfc334251f94968737',1,'dsfmt_global_data:&#160;dSFMT.c']]],
   ['dsfmt_5fglobal_5fmexp_51',['dsfmt_global_mexp',['../dSFMT_8h.html#ab5bb9876d117b3cdf8143c701a3f8cdf',1,'dSFMT.h']]],
   ['dsfmt_5fmexp_52',['dsfmt_mexp',['../dSFMT_8c.html#a3720bab32cfc7fed812b49d96cde8636',1,'dSFMT.c']]],
-  ['dtotal2sz_53',['dTotal2Sz',['../structSectorShift.html#aa865583c0e1978af2d166f4de8828729',1,'SectorShift']]]
+  ['dspectrumprojectwindow_53',['dSpectrumProjectWindow',['../structDefineList.html#a1703a90f737d7d3039c9dcbd9c9a35d1',1,'DefineList']]],
+  ['dtotal2sz_54',['dTotal2Sz',['../structSectorShift.html#aa865583c0e1978af2d166f4de8828729',1,'SectorShift']]]
 ];

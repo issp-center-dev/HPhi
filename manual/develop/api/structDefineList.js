@@ -11,6 +11,7 @@ var structDefineList =
     [ "dcOmegaMax", "structDefineList.html#a6e2e68659bfce724dbde866c1a62b3ef", null ],
     [ "dcOmegaMin", "structDefineList.html#a6e00e4dafdf629e302e8755c1048cd0b", null ],
     [ "dcOmegaOrg", "structDefineList.html#a1f44ba4fcb830965aa80dc95a8affe31", null ],
+    [ "dSpectrumProjectWindow", "structDefineList.html#a1703a90f737d7d3039c9dcbd9c9a35d1", null ],
     [ "EDChemi", "structDefineList.html#ae9009bd2c278f1b56118280c0d65cc0e", null ],
     [ "EDGeneralTransfer", "structDefineList.html#ad3139436290b45f996399b9d139c2dd4", null ],
     [ "EDNChemi", "structDefineList.html#a822d577d03bbf1f219e6eb30bd001f47", null ],

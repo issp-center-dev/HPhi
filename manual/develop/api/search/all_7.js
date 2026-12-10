@@ -166,7 +166,8 @@ var searchData=
   ['dsfmt_5fsr_163',['DSFMT_SR',['../dSFMT-params_8h.html#a11b3082d55b2a939a40d1cb3f5cbba5f',1,'dSFMT-params.h']]],
   ['dsfmt_5ft_164',['DSFMT_T',['../structDSFMT__T.html',1,'']]],
   ['dsfmt_5ft_165',['dsfmt_t',['../dSFMT_8h.html#a7e8239b4bedf4e53d5168d21848ab7af',1,'dSFMT.h']]],
-  ['dsyev_5f_166',['dsyev_',['../matrixlapack_8c.html#a6c377356f7bcc6c052e05cebca08d5d5',1,'matrixlapack.c']]],
-  ['dsyevx_5f_167',['dsyevx_',['../matrixlapack_8c.html#aacc25be25627742a46fd226991cd2b40',1,'matrixlapack.c']]],
-  ['dtotal2sz_168',['dTotal2Sz',['../structSectorShift.html#aa865583c0e1978af2d166f4de8828729',1,'SectorShift']]]
+  ['dspectrumprojectwindow_166',['dSpectrumProjectWindow',['../structDefineList.html#a1703a90f737d7d3039c9dcbd9c9a35d1',1,'DefineList']]],
+  ['dsyev_5f_167',['dsyev_',['../matrixlapack_8c.html#a6c377356f7bcc6c052e05cebca08d5d5',1,'matrixlapack.c']]],
+  ['dsyevx_5f_168',['dsyevx_',['../matrixlapack_8c.html#aacc25be25627742a46fd226991cd2b40',1,'matrixlapack.c']]],
+  ['dtotal2sz_169',['dTotal2Sz',['../structSectorShift.html#aa865583c0e1978af2d166f4de8828729',1,'SectorShift']]]
 ];

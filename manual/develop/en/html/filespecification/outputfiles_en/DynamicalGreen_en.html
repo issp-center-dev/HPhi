@@ -58,6 +58,25 @@ set <em>op</em> (<code class="docutils literal notranslate"><span class="pre">Sp
 ket operator set <em>op</em>, bra operator set <em>bra</em> (<code class="docutils literal notranslate"><span class="pre">SpectrumNumBra</span></code>).</p></li>
 </ul>
 <p>The file format described below is identical for all of these variants.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">SpectrumProjectWindow</span></code><span class="math notranslate nohighlight">\(&gt;0\)</span> (projected spectrum), the spectra
+contain only the part orthogonal to the eigenstates within the window, and the
+removed terms are written to</p>
+<ul>
+<li><p>##_ProjectedWeight_<em>idx</em>_<em>op</em>_<em>bra</em>.dat — one line
+<code class="docutils literal notranslate"><span class="pre">m</span>&#160; <span class="pre">E_m</span>&#160; <span class="pre">Re(w)</span>&#160; <span class="pre">Im(w)</span></code> per eigenstate <span class="math notranslate nohighlight">\(m\)</span> within the window of
+eigenstate <em>idx</em>, with
+<span class="math notranslate nohighlight">\(w=\langle m|B|idx\rangle^{*}\langle m|A|idx\rangle\)</span>. The full spectrum is
+<span class="math notranslate nohighlight">\(G(z)=G_Q(z)+\sum_m w/(z-E_m)\)</span>, where <span class="math notranslate nohighlight">\(z\)</span> is the frequency including
+the shift of eigenstate <em>idx</em>,</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-outputfiles-en-dynamicalgreen-en-0">
+<span class="eqno">(4.40)<a class="headerlink" href="#equation-filespecification-outputfiles-en-dynamicalgreen-en-0" title="Link to this equation">¶</a></span>\[z = E_{idx} + [\text{double01}] + i\,([\text{double02}] + \eta).\]</div>
+<p>Here <span class="math notranslate nohighlight">\(\eta\)</span> is the imaginary part of the shift <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code> used in the run:
+the imaginary part of <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code> plus <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code>, or, when neither is given,
+<span class="math notranslate nohighlight">\(\mathrm{Re}(\)</span> <code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code> <span class="math notranslate nohighlight">\(-\)</span> <code class="docutils literal notranslate"><span class="pre">OmegaMin</span></code> <span class="math notranslate nohighlight">\()/N_{\omega}\)</span>. The
+eigenstate loop replaces only the real part of <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code> by <span class="math notranslate nohighlight">\(E_{idx}\)</span>;
+[double01] and [double02] do not include <span class="math notranslate nohighlight">\(\eta\)</span>.</p>
+</li>
+</ul>
 </section>
 <section id="file-format">
 <span id="file-format-44"></span><h2>File format<a class="headerlink" href="#file-format" title="Link to this heading">¶</a></h2>

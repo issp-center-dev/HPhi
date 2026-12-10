@@ -64,8 +64,10 @@ NPairExcitationBra    1
 <li><p>ケット（<a class="reference internal" href="PairExcitation_file_ja.html"><span class="doc">PairExcitation</span></a>）とブラの演算子は、<span class="math notranslate nohighlight">\(|\phi\rangle\)</span>を
 <strong>同一</strong>の励起ヒルベルト空間（粒子数・<span class="math notranslate nohighlight">\(S_z\)</span>の変化が同じ）へ写す必要があります。
 1 つのファイル内の全演算子も同一のセクター変化をもつ必要があります。これを満たさない場合はプログラムが終了します。</p></li>
-<li><p>対応モデル：Hubbard, Spin, SpinGC 模型。（その他の模型は非対角グリーン関数に未対応のため、
+<li><p>対応モデル：Hubbard, HubbardGC, Spin, SpinGC 模型。（その他の模型は非対角グリーン関数に未対応のため、
 これらの場合はプログラムが終了します。）``SingleExcitationBra`` と <code class="docutils literal notranslate"><span class="pre">PairExcitationBra</span></code> を同時に指定することはできません。</p></li>
+<li><p>有限温度ループ（<code class="docutils literal notranslate"><span class="pre">SpectrumLoopExct</span></code>）では、<code class="docutils literal notranslate"><span class="pre">SpectrumNumBra</span></code><span class="math notranslate nohighlight">\(&gt;1\)</span>で 1 回の BiCG 解から複数の bra セットへ
+射影できます（<code class="docutils literal notranslate"><span class="pre">SpectrumNumOp</span></code><span class="math notranslate nohighlight">\(&gt;1\)</span>で ket セットも複数指定可能）。追加のセットは<code class="docutils literal notranslate"><span class="pre">pair_ex_bra_&lt;b&gt;.def</span></code>（と<code class="docutils literal notranslate"><span class="pre">pair_ex_&lt;op&gt;.def</span></code>）から読み込みます。<a class="reference internal" href="ModPara_file_ja.html#subsec-modpara"><span class="std std-ref">ModPara</span></a>を参照してください。</p></li>
 </ul>
 </section>
 </section>

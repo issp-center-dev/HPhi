@@ -326,7 +326,7 @@ cTPQ計算の詳細は <a class="reference internal" href="../../algorithm/al-in
 読み込み(このため<code class="docutils literal notranslate"><span class="pre">SpectrumVec</span></code>にはそれらが共有する<em>ベース名</em>、
 例えば<code class="docutils literal notranslate"><span class="pre">zvo_eigenvec</span></code>を指定します)、各固有エネルギー
 <span class="math notranslate nohighlight">\(E_n\)</span>(<code class="docutils literal notranslate"><span class="pre">**_energy.dat</span></code>から読み込み)をその状態のスペクトルシフト
-<code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code>として用い、固有状態ごとに
+<code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code>の実部として用い(シフトの虚部はそのまま使います)、固有状態ごとに
 <code class="docutils literal notranslate"><span class="pre">**_DynamicalGreen_</span></code><span class="math notranslate nohighlight">\(n\)</span><code class="docutils literal notranslate"><span class="pre">.dat</span></code>を1つずつ出力します。
 これにより、エネルギーの低い方から<span class="math notranslate nohighlight">\(N\)</span>個の固有状態の
 スペクトルを1回の実行でまとめて計算できます(典型的には有限温度の
@@ -340,19 +340,22 @@ cTPQ計算の詳細は <a class="reference internal" href="../../algorithm/al-in
 <li><p><code class="docutils literal notranslate"><span class="pre">SpectrumNumOp</span></code></p>
 <p><strong>形式 :</strong> int型 (デフォルト値: 1)</p>
 <p><strong>説明 :</strong>
-1回の<code class="docutils literal notranslate"><span class="pre">SpectrumLoopExct</span></code>実行でまとめて評価する単一励起演算子セットの
-数を指定します。値を<span class="math notranslate nohighlight">\(M&gt;1\)</span>とすると、各固有ベクトルは固有状態ごとに
+1回の<code class="docutils literal notranslate"><span class="pre">SpectrumLoopExct</span></code>実行でまとめて評価する励起演算子セット(単一励起
+または対励起)の数を指定します。値を<span class="math notranslate nohighlight">\(M&gt;1\)</span>とすると、各固有ベクトルは固有状態ごとに
 1回だけ読み込まれ、その固有ベクトルから<span class="math notranslate nohighlight">\(M\)</span>個の演算子セットすべての
 スペクトルを計算します(固有状態ループの内側で演算子をループ)。これにより
 演算子ごとに固有ベクトルを読み直す必要がなくなります。演算子セット<code class="docutils literal notranslate"><span class="pre">0</span></code>は
 namelist の<code class="docutils literal notranslate"><span class="pre">SingleExcitation</span></code>ファイルから、セット<code class="docutils literal notranslate"><span class="pre">1</span></code>...
 <span class="math notranslate nohighlight">\((M-1)\)</span>は実行ディレクトリの<code class="docutils literal notranslate"><span class="pre">single_ex_1.def</span></code>...
-<code class="docutils literal notranslate"><span class="pre">single_ex_</span></code><span class="math notranslate nohighlight">\((M-1)\)</span><code class="docutils literal notranslate"><span class="pre">.def</span></code>から読み込みます。すべてのセットは
+<code class="docutils literal notranslate"><span class="pre">single_ex_</span></code><span class="math notranslate nohighlight">\((M-1)\)</span><code class="docutils literal notranslate"><span class="pre">.def</span></code>から読み込みます。<code class="docutils literal notranslate"><span class="pre">SingleExcitation</span></code>の
+代わりに<code class="docutils literal notranslate"><span class="pre">PairExcitation</span></code>を用いる場合は、セット<code class="docutils literal notranslate"><span class="pre">0</span></code>を<code class="docutils literal notranslate"><span class="pre">PairExcitation</span></code>ファイルから、セット<code class="docutils literal notranslate"><span class="pre">1</span></code>... <span class="math notranslate nohighlight">\((M-1)\)</span>を<code class="docutils literal notranslate"><span class="pre">pair_ex_1.def</span></code>...
+<code class="docutils literal notranslate"><span class="pre">pair_ex_</span></code><span class="math notranslate nohighlight">\((M-1)\)</span><code class="docutils literal notranslate"><span class="pre">.def</span></code>(<code class="docutils literal notranslate"><span class="pre">PairExcitation</span></code>ファイルと同じ形式)から
+読み込みます。すべてのセットは
 <strong>同一</strong>の Hilbert セクター(電子数・スピンの変化が同じ)に写像される必要が
 あり、実行時に検査されます。セット<span class="math notranslate nohighlight">\(m\)</span>・固有状態<span class="math notranslate nohighlight">\(n\)</span>の出力は
 <code class="docutils literal notranslate"><span class="pre">**_DynamicalGreen_</span></code><span class="math notranslate nohighlight">\(n\)</span><code class="docutils literal notranslate"><span class="pre">_</span></code><span class="math notranslate nohighlight">\(m\)</span><code class="docutils literal notranslate"><span class="pre">.dat</span></code>に書き出されます。
 本オプションは<code class="docutils literal notranslate"><span class="pre">SpectrumLoopExct</span></code><span class="math notranslate nohighlight">\(&gt;0\)</span>と併用したときのみ有効で、
-<code class="docutils literal notranslate"><span class="pre">SingleExcitation</span></code>(<code class="docutils literal notranslate"><span class="pre">PairExcitation</span></code>不可)が必要です。単独で(単一の
+<code class="docutils literal notranslate"><span class="pre">SingleExcitation</span></code>と<code class="docutils literal notranslate"><span class="pre">PairExcitation</span></code>のどちらか一方(両方は不可)が必要です。単独で(単一の
 bra と組み合わせて)用いると対角スペクトルを計算します。演算子セットを bra
 (非対角)励起演算子と組み合わせる場合は、<code class="docutils literal notranslate"><span class="pre">SpectrumNumBra</span></code><span class="math notranslate nohighlight">\(&gt;1\)</span>を
 有効にして ket と bra のセットを組み合わせます。デフォルト<span class="math notranslate nohighlight">\(1\)</span>では
@@ -361,24 +364,48 @@ bra と組み合わせて)用いると対角スペクトルを計算します。
 <li><p><code class="docutils literal notranslate"><span class="pre">SpectrumNumBra</span></code></p>
 <p><strong>形式 :</strong> int型 (デフォルト値: 1)</p>
 <p><strong>説明 :</strong>
-1回のシフト型 BiCG 解を射影する<strong>bra(左側)</strong>単一励起演算子セットの数を
+1回のシフト型 BiCG 解を射影する<strong>bra(左側)</strong>励起演算子セットの数を
 指定します(Komega の多ベクトル射影機能 <code class="docutils literal notranslate"><span class="pre">nl</span></code> を利用)。値を<span class="math notranslate nohighlight">\(B&gt;1\)</span>と
 すると、各<code class="docutils literal notranslate"><span class="pre">(固有状態,</span> <span class="pre">ket</span> <span class="pre">演算子)</span></code>の BiCG 解を再利用して<span class="math notranslate nohighlight">\(B\)</span>個の
 bra セットすべてに射影します。これにより非対角グリーン関数に必要な BiCG 解の
 数が<span class="math notranslate nohighlight">\(n_{\rm orb}^2\)</span>から<span class="math notranslate nohighlight">\(n_{\rm orb}\)</span>に減ります。bra セット
 <code class="docutils literal notranslate"><span class="pre">0</span></code>は namelist の<code class="docutils literal notranslate"><span class="pre">SingleExcitationBra</span></code>ファイルから、セット<code class="docutils literal notranslate"><span class="pre">1</span></code>...
 <span class="math notranslate nohighlight">\((B-1)\)</span>は実行ディレクトリの<code class="docutils literal notranslate"><span class="pre">single_ex_bra_1.def</span></code>...
-<code class="docutils literal notranslate"><span class="pre">single_ex_bra_</span></code><span class="math notranslate nohighlight">\((B-1)\)</span><code class="docutils literal notranslate"><span class="pre">.def</span></code>から読み込みます。すべての bra
+<code class="docutils literal notranslate"><span class="pre">single_ex_bra_</span></code><span class="math notranslate nohighlight">\((B-1)\)</span><code class="docutils literal notranslate"><span class="pre">.def</span></code>から読み込みます。対励起の場合は、bra
+セット<code class="docutils literal notranslate"><span class="pre">0</span></code>を<code class="docutils literal notranslate"><span class="pre">PairExcitationBra</span></code>ファイルから、セット<code class="docutils literal notranslate"><span class="pre">1</span></code>... <span class="math notranslate nohighlight">\((B-1)\)</span>を
+<code class="docutils literal notranslate"><span class="pre">pair_ex_bra_1.def</span></code>... <code class="docutils literal notranslate"><span class="pre">pair_ex_bra_</span></code><span class="math notranslate nohighlight">\((B-1)\)</span><code class="docutils literal notranslate"><span class="pre">.def</span></code>から読み込みます。すべての bra
 セットは ket と<strong>同一</strong>の励起 Hilbert セクターに写像される必要があります。
 ket 演算子<span class="math notranslate nohighlight">\(m\)</span>・bra セット<span class="math notranslate nohighlight">\(b\)</span>・固有状態<span class="math notranslate nohighlight">\(n\)</span>の出力は
 <code class="docutils literal notranslate"><span class="pre">**_DynamicalGreen_</span></code><span class="math notranslate nohighlight">\(n\)</span><code class="docutils literal notranslate"><span class="pre">_</span></code><span class="math notranslate nohighlight">\(m\)</span><code class="docutils literal notranslate"><span class="pre">_</span></code><span class="math notranslate nohighlight">\(b\)</span><code class="docutils literal notranslate"><span class="pre">.dat</span></code>に
 書き出されます(multi-bra モードでは演算子フィールドが常に付与されます)。
 本オプションは<code class="docutils literal notranslate"><span class="pre">SpectrumLoopExct</span></code><span class="math notranslate nohighlight">\(&gt;0\)</span>と併用したときのみ有効で、
-シフト型 BiCG ソルバ(<code class="docutils literal notranslate"><span class="pre">CalcType=CG</span></code>)、<code class="docutils literal notranslate"><span class="pre">CalcSpec=Normal</span></code>、
-<code class="docutils literal notranslate"><span class="pre">SingleExcitation</span></code>ket、namelist の<code class="docutils literal notranslate"><span class="pre">SingleExcitationBra</span></code>(bra セット
-<code class="docutils literal notranslate"><span class="pre">0</span></code>)が必要です(<code class="docutils literal notranslate"><span class="pre">PairExcitation</span></code>は非対応)。<code class="docutils literal notranslate"><span class="pre">SpectrumNumOp</span></code>と
+シフト型 BiCG ソルバ(<code class="docutils literal notranslate"><span class="pre">CalcType=CG</span></code>)、<code class="docutils literal notranslate"><span class="pre">CalcSpec=Normal</span></code>、および
+<code class="docutils literal notranslate"><span class="pre">SingleExcitation</span></code>ket と namelist の<code class="docutils literal notranslate"><span class="pre">SingleExcitationBra</span></code>、または
+<code class="docutils literal notranslate"><span class="pre">PairExcitation</span></code>ket と namelist の<code class="docutils literal notranslate"><span class="pre">PairExcitationBra</span></code>(bra セット<code class="docutils literal notranslate"><span class="pre">0</span></code>)が
+必要です。<code class="docutils literal notranslate"><span class="pre">SpectrumNumOp</span></code>と
 組み合わせ可能です(ket <span class="math notranslate nohighlight">\(\times\)</span> bra のグリッド全体を1回の実行で評価)。
 デフォルト<span class="math notranslate nohighlight">\(1\)</span>では単一 bra の動作になります。</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SpectrumProjectWindow</span></code></p>
+<p><strong>形式 :</strong> double型 (デフォルト値: 0)</p>
+<p><strong>説明 :</strong>
+射影つき有限温度スペクトルのエネルギー窓<span class="math notranslate nohighlight">\(\Delta\)</span>を指定します。
+<span class="math notranslate nohighlight">\(\Delta&gt;0\)</span>とすると、各固有状態<span class="math notranslate nohighlight">\(n\)</span>について、計算済みの固有状態
+<span class="math notranslate nohighlight">\(m\)</span>のうち<span class="math notranslate nohighlight">\(|E_m-E_n|&lt;\Delta\)</span>を満たすもの(<span class="math notranslate nohighlight">\(n\)</span>自身を含む)の
+成分を、BiCG で解く前に ket <span class="math notranslate nohighlight">\(A|n\rangle\)</span>と bra <span class="math notranslate nohighlight">\(B_b|n\rangle\)</span>から
+取り除きます。すなわち<span class="math notranslate nohighlight">\(Q=1-\sum_m|m\rangle\langle m|\)</span>として
+<span class="math notranslate nohighlight">\(\langle n|B_b^{\dagger}Q(z-H)^{-1}QA|n\rangle\)</span>を計算します。取り除いた項は
+<code class="docutils literal notranslate"><span class="pre">**_ProjectedWeight_</span></code><span class="math notranslate nohighlight">\(n\)</span><code class="docutils literal notranslate"><span class="pre">_</span></code><span class="math notranslate nohighlight">\(op\)</span><code class="docutils literal notranslate"><span class="pre">_</span></code><span class="math notranslate nohighlight">\(b\)</span><code class="docutils literal notranslate"><span class="pre">.dat</span></code>に
+出力され(<a class="reference internal" href="../outputfiles_ja/DynamicalGreen_ja.html#subsec-dynamicalg"><span class="std std-ref">DynamicalGreen</span></a>を参照)、元のスペクトルは
+<span class="math notranslate nohighlight">\(G(z)=G_Q(z)+\sum_m w_m/(z-E_m)\)</span>で復元できます(<span class="math notranslate nohighlight">\(z\)</span>はそこに書いたとおりシフトの
+虚部を含みます)。窓の中の<span class="math notranslate nohighlight">\(z=E_m\)</span>の極が
+取り除かれるため、<span class="math notranslate nohighlight">\(z=E_n\)</span>の近く(例えば感受率でのボソン松原振動数 0)でも、ごく小さな
+虚部をつければ(例えば <code class="docutils literal notranslate"><span class="pre">OmegaMin</span></code> = (0, 1e-8))スペクトルを評価できます。固有ベクトルの有限の精度の
+ため射影した状態の成分がわずかに残るので、虚部がちょうど 0 の<span class="math notranslate nohighlight">\(z=E_n\)</span>は勧めません。窓の中の固有状態はすべて計算済み(<code class="docutils literal notranslate"><span class="pre">exct</span></code>)である必要があり、
+ある状態の窓が計算済みの最も高い固有状態に達した場合は警告を出します。本オプションには
+<code class="docutils literal notranslate"><span class="pre">SpectrumLoopExct</span></code><span class="math notranslate nohighlight">\(&gt;0\)</span>、<code class="docutils literal notranslate"><span class="pre">SpectrumNumBra</span></code><span class="math notranslate nohighlight">\(&gt;1\)</span>、および
+Hilbert 空間を変えない励起演算子(例えば HubbardGC での対励起)が必要です。
+デフォルト<span class="math notranslate nohighlight">\(0\)</span>では射影しません。</p>
 </li>
 </ul>
 </section>

@@ -1,5 +1,10 @@
 var NAVTREEINDEX14 =
 {
+"structRawTransitionContext.html#a0da1f6100c9ea6d705c905e3fcf2499d":[9,0,40,2],
+"structRawTransitionContext.html#a7900be14955e96b50f39e6c8454636c0":[9,0,40,1],
+"structRawTransitionContext.html#ab2833571c3a51f173f4ebeefe6f29111":[9,0,40,3],
+"structRawTransitionContext.html#ab4ab0ccacd025a57a74e58e62fa81bda":[9,0,40,0],
+"structRestartManifest.html":[9,0,41],
 "structRestartManifest.html#a00f502712e0ed2bb8310f35f2ca82fec":[9,0,41,4],
 "structRestartManifest.html#a0ca6d87eb0e447fb8e742383226c4df7":[9,0,41,3],
 "structRestartManifest.html#a153bb362cade8a6c97fbbbafe6b7ed00":[9,0,41,1],
@@ -244,10 +249,5 @@ var NAVTREEINDEX14 =
 "structSymmetryLocalRepresentativeIndexStats.html#a274abd06dba3bdae1472f9c2b84c43fd":[9,0,67,0],
 "structSymmetryLocalRepresentativeIndexStats.html#a94eb6ed04079737af5f1a8f9767b275f":[9,0,67,2],
 "structSymmetryLocalRepresentativeIndexStats.html#aabc5a4df1e0495806961db2683277c8d":[9,0,67,4],
-"structSymmetryLocalRepresentativeIndexStats.html#ac01ee3ed07c3c3decf4b7c3d87dde262":[9,0,67,1],
-"structSymmetryLocalRepresentativeIndexStats.html#af038391940c96a97ab9db604ce3ae964":[9,0,67,3],
-"structSymmetryMatvecBlock.html":[9,0,68],
-"structSymmetryMatvecBlock.html#a1063e23c8b23ba1bc287ae1fee524756":[9,0,68,3],
-"structSymmetryMatvecBlock.html#a141e723ba4fe99e92f2a2e5b2eb39c0f":[9,0,68,2],
-"structSymmetryMatvecBlock.html#a28fc3340ffa2483d339d801aaf77d0cc":[9,0,68,6]
+"structSymmetryLocalRepresentativeIndexStats.html#ac01ee3ed07c3c3decf4b7c3d87dde262":[9,0,67,1]
 };
