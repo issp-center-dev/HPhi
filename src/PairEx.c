@@ -77,7 +77,10 @@ int GetPairExcitedState
 
     switch(X->Def.iCalcModel){
   case HubbardGC:
-      iret=GetPairExcitedStateHubbardGC(X, tmp_v0, tmp_v1);
+      iret=GetPairExcitedStateHubbardGC(X, NPairExcitationOperator,
+                                        PairExcitationOperator,
+                                        ParaPairExcitationOperator,
+                                        tmp_v0, tmp_v1);
     break;
 
   case Hubbard:

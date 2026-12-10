@@ -30,6 +30,24 @@ DynamicalGreen.dat
 
 以下のファイル形式はこれらすべての変種で共通です。
 
+``SpectrumProjectWindow``\ :math:`>0`\ (射影つきスペクトル)のときは、スペクトルは窓の中の
+固有状態と直交する部分だけを含み、取り除いた項は次のファイルに出力されます。
+
+-  ##\_ProjectedWeight\_\ *idx*\ \_\ *op*\ \_\ *bra*\ .dat — 固有状態 *idx* の窓の中の各固有状態
+   :math:`m`\ について1行 ``m  E_m  Re(w)  Im(w)``\ 。ここで
+   :math:`w=\langle m|B|idx\rangle^{*}\langle m|A|idx\rangle`\ です。元のスペクトルは
+   :math:`G(z)=G_Q(z)+\sum_m w/(z-E_m)`\ で、\ :math:`z`\ は固有状態 *idx* のずらしを含む振動数
+
+   .. math::
+
+      z = E_{idx} + [\text{double01}] + i\,([\text{double02}] + \eta)
+
+   です。\ :math:`\eta`\ は計算で使うずらし ``OmegaOrg`` の虚部で、\ ``OmegaOrg`` の虚部と
+   ``OmegaIm`` の和です。どちらも指定しないときは
+   :math:`\mathrm{Re}(`\ ``OmegaMax``\ :math:`-`\ ``OmegaMin``\ :math:`)/N_{\omega}`\ です。固有状態の
+   ループが\ :math:`E_{idx}`\ で置き換えるのは ``OmegaOrg`` の実部だけで、[double01]、[double02]
+   は\ :math:`\eta`\ を含みません。
+
 ファイル形式
 ^^^^^^^^^^^^
 

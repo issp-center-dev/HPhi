@@ -44,8 +44,12 @@ PairExcitationBra指定ファイル
    \ **同一**\ の励起ヒルベルト空間（粒子数・\ :math:`S_z`\ の変化が同じ）へ写す必要があります。
    1 つのファイル内の全演算子も同一のセクター変化をもつ必要があります。これを満たさない場合はプログラムが終了します。
 
-*  対応モデル：Hubbard, Spin, SpinGC 模型。（その他の模型は非対角グリーン関数に未対応のため、
+*  対応モデル：Hubbard, HubbardGC, Spin, SpinGC 模型。（その他の模型は非対角グリーン関数に未対応のため、
    これらの場合はプログラムが終了します。）``SingleExcitationBra`` と ``PairExcitationBra`` を同時に指定することはできません。
+
+*  有限温度ループ（\ ``SpectrumLoopExct``\ ）では、\ ``SpectrumNumBra``\ :math:`>1`\ で 1 回の BiCG 解から複数の bra セットへ
+   射影できます（\ ``SpectrumNumOp``\ :math:`>1`\ で ket セットも複数指定可能）。追加のセットは\ ``pair_ex_bra_<b>.def``\
+   （と\ ``pair_ex_<op>.def``\ ）から読み込みます。\ :ref:`ModPara <Subsec:modpara>`\ を参照してください。
 
 .. raw:: latex
 

@@ -13,6 +13,7 @@
 
 /* You should have received a copy of the GNU General Public License */
 /* along with this program.  If not, see <http://www.gnu.org/licenses/>. */
+#include <float.h>
 #include "mltply.h"
 #include "CalcSpectrum.h"
 #include "CalcSpectrumByLanczos.h"
@@ -447,6 +448,61 @@ static int ReadEigenEnergy(
 /// The spectrum for bra b lives at dcSpectrum[i*stride + bra] (stride == nBra; Komega x(nBra,Nomega)
 /// column-major layout), so this reads a strided slice. Same column format as OutputSpectrum;
 /// consumed by the DCore finite-T reader (CalcSpectrumCore._read_spectrum).
+/// \brief Same as ReadEigenEnergy, but without an error message (used to count the energies).
+static int ReadEigenEnergyQuiet(
+  struct EDMainCalStruct *X,
+  int idx,
+  double *Ene)
+{
+  FILE *fp;
+  char sdt[D_FileNameMax], ctmp[256], key[256];
+  int count = 0;
+  double val;
+
+  if (snprintf(sdt, sizeof(sdt), cFileNameEnergy_Lanczos, X->Bind.Def.CDataFileHead) >= (int)sizeof(sdt))
+    return FALSE;
+  childfopenMPI(sdt, "r", &fp);
+  if (fp == NULL) return FALSE;
+  while (fgetsMPI(ctmp, 256, fp) != NULL) {
+    if (sscanf(ctmp, "%255s %lf", key, &val) == 2 && strcmp(key, "Energy") == 0) {
+      if (count == idx) { *Ene = val; fclose(fp); return TRUE; }
+      count++;
+    }
+  }
+  fclose(fp);
+  return FALSE;
+}/*int ReadEigenEnergyQuiet*/
+
+/// \brief Write the projected weights <m|B_b phi_idx>^* <m|A_op phi_idx> of the eigenstates m
+/// removed from the ket: "<head>_ProjectedWeight_<idx>_<op>_<bra>.dat", one line "m E_m re im" per m.
+static int OutputProjectedWeight(
+  struct EDMainCalStruct *X,
+  int idx,
+  int op,
+  int nBra,
+  int nProj,
+  int *projIdx,
+  double *projE,
+  double complex *projWeight)
+{
+  FILE *fp;
+  char sdt[D_FileNameMax];
+  int b, m;
+  for (b = 0; b < nBra; b++) {
+    if (snprintf(sdt, sizeof(sdt), "%s_ProjectedWeight_%d_%d_%d.dat", X->Bind.Def.CDataFileHead, idx, op, b)
+        >= (int)sizeof(sdt)) {
+      fprintf(stderr, "Error: ProjectedWeight file name is too long for the file-name buffer.\n");
+      return FALSE;
+    }
+    if (childfopenMPI(sdt, "w", &fp) != 0) return FALSE;
+    for (m = 0; m < nProj; m++)
+      fprintf(fp, "%d %.16e %.16e %.16e\n", projIdx[m], projE[m],
+              creal(projWeight[b * nProj + m]), cimag(projWeight[b * nProj + m]));
+    fclose(fp);
+  }
+  return TRUE;
+}/*int OutputProjectedWeight*/
+
 static int OutputSpectrumIdx(
   struct EDMainCalStruct *X,
   int idx,
@@ -529,6 +585,30 @@ static int ValidateSingleExcitationSet(
   return TRUE;
 }/*int ValidateSingleExcitationSet*/
 
+/// \brief Check that an operator file has no operator lines after the N declared ones.
+///
+/// Reads the rest of \p fp; blank lines are allowed, any other line is an error (the main
+/// SingleExcitation/PairExcitation readers in readdef also reject a count that differs from the
+/// header). fgetsMPI gives every process the same lines, so all processes return the same value.
+///
+/// \retval TRUE  only blank lines follow.
+/// \retval FALSE a further non-blank line was found.
+static int CheckNoExtraOperatorLines(FILE *fp, const char *fname, unsigned int N)
+{
+  char ctmp[256];
+  const char *p;
+  while (fgetsMPI(ctmp, 256, fp) != NULL) {
+    for (p = ctmp; *p == ' ' || *p == '\t' || *p == '\r' || *p == '\n'; p++) ;
+    if (*p != '\0') {
+      if (myrank == 0)
+        fprintf(stderr, "Error: %s declares %u operator line(s) in its header but contains "
+                        "more operator lines.\n", fname, N);
+      return FALSE;
+    }
+  }
+  return TRUE;
+}/*int CheckNoExtraOperatorLines*/
+
 /// \brief Read one single-excitation operator set from an HPhi single_ex-format def file.
 ///
 /// File layout: 5 header lines, the 2nd being "<keyword> <N>",
@@ -585,7 +665,10 @@ static int ReadSingleExcitationSet(
     if (myrank == 0) fprintf(stderr, "Error: %s is truncated (incomplete header).\n", fname);
     fclose(fp); return FALSE;
   }
-  if (N == 0) { fclose(fp); *pN = 0; *pOps = NULL; *pPara = NULL; return TRUE; }
+  if (N == 0) {
+    int ok = CheckNoExtraOperatorLines(fp, fname, N);
+    fclose(fp); *pN = 0; *pOps = NULL; *pPara = NULL; return ok;
+  }
   /* Bound NSingle (read from an external file) before allocating: a single-excitation set
      cannot have more than 2*Nsite distinct (site, spin) operators, so a larger value is a
      corrupt file. The codebase allocators abort on a failed malloc rather than returning a
@@ -617,10 +700,114 @@ static int ReadSingleExcitationSet(
     ops[k][0] = site; ops[k][1] = spin; ops[k][2] = type;
     para[k] = re + I * im;
   }
+  if (CheckNoExtraOperatorLines(fp, fname, N) != TRUE) {
+    fclose(fp);
+    free_i_2d_allocate(ops);
+    free_cd_1d_allocate(para);
+    return FALSE;
+  }
   fclose(fp);
   *pN = N; *pOps = ops; *pPara = para;
   return TRUE;
 }/*int ReadSingleExcitationSet*/
+
+/// \brief Read one pair-excitation operator set from an HPhi pair_ex-format def file.
+///
+/// Same layout as the PairExcitation file: 5 header lines, the 2nd being "<keyword> <N>",
+/// followed by N lines "<site1> <spin1> <site2> <spin2> <type> <re> <im>". The rows are stored
+/// in the same internal form as readdef (type 0 rows are swapped and negated). Used for the
+/// operator sets op=1.. and bra sets b=1.. of the finite-T loop with pair excitations.
+///
+/// \retval TRUE  success.
+/// \retval FALSE file missing or malformed.
+static int ReadPairExcitationSet(
+  const char *fname,
+  unsigned int nSiteTotal,
+  unsigned int *pN,
+  int ***pOps,
+  double complex **pPara)
+{
+  FILE *fp;
+  char ctmp[256];
+  unsigned int N = 0, k, maxN;
+  int site1, spin1, site2, spin2, type;
+  int fopen_ok;
+  double re, im;
+  int **ops;
+  double complex *para;
+
+  fp = fopenMPI(fname, "r");
+  fopen_ok = (fp != NULL) ? 1 : 0;
+#ifdef MPI
+  MPI_Bcast(&fopen_ok, 1, MPI_INT, 0, MPI_COMM_WORLD);
+#endif
+  if (fopen_ok != 1) {
+    if (fp != NULL) fclose(fp);
+    if (myrank == 0)
+      fprintf(stderr, "Error: pair-excitation file (%s) does not exist.\n", fname);
+    return FALSE;
+  }
+  if (fgetsMPI(ctmp, 256, fp) == NULL) {
+    if (myrank == 0) fprintf(stderr, "Error: %s is truncated (missing header).\n", fname);
+    fclose(fp); return FALSE;
+  }
+  if (fgetsMPI(ctmp, 256, fp) == NULL ||
+      sscanf(ctmp, "%*255s %u", &N) != 1) {
+    if (myrank == 0)
+      fprintf(stderr, "Error: malformed pair-excitation count header in %s.\n", fname);
+    fclose(fp); return FALSE;
+  }
+  if (fgetsMPI(ctmp, 256, fp) == NULL ||
+      fgetsMPI(ctmp, 256, fp) == NULL ||
+      fgetsMPI(ctmp, 256, fp) == NULL) {
+    if (myrank == 0) fprintf(stderr, "Error: %s is truncated (incomplete header).\n", fname);
+    fclose(fp); return FALSE;
+  }
+  if (N == 0) {
+    int ok = CheckNoExtraOperatorLines(fp, fname, N);
+    fclose(fp); *pN = 0; *pOps = NULL; *pPara = NULL; return ok;
+  }
+  /* At most (2*Nsite)^2 distinct (site1, spin1, site2, spin2) operators. */
+  maxN = 4u * nSiteTotal * nSiteTotal;
+  if (maxN > 0 && N > maxN) {
+    if (myrank == 0)
+      fprintf(stderr, "Error: NPair=%u in %s exceeds the maximum of %u operators.\n", N, fname, maxN);
+    fclose(fp); return FALSE;
+  }
+
+  ops = i_2d_allocate(N, 5);
+  para = cd_1d_allocate(N);
+  for (k = 0; k < N; k++) {
+    if (fgetsMPI(ctmp, 256, fp) == NULL ||
+        sscanf(ctmp, "%d %d %d %d %d %lf %lf", &site1, &spin1, &site2, &spin2, &type, &re, &im) != 7 ||
+        site1 < 0 || site2 < 0 || CheckSite(site1, (int)nSiteTotal) != 0 ||
+        CheckSite(site2, (int)nSiteTotal) != 0 ||
+        spin1 < 0 || spin1 > 1 || spin2 < 0 || spin2 > 1 || (type != 0 && type != 1)) {
+      if (myrank == 0) fprintf(stderr, "Error: malformed or invalid operator line %u in %s.\n", k, fname);
+      fclose(fp);
+      free_i_2d_allocate(ops);
+      free_cd_1d_allocate(para);
+      return FALSE;
+    }
+    if (type == 1) {
+      ops[k][0] = site1; ops[k][1] = spin1; ops[k][2] = site2; ops[k][3] = spin2; ops[k][4] = type;
+      para[k] = re + I * im;
+    }
+    else { /* same internal form as readdef */
+      ops[k][0] = site2; ops[k][1] = spin2; ops[k][2] = site1; ops[k][3] = spin1; ops[k][4] = type;
+      para[k] = -(re + I * im);
+    }
+  }
+  if (CheckNoExtraOperatorLines(fp, fname, N) != TRUE) {
+    fclose(fp);
+    free_i_2d_allocate(ops);
+    free_cd_1d_allocate(para);
+    return FALSE;
+  }
+  fclose(fp);
+  *pN = N; *pOps = ops; *pPara = para;
+  return TRUE;
+}/*int ReadPairExcitationSet*/
 
 /// \brief Compute nBra dynamical spectra that share ONE ket BiCG solve (Stage 3 bra/ket reuse).
 ///
@@ -646,7 +833,11 @@ static int CalcSpectrumMultiBra(
   int nBra,
   unsigned int *braSet_N,
   int ***braSet_ops,
-  double complex **braSet_para)
+  double complex **braSet_para,
+  int isPair,
+  int nProj,                      /* number of eigenstates projected out of the ket (0: none) */
+  double complex **projVecs,      /* [nProj] eigenvectors |m> (same Hilbert list as the ket) */
+  double complex *projWeight)     /* [nBra*nProj] out: <m|B_b phi>^* <m|A phi>, index b*nProj+m */
 {
   unsigned long int i;
   int b, iret = TRUE;
@@ -678,15 +869,54 @@ static int CalcSpectrumMultiBra(
       exitMPI(-1);
     }
   }
+  /* Projection: remove the components along the eigenstates |m> (|E_m - E_idx| < window) from
+     the ket and the bras; keep a_m = <m|A phi> and <m|B_b phi> for the weights. (For exact
+     eigenvectors projecting the ket would suffice.) */
+  double complex *projKet = NULL;
+  double dnorm0 = 0.0;
+  int m, ipass;
+  if (nProj > 0) {
+    double complex ovl;
+    dnorm0 = NormMPI_dc(X->Bind.Check.idim_max, v0);
+    projKet = cd_1d_allocate(nProj);
+    if (projKet == NULL) {
+      fprintf(stderr, "Error: out of memory allocating the projection overlaps.\n");
+      exitMPI(-1);
+    }
+    for (m = 0; m < nProj; m++) projKet[m] = 0;
+    /* Two passes of Gram-Schmidt so that the residual components along |m> are at the rounding
+       level; they would otherwise be amplified at z = E_m. */
+    for (ipass = 0; ipass < 2; ipass++) {
+      for (m = 0; m < nProj; m++) {
+        ovl = VecProdMPI(X->Bind.Check.idim_max, projVecs[m], v0);
+        projKet[m] += ovl;
+#pragma omp parallel for default(none) private(i) shared(v0, projVecs) firstprivate(m, X, ovl)
+        for (i = 1; i <= X->Bind.Check.idim_max; i++) v0[i] -= ovl * projVecs[m][i];
+      }
+    }
+    for (i = 0; i < (unsigned long int)nBra * nProj; i++) projWeight[i] = 0;
+  }
   dnorm = NormMPI_dc(X->Bind.Check.idim_max, v0);
-  if (fabs(dnorm) < pow(10.0, -15)) {
+  if (fabs(dnorm) < pow(10.0, -15) && nProj == 0) {
     fprintf(stderr, "Warning: Norm of an excited (ket) vector becomes 0.\n");
     for (i = 0; i < (unsigned long int)nBra * Nomega; i++) dcSpectrum[i] = 0;
     TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_CalcExcitedStateEnd, "a");
     return TRUE;
   }
+  /* With projection, a ket that lies in the projected space up to rounding has no regular part.
+     The rounding left by the projection is of order DBL_EPSILON * dnorm0, so only a remainder at
+     that level counts as zero; a larger remainder is the regular part even when the projection
+     removed most of the norm (e.g. the ket n + c N with a large c on a state of fixed N). Its
+     relative accuracy is then about DBL_EPSILON * dnorm0 / dnorm. */
+  int ketZero = (fabs(dnorm) < pow(10.0, -15)) ||
+                (nProj > 0 && dnorm <= 100.0 * DBL_EPSILON * dnorm0);
+  if (nProj > 0 && !ketZero && dnorm < 1e-8 * dnorm0) {
+    fprintf(stdoutMPI, "Warning: the projection removed all but %.3e of the ket norm; the projected "
+                       "spectrum keeps about %d significant digits.\n",
+            dnorm / dnorm0, (int)floor(log10(dnorm / (DBL_EPSILON * dnorm0))));
+  }
 
-  /* Build the nBra bras B_b|phi> (un-normalized, single-excitation only). */
+  /* Build the nBra bras B_b|phi> (un-normalized; single or pair excitations, same type as the ket). */
   braVecs = (double complex **)malloc(nBra * sizeof(double complex *));
   braList = (double complex **)malloc(nBra * sizeof(double complex *));
   if (braVecs == NULL || braList == NULL) {
@@ -697,10 +927,18 @@ static int CalcSpectrumMultiBra(
   for (b = 0; b < nBra; b++) { braVecs[b] = NULL; braList[b] = NULL; }
   for (b = 0; b < nBra; b++) {
     braVecs[b] = cd_1d_allocate(X->Bind.Check.idim_max + 1);
+    if (braVecs[b] == NULL) {
+      fprintf(stderr, "Error: out of memory allocating bra excited vector %d.\n", b);
+      exitMPI(-1);
+    }
     for (i = 0; i <= X->Bind.Check.idim_max; i++) braVecs[b][i] = 0;
     {
-      ExcitationOperatorSet braSet = {
-        braSet_N[b], braSet_ops[b], braSet_para[b], 0, NULL, NULL};
+      ExcitationOperatorSet braSet = {0, NULL, NULL, 0, NULL, NULL};
+      if (isPair) {
+        braSet.NPair = braSet_N[b]; braSet.Pair = braSet_ops[b]; braSet.ParaPair = braSet_para[b];
+      } else {
+        braSet.NSingle = braSet_N[b]; braSet.Single = braSet_ops[b]; braSet.ParaSingle = braSet_para[b];
+      }
       if (GetExcitedState(&(X->Bind), &braSet, braVecs[b], v1Org) != TRUE) {
         fprintf(stderr, "Error: failed to build bra excited state %d.\n", b);
         iret = FALSE; break;
@@ -708,11 +946,29 @@ static int CalcSpectrumMultiBra(
     }
     if (NormMPI_dc(X->Bind.Check.idim_max, braVecs[b]) < pow(10.0, -15))
       fprintf(stderr, "Warning: Norm of bra excited vector %d is 0; its spectrum will be zero.\n", b);
+    if (nProj > 0) {
+      /* Also project the bra (two passes): the residual components along the projected states,
+         left by the finite accuracy of the eigenvectors, then enter only in second order. */
+      double complex ovl;
+      for (m = 0; m < nProj; m++) projWeight[b * nProj + m] = 0;
+      for (ipass = 0; ipass < 2; ipass++) {
+        for (m = 0; m < nProj; m++) {
+          ovl = VecProdMPI(X->Bind.Check.idim_max, projVecs[m], braVecs[b]);
+          if (ipass == 0) projWeight[b * nProj + m] = conj(ovl) * projKet[m];
+#pragma omp parallel for default(none) private(i) shared(braVecs, projVecs) firstprivate(m, b, X, ovl)
+          for (i = 1; i <= X->Bind.Check.idim_max; i++) braVecs[b][i] -= ovl * projVecs[m][i];
+        }
+      }
+    }
     braList[b] = braVecs[b];
   }
   TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_CalcExcitedStateEnd, "a");
 
-  if (iret == TRUE) {
+  if (iret == TRUE && ketZero) {
+    /* the projected ket vanishes: the regular part of every spectrum is zero */
+    for (i = 0; i < (unsigned long int)nBra * Nomega; i++) dcSpectrum[i] = 0;
+  }
+  else if (iret == TRUE) {
     if (diagonalcalc(&X->Bind) != 0) {
       exitMPI(-1);
     }
@@ -729,6 +985,7 @@ static int CalcSpectrumMultiBra(
 
   for (b = 0; b < nBra; b++) if (braVecs[b] != NULL) free_cd_1d_allocate(braVecs[b]);
   free(braVecs); free(braList);
+  if (projKet != NULL) free_cd_1d_allocate(projKet);
   return iret;
 }/*int CalcSpectrumMultiBra*/
 
@@ -758,10 +1015,14 @@ static int RunMultiOpFiniteTLoop(
   int nloop = X->Bind.Def.iSpectrumLoopExct;
   int nop = X->Bind.Def.iSpectrumNumOp;
   int nBra = X->Bind.Def.iSpectrumNumBra;
+  /* Pair excitations (c^dag c) instead of single ones: operator sets 1.. come from
+     pair_ex_<op>.def and bra sets 1.. from pair_ex_bra_<b>.def. */
+  int isPair = (X->Bind.Def.NPairExcitationOperator > 0);
   /* Set 0 aliases the X->Def originals (owned by readdef); only sets 1.. are freed here. */
-  unsigned int op0_N = X->Bind.Def.NSingleExcitationOperator;
-  int **op0_ops = X->Bind.Def.SingleExcitationOperator;
-  double complex *op0_para = X->Bind.Def.ParaSingleExcitationOperator;
+  unsigned int op0_N = isPair ? X->Bind.Def.NPairExcitationOperator : X->Bind.Def.NSingleExcitationOperator;
+  int **op0_ops = isPair ? X->Bind.Def.PairExcitationOperator : X->Bind.Def.SingleExcitationOperator;
+  double complex *op0_para = isPair ? X->Bind.Def.ParaPairExcitationOperator
+                                    : X->Bind.Def.ParaSingleExcitationOperator;
   unsigned int *set_N;
   int ***set_ops;
   double complex **set_para;
@@ -792,7 +1053,7 @@ static int RunMultiOpFiniteTLoop(
   }
   set_N[0] = op0_N; set_ops[0] = op0_ops; set_para[0] = op0_para;
   for (op = 1; op < nop; op++) { set_N[op] = 0; set_ops[op] = NULL; set_para[op] = NULL; }
-  if (ValidateSingleExcitationSet("SingleExcitation", nSiteTotal, op0_N, op0_ops) != TRUE) {
+  if (!isPair && ValidateSingleExcitationSet("SingleExcitation", nSiteTotal, op0_N, op0_ops) != TRUE) {
     free(set_N); free(set_ops); free(set_para);
     return FALSE;
   }
@@ -803,7 +1064,7 @@ static int RunMultiOpFiniteTLoop(
      without a known matching shift. HubbardGC is safe because its shift is valid and zero. */
   if (nop > 1) {
     SectorShift sh0 = GetExcitationOperatorSetShift(
-      sectorModel, X->Bind.Def.iFlgGeneralSpin, FALSE, op0_ops, op0_N);
+      sectorModel, X->Bind.Def.iFlgGeneralSpin, isPair, op0_ops, op0_N);
     if (sh0.valid != TRUE) {
       fprintf(stderr, "Error: SpectrumNumOp>1 cannot validate the excited Hilbert sector "
                       "for this model/operator set.\n");
@@ -812,12 +1073,15 @@ static int RunMultiOpFiniteTLoop(
     else {
       for (op = 1; iret == TRUE && op < nop; op++) {
         char opfn[D_FileNameMax];
-        snprintf(opfn, sizeof(opfn), "single_ex_%d.def", op);
-        if (ReadSingleExcitationSet(opfn, nSiteTotal, &set_N[op], &set_ops[op], &set_para[op]) != TRUE) {
+        int rok;
+        snprintf(opfn, sizeof(opfn), isPair ? "pair_ex_%d.def" : "single_ex_%d.def", op);
+        rok = isPair ? ReadPairExcitationSet(opfn, nSiteTotal, &set_N[op], &set_ops[op], &set_para[op])
+                     : ReadSingleExcitationSet(opfn, nSiteTotal, &set_N[op], &set_ops[op], &set_para[op]);
+        if (rok != TRUE) {
           iret = FALSE; break;
         }
         SectorShift sh = GetExcitationOperatorSetShift(
-          sectorModel, X->Bind.Def.iFlgGeneralSpin, FALSE, set_ops[op], set_N[op]);
+          sectorModel, X->Bind.Def.iFlgGeneralSpin, isPair, set_ops[op], set_N[op]);
         if (sh.valid == FALSE || sh.dNe != sh0.dNe ||
             sh.dNup != sh0.dNup || sh.dNdown != sh0.dNdown || sh.dTotal2Sz != sh0.dTotal2Sz) {
           fprintf(stderr, "Error: operator set %d maps to a different Hilbert sector than set 0; "
@@ -838,17 +1102,19 @@ static int RunMultiOpFiniteTLoop(
     bra_para = (double complex **) malloc(sizeof(double complex *) * nBra);
     if (bra_N == NULL || bra_ops == NULL || bra_para == NULL) {
       fprintf(stderr, "Error: out of memory allocating bra-set tables (SpectrumNumBra=%d).\n", nBra);
-      iret = FALSE;
+      exitMPI(-1);
     }
     else {
       SectorShift sh0 = GetExcitationOperatorSetShift(
-        sectorModel, X->Bind.Def.iFlgGeneralSpin, FALSE, op0_ops, op0_N);
-      bra_N[0]    = X->Bind.Def.NSingleExcitationOperatorBra;
-      bra_ops[0]  = X->Bind.Def.SingleExcitationOperatorBra;
-      bra_para[0] = X->Bind.Def.ParaSingleExcitationOperatorBra;
+        sectorModel, X->Bind.Def.iFlgGeneralSpin, isPair, op0_ops, op0_N);
+      bra_N[0]    = isPair ? X->Bind.Def.NPairExcitationOperatorBra : X->Bind.Def.NSingleExcitationOperatorBra;
+      bra_ops[0]  = isPair ? X->Bind.Def.PairExcitationOperatorBra : X->Bind.Def.SingleExcitationOperatorBra;
+      bra_para[0] = isPair ? X->Bind.Def.ParaPairExcitationOperatorBra
+                           : X->Bind.Def.ParaSingleExcitationOperatorBra;
       for (b = 1; b < nBra; b++) { bra_N[b] = 0; bra_ops[b] = NULL; bra_para[b] = NULL; }
       if (bra_N[0] == 0) {
-        fprintf(stderr, "Error: SpectrumNumBra>1 requires a namelist SingleExcitationBra (bra set 0).\n");
+        fprintf(stderr, "Error: SpectrumNumBra>1 requires a namelist SingleExcitationBra or "
+                        "PairExcitationBra (bra set 0).\n");
         iret = FALSE;
       }
       if (iret == TRUE && sh0.valid != TRUE) {
@@ -856,20 +1122,23 @@ static int RunMultiOpFiniteTLoop(
                         "for this model/operator set.\n");
         iret = FALSE;
       }
-      if (iret == TRUE &&
+      if (iret == TRUE && !isPair &&
           ValidateSingleExcitationSet("SingleExcitationBra", nSiteTotal, bra_N[0], bra_ops[0]) != TRUE) {
         iret = FALSE;
       }
       for (b = 0; iret == TRUE && b < nBra; b++) {
         if (b > 0) {
           char brafn[D_FileNameMax];
-          snprintf(brafn, sizeof(brafn), "single_ex_bra_%d.def", b);
-          if (ReadSingleExcitationSet(brafn, nSiteTotal, &bra_N[b], &bra_ops[b], &bra_para[b]) != TRUE) {
+          int rok;
+          snprintf(brafn, sizeof(brafn), isPair ? "pair_ex_bra_%d.def" : "single_ex_bra_%d.def", b);
+          rok = isPair ? ReadPairExcitationSet(brafn, nSiteTotal, &bra_N[b], &bra_ops[b], &bra_para[b])
+                       : ReadSingleExcitationSet(brafn, nSiteTotal, &bra_N[b], &bra_ops[b], &bra_para[b]);
+          if (rok != TRUE) {
             iret = FALSE; break;
           }
         }
         SectorShift sh = GetExcitationOperatorSetShift(
-          sectorModel, X->Bind.Def.iFlgGeneralSpin, FALSE, bra_ops[b], bra_N[b]);
+          sectorModel, X->Bind.Def.iFlgGeneralSpin, isPair, bra_ops[b], bra_N[b]);
         if (sh.valid == FALSE || sh.dNe != sh0.dNe ||
             sh.dNup != sh0.dNup || sh.dNdown != sh0.dNdown || sh.dTotal2Sz != sh0.dTotal2Sz) {
           fprintf(stderr, "Error: bra set %d maps to a different excited sector than ket set 0; "
@@ -891,20 +1160,93 @@ static int RunMultiOpFiniteTLoop(
     iret = FALSE;
   }
 
+  /* Projected spectrum (SpectrumProjectWindow > 0): all computed eigen-energies are needed. */
+  double projWindow = X->Bind.Def.dSpectrumProjectWindow;
+  int nEne = 0, nProj = 0, m, mm;
+  double *Eall = NULL, *projE = NULL;
+  int *projIdx = NULL;
+  double complex **projVecs = NULL, *projWeight = NULL;
+  if (iret == TRUE && projWindow > 0.0) {
+    double Etmp;
+    if (nBra <= 1) {
+      fprintf(stderr, "Error: SpectrumProjectWindow>0 requires SpectrumNumBra>1.\n");
+      iret = FALSE;
+    }
+    else if (X->Bind.Def.iFlagListModified == TRUE) {
+      fprintf(stderr, "Error: SpectrumProjectWindow>0 requires excitations that keep the Hilbert space "
+                      "(e.g. pair excitations in HubbardGC).\n");
+      iret = FALSE;
+    }
+    else {
+      while (ReadEigenEnergyQuiet(X, nEne, &Etmp) == TRUE) nEne++;
+      Eall = (double *)malloc(sizeof(double) * (nEne > 0 ? nEne : 1));
+      projE = (double *)malloc(sizeof(double) * (nEne > 0 ? nEne : 1));
+      projIdx = (int *)malloc(sizeof(int) * (nEne > 0 ? nEne : 1));
+      projVecs = (double complex **)malloc(sizeof(double complex *) * (nEne > 0 ? nEne : 1));
+      projWeight = cd_1d_allocate((unsigned long int)nBra * (nEne > 0 ? nEne : 1));
+      if (Eall == NULL || projE == NULL || projIdx == NULL || projVecs == NULL || projWeight == NULL) {
+        fprintf(stderr, "Error: out of memory allocating the projection tables (%d eigenstates).\n", nEne);
+        exitMPI(-1);
+      }
+      for (m = 0; m < nEne; m++) projVecs[m] = NULL;
+      for (m = 0; iret == TRUE && m < nEne; m++) {
+        if (ReadEigenEnergy(X, m, &Eall[m]) != TRUE) iret = FALSE;
+      }
+      fprintf(stdoutMPI, "  Projected spectrum: window %g, %d computed eigenstates.\n", projWindow, nEne);
+    }
+  }
+
   for (idx = 0; iret == TRUE && idx < nloop; idx++) {
     double Eidx = 0.0;
     if (ReadEigenVector(X, idx, TRUE, v1Org) != TRUE) { iret = FALSE; break; } /* read ONCE per eigenstate */
     if (ReadEigenEnergy(X, idx, &Eidx) != TRUE)        { iret = FALSE; break; }
+    if (projWindow > 0.0) {
+      /* eigenstates within the window around E_idx (including idx itself) */
+      for (mm = 0; mm < nProj; mm++) { free_cd_1d_allocate(projVecs[mm]); projVecs[mm] = NULL; }
+      nProj = 0;
+      for (m = 0; m < nEne; m++) {
+        if (fabs(Eall[m] - Eidx) < projWindow) {
+          projVecs[nProj] = cd_1d_allocate(X->Bind.Check.idim_max + 1);
+          if (projVecs[nProj] == NULL) {
+            fprintf(stderr, "Error: out of memory allocating a projected eigenvector.\n");
+            exitMPI(-1);
+          }
+          if (ReadEigenVector(X, m, TRUE, projVecs[nProj]) != TRUE) {
+            free_cd_1d_allocate(projVecs[nProj]); projVecs[nProj] = NULL;
+            iret = FALSE; break;
+          }
+          projIdx[nProj] = m; projE[nProj] = Eall[m];
+          nProj++;
+        }
+      }
+      if (iret != TRUE) break;
+      if (nProj > 0 && (projIdx[nProj - 1] == nEne - 1)
+          && (unsigned long int)nEne < X->Bind.Check.idim_maxMPI) {
+        fprintf(stdoutMPI, "Warning: the projection window of eigenstate %d reaches the highest computed "
+                        "eigenstate %d; increase exct if the window is not complete.\n", idx, nEne - 1);
+      }
+    }
     for (op = 0; op < nop; op++) {
       /* Point X->Def at this operator set; the ket is built from X->Def. */
-      X->Bind.Def.NSingleExcitationOperator    = set_N[op];
-      X->Bind.Def.SingleExcitationOperator     = set_ops[op];
-      X->Bind.Def.ParaSingleExcitationOperator = set_para[op];
+      if (isPair) {
+        X->Bind.Def.NPairExcitationOperator    = set_N[op];
+        X->Bind.Def.PairExcitationOperator     = set_ops[op];
+        X->Bind.Def.ParaPairExcitationOperator = set_para[op];
+      } else {
+        X->Bind.Def.NSingleExcitationOperator    = set_N[op];
+        X->Bind.Def.SingleExcitationOperator     = set_ops[op];
+        X->Bind.Def.ParaSingleExcitationOperator = set_para[op];
+      }
       if (nBra > 1) {
         /* One ket solve, nBra bra projections (Stage 3). dcSpectrum holds x(nBra,Nomega). */
         iret = CalcSpectrumMultiBra(X, v1Org, Eidx + dOmegaOrgIm * I, Nomega,
-                                    dcSpectrum, dcomega, nBra, bra_N, bra_ops, bra_para);
+                                    dcSpectrum, dcomega, nBra, bra_N, bra_ops, bra_para, isPair,
+                                    nProj, projVecs, projWeight);
         if (iret != TRUE) break;
+        if (projWindow > 0.0 &&
+            OutputProjectedWeight(X, idx, op, nBra, nProj, projIdx, projE, projWeight) != TRUE) {
+          iret = FALSE; break;
+        }
         for (b = 0; b < nBra; b++) {
           if (OutputSpectrumIdx(X, idx, op, useOp, b, TRUE, nBra, Nomega, dcSpectrum, dcomega) != TRUE) {
             iret = FALSE; break;
@@ -921,9 +1263,15 @@ static int RunMultiOpFiniteTLoop(
   }
 
   /* Restore set 0 so the caller's teardown frees the original arrays, and release sets 1.. */
-  X->Bind.Def.NSingleExcitationOperator    = op0_N;
-  X->Bind.Def.SingleExcitationOperator     = op0_ops;
-  X->Bind.Def.ParaSingleExcitationOperator = op0_para;
+  if (isPair) {
+    X->Bind.Def.NPairExcitationOperator    = op0_N;
+    X->Bind.Def.PairExcitationOperator     = op0_ops;
+    X->Bind.Def.ParaPairExcitationOperator = op0_para;
+  } else {
+    X->Bind.Def.NSingleExcitationOperator    = op0_N;
+    X->Bind.Def.SingleExcitationOperator     = op0_ops;
+    X->Bind.Def.ParaSingleExcitationOperator = op0_para;
+  }
   for (op = 1; op < nop; op++) {
     if (set_ops[op]  != NULL) free_i_2d_allocate(set_ops[op]);
     if (set_para[op] != NULL) free_cd_1d_allocate(set_para[op]);
@@ -937,6 +1285,12 @@ static int RunMultiOpFiniteTLoop(
     }
   }
   free(bra_N); free(bra_ops); free(bra_para);
+  if (projVecs != NULL) {
+    for (mm = 0; mm < nProj; mm++) if (projVecs[mm] != NULL) free_cd_1d_allocate(projVecs[mm]);
+    free(projVecs);
+  }
+  free(Eall); free(projE); free(projIdx);
+  if (projWeight != NULL) free_cd_1d_allocate(projWeight);
   return iret;
 }/*int RunMultiOpFiniteTLoop*/
 
@@ -1049,9 +1403,9 @@ int CalcSpectrum(
     }
     /* The multi-operator loop seeds set 0 from SingleExcitation and loads single_ex_<op>.def;
        it is single-excitation-specific (pair excitation is not handled). */
-    if (X->Bind.Def.NSingleExcitationOperator == 0 || X->Bind.Def.NPairExcitationOperator > 0) {
-      fprintf(stderr, "Error: SpectrumNumOp>1 is only supported with SingleExcitation operators "
-                      "(not PairExcitation).\n");
+    if ((X->Bind.Def.NSingleExcitationOperator > 0) == (X->Bind.Def.NPairExcitationOperator > 0)) {
+      fprintf(stderr, "Error: SpectrumNumOp>1 requires either SingleExcitation or PairExcitation "
+                      "operators (not both).\n");
       exitMPI(-1);
     }
     /* The single-bra off-diagonal path is not swapped per ket-op, so it is incompatible with
@@ -1068,6 +1422,25 @@ int CalcSpectrum(
      Like SpectrumNumOp it only runs inside the finite-T loop, needs BiCG (CalcType CG), a
      single-excitation ket, and a namelist SingleExcitationBra as bra set 0. It composes with
      SpectrumNumOp (the full ket x bra grid is processed in one run). */
+  /* Projected spectrum (SpectrumProjectWindow): only in the multi-bra finite-T loop. */
+  if (!isfinite(X->Bind.Def.dSpectrumProjectWindow) || X->Bind.Def.dSpectrumProjectWindow < 0.0) {
+    fprintf(stderr, "Error: SpectrumProjectWindow must be a finite value >= 0 (got %g).\n",
+            X->Bind.Def.dSpectrumProjectWindow);
+    exitMPI(-1);
+  }
+  if (X->Bind.Def.dSpectrumProjectWindow > 0.0 &&
+      (X->Bind.Def.iSpectrumLoopExct == 0 || X->Bind.Def.iSpectrumNumBra <= 1)) {
+    fprintf(stderr, "Error: SpectrumProjectWindow>0 requires SpectrumLoopExct>0 and SpectrumNumBra>1.\n");
+    exitMPI(-1);
+  }
+  /* Additional pair-excitation sets (pair_ex_<op>.def, pair_ex_bra_<b>.def) are read with spin
+     indices 0/1 only. */
+  if ((X->Bind.Def.iSpectrumNumOp > 1 || X->Bind.Def.iSpectrumNumBra > 1) &&
+      X->Bind.Def.NPairExcitationOperator > 0 && X->Bind.Def.iFlgGeneralSpin == TRUE) {
+    fprintf(stderr, "Error: SpectrumNumOp>1 / SpectrumNumBra>1 with PairExcitation is not supported "
+                    "for general-spin models.\n");
+    exitMPI(-1);
+  }
   if (X->Bind.Def.iSpectrumNumBra > 1) {
     if (X->Bind.Def.iSpectrumLoopExct == 0) {
       fprintf(stderr, "Error: SpectrumNumBra>1 requires SpectrumLoopExct>0 "
@@ -1078,14 +1451,15 @@ int CalcSpectrum(
       fprintf(stderr, "Error: SpectrumNumBra>1 requires the BiCG solver (CalcType=CG).\n");
       exitMPI(-1);
     }
-    if (X->Bind.Def.NSingleExcitationOperator == 0 || X->Bind.Def.NPairExcitationOperator > 0) {
-      fprintf(stderr, "Error: SpectrumNumBra>1 is only supported with SingleExcitation kets "
-                      "(not PairExcitation).\n");
+    if ((X->Bind.Def.NSingleExcitationOperator > 0) == (X->Bind.Def.NPairExcitationOperator > 0)) {
+      fprintf(stderr, "Error: SpectrumNumBra>1 requires either SingleExcitation or PairExcitation "
+                      "kets (not both).\n");
       exitMPI(-1);
     }
-    if (X->Bind.Def.NSingleExcitationOperatorBra == 0 || X->Bind.Def.NPairExcitationOperatorBra > 0) {
-      fprintf(stderr, "Error: SpectrumNumBra>1 requires a namelist SingleExcitationBra (bra set 0) "
-                      "and does not support PairExcitationBra.\n");
+    if ((X->Bind.Def.NSingleExcitationOperator > 0 && X->Bind.Def.NSingleExcitationOperatorBra == 0) ||
+        (X->Bind.Def.NPairExcitationOperator > 0 && X->Bind.Def.NPairExcitationOperatorBra == 0)) {
+      fprintf(stderr, "Error: SpectrumNumBra>1 requires a namelist SingleExcitationBra (for single kets) "
+                      "or PairExcitationBra (for pair kets) as bra set 0.\n");
       exitMPI(-1);
     }
   }

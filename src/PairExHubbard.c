@@ -36,6 +36,9 @@
 /// \version 1.2
 int GetPairExcitedStateHubbardGC(
         struct BindStruct *X,/**< [inout] define list to get and put information of calculation*/
+        unsigned int NPairExcitationOperator,/**< [in] number of pair excitation operators*/
+        int **PairExcitationOperator,/**< [in] [n][5] = {site1, spin1, site2, spin2, type}*/
+        double complex *ParaPairExcitationOperator,/**< [in] coefficient of each operator*/
         double complex *tmp_v0, /**< [out] Result v0 = H v1*/
         double complex *tmp_v1 /**< [in] v0 = H v1*/
 
@@ -50,17 +53,17 @@ int GetPairExcitedStateHubbardGC(
     long int ibit;
     long unsigned int is;
     i_max = X->Check.idim_maxOrg;
-    for(i=0;i<X->Def.NPairExcitationOperator;i++) {
-        org_isite1 = X->Def.PairExcitationOperator[i][0] + 1;
-        org_isite2 = X->Def.PairExcitationOperator[i][2] + 1;
-        org_sigma1 = X->Def.PairExcitationOperator[i][1];
-        org_sigma2 = X->Def.PairExcitationOperator[i][3];
-        tmp_trans = X->Def.ParaPairExcitationOperator[i];
+    for(i=0;i<NPairExcitationOperator;i++) {
+        org_isite1 = PairExcitationOperator[i][0] + 1;
+        org_isite2 = PairExcitationOperator[i][2] + 1;
+        org_sigma1 = PairExcitationOperator[i][1];
+        org_sigma2 = PairExcitationOperator[i][3];
+        tmp_trans = ParaPairExcitationOperator[i];
 
         if (org_isite1 > X->Def.Nsite &&
             org_isite2 > X->Def.Nsite) {
             if (org_isite1 == org_isite2 && org_sigma1 == org_sigma2) {
-                if (X->Def.PairExcitationOperator[i][4] == 0) {
+                if (PairExcitationOperator[i][4] == 0) {
                     if (org_sigma1 == 0) {
                         is = X->Def.Tpow[2 * org_isite1 - 2];
                     }
@@ -75,7 +78,7 @@ int GetPairExcitedStateHubbardGC(
                         for (j = 1; j <= i_max; j++) tmp_v0[j] += -tmp_trans * tmp_v1[j];
                     }
                 }
-                else {//X->Def.PairExcitationOperator[i][4]==1
+                else {//PairExcitationOperator[i][4]==1
                     if (org_sigma1 == 0) {
                         is = X->Def.Tpow[2 * org_isite1 - 2];
                     }
@@ -101,7 +104,7 @@ int GetPairExcitedStateHubbardGC(
         }
         else {
 
-            if (org_isite1 == org_isite2 && org_sigma1 == org_sigma2 && X->Def.PairExcitationOperator[i][4] == 0) {
+            if (org_isite1 == org_isite2 && org_sigma1 == org_sigma2 && PairExcitationOperator[i][4] == 0) {
                 isite1=X->Def.Tpow[2 * org_isite1 - 2 + org_sigma1];
 #pragma omp parallel for default(none) private(j) firstprivate(i_max,X,isite1, tmp_trans) shared(tmp_v0, tmp_v1)
                 for(j=1;j<=i_max;j++){

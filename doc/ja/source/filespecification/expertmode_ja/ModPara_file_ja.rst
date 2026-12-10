@@ -364,7 +364,7 @@ TPQ法で使用するパラメータ
    読み込み(このため\ ``SpectrumVec``\ にはそれらが共有する\ *ベース名*\ 、
    例えば\ ``zvo_eigenvec``\ を指定します)、各固有エネルギー
    :math:`E_n`\ (\ ``**_energy.dat``\ から読み込み)をその状態のスペクトルシフト
-   ``OmegaOrg``\ として用い、固有状態ごとに
+   ``OmegaOrg``\ の実部として用い(シフトの虚部はそのまま使います)、固有状態ごとに
    ``**_DynamicalGreen_``\ :math:`n`\ ``.dat``\ を1つずつ出力します。
    これにより、エネルギーの低い方から\ :math:`N`\ 個の固有状態の
    スペクトルを1回の実行でまとめて計算できます(典型的には有限温度の
@@ -380,19 +380,23 @@ TPQ法で使用するパラメータ
    **形式 :** int型 (デフォルト値: 1)
 
    **説明 :**
-   1回の\ ``SpectrumLoopExct``\ 実行でまとめて評価する単一励起演算子セットの
-   数を指定します。値を\ :math:`M>1`\ とすると、各固有ベクトルは固有状態ごとに
+   1回の\ ``SpectrumLoopExct``\ 実行でまとめて評価する励起演算子セット(単一励起
+   または対励起)の数を指定します。値を\ :math:`M>1`\ とすると、各固有ベクトルは固有状態ごとに
    1回だけ読み込まれ、その固有ベクトルから\ :math:`M`\ 個の演算子セットすべての
    スペクトルを計算します(固有状態ループの内側で演算子をループ)。これにより
    演算子ごとに固有ベクトルを読み直す必要がなくなります。演算子セット\ ``0``\ は
    namelist の\ ``SingleExcitation``\ ファイルから、セット\ ``1``\ ...
    :math:`(M-1)`\ は実行ディレクトリの\ ``single_ex_1.def``\ ...
-   ``single_ex_``\ :math:`(M-1)`\ ``.def``\ から読み込みます。すべてのセットは
+   ``single_ex_``\ :math:`(M-1)`\ ``.def``\ から読み込みます。\ ``SingleExcitation``\ の
+   代わりに\ ``PairExcitation``\ を用いる場合は、セット\ ``0``\ を\ ``PairExcitation``\
+   ファイルから、セット\ ``1``\ ... :math:`(M-1)`\ を\ ``pair_ex_1.def``\ ...
+   ``pair_ex_``\ :math:`(M-1)`\ ``.def``\ (\ ``PairExcitation``\ ファイルと同じ形式)から
+   読み込みます。すべてのセットは
    **同一**\ の Hilbert セクター(電子数・スピンの変化が同じ)に写像される必要が
    あり、実行時に検査されます。セット\ :math:`m`\ ・固有状態\ :math:`n`\ の出力は
    ``**_DynamicalGreen_``\ :math:`n`\ ``_``\ :math:`m`\ ``.dat``\ に書き出されます。
    本オプションは\ ``SpectrumLoopExct``\ :math:`>0`\ と併用したときのみ有効で、
-   ``SingleExcitation``\ (\ ``PairExcitation``\ 不可)が必要です。単独で(単一の
+   ``SingleExcitation``\ と\ ``PairExcitation``\ のどちらか一方(両方は不可)が必要です。単独で(単一の
    bra と組み合わせて)用いると対角スペクトルを計算します。演算子セットを bra
    (非対角)励起演算子と組み合わせる場合は、\ ``SpectrumNumBra``\ :math:`>1`\ を
    有効にして ket と bra のセットを組み合わせます。デフォルト\ :math:`1`\ では
@@ -403,24 +407,50 @@ TPQ法で使用するパラメータ
    **形式 :** int型 (デフォルト値: 1)
 
    **説明 :**
-   1回のシフト型 BiCG 解を射影する\ **bra(左側)**\ 単一励起演算子セットの数を
+   1回のシフト型 BiCG 解を射影する\ **bra(左側)**\ 励起演算子セットの数を
    指定します(Komega の多ベクトル射影機能 ``nl`` を利用)。値を\ :math:`B>1`\ と
    すると、各\ ``(固有状態, ket 演算子)``\ の BiCG 解を再利用して\ :math:`B`\ 個の
    bra セットすべてに射影します。これにより非対角グリーン関数に必要な BiCG 解の
    数が\ :math:`n_{\rm orb}^2`\ から\ :math:`n_{\rm orb}`\ に減ります。bra セット
    ``0``\ は namelist の\ ``SingleExcitationBra``\ ファイルから、セット\ ``1``\ ...
    :math:`(B-1)`\ は実行ディレクトリの\ ``single_ex_bra_1.def``\ ...
-   ``single_ex_bra_``\ :math:`(B-1)`\ ``.def``\ から読み込みます。すべての bra
+   ``single_ex_bra_``\ :math:`(B-1)`\ ``.def``\ から読み込みます。対励起の場合は、bra
+   セット\ ``0``\ を\ ``PairExcitationBra``\ ファイルから、セット\ ``1``\ ... :math:`(B-1)`\ を
+   ``pair_ex_bra_1.def``\ ... ``pair_ex_bra_``\ :math:`(B-1)`\ ``.def``\ から読み込みます。すべての bra
    セットは ket と\ **同一**\ の励起 Hilbert セクターに写像される必要があります。
    ket 演算子\ :math:`m`\ ・bra セット\ :math:`b`\ ・固有状態\ :math:`n`\ の出力は
    ``**_DynamicalGreen_``\ :math:`n`\ ``_``\ :math:`m`\ ``_``\ :math:`b`\ ``.dat``\ に
    書き出されます(multi-bra モードでは演算子フィールドが常に付与されます)。
    本オプションは\ ``SpectrumLoopExct``\ :math:`>0`\ と併用したときのみ有効で、
-   シフト型 BiCG ソルバ(\ ``CalcType=CG``\ )、\ ``CalcSpec=Normal``\ 、
-   ``SingleExcitation``\ ket、namelist の\ ``SingleExcitationBra``\ (bra セット
-   ``0``\ )が必要です(\ ``PairExcitation``\ は非対応)。\ ``SpectrumNumOp``\ と
+   シフト型 BiCG ソルバ(\ ``CalcType=CG``\ )、\ ``CalcSpec=Normal``\ 、および
+   ``SingleExcitation``\ ket と namelist の\ ``SingleExcitationBra``\ 、または
+   ``PairExcitation``\ ket と namelist の\ ``PairExcitationBra``\ (bra セット\ ``0``\ )が
+   必要です。\ ``SpectrumNumOp``\ と
    組み合わせ可能です(ket :math:`\times` bra のグリッド全体を1回の実行で評価)。
    デフォルト\ :math:`1`\ では単一 bra の動作になります。
+
+-  ``SpectrumProjectWindow``
+
+   **形式 :** double型 (デフォルト値: 0)
+
+   **説明 :**
+   射影つき有限温度スペクトルのエネルギー窓\ :math:`\Delta`\ を指定します。
+   :math:`\Delta>0`\ とすると、各固有状態\ :math:`n`\ について、計算済みの固有状態
+   :math:`m`\ のうち\ :math:`|E_m-E_n|<\Delta`\ を満たすもの(\ :math:`n`\ 自身を含む)の
+   成分を、BiCG で解く前に ket :math:`A|n\rangle`\ と bra :math:`B_b|n\rangle`\ から
+   取り除きます。すなわち\ :math:`Q=1-\sum_m|m\rangle\langle m|`\ として
+   :math:`\langle n|B_b^{\dagger}Q(z-H)^{-1}QA|n\rangle`\ を計算します。取り除いた項は
+   ``**_ProjectedWeight_``\ :math:`n`\ ``_``\ :math:`op`\ ``_``\ :math:`b`\ ``.dat``\ に
+   出力され(\ :ref:`DynamicalGreen <Subsec:dynamicalG>`\ を参照)、元のスペクトルは
+   :math:`G(z)=G_Q(z)+\sum_m w_m/(z-E_m)`\ で復元できます(\ :math:`z`\ はそこに書いたとおりシフトの
+   虚部を含みます)。窓の中の\ :math:`z=E_m`\ の極が
+   取り除かれるため、\ :math:`z=E_n`\ の近く(例えば感受率でのボソン松原振動数 0)でも、ごく小さな
+   虚部をつければ(例えば ``OmegaMin`` = (0, 1e-8))スペクトルを評価できます。固有ベクトルの有限の精度の
+   ため射影した状態の成分がわずかに残るので、虚部がちょうど 0 の\ :math:`z=E_n`\ は勧めません。窓の中の固有状態はすべて計算済み(\ ``exct``\ )である必要があり、
+   ある状態の窓が計算済みの最も高い固有状態に達した場合は警告を出します。本オプションには
+   ``SpectrumLoopExct``\ :math:`>0`\ 、\ ``SpectrumNumBra``\ :math:`>1`\ 、および
+   Hilbert 空間を変えない励起演算子(例えば HubbardGC での対励起)が必要です。
+   デフォルト\ :math:`0`\ では射影しません。
 
  
 

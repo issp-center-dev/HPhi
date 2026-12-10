@@ -413,8 +413,9 @@ Calculating dynamical Green’s functions
    ``eigenvec_0`` ... ``eigenvec_``\ :math:`(N-1)` in turn (so the
    ``SpectrumVec`` keyword must give the *base* name shared by all of
    them, e.g. ``zvo_eigenvec``), uses each eigen-energy :math:`E_n`
-   (read from ``**_energy.dat``) as the spectral shift ``OmegaOrg`` for
-   that state, and writes one ``**_DynamicalGreen_``\ :math:`n`\ ``.dat``
+   (read from ``**_energy.dat``) as the real part of the spectral shift
+   ``OmegaOrg`` for that state (the imaginary part of the shift is kept),
+   and writes one ``**_DynamicalGreen_``\ :math:`n`\ ``.dat``
    per eigenstate. This computes the spectra of the
    :math:`N` lowest eigenstates in a single run (typically used to
    assemble a finite-temperature, Boltzmann-weighted spectrum) instead
@@ -429,20 +430,23 @@ Calculating dynamical Green’s functions
 
    **Type :** Int (default value: 1)
 
-   **Description :** The number of single-excitation operator sets evaluated
-   in one ``SpectrumLoopExct`` run. When this value is :math:`M>1`, each
+   **Description :** The number of excitation operator sets (single or pair
+   excitations) evaluated in one ``SpectrumLoopExct`` run. When this value is :math:`M>1`, each
    eigenvector is read only once per eigenstate and the spectra for all
    :math:`M` operator sets are computed from it (operators looped inside the
    eigenstate loop), which avoids re-reading the eigenvectors for every
    operator. Operator set ``0`` is taken from the ``SingleExcitation`` file in
    the namelist; sets ``1`` ... :math:`(M-1)` are read from
    ``single_ex_1.def`` ... ``single_ex_``\ :math:`(M-1)`\ ``.def`` in the run
-   directory. All sets must map to the **same** Hilbert sector (same change of
+   directory. With ``PairExcitation`` instead of ``SingleExcitation``, set ``0``
+   is taken from the ``PairExcitation`` file and sets ``1`` ... :math:`(M-1)`
+   from ``pair_ex_1.def`` ... ``pair_ex_``\ :math:`(M-1)`\ ``.def`` (same format
+   as the ``PairExcitation`` file). All sets must map to the **same** Hilbert sector (same change of
    electron number / spin), which is checked at run time. The output for set
    :math:`m` and eigenstate :math:`n` is written to
    ``**_DynamicalGreen_``\ :math:`n`\ ``_``\ :math:`m`\ ``.dat``. This option
    is only effective together with ``SpectrumLoopExct``\ :math:`>0` and requires
-   ``SingleExcitation`` (not ``PairExcitation``). On its own (single bra) it
+   either ``SingleExcitation`` or ``PairExcitation`` (not both). On its own (single bra) it
    produces diagonal spectra; to combine the operator sets with off-diagonal
    (bra) operators, enable ``SpectrumNumBra``\ :math:`>1` so that the ket and bra
    sets compose. The default :math:`1` keeps the single-operator behavior.
@@ -451,7 +455,7 @@ Calculating dynamical Green’s functions
 
    **Type :** Int (default value: 1)
 
-   **Description :** The number of **left** (bra) single-excitation operator sets
+   **Description :** The number of **left** (bra) excitation operator sets
    onto which a single shifted-BiCG solve is projected (via the Komega
    multiple-vector ``nl`` feature). When this value is :math:`B>1`, each
    ``(eigenstate, ket-operator)`` BiCG solve is reused and projected onto all
@@ -459,17 +463,48 @@ Calculating dynamical Green’s functions
    Green's functions drops from :math:`n_{\rm orb}^2` to :math:`n_{\rm orb}`. Bra
    set ``0`` is taken from the ``SingleExcitationBra`` file in the namelist; sets
    ``1`` ... :math:`(B-1)` are read from ``single_ex_bra_1.def`` ...
-   ``single_ex_bra_``\ :math:`(B-1)`\ ``.def`` in the run directory. All bra sets
+   ``single_ex_bra_``\ :math:`(B-1)`\ ``.def`` in the run directory. For pair
+   excitations, bra set ``0`` is taken from the ``PairExcitationBra`` file and sets
+   ``1`` ... :math:`(B-1)` from ``pair_ex_bra_1.def`` ...
+   ``pair_ex_bra_``\ :math:`(B-1)`\ ``.def``. All bra sets
    must map to the **same** excited Hilbert sector as the ket. The output for ket
    operator :math:`m`, bra set :math:`b` and eigenstate :math:`n` is written to
    ``**_DynamicalGreen_``\ :math:`n`\ ``_``\ :math:`m`\ ``_``\ :math:`b`\ ``.dat``
    (the operator field is always present in multi-bra mode). This option is only
    effective together with ``SpectrumLoopExct``\ :math:`>0`, and requires the
-   shifted-BiCG solver (``CalcType=CG``), ``CalcSpec=Normal``, ``SingleExcitation``
-   kets and a namelist ``SingleExcitationBra`` (bra set ``0``); ``PairExcitation``
-   is not supported. It composes with ``SpectrumNumOp`` (the full
+   shifted-BiCG solver (``CalcType=CG``), ``CalcSpec=Normal``, and either
+   ``SingleExcitation`` kets with a namelist ``SingleExcitationBra`` or
+   ``PairExcitation`` kets with a namelist ``PairExcitationBra`` (bra set ``0``).
+   It composes with ``SpectrumNumOp`` (the full
    ket :math:`\times` bra grid is evaluated in one run). The default :math:`1`
    keeps the single-bra behavior.
+
+*  ``SpectrumProjectWindow``
+
+   **Type :** Double (default value: 0)
+
+   **Description :** Energy window :math:`\Delta` of the projected
+   finite-temperature spectrum. When :math:`\Delta>0`, for each eigenstate
+   :math:`n` the components along the computed eigenstates :math:`m` with
+   :math:`|E_m-E_n|<\Delta` (including :math:`n` itself) are removed from the ket
+   :math:`A|n\rangle` and from the bras :math:`B_b|n\rangle` before the BiCG solve,
+   i.e. :math:`\langle n|B_b^{\dagger}Q(z-H)^{-1}QA|n\rangle` with
+   :math:`Q=1-\sum_m|m\rangle\langle m|` is computed. The removed terms are written
+   to ``**_ProjectedWeight_``\ :math:`n`\ ``_``\ :math:`op`\ ``_``\ :math:`b`\ ``.dat``
+   (see :ref:`DynamicalGreen <Subsec:dynamicalG>`), from which the full spectrum
+   is recovered as
+   :math:`G(z)=G_Q(z)+\sum_m w_m/(z-E_m)`, with :math:`z` including the
+   imaginary part of the shift as given there. Since the poles at :math:`z=E_m` within the
+   window are removed, the spectrum can be evaluated near :math:`z=E_n`, e.g. at a
+   vanishing bosonic Matsubara frequency for susceptibilities, with a tiny imaginary part
+   (e.g. ``OmegaMin`` = (0, 1e-8)); an exactly real :math:`z=E_n` is not recommended,
+   since the finite accuracy of the eigenvectors leaves tiny components along the
+   projected states. All eigenstates in
+   the window must have been computed (``exct``); a warning is printed when the
+   window of a state reaches the highest computed eigenstate. This option requires
+   ``SpectrumLoopExct``\ :math:`>0`, ``SpectrumNumBra``\ :math:`>1`, and
+   excitations that keep the Hilbert space (e.g. pair excitations in HubbardGC).
+   The default :math:`0` disables the projection.
 
 Real time evolution method
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
