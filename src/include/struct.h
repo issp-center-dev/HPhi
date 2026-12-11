@@ -375,6 +375,11 @@ struct DefineList {
     level instead, so introducing real trace kernels later does not require
     touching readdef again. */
 
+    int iMatvecMode;/**<@brief Hamiltonian-vector multiplication (CalcMod keyword "MatvecMode")
+    - 0: on the fly (existing behavior)
+    - 1: the Hamiltonian is stored once as a sparse matrix (mltply_csr.c);
+         reverts to 0 when the run is not eligible or the matrix does not fit */
+
     struct ParamList Param;
 
     //[s] For Time Evolution

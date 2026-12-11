@@ -457,6 +457,7 @@ int ReadcalcmodFile(
   X->iFlgSolverSpec = 0;
   X->iFlgNGPUSpec = 0;
   X->iExpecMode = EXPECMODE_SERIAL;
+  X->iMatvecMode = MATVECMODE_ONTHEFLY;
   /*=======================================================================*/
   fp = fopenMPI(defname, "r");
   if(fp==NULL) return ReadDefFileError(defname);
@@ -521,6 +522,9 @@ int ReadcalcmodFile(
     }
     else if(CheckWords(ctmp, "ExpecMode")==0){
         X->iExpecMode=itmp;
+    }
+    else if(CheckWords(ctmp, "MatvecMode")==0){
+        X->iMatvecMode=itmp;
     }
     else if(CheckWords(ctmp, "ScaLAPACK")==0){
       fprintf(stdoutMPI, cWarnScaLAPACKDep, defname);
@@ -641,6 +645,14 @@ int ReadcalcmodFile(
      kernels not available -> demote 2 to 1" downgrade is NOT done here: it
      happens at the phys dispatch level (Task 6) so that 3b's introduction of
      real trace kernels does not require touching readdef again. */
+  /* MatvecMode: only the range is checked here; eligibility (single process,
+     CalcType, ...) and the memory limit are decided in MltplyCsrSetup(),
+     which reverts to 0 with an INFO line. */
+  if (ValidateValue(X->iMatvecMode, 0, NUM_MATVECMODE - 1)) {
+    fprintf(stdoutMPI, cErrMatvecMode, defname);
+    return (-1);
+  }
+
   if (ValidateValue(X->iExpecMode, 0, NUM_EXPECMODE - 1)) {
     fprintf(stdoutMPI, cErrExpecMode, defname);
     return (-1);

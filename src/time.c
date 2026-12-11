@@ -749,6 +749,7 @@ void OutputTimer(struct BindStruct *X) {
   StampTime(fp, "    symmetry halo request schedule", 1131);
   StampTime(fp, "    symmetry CSR column remap", 1132);
   StampTime(fp, "  diagonalcalc", 2000);
+  StampTime(fp, "  MatvecMode 1 sparse Hamiltonian build", 2100);
   if(X->Def.iFlgCalcSpec == CALCSPEC_NOT){
     if(X->Def.iCalcType==TPQCalc || X->Def.iCalcType==cTPQ) {
       StampTime(fp, "  CalcByTPQ", 3000);
@@ -839,6 +840,7 @@ void OutputTimer(struct BindStruct *X) {
   StampTime(fp, "  Restart recover outputs", 7120);
   
   StampTime(fp,"All mltply",1);
+  StampTime(fp,"  stored sparse matrix-vector product",1520);
   StampTime(fp,"  symmetry input Allgatherv",1501);
   StampTime(fp,"  symmetry legacy beta scan",1502);
   StampTime(fp,"  symmetry local-row plan apply",1503);

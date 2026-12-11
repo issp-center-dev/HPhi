@@ -33,7 +33,7 @@ target_sources(HPhi PRIVATE
 
 # Multiply operations
 target_sources(HPhi PRIVATE
-  Multiply.c mltply.c mltplySpin.c mltplyHubbard.c
+  Multiply.c mltply.c mltply_csr.c mltply_csr_mpi.c mltplySpin.c mltplyHubbard.c
   mltplyMPIHubbard.c mltplyMPISpin.c mltplyMPIBoost.c
   mltplyHubbardCore.c mltplySpinCore.c
   mltplyMPIHubbardCore.c mltplyMPISpinCore.c

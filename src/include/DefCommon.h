@@ -39,6 +39,11 @@
 #define EXPECMODE_STATEPARALLEL 1
 #define EXPECMODE_TRACE 2
 
+/*!< Hamiltonian-vector multiplication mode (CalcMod keyword "MatvecMode") */
+#define NUM_MATVECMODE 2
+#define MATVECMODE_ONTHEFLY 0
+#define MATVECMODE_CSR 1
+
 /*!< CalcModel */
 #define NUM_CALCMODEL     12 /*!< Number of model values accepted from CalcModel. Number-conserved variants are internal and selected from conserved quantities. */
 #define Hubbard           0  /*!< CalcModel is Hubbard model.*/

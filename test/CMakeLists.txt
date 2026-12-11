@@ -450,6 +450,26 @@ set_tests_properties(fixed_sector_basis PROPERTIES LABELS "basis;spin;spinless"
 add_hphi_test(symmetry_spin_chain_lanczos)
 add_hphi_test(lanczos_spin_ladder_DM)
 add_hphi_test(lanczos_genspin_ladder)
+add_hphi_test(matvec_csr_equiv)
+set_tests_properties(matvec_csr_equiv PROPERTIES LABELS "matvec;lanczos;cg;tpq;fulldiag")
+add_hphi_mpi_test(matvec_csr_mpi_fallback exact:4)
+set_tests_properties(matvec_csr_mpi_fallback PROPERTIES LABELS "matvec;mpi;lanczos;te;memory" TIMEOUT 600)
+add_hphi_test(matvec_csr_mpi_selfcheck)
+set_tests_properties(matvec_csr_mpi_selfcheck PROPERTIES LABELS "matvec;lanczos" TIMEOUT 600)
+add_hphi_mpi_test(matvec_csr_mpi_selfcheck_np2 exact:2)
+set_tests_properties(matvec_csr_mpi_selfcheck_np2 PROPERTIES LABELS "matvec;mpi;lanczos" TIMEOUT 600)
+add_hphi_mpi_test(matvec_csr_mpi_onesite_np2 exact:2)
+set_tests_properties(matvec_csr_mpi_onesite_np2 PROPERTIES LABELS "matvec;mpi;lanczos" TIMEOUT 600)
+add_hphi_mpi_test(matvec_csr_mpi_onesite_np4 exact:4)
+set_tests_properties(matvec_csr_mpi_onesite_np4 PROPERTIES LABELS "matvec;mpi;lanczos" TIMEOUT 600)
+add_hphi_mpi_test(matvec_csr_mpi_twosite_np8 exact:8)
+set_tests_properties(matvec_csr_mpi_twosite_np8 PROPERTIES LABELS "matvec;mpi;lanczos" TIMEOUT 600)
+add_hphi_mpi_test(matvec_csr_mpi_equiv exact:4)
+set_tests_properties(matvec_csr_mpi_equiv PROPERTIES
+    LABELS "matvec;mpi;lanczos;cg;tpq;te;fulldiag" TIMEOUT 1800)
+if(USE_SCALAPACK)
+  set_property(TEST matvec_csr_mpi_equiv APPEND PROPERTY ENVIRONMENT "HPHI_HAS_SCALAPACK=1")
+endif(USE_SCALAPACK)
 add_test(NAME spinone_process_summary
     COMMAND /bin/sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:3
         python3 ${CMAKE_CURRENT_SOURCE_DIR}/spinone_process_summary.py $<TARGET_FILE:HPhi>)
@@ -1006,6 +1026,8 @@ add_executable(expec_trace_ham_check unit/expec_trace_ham_check.c
     ${CMAKE_SOURCE_DIR}/src/nbody_interall.c
     ${CMAKE_SOURCE_DIR}/src/anomalous_pair.c
     ${CMAKE_SOURCE_DIR}/src/mltply.c
+    ${CMAKE_SOURCE_DIR}/src/mltply_csr.c
+    ${CMAKE_SOURCE_DIR}/src/mltply_csr_mpi.c
     ${CMAKE_SOURCE_DIR}/src/mltplyHubbard.c
     ${CMAKE_SOURCE_DIR}/src/mltplyHubbardCore.c
     ${CMAKE_SOURCE_DIR}/src/mltplySpin.c

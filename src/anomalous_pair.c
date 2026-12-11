@@ -449,6 +449,7 @@ int AddAnomalousTermToHamHubbardGC(struct BindStruct *X)
 {
   unsigned int t;
   unsigned long int j;
+  int bad_rank = 0;
   /* Only invoked from makeHam() (M_Ham / FullDiag path); MultiplyAnomalousTermHubbardGC
      above is the separate Lanczos/TPQ matvec entry point, so the owned-column
      restriction here is safe unconditionally on iHamPanelActive. */
@@ -458,6 +459,7 @@ int AddAnomalousTermToHamHubbardGC(struct BindStruct *X)
   if (X->Def.iCalcModel != HubbardGC) return -1;
 
   for (t = 0; t < X->Def.NAnomalousTerm; t++) {
+#pragma omp parallel for default(shared) private(j) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
     for (j = hs_jb; j <= hs_je; j++) {
       unsigned long int local_out = 0;
       int rank_out = 0;
@@ -466,11 +468,16 @@ int AddAnomalousTermToHamHubbardGC(struct BindStruct *X)
         &X->Def, X->Def.AnomalousTerm[t], j - 1, myrank, &local_out, &rank_out, &sign);
       if (ret == 1) {
         if (rank_out != myrank) {
-          fprintf(stdoutMPI, "Error: FullDiag AnomalousTerm cannot handle inter-process output.\n");
-          return -1;
+#pragma omp atomic write
+          bad_rank = 1;
+          continue;
         }
         AddHamElem(local_out + 1, j, X->Def.ParaAnomalousTerm[t] * sign);
       }
+    }
+    if (bad_rank) {
+      fprintf(stdoutMPI, "Error: FullDiag AnomalousTerm cannot handle inter-process output.\n");
+      return -1;
     }
   }
   return 0;
