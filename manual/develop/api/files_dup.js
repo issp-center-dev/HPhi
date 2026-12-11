@@ -50,6 +50,8 @@ var files_dup =
     [ "matrixlapack_magma.c", "matrixlapack__magma_8c.html", null ],
     [ "matrixscalapack.c", "matrixscalapack_8c.html", null ],
     [ "mltply.c", "mltply_8c.html", "mltply_8c" ],
+    [ "mltply_csr.c", "mltply__csr_8c.html", "mltply__csr_8c" ],
+    [ "mltply_csr_mpi.c", "mltply__csr__mpi_8c.html", "mltply__csr__mpi_8c" ],
     [ "mltplyHubbard.c", "mltplyHubbard_8c.html", "mltplyHubbard_8c" ],
     [ "mltplyHubbardCore.c", "mltplyHubbardCore_8c.html", "mltplyHubbardCore_8c" ],
     [ "mltplyMPIBatched.c", "mltplyMPIBatched_8c.html", "mltplyMPIBatched_8c" ],

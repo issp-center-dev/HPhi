@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['first_5fidentity_5fkey_0',['FIRST_IDENTITY_KEY',['../symmetry__hamiltonian__io_8c.html#a62217def5a3472398c4fea2a4b19e9c0ab88c814440d6b8804dd92095510d092d',1,'symmetry_hamiltonian_io.c']]],
-  ['fixed_5fflags_1',['FIXED_FLAGS',['../symmetry__checkpoint_8c.html#aa3712442ca75ef81cc72530ed3d42791a22ebc0a2e323aae31f1280f73e58b7b7',1,'symmetry_checkpoint.c']]],
-  ['full_5fdim_2',['FULL_DIM',['../symmetry__checkpoint_8c.html#aa3712442ca75ef81cc72530ed3d42791a4754b91a2cd9bf9ed84c0b24ccfed2a1',1,'symmetry_checkpoint.c']]]
+  ['data_5fsum_0',['DATA_SUM',['../symmetry__checkpoint_8c.html#aa3712442ca75ef81cc72530ed3d42791a9be01f8776db50f175b7f70ed2e69bb1',1,'symmetry_checkpoint.c']]],
+  ['data_5fxor_1',['DATA_XOR',['../symmetry__checkpoint_8c.html#aa3712442ca75ef81cc72530ed3d42791a505c6d137ed080cc938d83b7d3bcb5f3',1,'symmetry_checkpoint.c']]],
+  ['dim_2',['DIM',['../symmetry__checkpoint_8c.html#aa3712442ca75ef81cc72530ed3d42791a6c8e5f290be4be86fd5e7048654b4a50',1,'symmetry_checkpoint.c']]]
 ];

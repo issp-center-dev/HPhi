@@ -7,7 +7,7 @@ var searchData=
   ['v1org_4',['v1Org',['../global_8c.html#a404d2e8f5bb3cbf39c3df4940adf25c7',1,'v1Org:&#160;global.c'],['../global_8h.html#a404d2e8f5bb3cbf39c3df4940adf25c7',1,'v1Org:&#160;global.c']]],
   ['v2_5',['v2',['../global_8c.html#a97fbc83d45f0e9674962f580b99ce67d',1,'v2:&#160;global.c'],['../global_8h.html#a97fbc83d45f0e9674962f580b99ce67d',1,'v2:&#160;global.c']]],
   ['v2_5fwords_6',['V2_WORDS',['../symmetry__checkpoint_8c.html#aa3712442ca75ef81cc72530ed3d42791ad60453e252c9d2e27c6d8fc0aabbdf9e',1,'symmetry_checkpoint.c']]],
-  ['val_7',['val',['../structTraceEnt.html#a4007ace2cf0f2e37919ce42028ef7756',1,'TraceEnt::val'],['../structTraceHamCsr.html#ac14c29a71aec2af643aa46fc1efef4b9',1,'TraceHamCsr::val']]],
+  ['val_7',['val',['../structTraceEnt.html#a4007ace2cf0f2e37919ce42028ef7756',1,'TraceEnt::val'],['../structTraceHamCsr.html#ac14c29a71aec2af643aa46fc1efef4b9',1,'TraceHamCsr::val'],['../structCsrBlock.html#a34ebe6f7564abc6faa16fa2bc4b53903',1,'CsrBlock::val']]],
   ['valid_8',['valid',['../structSectorShift.html#abd127373d1588ea2f6ba21fa00a4faa1',1,'SectorShift']]],
   ['validate_9',['Step 4: Validate',['../page_addmodpara.html#subsec_modpara_step4',1,'']]],
   ['validate_5fanomalous_5fpair_10',['validate_anomalous_pair',['../anomalous__pair_8c.html#a3904f46a2c1b25431bcaab61c46bb7b5',1,'anomalous_pair.c']]],

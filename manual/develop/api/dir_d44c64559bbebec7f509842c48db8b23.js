@@ -57,6 +57,8 @@ var dir_d44c64559bbebec7f509842c48db8b23 =
     [ "matrixlapack_magma.h", "matrixlapack__magma_8h.html", "matrixlapack__magma_8h" ],
     [ "matrixscalapack.h", "matrixscalapack_8h.html", null ],
     [ "mltply.h", "mltply_8h.html", "mltply_8h" ],
+    [ "mltply_csr.h", "mltply__csr_8h.html", "mltply__csr_8h" ],
+    [ "mltply_csr_mpi.h", "mltply__csr__mpi_8h.html", "mltply__csr__mpi_8h" ],
     [ "mltplyCommon.h", "mltplyCommon_8h.html", "mltplyCommon_8h" ],
     [ "mltplyHubbard.h", "mltplyHubbard_8h.html", "mltplyHubbard_8h" ],
     [ "mltplyHubbardCore.h", "mltplyHubbardCore_8h.html", "mltplyHubbardCore_8h" ],

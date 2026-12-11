@@ -1,5 +1,11 @@
 var searchData=
 [
-  ['x_0',['X',['../structLegacyApplyContext.html#aa2e031ded933b71101f7bd1142fde7b3',1,'LegacyApplyContext::X'],['../structCorrelationContext.html#a9be5141a76376224ea67aea3533fb3b7',1,'CorrelationContext::X'],['../structCanonicalColumnContext.html#ab7f9e27e2918ed9c7ce07396dfc06389',1,'CanonicalColumnContext::X'],['../structUnresolvedRowContext.html#a7cdb936f89b9f63777e38ffd7aa15bcc',1,'UnresolvedRowContext::X'],['../struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567',1,'X:&#160;struct.c'],['../struct_8c.html#a2e5276e30c3a9c9155e407ab3e645567',1,'X:&#160;struct.c']]],
-  ['xor_5fhash_1',['xor_hash',['../structSymmetryBasisDigest.html#a7fd55d1b8336094e4c287731a01e1706',1,'SymmetryBasisDigest::xor_hash'],['../structSymmetrySectorDigest.html#a8561324f8fc18b60a322ea6f4d9d226a',1,'SymmetrySectorDigest::xor_hash']]]
+  ['w0_0',['W0',['../structBoostList.html#a37d730c99b9554f43e03f5ea6d4c0e8f',1,'BoostList']]],
+  ['warning_5fbyte_5fthreshold_1',['warning_byte_threshold',['../structSymmetryMemoryPolicy.html#af18f92f58836c9e685445fa2b7750d91',1,'SymmetryMemoryPolicy']]],
+  ['warning_5femitted_2',['warning_emitted',['../structCorrelationContext.html#a602947b261b961ca37a55c75e84be7ef',1,'CorrelationContext']]],
+  ['waves_3',['waves',['../structSymmetryCorrelationStats.html#abf7ef6f1d21390bb578a91e3295331f1',1,'SymmetryCorrelationStats']]],
+  ['weighted_5fsum_5fimag_4',['weighted_sum_imag',['../structBiCGVectorDiag.html#aa9b6c73182cf21b84cfcac61148346ec',1,'BiCGVectorDiag']]],
+  ['weighted_5fsum_5freal_5',['weighted_sum_real',['../structBiCGVectorDiag.html#ae997e33114aaed1d9844bd43b36ede1d',1,'BiCGVectorDiag']]],
+  ['word_5fnames_6',['word_names',['../restart__checkpoint_8c.html#ac3cfc4b5486f276d5898acbef9140fa1',1,'restart_checkpoint.c']]],
+  ['write_7',['WRITE',['../structDefineList.html#a69098ba16708117331d5a75a0038fbfa',1,'DefineList']]]
 ];

@@ -509,6 +509,66 @@ Szがゼロ埋めされ、S2列を含まない短縮形式のstdout進捗行が�
 これは <code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code> の値によらない、意図的な修正です。</div>
 </div>
 </li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MatvecMode</span></code></p>
+<p><strong>形式 :</strong> int型 (デフォルト値 0)</p>
+<div class="line-block">
+<div class="line"><strong>説明 :</strong> (Lanczos, CG, TPQ, cTPQ, FullDiag, 時間発展)
+ハミルトニアンをベクトルに掛ける方法を指定します。</div>
+<div class="line">0: その場で計算します (従来の動作)。掛け算のたびに、ハミルトニアンの
+各項を全ての基底状態に作用させます。</div>
+<div class="line">1: 計算の前にハミルトニアンを一度だけ疎行列 (圧縮行形式。FullDiag と
+同じ行列要素から作ります) として作り、掛け算を疎行列とベクトルの積で
+行います。項の数が多く (一般の <code class="docutils literal notranslate"><span class="pre">InterAll</span></code> など)、非ゼロの行列要素の
+数が項の作用の回数よりずっと少ないときに速くなります。FullDiag では、
+各固有状態のエネルギーと揺らぎの評価が速くなります。結果は
+<code class="docutils literal notranslate"><span class="pre">MatvecMode</span> <span class="pre">0</span></code> と丸め誤差の範囲で同じです。</div>
+<div class="line">条件: 対称性の基底 (<code class="docutils literal notranslate"><span class="pre">TransSym</span></code>) を使わない、<code class="docutils literal notranslate"><span class="pre">Boost</span></code> を使わない、
+スペクトル計算 (<code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code>) をしない、<code class="docutils literal notranslate"><span class="pre">InputHam</span> <span class="pre">0</span></code>、ハミルトニアンが
+時間に依存しない (レーザーや時間依存の項を使う時間発展は対象外)。
+1 プロセスでは Lanczos, CG, TPQ, cTPQ, FullDiag, 時間発展の全てで
+使えます。条件を満たさないときは <code class="docutils literal notranslate"><span class="pre">MatvecMode</span> <span class="pre">0</span></code> で計算し、
+次の行を出力します。</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">MatvecMode</span> <span class="pre">reverts</span> <span class="pre">to</span> <span class="pre">0</span> <span class="pre">(&lt;reason&gt;);</span> <span class="pre">using</span> <span class="pre">on-the-fly</span> <span class="pre">multiplication.</span></code></div>
+<div class="line">MPI 並列: 2 プロセス以上では、<code class="docutils literal notranslate"><span class="pre">MatvecMode</span> <span class="pre">1</span></code> は標準の S=1/2 の
+<code class="docutils literal notranslate"><span class="pre">Spin</span></code> モデル (一般スピンや <code class="docutils literal notranslate"><span class="pre">SpinGC</span></code> は不可) で、Lanczos, CG, TPQ,
+cTPQ, 時間依存の項のない時間発展に使えます。MPI での FullDiag は
+使えません (全プロセスで <code class="docutils literal notranslate"><span class="pre">MatvecMode</span> <span class="pre">0</span></code> になります)。プロセスをまたぐ
+項は、<code class="docutils literal notranslate"><span class="pre">Exchange</span></code> と、<code class="docutils literal notranslate"><span class="pre">InterAll</span></code> のうち Sz を保存するスピン交換の組で、
+プロセスに分配されたサイトのうち 1 つまたは 2 つに作用するものに
+対応します。それ以外のプロセスをまたぐ項 (そのようなサイトに作用する
+<code class="docutils literal notranslate"><span class="pre">PairLift</span></code>, <code class="docutils literal notranslate"><span class="pre">PairHopping</span></code>, 一般の transfer, <code class="docutils literal notranslate"><span class="pre">NBodyInterAll</span></code> など) は
+使えません。使えない場合は、全プロセスで <code class="docutils literal notranslate"><span class="pre">MatvecMode</span> <span class="pre">0</span></code> で計算し、
+上の <code class="docutils literal notranslate"><span class="pre">INFO</span></code> 行を 1 回出力します。各プロセスは自分の分の行列を持ちます。
+プロセス内の項のブロックと、ベクトルの要素をやり取りする相手のプロセスごと
+のブロックです。掛け算では、この通信とプロセス内の積を重ねて行います。
+相手のブロックは届いた順に足すため、結果の丸め誤差は呼び出しごとに
+変わることがあります。</div>
+<div class="line">メモリ: 疎行列は非ゼロ要素 1 つあたり 24 バイト (ほかに 1 行あたり
+8 バイト) を使います。作る途中では、重複をまとめる前の項の作用の回数で
+ピークが決まります。上限はプロセスごとの値で、環境変数
+<code class="docutils literal notranslate"><span class="pre">HPHI_MATVEC_CSR_MAX_MB</span></code> (MB 単位) が設定されていればその値、
+なければノードの物理メモリの半分をそのノード上のプロセス数で割った値です。
+MPI では、プロセスのブロック、添字のリスト、通信用バッファを合わせて
+数えます。1 つでも上限を超える (または確保できない) プロセスがあれば、
+全プロセスがその場で計算する方法に戻し、次の行を出力します。</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">MatvecMode</span> <span class="pre">1:</span> <span class="pre">the</span> <span class="pre">stored</span> <span class="pre">matrix</span> <span class="pre">would</span> <span class="pre">exceed</span> <span class="pre">the</span> <span class="pre">memory</span> <span class="pre">limit</span> <span class="pre">(...</span> <span class="pre">MB)</span> <span class="pre">or</span> <span class="pre">could</span> <span class="pre">not</span> <span class="pre">be</span> <span class="pre">allocated;</span> <span class="pre">using</span> <span class="pre">on-the-fly</span> <span class="pre">multiplication.</span></code></div>
+<div class="line">疎行列を作ったときは、次元、非ゼロ要素の数、大きさを出力します。</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">MatvecMode</span> <span class="pre">1:</span> <span class="pre">Hamiltonian</span> <span class="pre">stored</span> <span class="pre">as</span> <span class="pre">a</span> <span class="pre">sparse</span> <span class="pre">matrix</span> <span class="pre">(dimension</span> <span class="pre">...,</span> <span class="pre">...</span> <span class="pre">nonzeros,</span> <span class="pre">...</span> <span class="pre">MB).</span></code></div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">CalcTimer.dat</span></code> には、作る時間 (<code class="docutils literal notranslate"><span class="pre">MatvecMode</span> <span class="pre">1</span> <span class="pre">sparse</span> <span class="pre">Hamiltonian</span> <span class="pre">build</span></code>)
+と積の時間 (<code class="docutils literal notranslate"><span class="pre">stored</span> <span class="pre">sparse</span> <span class="pre">matrix-vector</span> <span class="pre">product</span></code>) が出ます。</div>
+<div class="line">2 プロセス以上のときは、上の行は最初のプロセスの次元、非ゼロ要素の数、
+大きさで、続けて全プロセスをまとめた次の行を出力します。</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">MatvecMode</span> <span class="pre">1</span> <span class="pre">over</span> <span class="pre">MPI:</span> <span class="pre">&lt;n&gt;</span> <span class="pre">partner</span> <span class="pre">blocks</span> <span class="pre">per</span> <span class="pre">rank</span> <span class="pre">(max),</span> <span class="pre">&lt;m&gt;</span> <span class="pre">nonzeros</span> <span class="pre">in</span> <span class="pre">total,</span> <span class="pre">&lt;x&gt;</span> <span class="pre">MB</span> <span class="pre">on</span> <span class="pre">the</span> <span class="pre">largest</span> <span class="pre">process.</span></code></div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">&lt;n&gt;</span></code> は 1 プロセスあたりの相手プロセスの数の最大値 (プロセスをまたぐ項が
+2 つのプロセスをつなぐ違い方ごとに、相手が 1 つ)、<code class="docutils literal notranslate"><span class="pre">&lt;m&gt;</span></code> は全プロセスの全ブロックの
+非ゼロ要素の数、<code class="docutils literal notranslate"><span class="pre">&lt;x&gt;</span></code> は 1 プロセスが持つデータの大きさの最大値です。</div>
+<div class="line">自己検査: 環境変数 <code class="docutils literal notranslate"><span class="pre">HPHI_MATVEC_CSR_SELFCHECK=1</span></code> を設定すると、
+乱数ベクトルに疎行列を掛けた結果と、その場で計算した結果を比べ、
+ベクトルの差の最大値 (全プロセスでの最大) と期待値 &lt;v|H|v&gt; の差を
+次の行に出力します。</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">MatvecMode</span> <span class="pre">1</span> <span class="pre">self-check:</span> <span class="pre">max</span> <span class="pre">|H</span> <span class="pre">v</span> <span class="pre">(stored)</span> <span class="pre">-</span> <span class="pre">H</span> <span class="pre">v</span> <span class="pre">(on</span> <span class="pre">the</span> <span class="pre">fly)|</span> <span class="pre">=</span> <span class="pre">...,</span> <span class="pre">|prdct</span> <span class="pre">difference|</span> <span class="pre">=</span> <span class="pre">...</span></code></div>
+</div>
+</li>
 </ul>
 </section>
 </section>

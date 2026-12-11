@@ -533,6 +533,81 @@ every <code class="docutils literal notranslate"><span class="pre">Solver</span>
 correctness fix, independent of <code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code>’s value.</div>
 </div>
 </li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MatvecMode</span></code></p>
+<p><strong>Type :</strong> Int (default value: 0)</p>
+<div class="line-block">
+<div class="line"><strong>Description :</strong> (Lanczos, CG, TPQ, cTPQ, FullDiag, time evolution)
+Selects how the Hamiltonian is multiplied to a vector:</div>
+<div class="line">0: On the fly (existing behavior). Every term of the Hamiltonian is
+applied to every basis state at each multiplication.</div>
+<div class="line">1: The Hamiltonian is built once, before the calculation, as a sparse
+matrix (compressed sparse rows, built from the same matrix elements
+FullDiag uses), and each multiplication is a sparse matrix-vector
+product. This is faster when the Hamiltonian has many terms (for
+example a general <code class="docutils literal notranslate"><span class="pre">InterAll</span></code>) and the number of nonzero matrix
+elements is much smaller than the number of term applications; for
+FullDiag it speeds up the energy/fluctuation evaluation of every
+eigenstate. The results are the same as for <code class="docutils literal notranslate"><span class="pre">MatvecMode</span> <span class="pre">0</span></code> within
+rounding errors.</div>
+<div class="line">Conditions: no symmetry basis (<code class="docutils literal notranslate"><span class="pre">TransSym</span></code>), no <code class="docutils literal notranslate"><span class="pre">Boost</span></code>, no spectrum
+calculation (<code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code>), <code class="docutils literal notranslate"><span class="pre">InputHam</span> <span class="pre">0</span></code>, and a time-independent
+Hamiltonian (time evolution with a laser or time-dependent terms is
+excluded). With one process, all of Lanczos, CG, TPQ, cTPQ, FullDiag and
+time evolution are supported. Otherwise the calculation uses
+<code class="docutils literal notranslate"><span class="pre">MatvecMode</span> <span class="pre">0</span></code> and prints</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">MatvecMode</span> <span class="pre">reverts</span> <span class="pre">to</span> <span class="pre">0</span> <span class="pre">(&lt;reason&gt;);</span> <span class="pre">using</span> <span class="pre">on-the-fly</span> <span class="pre">multiplication.</span></code></div>
+<div class="line">MPI parallelization: with more than one process, <code class="docutils literal notranslate"><span class="pre">MatvecMode</span> <span class="pre">1</span></code> is
+supported only for the canonical spin-1/2 <code class="docutils literal notranslate"><span class="pre">Spin</span></code> model (not general
+spin, not <code class="docutils literal notranslate"><span class="pre">SpinGC</span></code>) with Lanczos, CG, TPQ, cTPQ or time evolution
+without time-dependent terms. FullDiag over MPI is not supported (it
+runs with <code class="docutils literal notranslate"><span class="pre">MatvecMode</span> <span class="pre">0</span></code> on all processes). Terms that connect basis
+states on different processes are supported when they are <code class="docutils literal notranslate"><span class="pre">Exchange</span></code>
+terms or spin-exchange pairs of <code class="docutils literal notranslate"><span class="pre">InterAll</span></code> that conserve Sz and
+touch one or two of the sites distributed over the processes; other
+terms across processes (for example <code class="docutils literal notranslate"><span class="pre">PairLift</span></code>, <code class="docutils literal notranslate"><span class="pre">PairHopping</span></code>,
+general transfers or <code class="docutils literal notranslate"><span class="pre">NBodyInterAll</span></code> reaching such sites) are not
+supported. In all unsupported cases the calculation uses
+<code class="docutils literal notranslate"><span class="pre">MatvecMode</span> <span class="pre">0</span></code> on all processes and prints the <code class="docutils literal notranslate"><span class="pre">INFO</span></code> line above
+once. Each process stores its own part of the matrix: the block of
+terms inside the process and one block for every partner process it
+exchanges vector elements with. A multiplication overlaps this
+communication with the in-process product. Rounding of the result can
+differ from call to call because the partner blocks are added in the
+order their data arrive.</div>
+<div class="line">Memory: the stored matrix takes 24 bytes per nonzero element
+(8 bytes per row besides). While it is built, the peak is set by the
+number of term applications before duplicates are merged. The limit
+applies to each process: it is the environment variable
+<code class="docutils literal notranslate"><span class="pre">HPHI_MATVEC_CSR_MAX_MB</span></code> (in MB) if it is set, and otherwise half of
+the physical memory of the node divided by the number of processes
+on that node. With MPI the limit covers the process’s blocks, index
+lists and communication buffers. If the matrix would not fit on any
+one process, or could not be allocated there, all processes use
+on-the-fly multiplication and print</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">MatvecMode</span> <span class="pre">1:</span> <span class="pre">the</span> <span class="pre">stored</span> <span class="pre">matrix</span> <span class="pre">would</span> <span class="pre">exceed</span> <span class="pre">the</span> <span class="pre">memory</span> <span class="pre">limit</span> <span class="pre">(...</span> <span class="pre">MB)</span> <span class="pre">or</span> <span class="pre">could</span> <span class="pre">not</span> <span class="pre">be</span> <span class="pre">allocated;</span> <span class="pre">using</span> <span class="pre">on-the-fly</span> <span class="pre">multiplication.</span></code></div>
+<div class="line">When the matrix is stored, HPhi prints its dimension, number of
+nonzero elements and size,</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">MatvecMode</span> <span class="pre">1:</span> <span class="pre">Hamiltonian</span> <span class="pre">stored</span> <span class="pre">as</span> <span class="pre">a</span> <span class="pre">sparse</span> <span class="pre">matrix</span> <span class="pre">(dimension</span> <span class="pre">...,</span> <span class="pre">...</span> <span class="pre">nonzeros,</span> <span class="pre">...</span> <span class="pre">MB).</span></code></div>
+<div class="line">and <code class="docutils literal notranslate"><span class="pre">CalcTimer.dat</span></code> shows the build time
+(<code class="docutils literal notranslate"><span class="pre">MatvecMode</span> <span class="pre">1</span> <span class="pre">sparse</span> <span class="pre">Hamiltonian</span> <span class="pre">build</span></code>) and the time of the
+products (<code class="docutils literal notranslate"><span class="pre">stored</span> <span class="pre">sparse</span> <span class="pre">matrix-vector</span> <span class="pre">product</span></code>).</div>
+<div class="line">With more than one process, the line above gives the dimension, the
+nonzero elements and the size of the first process; a second line
+summarizes all processes,</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">MatvecMode</span> <span class="pre">1</span> <span class="pre">over</span> <span class="pre">MPI:</span> <span class="pre">&lt;n&gt;</span> <span class="pre">partner</span> <span class="pre">blocks</span> <span class="pre">per</span> <span class="pre">rank</span> <span class="pre">(max),</span> <span class="pre">&lt;m&gt;</span> <span class="pre">nonzeros</span> <span class="pre">in</span> <span class="pre">total,</span> <span class="pre">&lt;x&gt;</span> <span class="pre">MB</span> <span class="pre">on</span> <span class="pre">the</span> <span class="pre">largest</span> <span class="pre">process.</span></code></div>
+<div class="line">where <code class="docutils literal notranslate"><span class="pre">&lt;n&gt;</span></code> is the largest number of partner processes of one process
+(each distinct way of connecting two processes by a term across
+processes is one partner), <code class="docutils literal notranslate"><span class="pre">&lt;m&gt;</span></code> is the number of nonzero elements of
+all blocks of all processes, and <code class="docutils literal notranslate"><span class="pre">&lt;x&gt;</span></code> is the largest size of the
+stored data of one process.</div>
+<div class="line">Self-check: if the environment variable <code class="docutils literal notranslate"><span class="pre">HPHI_MATVEC_CSR_SELFCHECK=1</span></code>
+is set, HPhi multiplies a random vector once with the stored matrix
+and once on the fly, and prints the largest difference of the
+resulting vectors over all processes and the difference of the
+expectation value &lt;v|H|v&gt;,</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">MatvecMode</span> <span class="pre">1</span> <span class="pre">self-check:</span> <span class="pre">max</span> <span class="pre">|H</span> <span class="pre">v</span> <span class="pre">(stored)</span> <span class="pre">-</span> <span class="pre">H</span> <span class="pre">v</span> <span class="pre">(on</span> <span class="pre">the</span> <span class="pre">fly)|</span> <span class="pre">=</span> <span class="pre">...,</span> <span class="pre">|prdct</span> <span class="pre">difference|</span> <span class="pre">=</span> <span class="pre">...</span></code></div>
+</div>
+</li>
 </ul>
 </section>
 <section id="spingc-symmetry-sector-options">

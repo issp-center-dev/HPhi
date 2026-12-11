@@ -20,9 +20,10 @@ var searchData=
   ['eps_5fenergy_17',['eps_Energy',['../global_8c.html#ad27f75f04d9472efb5179035fc2e589a',1,'eps_Energy:&#160;global.c'],['../global_8h.html#ad27f75f04d9472efb5179035fc2e589a',1,'eps_Energy:&#160;global.c']]],
   ['eps_5flanczos_18',['eps_Lanczos',['../global_8c.html#add085ab4d786d6d1081e4cd0ab5098c3',1,'eps_Lanczos:&#160;global.c'],['../global_8h.html#add085ab4d786d6d1081e4cd0ab5098c3',1,'eps_Lanczos:&#160;global.c']]],
   ['error_19',['error',['../structSymmetryBasisCollector.html#aedb782dda22bb42cec191d68b6c25243',1,'SymmetryBasisCollector']]],
-  ['exchange_5fcalls_20',['exchange_calls',['../structSymmetryVectorHaloPlan.html#a8811d5c88412051d5fd5c5a324e34241',1,'SymmetryVectorHaloPlan']]],
-  ['exchangecoupling_21',['ExchangeCoupling',['../structDefineList.html#aca15af1bddc7adf084cf01542a25f4c2',1,'DefineList']]],
-  ['expandcoef_22',['ExpandCoef',['../structParamList.html#a73f4e7970e37930eac2d3c3d6aeeec34',1,'ParamList']]],
-  ['expecinterval_23',['ExpecInterval',['../structParamList.html#a2bcaf7f7110c9af48376a05cf1cf8418',1,'ParamList']]],
-  ['extent_24',['extent',['../structSymmetryMpiPayloadDescriptor.html#a7a0c00a63d3df6c119ab87573171f04a',1,'SymmetryMpiPayloadDescriptor']]]
+  ['ex_20',['ex',['../structTraceFilter.html#a0512b013f0e7be51d6d0f036973260de',1,'TraceFilter']]],
+  ['exchange_5fcalls_21',['exchange_calls',['../structSymmetryVectorHaloPlan.html#a8811d5c88412051d5fd5c5a324e34241',1,'SymmetryVectorHaloPlan']]],
+  ['exchangecoupling_22',['ExchangeCoupling',['../structDefineList.html#aca15af1bddc7adf084cf01542a25f4c2',1,'DefineList']]],
+  ['expandcoef_23',['ExpandCoef',['../structParamList.html#a73f4e7970e37930eac2d3c3d6aeeec34',1,'ParamList']]],
+  ['expecinterval_24',['ExpecInterval',['../structParamList.html#a2bcaf7f7110c9af48376a05cf1cf8418',1,'ParamList']]],
+  ['extent_25',['extent',['../structSymmetryMpiPayloadDescriptor.html#a7a0c00a63d3df6c119ab87573171f04a',1,'SymmetryMpiPayloadDescriptor']]]
 ];

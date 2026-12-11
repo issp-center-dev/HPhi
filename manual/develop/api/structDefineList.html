@@ -461,6 +461,8 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 <tr class="memdesc:adfb69072015c01f9eae6365c97851b84"><td class="mdescLeft">&#160;</td><td class="mdescRight">1 if the NGPU keyword was explicitly given  <br /></td></tr>
 <tr class="memitem:a12626184d77535fd346fa072791f70ae" id="r_a12626184d77535fd346fa072791f70ae"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12626184d77535fd346fa072791f70ae">iExpecMode</a></td></tr>
 <tr class="memdesc:a12626184d77535fd346fa072791f70ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">FullDiag observable evaluation mode (CalcMod keyword "ExpecMode").  <br /></td></tr>
+<tr class="memitem:a1bf4860a5b79ff8d84ac67c4fac7913d" id="r_a1bf4860a5b79ff8d84ac67c4fac7913d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1bf4860a5b79ff8d84ac67c4fac7913d">iMatvecMode</a></td></tr>
+<tr class="memdesc:a1bf4860a5b79ff8d84ac67c4fac7913d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hamiltonian-vector multiplication (CalcMod keyword "MatvecMode").  <br /></td></tr>
 <tr class="memitem:ad0e249d3ea936a8caaa3b249280c5a3f" id="r_ad0e249d3ea936a8caaa3b249280c5a3f"><td class="memItemLeft" align="right" valign="top">struct <a class="el" href="structParamList.html">ParamList</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad0e249d3ea936a8caaa3b249280c5a3f">Param</a></td></tr>
 <tr class="memitem:a10f5f7c6046b1fbca316e331cf2917d9" id="r_a10f5f7c6046b1fbca316e331cf2917d9"><td class="memItemLeft" align="right" valign="top">unsigned int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a10f5f7c6046b1fbca316e331cf2917d9">NTETimeSteps</a></td></tr>
 <tr class="memitem:af26d0e477bb666f009625a2c5531661b" id="r_af26d0e477bb666f009625a2c5531661b"><td class="memItemLeft" align="right" valign="top">double *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af26d0e477bb666f009625a2c5531661b">TETime</a></td></tr>
@@ -512,7 +514,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00217">217</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="anomalous__pair_8c_source.html#l00136">validate_anomalous_scope_common()</a>, and <a class="el" href="anomalous__pair_8c_source.html#l00560">write_anomalousg_line()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="anomalous__pair_8c_source.html#l00136">validate_anomalous_scope_common()</a>, and <a class="el" href="anomalous__pair_8c_source.html#l00567">write_anomalousg_line()</a>.</p>
 
 </div>
 </div>
@@ -532,7 +534,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00214">214</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="anomalous__pair_8c_source.html#l00181">CheckAnomalousTermHermitePairs()</a>, <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, and <a class="el" href="anomalous__pair_8c_source.html#l00136">validate_anomalous_scope_common()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="anomalous__pair_8c_source.html#l00181">CheckAnomalousTermHermitePairs()</a>, <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00431">trace_filter_install()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00406">trace_filter_restore()</a>, and <a class="el" href="anomalous__pair_8c_source.html#l00136">validate_anomalous_scope_common()</a>.</p>
 
 </div>
 </div>
@@ -761,7 +763,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00121">121</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__matvec__plan_8c_source.html#l00122">enumerate_legacy_offdiagonal_transitions()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>, and <a class="el" href="symmetry__basis__io_8c_source.html#l01165">ValidateSymmetryHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="mltply__csr_8c_source.html#l00132">csr_terms_across_processes()</a>, <a class="el" href="symmetry__matvec__plan_8c_source.html#l00122">enumerate_legacy_offdiagonal_transitions()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00431">trace_filter_install()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00406">trace_filter_restore()</a>, and <a class="el" href="symmetry__basis__io_8c_source.html#l01165">ValidateSymmetryHamiltonian()</a>.</p>
 
 </div>
 </div>
@@ -801,7 +803,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00116">116</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__matvec__plan_8c_source.html#l00122">enumerate_legacy_offdiagonal_transitions()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l01165">ValidateSymmetryHamiltonian()</a>, and <a class="el" href="symmetry__sector_8c_source.html#l00393">WriteSymmetrySectorManifest()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="mltply__csr_8c_source.html#l00132">csr_terms_across_processes()</a>, <a class="el" href="symmetry__matvec__plan_8c_source.html#l00122">enumerate_legacy_offdiagonal_transitions()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00431">trace_filter_install()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00406">trace_filter_restore()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l01165">ValidateSymmetryHamiltonian()</a>, and <a class="el" href="symmetry__sector_8c_source.html#l00393">WriteSymmetrySectorManifest()</a>.</p>
 
 </div>
 </div>
@@ -842,7 +844,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00127">127</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__matvec__plan_8c_source.html#l00122">enumerate_legacy_offdiagonal_transitions()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, and <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__matvec__plan_8c_source.html#l00122">enumerate_legacy_offdiagonal_transitions()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00431">trace_filter_install()</a>, and <a class="el" href="expec__trace__ham_8c_source.html#l00406">trace_filter_restore()</a>.</p>
 
 </div>
 </div>
@@ -882,7 +884,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00157">157</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__matvec__plan_8c_source.html#l00122">enumerate_legacy_offdiagonal_transitions()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00776">sum_exchange_pair()</a>, and <a class="el" href="symmetry__basis__io_8c_source.html#l00846">validate_exchange_invariance()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__matvec__plan_8c_source.html#l00122">enumerate_legacy_offdiagonal_transitions()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00776">sum_exchange_pair()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00431">trace_filter_install()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00406">trace_filter_restore()</a>, and <a class="el" href="symmetry__basis__io_8c_source.html#l00846">validate_exchange_invariance()</a>.</p>
 
 </div>
 </div>
@@ -1424,6 +1426,28 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 </div>
 </div>
+<a id="a1bf4860a5b79ff8d84ac67c4fac7913d" name="a1bf4860a5b79ff8d84ac67c4fac7913d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1bf4860a5b79ff8d84ac67c4fac7913d">&#9670;&#160;</a></span>iMatvecMode</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int DefineList::iMatvecMode</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Hamiltonian-vector multiplication (CalcMod keyword "MatvecMode"). </p>
+<ul>
+<li>0: on the fly (existing behavior)</li>
+<li>1: the Hamiltonian is stored once as a sparse matrix (<a class="el" href="mltply__csr_8c.html">mltply_csr.c</a>); reverts to 0 when the run is not eligible or the matrix does not fit </li>
+</ul>
+
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00378">378</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+
+</div>
+</div>
 <a id="adac7160825c021b81a19945bee892e3a" name="adac7160825c021b81a19945bee892e3a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#adac7160825c021b81a19945bee892e3a">&#9670;&#160;</a></span>iNGPU</h2>
 
@@ -1540,7 +1564,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00172">172</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, and <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="mltply__csr__mpi_8c_source.html#l00130">CsrMpiInterAllAcross()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00431">trace_filter_install()</a>, and <a class="el" href="expec__trace__ham_8c_source.html#l00406">trace_filter_restore()</a>.</p>
 
 </div>
 </div>
@@ -2021,7 +2045,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00213">213</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="anomalous__pair_8c_source.html#l00181">CheckAnomalousTermHermitePairs()</a>, <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00703">validate_symmetry_term_families()</a>, <a class="el" href="anomalous__pair_8c_source.html#l00165">ValidateAnomalousTermScope()</a>, and <a class="el" href="symmetry__sector_8c_source.html#l00393">WriteSymmetrySectorManifest()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="anomalous__pair_8c_source.html#l00181">CheckAnomalousTermHermitePairs()</a>, <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00431">trace_filter_install()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00406">trace_filter_restore()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00703">validate_symmetry_term_families()</a>, <a class="el" href="anomalous__pair_8c_source.html#l00165">ValidateAnomalousTermScope()</a>, and <a class="el" href="symmetry__sector_8c_source.html#l00393">WriteSymmetrySectorManifest()</a>.</p>
 
 </div>
 </div>
@@ -2317,7 +2341,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00193">193</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="nbody__interall_8c_source.html#l00307">NormalizeNBodyInterAllTerms()</a>, and <a class="el" href="nbody__interall_8c_source.html#l00207">ValidateNBodyInterAllScope()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltply__csr_8c_source.html#l00132">csr_terms_across_processes()</a>, <a class="el" href="nbody__interall_8c_source.html#l00307">NormalizeNBodyInterAllTerms()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00345">trace_nbody_out()</a>, and <a class="el" href="nbody__interall_8c_source.html#l00207">ValidateNBodyInterAllScope()</a>.</p>
 
 </div>
 </div>
@@ -2355,7 +2379,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00191">191</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="nbody__interall_8c_source.html#l00307">NormalizeNBodyInterAllTerms()</a>, and <a class="el" href="nbody__interall_8c_source.html#l00207">ValidateNBodyInterAllScope()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltply__csr_8c_source.html#l00132">csr_terms_across_processes()</a>, <a class="el" href="nbody__interall_8c_source.html#l00307">NormalizeNBodyInterAllTerms()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00345">trace_nbody_out()</a>, and <a class="el" href="nbody__interall_8c_source.html#l00207">ValidateNBodyInterAllScope()</a>.</p>
 
 </div>
 </div>
@@ -2375,7 +2399,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00199">199</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="nbody__interall_8c_source.html#l00472">CheckNBodyInterAllHermitePairs()</a>, and <a class="el" href="nbody__interall_8c_source.html#l00436">ClassifyNBodyInterAllTerms()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="nbody__interall_8c_source.html#l00472">CheckNBodyInterAllHermitePairs()</a>, <a class="el" href="nbody__interall_8c_source.html#l00436">ClassifyNBodyInterAllTerms()</a>, <a class="el" href="mltply__csr_8c_source.html#l00132">csr_terms_across_processes()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00431">trace_filter_install()</a>, and <a class="el" href="expec__trace__ham_8c_source.html#l00406">trace_filter_restore()</a>.</p>
 
 </div>
 </div>
@@ -2395,7 +2419,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00192">192</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="nbody__interall_8c_source.html#l00307">NormalizeNBodyInterAllTerms()</a>, and <a class="el" href="nbody__interall_8c_source.html#l00207">ValidateNBodyInterAllScope()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltply__csr_8c_source.html#l00132">csr_terms_across_processes()</a>, <a class="el" href="nbody__interall_8c_source.html#l00307">NormalizeNBodyInterAllTerms()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00345">trace_nbody_out()</a>, and <a class="el" href="nbody__interall_8c_source.html#l00207">ValidateNBodyInterAllScope()</a>.</p>
 
 </div>
 </div>
@@ -2650,7 +2674,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00156">156</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__matvec__plan_8c_source.html#l00122">enumerate_legacy_offdiagonal_transitions()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00776">sum_exchange_pair()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00042">SymmetryUsesExtendedTerms()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00846">validate_exchange_invariance()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00703">validate_symmetry_term_families()</a>, and <a class="el" href="symmetry__sector_8c_source.html#l00393">WriteSymmetrySectorManifest()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="mltply__csr__mpi_8c_source.html#l00179">csr_mpi_collect()</a>, <a class="el" href="mltply__csr_8c_source.html#l00132">csr_terms_across_processes()</a>, <a class="el" href="symmetry__matvec__plan_8c_source.html#l00122">enumerate_legacy_offdiagonal_transitions()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00776">sum_exchange_pair()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00042">SymmetryUsesExtendedTerms()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00431">trace_filter_install()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00406">trace_filter_restore()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00846">validate_exchange_invariance()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00703">validate_symmetry_term_families()</a>, and <a class="el" href="symmetry__sector_8c_source.html#l00393">WriteSymmetrySectorManifest()</a>.</p>
 
 </div>
 </div>
@@ -2750,7 +2774,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00176">176</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00042">SymmetryUsesExtendedTerms()</a>, and <a class="el" href="symmetry__sector_8c_source.html#l00393">WriteSymmetrySectorManifest()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="mltply__csr__mpi_8c_source.html#l00179">csr_mpi_collect()</a>, <a class="el" href="mltply__csr_8c_source.html#l00132">csr_terms_across_processes()</a>, <a class="el" href="mltply__csr__mpi_8c_source.html#l00130">CsrMpiInterAllAcross()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00042">SymmetryUsesExtendedTerms()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00431">trace_filter_install()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00406">trace_filter_restore()</a>, and <a class="el" href="symmetry__sector_8c_source.html#l00393">WriteSymmetrySectorManifest()</a>.</p>
 
 </div>
 </div>
@@ -2786,7 +2810,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00387">387</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00392">392</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>, <a class="el" href="symmetry__te_8c_source.html#l00012">SymmetryTEIsDynamic()</a>, <a class="el" href="symmetry__te_8c_source.html#l00018">SymmetryTETime()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00042">SymmetryUsesExtendedTerms()</a>, <a class="el" href="CalcByTEM_8c_source.html#l00110">te_restore()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00719">ValidateSymmetryRuntimeOptions()</a>, and <a class="el" href="symmetry__te_8c_source.html#l00118">ValidateSymmetryTESchedule()</a>.</p>
 
@@ -2888,7 +2912,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00187">187</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="nbody__interall_8c_source.html#l00472">CheckNBodyInterAllHermitePairs()</a>, and <a class="el" href="nbody__interall_8c_source.html#l00436">ClassifyNBodyInterAllTerms()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="nbody__interall_8c_source.html#l00472">CheckNBodyInterAllHermitePairs()</a>, <a class="el" href="nbody__interall_8c_source.html#l00436">ClassifyNBodyInterAllTerms()</a>, <a class="el" href="mltply__csr_8c_source.html#l00132">csr_terms_across_processes()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00431">trace_filter_install()</a>, and <a class="el" href="expec__trace__ham_8c_source.html#l00406">trace_filter_restore()</a>.</p>
 
 </div>
 </div>
@@ -2944,7 +2968,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00150">150</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00042">SymmetryUsesExtendedTerms()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00678">validate_kondo_input_forms()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00703">validate_symmetry_term_families()</a>, and <a class="el" href="symmetry__sector_8c_source.html#l00393">WriteSymmetrySectorManifest()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="mltply__csr_8c_source.html#l00132">csr_terms_across_processes()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00042">SymmetryUsesExtendedTerms()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00431">trace_filter_install()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00406">trace_filter_restore()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00678">validate_kondo_input_forms()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00703">validate_symmetry_term_families()</a>, and <a class="el" href="symmetry__sector_8c_source.html#l00393">WriteSymmetrySectorManifest()</a>.</p>
 
 </div>
 </div>
@@ -2964,7 +2988,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00164">164</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00703">validate_symmetry_term_families()</a>, and <a class="el" href="symmetry__sector_8c_source.html#l00393">WriteSymmetrySectorManifest()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="mltply__csr_8c_source.html#l00132">csr_terms_across_processes()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00431">trace_filter_install()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00406">trace_filter_restore()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00703">validate_symmetry_term_families()</a>, and <a class="el" href="symmetry__sector_8c_source.html#l00393">WriteSymmetrySectorManifest()</a>.</p>
 
 </div>
 </div>
@@ -3154,7 +3178,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 </div><div class="memdoc">
 <p>[NTE] </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00432">432</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00437">437</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -3174,7 +3198,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 <p>Number of time-dependent InterAll for Time Evolution.<br  />
 Data Format [NTE] </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00409">409</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00414">414</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -3192,7 +3216,7 @@ Data Format [NTE] </p>
 <p>Number of diagonal part of time-dependent InterAll for Time Evolution.<br  />
 Data Format [NTE] </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00414">414</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00419">419</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -3210,7 +3234,7 @@ Data Format [NTE] </p>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00408">408</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00413">413</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00012">SymmetryTEIsDynamic()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00042">SymmetryUsesExtendedTerms()</a>, and <a class="el" href="symmetry__te_8c_source.html#l00118">ValidateSymmetryTESchedule()</a>.</p>
 
@@ -3230,7 +3254,7 @@ Data Format [NTE] </p>
 <p>Number of off-diagonal part of time-dependent InterAll for Time Evolution.<br  />
 Data Format [NTE] </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00411">411</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00416">416</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -3248,7 +3272,7 @@ Data Format [NTE] </p>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00383">383</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00388">388</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -3266,7 +3290,7 @@ Data Format [NTE] </p>
 <p>Number of time-dependent transfer integrals for Time Evolution.<br  />
 Data Format [NTE] </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00394">394</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00399">399</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -3286,7 +3310,7 @@ Data Format [NTE] </p>
 
 <p>Includes TETwoBody contractions; not an input-mode flag. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00393">393</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00398">398</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -3304,7 +3328,7 @@ Data Format [NTE] </p>
 <p>Number of time-dependent transfer integrals for Time Evolution.<br  />
 Data Format [NTE] </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00396">396</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00401">401</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -3322,7 +3346,7 @@ Data Format [NTE] </p>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00392">392</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00397">397</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00012">SymmetryTEIsDynamic()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00042">SymmetryUsesExtendedTerms()</a>, and <a class="el" href="symmetry__te_8c_source.html#l00118">ValidateSymmetryTESchedule()</a>.</p>
 
@@ -3514,7 +3538,7 @@ Data Format [NTE] </p>
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00151">151</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, and <a class="el" href="symmetry__basis__io_8c_source.html#l00678">validate_kondo_input_forms()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="mltply__csr_8c_source.html#l00132">csr_terms_across_processes()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00431">trace_filter_install()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00406">trace_filter_restore()</a>, and <a class="el" href="symmetry__basis__io_8c_source.html#l00678">validate_kondo_input_forms()</a>.</p>
 
 </div>
 </div>
@@ -3534,7 +3558,7 @@ Data Format [NTE] </p>
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00165">165</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, and <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="mltply__csr_8c_source.html#l00132">csr_terms_across_processes()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00431">trace_filter_install()</a>, and <a class="el" href="expec__trace__ham_8c_source.html#l00406">trace_filter_restore()</a>.</p>
 
 </div>
 </div>
@@ -3554,7 +3578,7 @@ Data Format [NTE] </p>
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00215">215</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="anomalous__pair_8c_source.html#l00181">CheckAnomalousTermHermitePairs()</a>, <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, and <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="anomalous__pair_8c_source.html#l00181">CheckAnomalousTermHermitePairs()</a>, <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00431">trace_filter_install()</a>, and <a class="el" href="expec__trace__ham_8c_source.html#l00406">trace_filter_restore()</a>.</p>
 
 </div>
 </div>
@@ -3613,7 +3637,7 @@ Data Format [NTE] </p>
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00159">159</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__matvec__plan_8c_source.html#l00122">enumerate_legacy_offdiagonal_transitions()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, and <a class="el" href="symmetry__basis__io_8c_source.html#l00776">sum_exchange_pair()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__matvec__plan_8c_source.html#l00122">enumerate_legacy_offdiagonal_transitions()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00776">sum_exchange_pair()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00431">trace_filter_install()</a>, and <a class="el" href="expec__trace__ham_8c_source.html#l00406">trace_filter_restore()</a>.</p>
 
 </div>
 </div>
@@ -3712,7 +3736,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00181">181</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, and <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="mltply__csr__mpi_8c_source.html#l00130">CsrMpiInterAllAcross()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00431">trace_filter_install()</a>, and <a class="el" href="expec__trace__ham_8c_source.html#l00406">trace_filter_restore()</a>.</p>
 
 </div>
 </div>
@@ -3728,7 +3752,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00388">388</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00393">393</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00118">ValidateSymmetryTESchedule()</a>.</p>
 
@@ -3746,7 +3770,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00378">378</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00383">383</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00018">SymmetryTETime()</a>.</p>
 
@@ -3824,7 +3848,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00153">153</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, and <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00431">trace_filter_install()</a>, and <a class="el" href="expec__trace__ham_8c_source.html#l00406">trace_filter_restore()</a>.</p>
 
 </div>
 </div>
@@ -3844,7 +3868,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00167">167</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, and <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__sector_8c_source.html#l00186">ComputeSymmetryHamiltonianDigest()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00096">EnumerateSymmetryTerms()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00431">trace_filter_install()</a>, and <a class="el" href="expec__trace__ham_8c_source.html#l00406">trace_filter_restore()</a>.</p>
 
 </div>
 </div>
@@ -3897,7 +3921,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 </div><div class="memdoc">
 <p>[NTE][Nsite] </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00434">434</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00439">439</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -3917,7 +3941,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 <p>Value of time-dependent InterAll for Time Evolution. <br  />
 Data Format [NTE][Ntransfer]. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00424">424</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00429">429</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -3935,7 +3959,7 @@ Data Format [NTE][Ntransfer]. </p>
 <p>Value of diagonal part of time-dependent InterAll for Time Evolution. <br  />
 Data Format [NTE][Ntransfer]. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00429">429</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00434">434</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -3955,7 +3979,7 @@ Data Format [NTE][Ntransfer]. </p>
 <p>Value of off-diagonal part of time-dependent InterAll for Time Evolution. <br  />
 Data Format [NTE][Ntransfer]. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00426">426</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00431">431</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -3975,7 +3999,7 @@ Data Format [NTE][Ntransfer]. </p>
 <p>Value of time-dependent transfer integrals for Time Evolution. <br  />
 Data Format [NTE][Ntransfer]. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00402">402</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00407">407</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -3995,7 +4019,7 @@ Data Format [NTE][Ntransfer]. </p>
 <p>Value of time-dependent transfer integrals for Time Evolution. <br  />
 Data Format [NTE][Ntransfer]. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00404">404</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00409">409</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -4014,7 +4038,7 @@ Data Format [NTE][Ntransfer]. </p>
 </div><div class="memdoc">
 <p>1: Use preconditioning in LOBPCG </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00436">436</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00441">441</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -4160,7 +4184,7 @@ Data Format [NTE][Ntransfer]. </p>
 </div><div class="memdoc">
 <p>[NTE][Nsite] </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00433">433</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00438">438</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -4293,7 +4317,7 @@ Data Format [NTE][Ntransfer]. </p>
 </div><div class="memdoc">
 <p>[NTE][Nsite] </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00431">431</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00436">436</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -4313,7 +4337,7 @@ Data Format [NTE][Ntransfer]. </p>
 <p>Index of time-dependent InterAll for Time Evolution. <br  />
 Data Format [NTE][NTEInterAll][8]: 0-&gt;site number i, 1-&gt; spin index on i, 2-&gt; site number j, 3-&gt; spin index on j. 4-&gt;site number k, 5-&gt; spin index on k, 6-&gt; site number l, 7-&gt; spin index on l. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00416">416</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00421">421</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -4331,7 +4355,7 @@ Data Format [NTE][NTEInterAll][8]: 0-&gt;site number i, 1-&gt; spin index on i, 
 <p>Index of diagonal part of time-dependent InterAll for Time Evolution. <br  />
 Data Format [NTE][NTEInterAll][4]: 0-&gt;site number i, 1-&gt; spin index on i, 2-&gt; site number j, 3-&gt; spin index on j. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00422">422</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00427">427</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -4351,7 +4375,7 @@ Data Format [NTE][NTEInterAll][4]: 0-&gt;site number i, 1-&gt; spin index on i, 
 <p>Index of off-diagonal part of time-dependent InterAll for Time Evolution. <br  />
 Data Format [NTE][NTEInterAll][8]: 0-&gt;site number i, 1-&gt; spin index on i, 2-&gt; site number j, 3-&gt; spin index on j. 4-&gt;site number k, 5-&gt; spin index on k, 6-&gt; site number l, 7-&gt; spin index on l. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00419">419</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00424">424</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -4369,7 +4393,7 @@ Data Format [NTE][NTEInterAll][8]: 0-&gt;site number i, 1-&gt; spin index on i, 
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00384">384</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00389">389</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00018">SymmetryTETime()</a>.</p>
 
@@ -4389,7 +4413,7 @@ Data Format [NTE][NTEInterAll][8]: 0-&gt;site number i, 1-&gt; spin index on i, 
 <p>Index of time-dependent transfer integrals for Time Evolution. <br  />
 Data Format [NTE][Ntransfer][4]: 0-&gt;site number i, 1-&gt; spin index on i, 2-&gt; site number j, 3-&gt; spin index on j. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00398">398</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00403">403</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -4409,7 +4433,7 @@ Data Format [NTE][Ntransfer][4]: 0-&gt;site number i, 1-&gt; spin index on i, 2-
 <p>Index of time-dependent transfer integrals for Time Evolution. <br  />
 Data Format [NTE][Ntransfer][2]: 0-&gt;site number i, 1-&gt; spin index on i. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00400">400</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00405">405</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 

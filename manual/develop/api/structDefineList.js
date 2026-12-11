@@ -48,6 +48,7 @@ var structDefineList =
     [ "iInitialVecType", "structDefineList.html#a6b36ae7ea4b26d54b28b9908c4b70269", null ],
     [ "iInputEigenVec", "structDefineList.html#ae6e5eb0b027b29d059eea6cbfc338fc6", null ],
     [ "iInputHam", "structDefineList.html#adc8af440a1c1fc0270692662dc8538a9", null ],
+    [ "iMatvecMode", "structDefineList.html#a1bf4860a5b79ff8d84ac67c4fac7913d", null ],
     [ "iNGPU", "structDefineList.html#adac7160825c021b81a19945bee892e3a", null ],
     [ "initial_iv", "structDefineList.html#a9797f40b9a83ed2deb607fba594df573", null ],
     [ "iNOmega", "structDefineList.html#a6a9f87c7fe2e7172253967e6103d8d00", null ],

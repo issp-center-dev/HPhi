@@ -166,6 +166,7 @@ Variables</h2></td></tr>
 <tr class="memitem:afd3dce71590c532de3b7a5cb9cec40fe" id="r_afd3dce71590c532de3b7a5cb9cec40fe"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afd3dce71590c532de3b7a5cb9cec40fe">cWarnSolverConflict</a> =&quot;Warning in %s\n Legacy keyword \&quot;%s\&quot; conflicts with the explicit Solver value and is ignored.\n&quot;</td></tr>
 <tr class="memitem:a5a44ad07ac75e91388fef35c1d9a2200" id="r_a5a44ad07ac75e91388fef35c1d9a2200"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5a44ad07ac75e91388fef35c1d9a2200">cErrScaLAPACK</a> =&quot;Error in %s\n ScaLAPACK: \n 0: Use LAPACK for <a class="el" href="DefCommon_8h.html#a7f6b1308cdb6cc196f106ff63c26849b">FullDiag</a> mode,\n 1: Use ScaLAPACK for <a class="el" href="DefCommon_8h.html#a7f6b1308cdb6cc196f106ff63c26849b">FullDiag</a> mode.\n&quot;</td></tr>
 <tr class="memitem:a54ab5302ea8c9ce07587615787cc3c5f" id="r_a54ab5302ea8c9ce07587615787cc3c5f"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a54ab5302ea8c9ce07587615787cc3c5f">cErrSpectrumFullDiagSolver</a> =&quot;Error in %s\n CalcSpec (spectrum calculation) with <a class="el" href="DefCommon_8h.html#a7f6b1308cdb6cc196f106ff63c26849b">FullDiag</a> is requested together with Solver %d,\n but <a class="el" href="CalcSpectrumByFullDiag_8c.html#a21c861e5fa09c2e946fcdaf43c7650f7">CalcSpectrumByFullDiag</a>() reads eigenvectors from <a class="el" href="global_8c.html#af964b432d6b4264b8f3e88ec42754730">L_vec</a>, which this solver does not fill\n (eigenvectors stay distributed). Use \&quot;Solver 0\&quot; (LAPACK), or \&quot;Solver 1\&quot; (ScaLAPACK) with <a class="el" href="global_8c.html#ae68326adc3b3862f1162832f70727b06">nproc</a>==1.\n&quot;</td></tr>
+<tr class="memitem:a405a11b0983b3783757386cb1437ddcf" id="r_a405a11b0983b3783757386cb1437ddcf"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a405a11b0983b3783757386cb1437ddcf">cErrMatvecMode</a> =&quot;Error in %s\n MatvecMode: must be 0 (on-the-fly multiplication) or 1 (stored sparse Hamiltonian).\n&quot;</td></tr>
 <tr class="memitem:a21561f8f71b8827aa4e15d1fd57bc708" id="r_a21561f8f71b8827aa4e15d1fd57bc708"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a21561f8f71b8827aa4e15d1fd57bc708">cErrExpecMode</a> =&quot;Error in %s\n ExpecMode: must be 0 (serial), 1 (state-parallel), or 2 (trace kernels),\n and requires CalcType = <a class="el" href="DefCommon_8h.html#a7f6b1308cdb6cc196f106ff63c26849b">FullDiag</a> with Solver 1 (ScaLAPACK) or 3 (ELPA).\n&quot;</td></tr>
 <tr class="memitem:a986090a0dfd2900cd73c4d4d6ce0fa8d" id="r_a986090a0dfd2900cd73c4d4d6ce0fa8d"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a986090a0dfd2900cd73c4d4d6ce0fa8d">cErrNcond</a> = &quot;Error in %s\n Ncond must be greater than 0.\n &quot;</td></tr>
 <tr class="memitem:a62ed33d6c8e390d717eb7f572ff0ca30" id="r_a62ed33d6c8e390d717eb7f572ff0ca30"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a62ed33d6c8e390d717eb7f572ff0ca30">cErrNsite</a> = &quot;Error in %s\n Nsite must be positive value.\n &quot;</td></tr>
@@ -336,7 +337,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00024">24</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00767">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00768">main()</a>.</p>
 
 </div>
 </div>
@@ -426,7 +427,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00060">60</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00929">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00941">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -442,9 +443,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00071">71</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00072">72</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00929">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00941">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -460,7 +461,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00066">66</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00067">67</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00424">ReadcalcmodFile()</a>.</p>
 
@@ -498,7 +499,7 @@ Variables</h2></td></tr>
 
 <p>Error Message in <a class="el" href="FileIO_8c.html" title="Functions to open file(s) in output/ directory.">FileIO.c</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00123">123</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00124">124</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="FileIO_8c_source.html#l00050">childfopenALL()</a>, and <a class="el" href="FileIO_8c_source.html#l00027">childfopenMPI()</a>.</p>
 
@@ -516,9 +517,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00084">84</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00085">85</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00929">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00941">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -534,9 +535,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00091">91</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00092">92</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04071">CheckFormatForKondoInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04083">CheckFormatForKondoInt()</a>.</p>
 
 </div>
 </div>
@@ -552,9 +553,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00092">92</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00093">93</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01797">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01809">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -570,7 +571,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00095">95</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00096">96</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
 </div>
 </div>
@@ -586,9 +587,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00098">98</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00099">99</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01797">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01809">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -604,9 +605,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00099">99</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00100">100</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04273">CheckGeneralSpinIndexForInterAll()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04285">CheckGeneralSpinIndexForInterAll()</a>.</p>
 
 </div>
 </div>
@@ -622,9 +623,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00100">100</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00101">101</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04300">CheckSpinIndexForTrans()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04312">CheckSpinIndexForTrans()</a>.</p>
 
 </div>
 </div>
@@ -642,7 +643,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00028">28</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00767">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00768">main()</a>.</p>
 
 </div>
 </div>
@@ -694,9 +695,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00078">78</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00079">79</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00674">GetFileName()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00686">GetFileName()</a>.</p>
 
 </div>
 </div>
@@ -712,9 +713,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00081">81</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00082">82</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00674">GetFileName()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00686">GetFileName()</a>.</p>
 
 </div>
 </div>
@@ -730,9 +731,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00080">80</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00081">81</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00674">GetFileName()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00686">GetFileName()</a>.</p>
 
 </div>
 </div>
@@ -748,9 +749,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00079">79</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00080">80</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00674">GetFileName()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00686">GetFileName()</a>.</p>
 
 </div>
 </div>
@@ -766,9 +767,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00073">73</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00074">74</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00929">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00941">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -784,9 +785,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00072">72</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00073">73</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00929">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00941">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -802,9 +803,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00074">74</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00075">75</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00929">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00941">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -820,9 +821,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00075">75</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00076">76</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00929">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00941">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -840,7 +841,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00035">35</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00767">main()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l01767">MakeExcitedList()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00768">main()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l01767">MakeExcitedList()</a>.</p>
 
 </div>
 </div>
@@ -856,9 +857,27 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00083">83</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00084">84</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00929">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00941">ReadDefFileNInt()</a>.</p>
+
+</div>
+</div>
+<a id="a405a11b0983b3783757386cb1437ddcf" name="a405a11b0983b3783757386cb1437ddcf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a405a11b0983b3783757386cb1437ddcf">&#9670;&#160;</a></span>cErrMatvecMode</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">char* cErrMatvecMode =&quot;Error in %s\n MatvecMode: must be 0 (on-the-fly multiplication) or 1 (stored sparse Hamiltonian).\n&quot;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00066">66</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00424">ReadcalcmodFile()</a>.</p>
 
 </div>
 </div>
@@ -876,7 +895,7 @@ Variables</h2></td></tr>
 
 <p>Error Message in mltiply.c. </p>
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00119">119</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00120">120</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
 </div>
 </div>
@@ -908,9 +927,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00068">68</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00069">69</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00929">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00941">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -928,7 +947,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00041">41</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00929">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00941">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -944,7 +963,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00112">112</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00113">113</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
 </div>
 </div>
@@ -962,7 +981,7 @@ Variables</h2></td></tr>
 
 <p>Error Message in diagonal calc.c. </p>
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00111">111</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00112">112</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="check_8c_source.html#l00079">check()</a>, <a class="el" href="bitcalc_8c_source.html#l00091">GetSplitBitByModel()</a>, <a class="el" href="diagonalcalc_8c_source.html#l00449">SetDiagonalChemi()</a>, <a class="el" href="diagonalcalc_8c_source.html#l00651">SetDiagonalCoulombInter()</a>, <a class="el" href="diagonalcalc_8c_source.html#l00328">SetDiagonalCoulombIntra()</a>, <a class="el" href="diagonalcalc_8c_source.html#l00970">SetDiagonalHund()</a>, <a class="el" href="diagonalcalc_8c_source.html#l01301">SetDiagonalInterAll()</a>, <a class="el" href="diagonalcalc_8c_source.html#l02025">SetDiagonalTEChemi()</a>, <a class="el" href="diagonalcalc_8c_source.html#l01688">SetDiagonalTEInterAll()</a>, and <a class="el" href="diagonalcalc_8c_source.html#l02207">SetDiagonalTETransfer()</a>.</p>
 
@@ -980,9 +999,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00088">88</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00089">89</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03868">ArrangeInterAllOffDiagonal()</a>, and <a class="el" href="readdef_8c_source.html#l03582">GetDiagonalInterAll()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03880">ArrangeInterAllOffDiagonal()</a>, and <a class="el" href="readdef_8c_source.html#l03594">GetDiagonalInterAll()</a>.</p>
 
 </div>
 </div>
@@ -998,9 +1017,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00087">87</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00088">88</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03282">CheckInterAllHermite()</a>, and <a class="el" href="readdef_8c_source.html#l03451">CheckInterAllHermite_simple()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03294">CheckInterAllHermite()</a>, and <a class="el" href="readdef_8c_source.html#l03463">CheckInterAllHermite_simple()</a>.</p>
 
 </div>
 </div>
@@ -1016,9 +1035,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00090">90</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00091">91</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03754">CheckInterAllDiagonalReal()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l03766">CheckInterAllDiagonalReal()</a>.</p>
 
 </div>
 </div>
@@ -1034,9 +1053,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00089">89</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00090">90</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01797">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01809">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -1052,9 +1071,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00085">85</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00086">86</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04592">CheckTETransferHermite()</a>, <a class="el" href="readdef_8c_source.html#l03147">CheckTransferHermite()</a>, and <a class="el" href="readdef_8c_source.html#l01797">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04604">CheckTETransferHermite()</a>, <a class="el" href="readdef_8c_source.html#l03159">CheckTransferHermite()</a>, and <a class="el" href="readdef_8c_source.html#l01809">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -1070,9 +1089,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00086">86</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00087">87</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01797">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01809">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -1088,7 +1107,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00106">106</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00107">107</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="CheckMPI_8c_source.html#l00069">CheckMPI()</a>.</p>
 
@@ -1106,7 +1125,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00105">105</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00106">106</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="CheckMPI_8c_source.html#l00069">CheckMPI()</a>.</p>
 
@@ -1126,7 +1145,7 @@ Variables</h2></td></tr>
 
 <p>Error Message in <a class="el" href="CheckMPI_8c.html" title="Determine MPI decomposition of Hilbert space.">CheckMPI.c</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00103">103</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00104">104</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="CheckMPI_8c_source.html#l00069">CheckMPI()</a>.</p>
 
@@ -1144,7 +1163,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00107">107</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00108">108</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="CheckMPI_8c_source.html#l00069">CheckMPI()</a>.</p>
 
@@ -1162,7 +1181,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00104">104</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00105">105</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="CheckMPI_8c_source.html#l00069">CheckMPI()</a>.</p>
 
@@ -1180,9 +1199,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00069">69</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00070">70</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00929">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00941">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -1198,9 +1217,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00070">70</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00071">71</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00929">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00941">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -1234,7 +1253,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00026">26</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00767">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00768">main()</a>.</p>
 
 </div>
 </div>
@@ -1252,7 +1271,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00027">27</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00767">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00768">main()</a>.</p>
 
 </div>
 </div>
@@ -1270,7 +1289,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00023">23</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00767">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00768">main()</a>.</p>
 
 </div>
 </div>
@@ -1432,7 +1451,7 @@ Variables</h2></td></tr>
 
 <p>Error Message in <a class="el" href="bitcalc_8c.html" title="File for giving functions of treating bits on the target of Hilbert space.">bitcalc.c</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00115">115</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00116">116</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="bitcalc_8c_source.html#l00058">GetSplitBit()</a>, and <a class="el" href="bitcalc_8c_source.html#l00143">GetSplitBitForGeneralSpin()</a>.</p>
 
@@ -1524,7 +1543,7 @@ Variables</h2></td></tr>
 
 <p>Error Message in <a class="el" href="sz_8c.html" title="Generate restricted Hilbert space for canonical ensembles.">sz.c</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00126">126</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00127">127</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l00109">sz()</a>.</p>
 
@@ -1542,7 +1561,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00127">127</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00128">128</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l01781">Read_sz()</a>.</p>
 
@@ -1560,7 +1579,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00128">128</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00129">129</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l01781">Read_sz()</a>.</p>
 
@@ -1578,7 +1597,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00130">130</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00131">131</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l00109">sz()</a>.</p>
 
@@ -1596,7 +1615,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00129">129</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00130">130</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l00109">sz()</a>.</p>
 
@@ -1634,9 +1653,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00096">96</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00097">97</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04043">CheckFormatForSpinInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l04055">CheckFormatForSpinInt()</a>.</p>
 
 </div>
 </div>
@@ -1652,9 +1671,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00097">97</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00098">98</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01797">ReadDefFileIdxPara()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01809">ReadDefFileIdxPara()</a>.</p>
 
 </div>
 </div>
@@ -1728,7 +1747,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="ErrorMessage_8c_source.html#l00020">20</a> of file <a class="el" href="ErrorMessage_8c_source.html">ErrorMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00767">main()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l01767">MakeExcitedList()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00768">main()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l01767">MakeExcitedList()</a>.</p>
 
 </div>
 </div>

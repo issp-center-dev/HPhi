@@ -36,6 +36,7 @@ var ErrorMessage_8h =
     [ "cErrLanczosTarget", "ErrorMessage_8h.html#a7910960d9f6f8f1e83a1b68b7d7057cd", null ],
     [ "cErrLargeMem", "ErrorMessage_8h.html#aabcb61e3242282b2291cff3b4cd5fac7", null ],
     [ "cErrMakeDef", "ErrorMessage_8h.html#af768db8d350f79b3e0d4efad945692d5", null ],
+    [ "cErrMatvecMode", "ErrorMessage_8h.html#a405a11b0983b3783757386cb1437ddcf", null ],
     [ "cErrMltiply", "ErrorMessage_8h.html#abcdcf2f51d98e313eea1bb8ef15eac30", null ],
     [ "cErrNameList", "ErrorMessage_8h.html#af7ad312a043983a82ca1025511bfef97", null ],
     [ "cErrNcond", "ErrorMessage_8h.html#a986090a0dfd2900cd73c4d4d6ce0fa8d", null ],
