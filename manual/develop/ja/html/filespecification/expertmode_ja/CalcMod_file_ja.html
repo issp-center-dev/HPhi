@@ -562,7 +562,8 @@ MPI では、プロセスのブロック、添字のリスト、通信用バッ�
 <div class="line"><code class="docutils literal notranslate"><span class="pre">&lt;n&gt;</span></code> は 1 プロセスあたりの相手プロセスの数の最大値 (プロセスをまたぐ項が
 2 つのプロセスをつなぐ違い方ごとに、相手が 1 つ)、<code class="docutils literal notranslate"><span class="pre">&lt;m&gt;</span></code> は全プロセスの全ブロックの
 非ゼロ要素の数、<code class="docutils literal notranslate"><span class="pre">&lt;x&gt;</span></code> は 1 プロセスが持つデータの大きさの最大値です。</div>
-<div class="line">自己検査: 環境変数 <code class="docutils literal notranslate"><span class="pre">HPHI_MATVEC_CSR_SELFCHECK=1</span></code> を設定すると、
+<div class="line">いずれかのプロセスで環境変数 <code class="docutils literal notranslate"><span class="pre">HPHI_MATVEC_CSR_SELFCHECK=1</span></code> を
+設定すると、全プロセスで自己検査を行います。
 乱数ベクトルに疎行列を掛けた結果と、その場で計算した結果を比べ、
 ベクトルの差の最大値 (全プロセスでの最大) と期待値 &lt;v|H|v&gt; の差を
 次の行に出力します。</div>

@@ -600,8 +600,8 @@ summarizes all processes,</div>
 processes is one partner), <code class="docutils literal notranslate"><span class="pre">&lt;m&gt;</span></code> is the number of nonzero elements of
 all blocks of all processes, and <code class="docutils literal notranslate"><span class="pre">&lt;x&gt;</span></code> is the largest size of the
 stored data of one process.</div>
-<div class="line">Self-check: if the environment variable <code class="docutils literal notranslate"><span class="pre">HPHI_MATVEC_CSR_SELFCHECK=1</span></code>
-is set, HPhi multiplies a random vector once with the stored matrix
+<div class="line">Setting <code class="docutils literal notranslate"><span class="pre">HPHI_MATVEC_CSR_SELFCHECK=1</span></code> on any process enables the self-check
+on all processes. HPhi multiplies a random vector once with the stored matrix
 and once on the fly, and prints the largest difference of the
 resulting vectors over all processes and the difference of the
 expectation value &lt;v|H|v&gt;,</div>

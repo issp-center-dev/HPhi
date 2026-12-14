@@ -594,8 +594,8 @@ The parameters correlated with the keywords are as follows.
      processes is one partner), ``<m>`` is the number of nonzero elements of
      all blocks of all processes, and ``<x>`` is the largest size of the
      stored data of one process.
-   | Self-check: if the environment variable ``HPHI_MATVEC_CSR_SELFCHECK=1``
-     is set, HPhi multiplies a random vector once with the stored matrix
+   | Setting ``HPHI_MATVEC_CSR_SELFCHECK=1`` on any process enables the self-check
+     on all processes. HPhi multiplies a random vector once with the stored matrix
      and once on the fly, and prints the largest difference of the
      resulting vectors over all processes and the difference of the
      expectation value <v|H|v>,

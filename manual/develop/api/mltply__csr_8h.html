@@ -155,7 +155,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>1 if a stored matrix of dimension i_max is in use, else 0. With more than one process the answer is the same on every process (agreed at setup), and a dimension that differs from the stored one stops the run on every process (MPI_Abort) instead of sending one process to the on-the-fly path while its partners wait in the stored product. </p>
 
-<p class="definition">Definition at line <a class="el" href="mltply__csr_8c_source.html#l00456">456</a> of file <a class="el" href="mltply__csr_8c_source.html">mltply_csr.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltply__csr_8c_source.html#l00460">460</a> of file <a class="el" href="mltply__csr_8c_source.html">mltply_csr.c</a>.</p>
 
 <p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00224">exitMPI()</a>, <a class="el" href="mltply__csr_8c_source.html#l00048">g_active</a>, <a class="el" href="mltply__csr_8c_source.html#l00045">g_csr</a>, <a class="el" href="mltply__csr_8c_source.html#l00046">g_mpi</a>, <a class="el" href="mltply__csr_8c_source.html#l00047">g_use_mpi</a>, and <a class="el" href="global_8c_source.html#l00201">myrank</a>.</p>
 
@@ -183,11 +183,11 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>tmp_v0 += H tmp_v1 (1-based vectors) with the stored matrix; returns &lt;tmp_v1|H|tmp_v1&gt;, the value <a class="el" href="mltply_8h.html#a61eb17d17b7d03aab22aa05b4074a407" title="Compute H|v1&gt; and accumulate into |v0&gt;.">mltply()</a> leaves in X-&gt;Large.prdct. </p>
 
-<p class="definition">Definition at line <a class="el" href="mltply__csr_8c_source.html#l00500">500</a> of file <a class="el" href="mltply__csr_8c_source.html">mltply_csr.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltply__csr_8c_source.html#l00504">504</a> of file <a class="el" href="mltply__csr_8c_source.html">mltply_csr.c</a>.</p>
 
-<p class="reference">References <a class="el" href="mltply__csr_8c_source.html#l00478">csr_apply_single()</a>, <a class="el" href="mltply__csr__mpi_8c_source.html#l00661">CsrMpiApply()</a>, <a class="el" href="mltply__csr_8c_source.html#l00046">g_mpi</a>, and <a class="el" href="mltply__csr_8c_source.html#l00047">g_use_mpi</a>.</p>
+<p class="reference">References <a class="el" href="mltply__csr_8c_source.html#l00482">csr_apply_single()</a>, <a class="el" href="mltply__csr__mpi_8c_source.html#l00661">CsrMpiApply()</a>, <a class="el" href="mltply__csr_8c_source.html#l00046">g_mpi</a>, and <a class="el" href="mltply__csr_8c_source.html#l00047">g_use_mpi</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="mltply_8c_source.html#l00092">mltply()</a>, and <a class="el" href="mltply__csr_8c_source.html#l00241">MltplyCsrSelfCheck()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltply_8c_source.html#l00092">mltply()</a>, and <a class="el" href="mltply__csr_8c_source.html#l00244">MltplyCsrSelfCheck()</a>.</p>
 
 </div>
 </div>
@@ -207,11 +207,11 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>If MatvecMode 1 is requested but the run is not eligible (symmetry basis, CalcSpec, InputHam, Boost, time-dependent Hamiltonian, other CalcType; with more than one process also FullDiag, other models, general spin, or terms across processes that are not supported), print an INFO line and set X-&gt;Def.iMatvecMode to 0. Called from <a class="el" href="HPhiMain_8c.html#a0ddf1224851353fc92bfbff6f499fa97">main()</a> before the calculation paths split, and again by <a class="el" href="#a47983d8fdef84ebdfb3691f8acce9486">MltplyCsrSetup()</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="mltply__csr_8c_source.html#l00205">205</a> of file <a class="el" href="mltply__csr_8c_source.html">mltply_csr.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltply__csr_8c_source.html#l00208">208</a> of file <a class="el" href="mltply__csr_8c_source.html">mltply_csr.c</a>.</p>
 
-<p class="reference">References <a class="el" href="mltply__csr_8c_source.html#l00174">csr_ineligible()</a>, <a class="el" href="DefCommon_8h_source.html#l00045">MATVECMODE_CSR</a>, <a class="el" href="DefCommon_8h_source.html#l00044">MATVECMODE_ONTHEFLY</a>, <a class="el" href="global_8c_source.html#l00206">stdoutMPI</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="mltply__csr_8c_source.html#l00177">csr_ineligible()</a>, <a class="el" href="DefCommon_8h_source.html#l00045">MATVECMODE_CSR</a>, <a class="el" href="DefCommon_8h_source.html#l00044">MATVECMODE_ONTHEFLY</a>, <a class="el" href="global_8c_source.html#l00206">stdoutMPI</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00768">main()</a>, and <a class="el" href="mltply__csr_8c_source.html#l00386">MltplyCsrSetup()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00768">main()</a>, and <a class="el" href="mltply__csr_8c_source.html#l00389">MltplyCsrSetup()</a>.</p>
 
 </div>
 </div>
@@ -231,11 +231,11 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>Free the stored matrix (safe if none). </p>
 
-<p class="definition">Definition at line <a class="el" href="mltply__csr_8c_source.html#l00505">505</a> of file <a class="el" href="mltply__csr_8c_source.html">mltply_csr.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltply__csr_8c_source.html#l00509">509</a> of file <a class="el" href="mltply__csr_8c_source.html">mltply_csr.c</a>.</p>
 
 <p class="reference">References <a class="el" href="mltply__csr__mpi_8c_source.html#l00725">CsrMpiFree()</a>, <a class="el" href="mltply__csr_8c_source.html#l00048">g_active</a>, <a class="el" href="mltply__csr_8c_source.html#l00045">g_csr</a>, <a class="el" href="mltply__csr_8c_source.html#l00046">g_mpi</a>, <a class="el" href="mltply__csr_8c_source.html#l00047">g_use_mpi</a>, and <a class="el" href="expec__trace__ham_8c_source.html#l00762">TraceHamFree()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="mltply__csr_8c_source.html#l00317">csr_setup_mpi()</a>, <a class="el" href="HPhiMain_8c_source.html#l00768">main()</a>, and <a class="el" href="mltply__csr_8c_source.html#l00386">MltplyCsrSetup()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltply__csr_8c_source.html#l00320">csr_setup_mpi()</a>, <a class="el" href="HPhiMain_8c_source.html#l00768">main()</a>, and <a class="el" href="mltply__csr_8c_source.html#l00389">MltplyCsrSetup()</a>.</p>
 
 </div>
 </div>
@@ -264,11 +264,11 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>Self-check (collective: every process calls it). Multiplies a random vector (fixed seed, different on each process) by the stored matrix and, with the stored matrix switched off for one call, by <a class="el" href="mltply_8h.html#a61eb17d17b7d03aab22aa05b4074a407" title="Compute H|v1&gt; and accumulate into |v0&gt;.">mltply()</a>'s on-the-fly path. Returns the maximum over all processes of |H v (stored) - H v (on the fly)| and |prdct (stored) - prdct (on the fly)|. Leaves iMatvecMode, the stored matrix and X-&gt;Large.prdct as they were. Returns 0, or nonzero on an allocation or <a class="el" href="mltply_8h.html#a61eb17d17b7d03aab22aa05b4074a407" title="Compute H|v1&gt; and accumulate into |v0&gt;.">mltply()</a> failure (the differences are then NaN). Run by <a class="el" href="#a47983d8fdef84ebdfb3691f8acce9486">MltplyCsrSetup()</a> when HPHI_MATVEC_CSR_SELFCHECK=1. </p>
 
-<p class="definition">Definition at line <a class="el" href="mltply__csr_8c_source.html#l00241">241</a> of file <a class="el" href="mltply__csr_8c_source.html">mltply_csr.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltply__csr_8c_source.html#l00244">244</a> of file <a class="el" href="mltply__csr_8c_source.html">mltply_csr.c</a>.</p>
 
-<p class="reference">References <a class="el" href="mltply__csr_8c_source.html#l00057">csr_agree()</a>, <a class="el" href="mltply__csr_8c_source.html#l00232">csr_rand()</a>, <a class="el" href="mltply__csr_8c_source.html#l00051">csr_stored_dim()</a>, <a class="el" href="mltply__csr_8c_source.html#l00048">g_active</a>, <a class="el" href="DefCommon_8h_source.html#l00044">MATVECMODE_ONTHEFLY</a>, <a class="el" href="mltply_8c_source.html#l00092">mltply()</a>, <a class="el" href="mltply__csr_8c_source.html#l00500">MltplyCsrApply()</a>, <a class="el" href="global_8c_source.html#l00201">myrank</a>, <a class="el" href="global_8c_source.html#l00200">nproc</a>, <a class="el" href="wrapperMPI_8c_source.html#l00398">SumMPI_dc()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="mltply__csr_8c_source.html#l00057">csr_agree()</a>, <a class="el" href="mltply__csr_8c_source.html#l00235">csr_rand()</a>, <a class="el" href="mltply__csr_8c_source.html#l00051">csr_stored_dim()</a>, <a class="el" href="mltply__csr_8c_source.html#l00048">g_active</a>, <a class="el" href="DefCommon_8h_source.html#l00044">MATVECMODE_ONTHEFLY</a>, <a class="el" href="mltply_8c_source.html#l00092">mltply()</a>, <a class="el" href="mltply__csr_8c_source.html#l00504">MltplyCsrApply()</a>, <a class="el" href="global_8c_source.html#l00201">myrank</a>, <a class="el" href="global_8c_source.html#l00200">nproc</a>, <a class="el" href="wrapperMPI_8c_source.html#l00398">SumMPI_dc()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="mltply__csr_8c_source.html#l00373">csr_selfcheck_if_requested()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltply__csr_8c_source.html#l00376">csr_selfcheck_if_requested()</a>.</p>
 
 </div>
 </div>
@@ -288,9 +288,9 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <p>Build the stored matrix if X-&gt;Def.iMatvecMode == MATVECMODE_CSR and the run is eligible. Call after <a class="el" href="diagonalcalc_8c.html#a2f45884ecdc978493e3a02d712cae9c1" title="Calculate diagonal components and obtain the list, list_diagonal.">diagonalcalc()</a> and before the solver. Clobbers the global v0 and v1 (<a class="el" href="makeHam_8h.html#a460d5b90ee970a19d8b66c2b30c8cb0b" title="Making Hamiltonian for the full diagonalization method. The Hamiltonian is stored in the two dimensio...">makeHam()</a> uses them) and zeroes them afterwards. Returns 0 on success (stored or not), nonzero on a fatal error. </p>
 
-<p class="definition">Definition at line <a class="el" href="mltply__csr_8c_source.html#l00386">386</a> of file <a class="el" href="mltply__csr_8c_source.html">mltply_csr.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltply__csr_8c_source.html#l00389">389</a> of file <a class="el" href="mltply__csr_8c_source.html">mltply_csr.c</a>.</p>
 
-<p class="reference">References <a class="el" href="mltply__csr_8c_source.html#l00057">csr_agree()</a>, <a class="el" href="mltply__csr_8c_source.html#l00091">csr_memory_limit()</a>, <a class="el" href="mltply__csr_8c_source.html#l00223">csr_report_fallback()</a>, <a class="el" href="mltply__csr_8c_source.html#l00373">csr_selfcheck_if_requested()</a>, <a class="el" href="mltply__csr_8c_source.html#l00317">csr_setup_mpi()</a>, <a class="el" href="mltply__csr_8c_source.html#l00219">csr_test_fail_here()</a>, <a class="el" href="mltply__csr_8c_source.html#l00048">g_active</a>, <a class="el" href="mltply__csr_8c_source.html#l00045">g_csr</a>, <a class="el" href="DefCommon_8h_source.html#l00045">MATVECMODE_CSR</a>, <a class="el" href="mltply__csr_8c_source.html#l00205">MltplyCsrCheckEligible()</a>, <a class="el" href="mltply__csr_8c_source.html#l00505">MltplyCsrFree()</a>, <a class="el" href="global_8c_source.html#l00200">nproc</a>, <a class="el" href="time_8c_source.html#l00696">StartTimer()</a>, <a class="el" href="global_8c_source.html#l00206">stdoutMPI</a>, <a class="el" href="time_8c_source.html#l00708">StopTimer()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00493">TraceHamCollect()</a>, <a class="el" href="global_8c_source.html#l00135">v0</a>, <a class="el" href="global_8c_source.html#l00136">v1</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="mltply__csr_8c_source.html#l00057">csr_agree()</a>, <a class="el" href="mltply__csr_8c_source.html#l00091">csr_memory_limit()</a>, <a class="el" href="mltply__csr_8c_source.html#l00226">csr_report_fallback()</a>, <a class="el" href="mltply__csr_8c_source.html#l00376">csr_selfcheck_if_requested()</a>, <a class="el" href="mltply__csr_8c_source.html#l00320">csr_setup_mpi()</a>, <a class="el" href="mltply__csr_8c_source.html#l00222">csr_test_fail_here()</a>, <a class="el" href="mltply__csr_8c_source.html#l00048">g_active</a>, <a class="el" href="mltply__csr_8c_source.html#l00045">g_csr</a>, <a class="el" href="DefCommon_8h_source.html#l00045">MATVECMODE_CSR</a>, <a class="el" href="mltply__csr_8c_source.html#l00208">MltplyCsrCheckEligible()</a>, <a class="el" href="mltply__csr_8c_source.html#l00509">MltplyCsrFree()</a>, <a class="el" href="global_8c_source.html#l00200">nproc</a>, <a class="el" href="time_8c_source.html#l00696">StartTimer()</a>, <a class="el" href="global_8c_source.html#l00206">stdoutMPI</a>, <a class="el" href="time_8c_source.html#l00708">StopTimer()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00493">TraceHamCollect()</a>, <a class="el" href="global_8c_source.html#l00135">v0</a>, <a class="el" href="global_8c_source.html#l00136">v1</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00768">main()</a>.</p>
 
