@@ -87,16 +87,19 @@ static int csr_ranks_on_node(void) {
    per-process value) if set, else half of the physical memory of the node
    divided by the number of processes on the node (SIZE_MAX if the memory
    cannot be determined). Returns 0 on success, -1 if the environment value is
-   not a non-negative number. Collective when the variable is not set. */
+   not a non-negative number. Collective even when some limits are explicit. */
 static int csr_memory_limit(size_t *cap) {
   const char *env = getenv("HPHI_MATVEC_CSR_MAX_MB");
+  /* MPI_Comm_split_type must involve everyone when any rank needs the
+     default, even if another rank has a limit or cannot query its memory. */
+  const int ranks = csr_agree(env != NULL) ? 1 : csr_ranks_on_node();
   if (env != NULL) {
     char *end = NULL;
     double mb = strtod(env, &end);
     if (end == env || *end != '\0' || !(mb >= 0.0)) {
-      fprintf(stdoutMPI,
-              "Error: HPHI_MATVEC_CSR_MAX_MB must be a non-negative number, got '%s'.\n",
-              env);
+      fprintf(stderr,
+              "Error: HPHI_MATVEC_CSR_MAX_MB must be a non-negative number, got '%s' on rank %d.\n",
+              env, myrank);
       return -1;
     }
     if (mb * 1048576.0 >= (double)SIZE_MAX) *cap = SIZE_MAX;
@@ -110,7 +113,7 @@ static int csr_memory_limit(size_t *cap) {
         (uintmax_t)pages > (uintmax_t)SIZE_MAX / (uintmax_t)psize) {
       *cap = SIZE_MAX;
     } else {
-      *cap = ((size_t)pages * (size_t)psize) / 2 / (size_t)csr_ranks_on_node();
+      *cap = ((size_t)pages * (size_t)psize) / 2 / (size_t)ranks;
     }
   }
   return 0;
@@ -369,10 +372,10 @@ static void csr_setup_mpi(struct BindStruct *X, size_t cap) {
   }
 }
 
-/* Run the self-check if HPHI_MATVEC_CSR_SELFCHECK=1 (collective). */
+/* A request from any process enables the collective self-check on all of them. */
 static int csr_selfcheck_if_requested(struct BindStruct *X) {
   const char *chk = getenv("HPHI_MATVEC_CSR_SELFCHECK");
-  if (chk != NULL && atoi(chk) == 1) {
+  if (MaxMPI_li(chk != NULL && atoi(chk) == 1)) {
     double dmax, dprd;
     if (MltplyCsrSelfCheck(X, &dmax, &dprd) != 0) return -1;
     fprintf(stdoutMPI,
@@ -391,7 +394,8 @@ int MltplyCsrSetup(struct BindStruct *X) {
   MltplyCsrFree();
   MltplyCsrCheckEligible(X);
   if (X->Def.iMatvecMode != MATVECMODE_CSR) return 0;
-  if (csr_memory_limit(&cap) != 0) return -1;
+  ok = (csr_memory_limit(&cap) == 0);
+  if (!csr_agree(ok)) return -1;
 
   if (nproc > 1) {
     csr_setup_mpi(X, cap);
