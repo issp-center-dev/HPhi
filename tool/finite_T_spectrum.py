@@ -1,4 +1,6 @@
+from pathlib import Path
 import subprocess
+import tempfile
 import numpy as np
 import os
 
@@ -10,30 +12,37 @@ class CalcSpectrum:
         self.header = header
         self.output_dir = output_dir
 
-    def Make_Spectrum_Input(self):
-        for idx in range(self.exct):
-            with open("calcmod.def") as f:
-                lines = f.readlines()
-            with open("calcmod_ex.def", "w") as fex:
-                for line in lines:
-                   words = line.split()
-                   if words[0] == "CalcSpec" or words[0] == "OutputExVec":
-                    continue
-                   fex.write(line)
-                fex.write("CalcSpec    1\n")
+    def Make_Spectrum_Input(self, work):
+        # Run the native eigenstate loop. It uses E_n as the real shift and
+        # retains the configured imaginary broadening (including the default).
+        names = Path("namelist.def").read_text().splitlines()
+        files = {}
+        other = []
+        for line in names:
+            fields = line.split()
+            if fields and fields[0].lower() in ("calcmod", "modpara", "spectrumvec"):
+                files[fields[0].lower()] = Path(fields[1])
+            else:
+                other.append(line)
 
-            with open("namelist.def") as f:
-                lines = f.readlines()
-            with open("namelist_ex_{}.def".format(idx), "w") as fex:
-                for line in lines:
-                    words = line.split()
-                    if len(words) == 0:
-                        continue
-                    if words[0] == "CalcMod" or words[0] == "SpectrumVec":
-                        continue
-                    fex.write(line)
-                fex.write("CalcMod calcmod_ex.def\n")
-                fex.write("SpectrumVec    {}_eigenvec_{}\n".format(self.header, idx))
+        def copy_settings(key, excluded, extra):
+            lines = files[key].read_text().splitlines()
+            kept = [line for line in lines if not line.split() or line.split()[0].lower() not in excluded]
+            dest = work / (key + ".def")
+            dest.write_text("\n".join(kept + [extra]) + "\n")
+            return dest
+
+        calc = copy_settings("calcmod", {"calcspec", "calcspectrum", "outputexvec"}, "CalcSpec 1")
+        params = copy_settings("modpara", {"spectrumloopexct"}, f"SpectrumLoopExct {self.exct}")
+        names = work / "namelist.def"
+        names.write_text("\n".join(other + [f"CalcMod {calc}", f"ModPara {params}",
+                                           f"SpectrumVec {self.header}_eigenvec"]) + "\n")
+        return names
+
+    def run_spectrum(self, executable):
+        with tempfile.TemporaryDirectory(dir=".") as tmp:
+            names = self.Make_Spectrum_Input(Path(tmp))
+            subprocess.run([executable, "-e", names], check=True)
 
     def read_spectrum(self):
         spectrum_dict={}
@@ -105,15 +114,8 @@ eta = 1e-4
 print("Check Energy")
 calcspectrum=CalcSpectrum(filename, T_list, exct, eta, header)
 energy_list = calcspectrum.get_energies()
-calcspectrum.Make_Spectrum_Input()
 print("Calculate Spectrum")
-for idx in range(exct):
-    print("Process: {}/{}".format(idx, exct))
-    input_path = "namelist_ex_{}.def".format(idx)
-    cmd = "{} -e {} > std_{}.out".format(path_hphi, input_path, idx)
-    subprocess.call(cmd, shell=True)
-    cmd = "mv ./output/{}_DynamicalGreen.dat ./output/{}_DynamicalGreen_{}.dat".format(header, header, idx)
-    subprocess.call(cmd, shell=True)
+calcspectrum.run_spectrum(path_hphi)
 
 print("Calculate Finite-T spectrum ")
 frequencies, finite_spectrum_list = calcspectrum.get_finite_T_spectrum()

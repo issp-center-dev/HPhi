@@ -892,6 +892,10 @@ add_test(NAME spectrum_bicg_coefficient_replay
 set_tests_properties(spectrum_bicg_coefficient_replay PROPERTIES
     LABELS "spectrum;hubbard;restart" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 120)
 add_hphi_test(spectrum_loop_multiop_reader_validation)
+add_test(NAME spectrum_finite_t_tool
+    COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_finite_t_tool.py $<TARGET_FILE:HPhi>)
+set_tests_properties(spectrum_finite_t_tool PROPERTIES
+    LABELS "spectrum;hubbard" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 120)
 add_hphi_test(spectrum_hubbard_nconserved_calchs2_boundary)
 add_hphi_test_with_srcdir(spectrum_hubbardgc_pair_multibra_project)
 
