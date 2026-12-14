@@ -375,22 +375,24 @@ static int CheckEigenVectorFile(
   return TRUE;
 }/*int CheckEigenVectorFile*/
 
+/// \brief All ranks must pass preflight before any rank can enter a solve.
+static int CheckFiniteTLoopEigenVector(struct EDMainCalStruct *X, int idx)
+{
+  int local_ok = CheckEigenVectorFile(X, idx, TRUE);
+  if (MaxMPI_li(local_ok != TRUE)) {
+    fprintf(stderr, "Error: SpectrumLoopExct input eigenvector preflight failed at index %d.\n", idx);
+    return FALSE;
+  }
+  return TRUE;
+}
+
 /// \brief Check all finite-T loop eigenvector files before writing any spectrum.
 static int CheckFiniteTLoopEigenVectors(
   struct EDMainCalStruct *X,
   int nloop)
 {
-  int idx;
-  for (idx = 0; idx < nloop; idx++) {
-    int local_ok = (CheckEigenVectorFile(X, idx, TRUE) == TRUE) ? 1 : 0;
-    int global_ok = local_ok;
-#ifdef MPI
-    MPI_Allreduce(&local_ok, &global_ok, 1, MPI_INT, MPI_MIN, MPI_COMM_WORLD);
-#endif
-    if (global_ok != 1) {
-      fprintf(stderr, "Error: SpectrumLoopExct input eigenvector preflight failed at index %d.\n", idx);
-      return FALSE;
-    }
+  for (int idx = 0; idx < nloop; idx++) {
+    if (CheckFiniteTLoopEigenVector(X, idx) != TRUE) return FALSE;
   }
   return TRUE;
 }/*int CheckFiniteTLoopEigenVectors*/
@@ -1184,6 +1186,16 @@ static int RunMultiOpFiniteTLoop(
       }
       for (m = 0; m < nEne; m++) projVecs[m] = NULL;
       fprintf(stdoutMPI, "  Projected spectrum: window %g, %d computed eigenstates.\n", projWindow, nEne);
+      /* The loop vectors were checked above. Check each additional vector
+         once if any window uses it, using the same strict cutoff as the solve. */
+      for (m = nloop; iret == TRUE && m < nEne; m++) {
+        for (idx = 0; idx < nloop; idx++) {
+          if (fabs(Eall[m] - Eall[idx]) < projWindow) {
+            iret = CheckFiniteTLoopEigenVector(X, m);
+            break;
+          }
+        }
+      }
     }
   }
 

@@ -23,8 +23,10 @@ import math
 import os
 from pathlib import Path
 import shlex
+import shutil
 import subprocess
 import sys
+import tempfile
 
 NLOOP = 4                      # eigenstates looped over (SpectrumLoopExct)
 NOMEGA = 5
@@ -72,7 +74,8 @@ def write_pair(path, keyword, ops, declared=None):
             f.write("{} {} {} {} 1 {:.17g} 0.0\n".format(i, s1, j, s2, c))
 
 
-def spectrum_dir(parent, name, kets, bras, window=0.0, omega=None, omega_org=(0.0, 0.0)):
+def spectrum_dir(parent, name, kets, bras, window=0.0, omega=None, omega_org=(0.0, 0.0),
+                 nloop=None, vector="../../output/zvo_eigenvec"):
     """Expert-mode finite-temperature spectrum run in parent/name; returns the directory."""
     d = os.path.join(parent, name)
     os.makedirs(os.path.join(d, "output"), exist_ok=True)
@@ -82,7 +85,7 @@ def spectrum_dir(parent, name, kets, bras, window=0.0, omega=None, omega_org=(0.
     with open(os.path.join(d, "namelist.def"), "w") as f:
         for key, fn in (("LocSpin", "locspn.def"), ("Trans", "trans.def"), ("CoulombIntra", "coulombintra.def")):
             f.write("{} ../{}\n".format(key, fn))
-        f.write("ModPara modpara.def\nCalcMod calcmod.def\nSpectrumVec ../../output/zvo_eigenvec\n")
+        f.write("ModPara modpara.def\nCalcMod calcmod.def\nSpectrumVec {}\n".format(vector))
         f.write("PairExcitation pair_ex.def\nPairExcitationBra pair_ex_bra.def\n")
     with open(os.path.join(parent, "calcmod.def")) as f:
         lines = [l for l in f if not (l.split() and l.split()[0] in ("CalcSpec", "OutputEigenVec"))]
@@ -96,7 +99,7 @@ def spectrum_dir(parent, name, kets, bras, window=0.0, omega=None, omega_org=(0.
         o_min, o_max = (OMEGA_MIN, OMEGA_MAX) if omega is None else omega
         f.write("NOmega {}\nOmegaMin {} {}\nOmegaMax {} {}\nOmegaOrg {} {}\n".format(
             NOMEGA, o_min[0], o_min[1], o_max[0], o_max[1], omega_org[0], omega_org[1]))
-        f.write("SpectrumLoopExct {}\n".format(NLOOP))
+        f.write("SpectrumLoopExct {}\n".format(NLOOP if nloop is None else nloop))
         if len(kets) > 1:
             f.write("SpectrumNumOp {}\n".format(len(kets)))
         if len(bras) > 1:
@@ -224,6 +227,7 @@ def main():
     run(launcher + [hphi, "-e", "namelist.def"], multi)
     proj = spectrum_dir(top, "projected", OPS, OPS, window=WINDOW)
     run(launcher + [hphi, "-e", "namelist.def"], proj)
+    check_projection_inputs(top, launcher + [hphi, "-e", "namelist.def"])
 
     # 1. multi-ket/multi-bra vs one ket and one bra per run
     worst_single = 0.0
@@ -346,6 +350,33 @@ def main():
     if not ok:
         raise SystemExit("compare_hubbardgc_pair_multibra: FAILED")
     print("compare_hubbardgc_pair_multibra: OK")
+
+
+def check_projection_inputs(top, command):
+    # State 2 is outside the loop but degenerate with state 1. Damage only
+    # rank zero's copy, so a parallel run also checks collective failure.
+    for case in ("missing", "truncated", "unused"):
+        with tempfile.TemporaryDirectory(dir=top) as d:
+            spectrum_dir(top, d, OPS[:2], OPS[:2], window=WINDOW, nloop=2, vector="zvo_eigenvec")
+            output = os.path.join(d, "output")
+            for name in os.listdir(os.path.join(top, "output")):
+                # No window uses state 15, so it must not be required.
+                if not name.startswith("zvo_eigenvec_") or name.startswith("zvo_eigenvec_15_"):
+                    continue
+                target = name == "zvo_eigenvec_2_rank_0.dat"
+                if target and case == "missing":
+                    continue
+                path = os.path.join(output, name)
+                shutil.copyfile(os.path.join(top, "output", name), path)
+                if target and case == "truncated":
+                    os.truncate(path, os.path.getsize(path) - 1)
+            if case == "unused":
+                run(command, d)
+                read_spectrum(os.path.join(output, "zvo_DynamicalGreen_1_0_0.dat"))
+            else:
+                run_expect_error(command, d, "eigenvector preflight failed at index 2")
+                assert not any(name.startswith(("zvo_DynamicalGreen", "zvo_ProjectedWeight"))
+                               for name in os.listdir(output))
 
 
 if __name__ == "__main__":
