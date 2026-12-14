@@ -13,6 +13,7 @@ Pair-excitation spectra in HubbardGC with several kets and bras, and the project
 4. Components that the projection removes do not change the projected spectrum: the ket
    n + c N (N the total number, the ground state has a fixed N) gives the spectrum of the ket n.
 5. An additional ket or bra file with more operator lines than its header declares is an error.
+6. Check the initial ket and bra before storing any incomplete or excess operator.
 
 Usage: compare_hubbardgc_pair_multibra.py <HPhi> [<MPI launcher>]
 """
@@ -273,6 +274,26 @@ def main():
         d = spectrum_dir(top, "extra_" + fname.split(".")[0], OPS, OPS)
         write_pair(os.path.join(d, fname), keyword, [dens[0], dens[2]], declared=1)
         run_expect_error(launcher + [hphi, "-e", "namelist.def"], d, "more operator lines")
+
+    # 6. The second row must not inherit the previous imaginary coefficient.
+    for fname in ("pair_ex.def", "pair_ex_bra.def"):
+        d = spectrum_dir(top, "initial_" + fname, OPS[:2], OPS[:2])
+        path = os.path.join(d, fname)
+        with open(path) as f:
+            header = f.readlines()[:5]
+        def write_rows(count, second):
+            header[1] = "{} {}\n".format(header[1].split()[0], count)
+            with open(path, "w") as f:
+                f.writelines(header)
+                f.write("0 0 0 0 1 1.0 0.3\n" + second + "\n")
+
+        valid = "1 0 1 0 1 0.5 0"
+        for count, row in ((2, "1 0 1 0 1 0.5"), (2, "1 0 1 0 1 0.5 nan"),
+                           (2, "1 0 1 0 2 0.5 0"), (2, "1 0 1 2 1 0.5 0"), (1, valid)):
+            write_rows(count, row)
+            run_expect_error(launcher + [hphi, "-e", "namelist.def"], d, "operator 2 in " + fname)
+        write_rows(2, valid)
+        run(launcher + [hphi, "-e", "namelist.def"], d)
 
     print("multi-ket/multi-bra vs single runs: max |diff| = {:.3e}".format(worst_single))
     print("projected, z = E_n + 1e-8 i vs E_n + 1e-6 i: max |diff| = {:.3e}".format(worst_zero))
