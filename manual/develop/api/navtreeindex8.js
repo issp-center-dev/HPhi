@@ -1,6 +1,5 @@
 var NAVTREEINDEX8 =
 {
-"mltplyMPIBatched_8c.html#a725a882a03efbcc2199738d5d79f045f":[10,0,54,21],
 "mltplyMPIBatched_8c.html#a729d4d12be5404b5148c84ba03123f71":[10,0,54,12],
 "mltplyMPIBatched_8c.html#a7d15a052749852d4fa9f9c6eb1ae6019":[10,0,54,17],
 "mltplyMPIBatched_8c.html#a9cc628effd5f8e3dbd527bf88103d2e0":[10,0,54,1],
@@ -249,5 +248,6 @@ var NAVTREEINDEX8 =
 "mltplyMPISpinlessFermion_8h.html#a97ca59c2f8abd1d0c30d78418d8a7410":[10,0,1,68,3],
 "mltplyMPISpinlessFermion_8h.html#aa63e74387213de0aae77a8307d8c2dfa":[10,0,1,68,9],
 "mltplyMPISpinlessFermion_8h.html#aa8254c3f913d3eaaeaecd9e7b727ba6e":[10,0,1,68,2],
-"mltplyMPISpinlessFermion_8h.html#ab6664825c6a18292fc84fbeeeebb78e6":[10,0,1,68,7]
+"mltplyMPISpinlessFermion_8h.html#ab6664825c6a18292fc84fbeeeebb78e6":[10,0,1,68,7],
+"mltplyMPISpinlessFermion_8h.html#acdc88d9ae76cc9a7462c7fd1271f5340":[10,0,1,68,1]
 };

@@ -1,6 +1,5 @@
 var NAVTREEINDEX18 =
 {
-"symmetry__fulldiag_8c.html#a58518abb4be1c5b2297659f8481ed013":[10,0,99,1],
 "symmetry__fulldiag_8c.html#a59bb8ae2544b8d3d70cbd4cc5e88df23":[10,0,99,3],
 "symmetry__fulldiag_8c.html#a87605dddeefae3711df788d811613eec":[10,0,99,7],
 "symmetry__fulldiag_8c.html#ae3ce86c43b93d32fd2cd14c7379da588":[10,0,99,8],
@@ -249,5 +248,6 @@ var NAVTREEINDEX18 =
 "symmetry__mpi__exchange_8h.html#a3569ef4f8c3f584abbe98829a46a1fa1":[10,0,1,111,19],
 "symmetry__mpi__exchange_8h.html#a440c75237befce0ce748dd5e776db704":[10,0,1,111,16],
 "symmetry__mpi__exchange_8h.html#a499f00365d98fad31812884704e1176e":[10,0,1,111,9],
-"symmetry__mpi__exchange_8h.html#a4e868f0404ed59ac4a589b15e2a71ad7":[10,0,1,111,15]
+"symmetry__mpi__exchange_8h.html#a4e868f0404ed59ac4a589b15e2a71ad7":[10,0,1,111,15],
+"symmetry__mpi__exchange_8h.html#a6b0b9cad3fb49fa2b15b319352859058":[10,0,1,111,8]
 };

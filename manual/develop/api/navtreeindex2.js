@@ -1,6 +1,5 @@
 var NAVTREEINDEX2 =
 {
-"LogMessage_8c.html#a3869cf4c5fd999190a701c6e748c893f":[10,0,41,14],
 "LogMessage_8c.html#a3b088cbae7666f932e6d4bace1c0a924":[10,0,41,26],
 "LogMessage_8c.html#a3b6336d32bdf73ac3b3c8604cca017e0":[10,0,41,11],
 "LogMessage_8c.html#a49496aaf7d6770a287f477c421e8e8f1":[10,0,41,17],
@@ -249,5 +248,6 @@ var NAVTREEINDEX2 =
 "ProgressMessage_8c.html#a2f20a3b51fb6b0d4f4ac16671b81d186":[10,0,79,27],
 "ProgressMessage_8c.html#a32735896fd1a4d298fd5f3384f4ce89c":[10,0,79,9],
 "ProgressMessage_8c.html#a3f52c07303f8d6df182f4b3dbf382161":[10,0,79,26],
-"ProgressMessage_8c.html#a405676826ce2662595467ae41fefdbb1":[10,0,79,3]
+"ProgressMessage_8c.html#a405676826ce2662595467ae41fefdbb1":[10,0,79,3],
+"ProgressMessage_8c.html#a625722908c6f9849c4832504c9e5b95c":[10,0,79,22]
 };

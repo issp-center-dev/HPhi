@@ -1,6 +1,5 @@
 var NAVTREEINDEX16 =
 {
-"structSymmetryRepresentativeBatchStats.html#a5fcf8d7d0a4b3ed1584bbb8ce9fdf650":[9,0,89,14],
 "structSymmetryRepresentativeBatchStats.html#a715b3eafb0237f918d80409bc6091feb":[9,0,89,12],
 "structSymmetryRepresentativeBatchStats.html#a8712f373ba236de523a62dd2ac303d15":[9,0,89,5],
 "structSymmetryRepresentativeBatchStats.html#a87892a58bf7998cd40f712f3c5499a20":[9,0,89,4],
@@ -249,5 +248,6 @@ var NAVTREEINDEX16 =
 "symmetry__basis_8c_source.html":[10,0,92],
 "symmetry__basis_8h.html":[10,0,1,97],
 "symmetry__basis_8h.html#a02aef75de62d1d44905a37bfcb59a104":[10,0,1,97,18],
-"symmetry__basis_8h.html#a1021aa3a47d3656ec790997ff73ee13a":[10,0,1,97,28]
+"symmetry__basis_8h.html#a1021aa3a47d3656ec790997ff73ee13a":[10,0,1,97,28],
+"symmetry__basis_8h.html#a125ef17d7b7827d716969af5d2f34a31":[10,0,1,97,26]
 };
