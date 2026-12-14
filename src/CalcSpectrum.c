@@ -14,6 +14,8 @@
 /* You should have received a copy of the GNU General Public License */
 /* along with this program.  If not, see <http://www.gnu.org/licenses/>. */
 #include <float.h>
+#include <limits.h>
+#include <stdint.h>
 #include "mltply.h"
 #include "CalcSpectrum.h"
 #include "CalcSpectrumByLanczos.h"
@@ -393,85 +395,70 @@ static int CheckFiniteTLoopEigenVectors(
   return TRUE;
 }/*int CheckFiniteTLoopEigenVectors*/
 
-/// \brief Read the idx-th eigen-energy E_idx from "<CDataFileHead>_energy.dat".
-///
-/// The energy file holds one "Energy <value>" line per computed eigenstate, in eigenstate
-/// order; this returns the (idx)-th of them. Used as the per-state spectral shift OmegaOrg
-/// in the finite-T loop (the same value DCore would otherwise pass as OmegaOrg per launch).
-///
-/// \param X   [in] Calculation struct (for CDataFileHead).
-/// \param idx [in] Eigenstate index.
-/// \param Ene [out] E_idx.
-/// \retval TRUE  success.
-/// \retval FALSE file missing or index not found.
-static int ReadEigenEnergy(
-  struct EDMainCalStruct *X,
-  int idx,
-  double *Ene)
+/// \brief Load a single, ordered table for both the finite-T loop and its projection windows.
+/// CG writes State n followed by Energy E_n. Older unnumbered lists are also accepted,
+/// but a numbered file must have exactly one finite energy for every consecutive state.
+static int ReadEigenEnergies(struct EDMainCalStruct *X, double **energies, int *nEne)
 {
   FILE *fp;
-  char sdt[D_FileNameMax], ctmp[256], key[256];
-  int count = 0;
-  double val;
-
-  if (snprintf(sdt, sizeof(sdt), cFileNameEnergy_Lanczos, X->Bind.Def.CDataFileHead) >= (int)sizeof(sdt)) {
+  char name[D_FileNameMax], line[256] = "", key[256], value[256], extra, *end;
+  int count = 0, capacity = 0, numbered = FALSE, pending = FALSE;
+  double *table = NULL;
+  if (snprintf(name, sizeof(name), cFileNameEnergy_Lanczos, X->Bind.Def.CDataFileHead)
+      >= (int)sizeof(name)) {
     fprintf(stdoutMPI, "Error: energy file name is too long for the file-name buffer.\n");
     return FALSE;
   }
-  childfopenMPI(sdt, "r", &fp);
-  if (fp == NULL) {
-    fprintf(stdoutMPI, "Error: %s does not exist.\n", sdt);
+  childfopenMPI(name, "r", &fp);
+  /* Only rank zero reads the real file. All ranks must enter fgetsMPI together. */
+  if (MaxMPI_li(fp == NULL)) {
+    if (fp != NULL) fclose(fp);
+    fprintf(stdoutMPI, "Error: cannot open %s.\n", name);
     return FALSE;
   }
-  while (fgetsMPI(ctmp, 256, fp) != NULL) {
-    if (sscanf(ctmp, "%255s %lf", key, &val) == 2 && strcmp(key, "Energy") == 0) {
-      if (count == idx) {
-        *Ene = val;
-        fclose(fp);
-        return TRUE;
+  while (fgetsMPI(line, sizeof(line), fp) != NULL) {
+    int fields = sscanf(line, "%255s %255s %c", key, value, &extra);
+    if (fields < 1) continue;
+    if (strcmp(key, "State") == 0) {
+      if (pending || (!numbered && count) || fields < 2 || (fields > 2 && extra != '#') ||
+          strtol(value, &end, 10) != count || *end != '\0') goto invalid;
+      numbered = pending = TRUE;
+    } else if (strcmp(key, "Energy") == 0) {
+      if (numbered && !pending) {
+        /* A second Energy belongs to the preceding State, not to the next one. */
+        count--;
+        goto invalid;
       }
-      count++;
+      if (fields < 2 || (fields > 2 && extra != '#')) goto invalid;
+      double energy = strtod(value, &end);
+      if (*end != '\0' || !isfinite(energy)) goto invalid;
+      if (count == capacity) {
+        if (capacity > INT_MAX / 2 || (size_t)capacity > SIZE_MAX / (2 * sizeof(double)))
+          goto invalid;
+        capacity = capacity ? 2 * capacity : 16;
+        double *grown = realloc(table, sizeof(double) * (size_t)capacity);
+        if (grown == NULL) {
+          fprintf(stderr, "Error: out of memory reading %s.\n", name);
+          exitMPI(-1);
+        }
+        table = grown;
+      }
+      table[count++] = energy;
+      pending = FALSE;
     }
   }
+  if (MaxMPI_li(ferror(fp) != 0) || pending || count == 0) goto invalid;
   fclose(fp);
-  fprintf(stdoutMPI, "Error: eigen-energy index %d not found in %s (found %d energies).\n",
-          idx, sdt, count);
-  return FALSE;
-}/*int ReadEigenEnergy*/
+  *energies = table;
+  *nEne = count;
+  return TRUE;
 
-/// \brief Write the spectrum for eigenstate idx (operator op, bra b) to a per-state output file.
-///
-/// Naming, by what is active:
-///  - single operator, single bra (useOp==FALSE):   "<head>_DynamicalGreen_<idx>.dat" (Stage 1a).
-///  - multiple operators (useOp==TRUE, useBra==FALSE): "<head>_DynamicalGreen_<idx>_<op>.dat".
-///  - multiple bras (useBra==TRUE, op field forced on): "<head>_DynamicalGreen_<idx>_<op>_<bra>.dat".
-/// The spectrum for bra b lives at dcSpectrum[i*stride + bra] (stride == nBra; Komega x(nBra,Nomega)
-/// column-major layout), so this reads a strided slice. Same column format as OutputSpectrum;
-/// consumed by the DCore finite-T reader (CalcSpectrumCore._read_spectrum).
-/// \brief Same as ReadEigenEnergy, but without an error message (used to count the energies).
-static int ReadEigenEnergyQuiet(
-  struct EDMainCalStruct *X,
-  int idx,
-  double *Ene)
-{
-  FILE *fp;
-  char sdt[D_FileNameMax], ctmp[256], key[256];
-  int count = 0;
-  double val;
-
-  if (snprintf(sdt, sizeof(sdt), cFileNameEnergy_Lanczos, X->Bind.Def.CDataFileHead) >= (int)sizeof(sdt))
-    return FALSE;
-  childfopenMPI(sdt, "r", &fp);
-  if (fp == NULL) return FALSE;
-  while (fgetsMPI(ctmp, 256, fp) != NULL) {
-    if (sscanf(ctmp, "%255s %lf", key, &val) == 2 && strcmp(key, "Energy") == 0) {
-      if (count == idx) { *Ene = val; fclose(fp); return TRUE; }
-      count++;
-    }
-  }
+invalid:
+  fprintf(stdoutMPI, "Error: invalid or missing energy record for state %d in %s.\n", count, name);
   fclose(fp);
+  free(table);
   return FALSE;
-}/*int ReadEigenEnergyQuiet*/
+}
 
 /// \brief Write the projected weights <m|B_b phi_idx>^* <m|A_op phi_idx> of the eigenstates m
 /// removed from the ket: "<head>_ProjectedWeight_<idx>_<op>_<bra>.dat", one line "m E_m re im" per m.
@@ -503,6 +490,15 @@ static int OutputProjectedWeight(
   return TRUE;
 }/*int OutputProjectedWeight*/
 
+/// \brief Write the spectrum for eigenstate idx (operator op, bra b) to a per-state output file.
+///
+/// Naming, by what is active:
+///  - single operator, single bra (useOp==FALSE):   "<head>_DynamicalGreen_<idx>.dat" (Stage 1a).
+///  - multiple operators (useOp==TRUE, useBra==FALSE): "<head>_DynamicalGreen_<idx>_<op>.dat".
+///  - multiple bras (useBra==TRUE, op field forced on): "<head>_DynamicalGreen_<idx>_<op>_<bra>.dat".
+/// The spectrum for bra b lives at dcSpectrum[i*stride + bra] (stride == nBra; Komega x(nBra,Nomega)
+/// column-major layout), so this reads a strided slice. Same column format as OutputSpectrum;
+/// consumed by the DCore finite-T reader (CalcSpectrumCore._read_spectrum).
 static int OutputSpectrumIdx(
   struct EDMainCalStruct *X,
   int idx,
@@ -1036,7 +1032,6 @@ static int RunMultiOpFiniteTLoop(
      configured imaginary broadening in dcOmegaOrg so the loop matches the single-state path;
      with the DCore driver this imaginary part is 0, so the two are identical. */
   double dOmegaOrgIm = cimag(X->Bind.Def.dcOmegaOrg);
-  double Elast = 0.0;
 
   if (nop < 1) nop = 1;
   if (nBra < 1) nBra = 1;
@@ -1149,11 +1144,13 @@ static int RunMultiOpFiniteTLoop(
     }
   }
 
-  /* Fail before writing any spectrum if SpectrumLoopExct exceeds the number of computed
-     eigenstates (the energy file has one entry per eigenstate, matching the eigenvector
-     files), so no partial DynamicalGreen output is left behind. */
-  if (iret == TRUE && ReadEigenEnergy(X, nloop - 1, &Elast) != TRUE) {
-    fprintf(stderr, "Error: SpectrumLoopExct=%d exceeds the number of computed eigenstates.\n", nloop);
+  /* Validate all state/energy associations before writing the first spectrum. */
+  int nEne = 0;
+  double *Eall = NULL;
+  if (iret == TRUE) iret = ReadEigenEnergies(X, &Eall, &nEne);
+  if (iret == TRUE && nloop > nEne) {
+    fprintf(stderr, "Error: SpectrumLoopExct=%d exceeds the number of computed eigenstates (%d).\n",
+            nloop, nEne);
     iret = FALSE;
   }
   if (iret == TRUE && CheckFiniteTLoopEigenVectors(X, nloop) != TRUE) {
@@ -1162,12 +1159,11 @@ static int RunMultiOpFiniteTLoop(
 
   /* Projected spectrum (SpectrumProjectWindow > 0): all computed eigen-energies are needed. */
   double projWindow = X->Bind.Def.dSpectrumProjectWindow;
-  int nEne = 0, nProj = 0, m, mm;
-  double *Eall = NULL, *projE = NULL;
+  int nProj = 0, m, mm;
+  double *projE = NULL;
   int *projIdx = NULL;
   double complex **projVecs = NULL, *projWeight = NULL;
   if (iret == TRUE && projWindow > 0.0) {
-    double Etmp;
     if (nBra <= 1) {
       fprintf(stderr, "Error: SpectrumProjectWindow>0 requires SpectrumNumBra>1.\n");
       iret = FALSE;
@@ -1178,28 +1174,22 @@ static int RunMultiOpFiniteTLoop(
       iret = FALSE;
     }
     else {
-      while (ReadEigenEnergyQuiet(X, nEne, &Etmp) == TRUE) nEne++;
-      Eall = (double *)malloc(sizeof(double) * (nEne > 0 ? nEne : 1));
-      projE = (double *)malloc(sizeof(double) * (nEne > 0 ? nEne : 1));
-      projIdx = (int *)malloc(sizeof(int) * (nEne > 0 ? nEne : 1));
-      projVecs = (double complex **)malloc(sizeof(double complex *) * (nEne > 0 ? nEne : 1));
-      projWeight = cd_1d_allocate((unsigned long int)nBra * (nEne > 0 ? nEne : 1));
-      if (Eall == NULL || projE == NULL || projIdx == NULL || projVecs == NULL || projWeight == NULL) {
+      projE = (double *)malloc(sizeof(double) * nEne);
+      projIdx = (int *)malloc(sizeof(int) * nEne);
+      projVecs = (double complex **)malloc(sizeof(double complex *) * nEne);
+      projWeight = cd_1d_allocate((unsigned long int)nBra * nEne);
+      if (projE == NULL || projIdx == NULL || projVecs == NULL || projWeight == NULL) {
         fprintf(stderr, "Error: out of memory allocating the projection tables (%d eigenstates).\n", nEne);
         exitMPI(-1);
       }
       for (m = 0; m < nEne; m++) projVecs[m] = NULL;
-      for (m = 0; iret == TRUE && m < nEne; m++) {
-        if (ReadEigenEnergy(X, m, &Eall[m]) != TRUE) iret = FALSE;
-      }
       fprintf(stdoutMPI, "  Projected spectrum: window %g, %d computed eigenstates.\n", projWindow, nEne);
     }
   }
 
   for (idx = 0; iret == TRUE && idx < nloop; idx++) {
-    double Eidx = 0.0;
+    const double Eidx = Eall[idx];
     if (ReadEigenVector(X, idx, TRUE, v1Org) != TRUE) { iret = FALSE; break; } /* read ONCE per eigenstate */
-    if (ReadEigenEnergy(X, idx, &Eidx) != TRUE)        { iret = FALSE; break; }
     if (projWindow > 0.0) {
       /* eigenstates within the window around E_idx (including idx itself) */
       for (mm = 0; mm < nProj; mm++) { free_cd_1d_allocate(projVecs[mm]); projVecs[mm] = NULL; }
@@ -1734,13 +1724,22 @@ int SetOmega
     {
       sprintf(sdt, cFileNameEnergy_Lanczos, X->CDataFileHead);
       childfopenMPI(sdt, "r", &fp);
-      if (fp == NULL) {
-        fprintf(stdoutMPI, "Error: xx_energy.dat does not exist.\n");
+      if (MaxMPI_li(fp == NULL)) {
+        if (fp != NULL) fclose(fp);
+        fprintf(stdoutMPI, "Error: cannot open %s.\n", sdt);
         return FALSE;
-      }/*if (fp == NULL)*/
-      fgetsMPI(ctmp, 256, fp); //1st line is skipped
-      fgetsMPI(ctmp, 256, fp); //1st line is skipped
-      sscanf(ctmp, "  Energy  %lf \n", &E1);
+      }
+      /* An implicit lower bound needs the first energy even before the loop
+         checks the complete table. Support both numbered and plain lists. */
+      if (fgetsMPI(ctmp, sizeof(ctmp), fp) == NULL ||
+          (sscanf(ctmp, " Energy %lf", &E1) != 1 &&
+           (fgetsMPI(ctmp, sizeof(ctmp), fp) == NULL || sscanf(ctmp, " Energy %lf", &E1) != 1)) ||
+          !isfinite(E1)) {
+        fprintf(stdoutMPI, "Error: invalid or missing energy record for state 0 in %s.\n", sdt);
+        fclose(fp);
+        return FALSE;
+      }
+      fclose(fp);
       Emax = LargeValue;
     }/**/
     //Read Lanczos_Step

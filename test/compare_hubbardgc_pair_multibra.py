@@ -21,6 +21,7 @@ Usage: compare_hubbardgc_pair_multibra.py <HPhi> [<MPI launcher>]
 import cmath
 import math
 import os
+from pathlib import Path
 import shlex
 import subprocess
 import sys
@@ -169,6 +170,38 @@ def reconstruct_error(full_dir, proj_dir, energies, nops, eta):
     return worst
 
 
+def check_energy_input(top, command):
+    # Later valid energies must not slide into the slot of a missing state.
+    records = (Path(top) / "output/zvo_energy.dat").read_text().splitlines()
+    pos = [i for i, line in enumerate(records) if line.split()[:1] == ["Energy"]][1]
+    for label, replacement in (
+            ("missing", "Energy"), ("omitted", ""), ("infinite", "Energy inf"),
+            ("nan", "Energy nan"), ("bad_token", "Energy -3.5x"),
+            ("duplicate", records[pos] + "\n" + records[pos]),
+            ("repeated_state", "State 1\n" + records[pos])):
+        folder = Path(spectrum_dir(top, "energy_" + label, OPS[:2], OPS[:2], window=WINDOW))
+        lines = records.copy()
+        lines[pos] = replacement
+        output = folder / "output"
+        (output / "zvo_energy.dat").write_text("\n".join(lines) + "\n")
+        run_expect_error(command, folder, "energy record for state 1")
+        assert not list(output.glob("zvo_DynamicalGreen*"))
+        assert not list(output.glob("zvo_ProjectedWeight*"))
+    # A missing energy file must fail collectively even if SetOmega needs it first.
+    folder = Path(spectrum_dir(top, "energy_absent", OPS[:2], OPS[:2]))
+    (folder / "output/zvo_energy.dat").unlink()
+    run_expect_error(command, folder, "cannot open zvo_energy.dat")
+    params = folder / "modpara.def"
+    params.write_text("".join(line for line in params.read_text().splitlines(True)
+                              if not line.startswith("OmegaMin")))
+    run_expect_error(command, folder, "cannot open zvo_energy.dat")
+    # Unnumbered energy lists from older calculations remain valid.
+    folder = Path(spectrum_dir(top, "energy_list", OPS[:2], OPS[:2]))
+    (folder / "output/zvo_energy.dat").write_text(
+        "".join(line + "\n" for line in records if line.split()[:1] == ["Energy"]))
+    run(command, folder)
+
+
 def main():
     hphi = os.path.abspath(sys.argv[1])
     launcher = shlex.split(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2] else []
@@ -184,6 +217,7 @@ def main():
                 energies.append(float(w[1]))
     if len(energies) < NLOOP or not all(finite(e) for e in energies):
         raise SystemExit("eigen-energies missing or non-finite")
+    check_energy_input(top, launcher + [hphi, "-e", "namelist.def"])
 
     nops = len(OPS)
     multi = spectrum_dir(top, "multi", OPS, OPS)
