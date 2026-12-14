@@ -1,5 +1,6 @@
 var NAVTREEINDEX14 =
 {
+"structLegacyRawScan.html#a5ce98d41fb7c01e1c1147b24f346c748":[9,0,28,0],
 "structLegacyRawScan.html#abae05143ed7879750cd70b18b4e42cac":[9,0,28,1],
 "structLegacyRawScan.html#ac911c7c62fdc7a3315915bffd691ab58":[9,0,28,2],
 "structLegacyRawScan.html#ae1dce4ad5aee1348c6da69fca0d8d5f3":[9,0,28,3],
@@ -248,6 +249,5 @@ var NAVTREEINDEX14 =
 "structSymmetryBasisRuntime.html#a6566f824a8b617955d56709957cc473a":[9,0,57,19],
 "structSymmetryBasisRuntime.html#a6986decde7dd4b9de54a6d8ee24ce3c5":[9,0,57,44],
 "structSymmetryBasisRuntime.html#a6fc83a27cb979fead30c5b84a03848b3":[9,0,57,32],
-"structSymmetryBasisRuntime.html#a71076b5f5522fde2d3de9b6b247de5cd":[9,0,57,4],
-"structSymmetryBasisRuntime.html#a738f95fcbc0a88beb0ccf011a04ffad9":[9,0,57,3]
+"structSymmetryBasisRuntime.html#a71076b5f5522fde2d3de9b6b247de5cd":[9,0,57,4]
 };

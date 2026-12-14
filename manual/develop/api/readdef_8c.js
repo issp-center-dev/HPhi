@@ -51,6 +51,7 @@ var readdef_8c =
     [ "SetRestartIdentity", "readdef_8c.html#ad3515a90eb8acf1ffe5afd4239a3218c", null ],
     [ "ValidateRestartKeys", "readdef_8c.html#a24066f873acdf6945b137920c1a61afe", null ],
     [ "ValidateValue", "readdef_8c.html#a87fdc6e7a1d1ea9e10f42aa6ef0a0b7a", null ],
+    [ "ValidPairIndex", "readdef_8c.html#a012f50c0b023f988b9a47c717c1708f6", null ],
     [ "cFileNameListFile", "readdef_8c.html#aa50055512dbd173f336dcf0387c280dc", null ],
     [ "cKWListOfFileNameList", "readdef_8c.html#a97b626327a0973224a8744d36b254429", null ],
     [ "D_iKWNumDef", "readdef_8c.html#aa1a4cb0fc2864b92690212e05951baa8", null ],
