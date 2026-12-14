@@ -1508,24 +1508,25 @@ int ReadDefFileNInt(
       break;
 
     case KWPairExcitation:
-      /* Read pairexcitation.def----------------------------------------*/
-      fgetsMPI(ctmp, sizeof(ctmp)/sizeof(char), fp);
-      fgetsMPI(ctmp2, 256, fp);
-      sscanf(ctmp2,"%s %d\n", ctmp, &(X->NPairExcitationOperator));
+    case KWPairExcitationBra: {
+      long count;
+      if (fgetsMPI(ctmp, sizeof(ctmp), fp) == NULL ||
+          fgetsMPI(ctmp2, sizeof(ctmp2), fp) == NULL ||
+          sscanf(ctmp2, "%*s %ld", &count) != 1 || count < 0 || count > INT_MAX) {
+        fprintf(stdoutMPI, "Error: invalid pair operator count in %s.\n", defname);
+        fclose(fp);
+        return ReadDefFileError(defname);
+      }
+      if (iKWidx == KWPairExcitation) X->NPairExcitationOperator = (unsigned int)count;
+      else X->NPairExcitationOperatorBra = (unsigned int)count;
       break;
+    }
 
     case KWSingleExcitationBra:
       /* Read singleexcitationbra.def-----------------------------------*/
       fgetsMPI(ctmp, sizeof(ctmp)/sizeof(char), fp);
       fgetsMPI(ctmp2, 256, fp);
       sscanf(ctmp2,"%s %d\n", ctmp, &(X->NSingleExcitationOperatorBra));
-      break;
-
-    case KWPairExcitationBra:
-      /* Read pairexcitationbra.def-------------------------------------*/
-      fgetsMPI(ctmp, sizeof(ctmp)/sizeof(char), fp);
-      fgetsMPI(ctmp2, 256, fp);
-      sscanf(ctmp2,"%s %d\n", ctmp, &(X->NPairExcitationOperatorBra));
       break;
 
     default:
@@ -1792,6 +1793,16 @@ int ReadDefFileNInt(
   SetRestartIdentity(X);
   if (ValidateRestartKeys(X) != 0) return -1;
   return 0;
+}
+
+static int ValidPairIndex(const struct DefineList *X, int site, int spin)
+{
+  if (site < 0 || (unsigned int)site >= X->Nsite || spin < 0) return FALSE;
+  /* StdFace also emits spin labels 0 and 1 in the default spinless
+     pair file. The spinless kernel uses only the two site indices. */
+  if (X->iFlgGeneralSpin && X->LocSpn[site] != ITINERANT)
+    return spin <= X->LocSpn[site];
+  return spin <= 1;
 }
 
 /** 
@@ -2905,48 +2916,40 @@ int ReadDefFileIdxPara(
       break;
 
     case KWPairExcitation:
-      /*pairexcitation.def----------------------------------------*/
-      if(X->NPairExcitationOperator>0) {
-        while (fgetsMPI(ctmp2, 256, fp) != NULL) {
-          sscanf(ctmp2, "%d %d %d %d %d %lf %lf\n",
-                 &isite1,
-                 &isigma1,
-                 &isite2,
-                 &isigma2,
-                 &itype,
-                 &dvalue_re,
-                 &dvalue_im
-                 );
-          if (CheckPairSite(isite1, isite2, X->Nsite) != 0) {
-            fclose(fp);
-            return ReadDefFileError(defname);
-          }
-
-          if(itype==1){
-            X->PairExcitationOperator[idx][0] = isite1;
-            X->PairExcitationOperator[idx][1] = isigma1;
-            X->PairExcitationOperator[idx][2] = isite2;
-            X->PairExcitationOperator[idx][3] = isigma2;
-            X->PairExcitationOperator[idx][4] = itype;
-            X->ParaPairExcitationOperator[idx] = dvalue_re + I * dvalue_im;
-          }
-          else{
-            X->PairExcitationOperator[idx][0] = isite2;
-            X->PairExcitationOperator[idx][1] = isigma2;
-            X->PairExcitationOperator[idx][2] = isite1;
-            X->PairExcitationOperator[idx][3] = isigma1;
-            X->PairExcitationOperator[idx][4] = itype;
-            X->ParaPairExcitationOperator[idx] = -(dvalue_re + I * dvalue_im);
-          }
-
-          idx++;
-        }
-        if (idx != X->NPairExcitationOperator) {
+    case KWPairExcitationBra: {
+      const int bra = iKWidx == KWPairExcitationBra;
+      const unsigned int count = bra ? X->NPairExcitationOperatorBra : X->NPairExcitationOperator;
+      int **ops = bra ? X->PairExcitationOperatorBra : X->PairExcitationOperator;
+      double complex *para = bra ? X->ParaPairExcitationOperatorBra : X->ParaPairExcitationOperator;
+      while (fgetsMPI(ctmp2, sizeof(ctmp2), fp) != NULL) {
+        int type;
+        if (idx >= count ||
+            sscanf(ctmp2, "%d %d %d %d %d %lf %lf", &isite1, &isigma1, &isite2, &isigma2,
+                   &type, &dvalue_re, &dvalue_im) != 7 ||
+            !ValidPairIndex(X, isite1, isigma1) || !ValidPairIndex(X, isite2, isigma2) ||
+            (type != 0 && type != 1) || !isfinite(dvalue_re) || !isfinite(dvalue_im)) {
+          fprintf(stdoutMPI, "Error: invalid pair operator %u in %s (declared %u).\n",
+                  idx + 1, defname, count);
           fclose(fp);
           return ReadDefFileError(defname);
         }
+        /* For c_i c_j^dagger keep the original reversed order and minus sign. */
+        ops[idx][0] = type ? isite1 : isite2;
+        ops[idx][1] = type ? isigma1 : isigma2;
+        ops[idx][2] = type ? isite2 : isite1;
+        ops[idx][3] = type ? isigma2 : isigma1;
+        ops[idx][4] = type;
+        para[idx] = (type ? 1.0 : -1.0) * (dvalue_re + I * dvalue_im);
+        idx++;
+      }
+      if (idx != count) {
+        fprintf(stdoutMPI, "Error: missing pair operator %u in %s (declared %u).\n",
+                idx + 1, defname, count);
+        fclose(fp);
+        return ReadDefFileError(defname);
       }
       break;
+    }
 
     case KWSingleExcitationBra:
       /*singleexcitationbra.def-------------------------------------*/
@@ -2977,50 +2980,6 @@ int ReadDefFileIdxPara(
           idx++;
         }
         if (idx != X->NSingleExcitationOperatorBra) {
-          fclose(fp);
-          return ReadDefFileError(defname);
-        }
-      }
-      break;
-
-    case KWPairExcitationBra:
-      /*pairexcitationbra.def-------------------------------------*/
-      if(X->NPairExcitationOperatorBra>0) {
-        while (fgetsMPI(ctmp2, 256, fp) != NULL) {
-          sscanf(ctmp2, "%d %d %d %d %d %lf %lf\n",
-                 &isite1,
-                 &isigma1,
-                 &isite2,
-                 &isigma2,
-                 &itype,
-                 &dvalue_re,
-                 &dvalue_im
-                 );
-          if (CheckPairSite(isite1, isite2, X->Nsite) != 0) {
-            fclose(fp);
-            return ReadDefFileError(defname);
-          }
-
-          if(itype==1){
-            X->PairExcitationOperatorBra[idx][0] = isite1;
-            X->PairExcitationOperatorBra[idx][1] = isigma1;
-            X->PairExcitationOperatorBra[idx][2] = isite2;
-            X->PairExcitationOperatorBra[idx][3] = isigma2;
-            X->PairExcitationOperatorBra[idx][4] = itype;
-            X->ParaPairExcitationOperatorBra[idx] = dvalue_re + I * dvalue_im;
-          }
-          else{
-            X->PairExcitationOperatorBra[idx][0] = isite2;
-            X->PairExcitationOperatorBra[idx][1] = isigma2;
-            X->PairExcitationOperatorBra[idx][2] = isite1;
-            X->PairExcitationOperatorBra[idx][3] = isigma1;
-            X->PairExcitationOperatorBra[idx][4] = itype;
-            X->ParaPairExcitationOperatorBra[idx] = -(dvalue_re + I * dvalue_im);
-          }
-
-          idx++;
-        }
-        if (idx != X->NPairExcitationOperatorBra) {
           fclose(fp);
           return ReadDefFileError(defname);
         }
