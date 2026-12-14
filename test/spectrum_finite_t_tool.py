@@ -35,13 +35,50 @@ def check_response(path):
     np.testing.assert_allclose(rows[:, 2] + 1j*rows[:, 3], 4/(z + 0.025j), atol=1e-8, rtol=0)
 
 
-with tempfile.TemporaryDirectory(dir=".") as tmp:
-    root = Path(tmp)
-    prepare(root, 20)
-    inputs = {p: p.read_bytes() for p in root.glob("*.def")}
-    subprocess.run([sys.executable, str(TOOL)], cwd=root, check=True)
-    for p, data in inputs.items():
-        assert p.read_bytes() == data, p
-    for idx in range(20):
-        check_response(root / "output" / f"zvo_DynamicalGreen_{idx}.dat")
-    check_response(root / "output" / "zvo_Dynamical_Green_T_0.05.dat")
+def run_tool(folder, failure=None):
+    result = subprocess.run([sys.executable, str(TOOL)], cwd=folder, text=True,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if failure is None:
+        assert result.returncode == 0, result.stdout
+    else:
+        assert result.returncode and failure in result.stdout, result.stdout
+
+
+for count in (20, 24):
+    with tempfile.TemporaryDirectory(dir=".") as tmp:
+        root = Path(tmp)
+        prepare(root, count)
+        inputs = {p: p.read_bytes() for p in root.glob("*.def")}
+        run_tool(root)
+        for p, data in inputs.items():
+            assert p.read_bytes() == data, p
+        output = root / "output"
+        for idx in range(20):
+            check_response(output / f"zvo_DynamicalGreen_{idx}.dat")
+        check_response(output / "zvo_Dynamical_Green_T_0.05.dat")
+        assert not (output / "zvo_DynamicalGreen_20.dat").exists()
+
+        if count == 24:
+            # A successful return without new spectra must not reuse the previous ones.
+            (root / "HPhi").unlink()
+            (root / "HPhi").write_text("#!/bin/sh\nexit 0\n")
+            (root / "HPhi").chmod(0o755)
+            error = "zvo_DynamicalGreen_0.dat"
+        else:
+            (output / "zvo_eigenvec_0_rank_0.dat").unlink()
+            error = "zvo_eigenvec_0_rank_0.dat"
+        indexed = output / "zvo_DynamicalGreen_0.dat"
+        indexed.write_text("0 0.05 123 0\n" * 5)
+        previous = {p: p.read_bytes() for p in output.glob("zvo_Dynamical*.dat")}
+        run_tool(root, failure=error)
+        assert {p: p.read_bytes() for p in output.glob("zvo_Dynamical*.dat")} == previous
+
+        if count == 24:
+            (root / "HPhi").write_text(
+                '#!/bin/sh\ncd "$(dirname "$2")" || exit 1\n'
+                'echo "0 0.05 1 0" > zvo_DynamicalGreen_0.dat\n'
+                'echo "1 0.05 1 0" > zvo_DynamicalGreen_1.dat\n')
+            run_tool(root, failure="Inconsistent frequency grid")
+            (output / "zvo_energy.dat").write_text("State 0\nEnergy -1\n")
+            run_tool(root, failure="Expected 20 energies, found 1")
+            assert {p: p.read_bytes() for p in output.glob("zvo_Dynamical*.dat")} == previous
