@@ -226,10 +226,15 @@ static int OutputSSEigen(
             creal(eig[i] - X->Bind.Def.dcOmegaOrg), cimag(eig[i]),
             creal(weight[i]), cimag(weight[i]), creal(eig[i]));
   }
-  fclose(fp);
+  /* A failed write (e.g. a full disk) must not pass for a result. */
+  ok = (ferror(fp) == 0) ? TRUE : FALSE;
+  if (fclose(fp) != 0) ok = FALSE;
+  if (myrank == 0 && ok != TRUE) {
+    fprintf(stderr, "Error: failed to write %s.\n", sdt);
+  }
   free(eig);
   free(weight);
-  return TRUE;
+  return (BcastMPI_i(0, ok) == TRUE) ? TRUE : FALSE;
 }/*static int OutputSSEigen*/
 
 /// \brief Compute ONE dynamical spectrum from a single input eigenvector

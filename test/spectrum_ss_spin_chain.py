@@ -176,6 +176,11 @@ def main():
     rc.set_key(cg, "modpara.def", "SSRadius", 0.9)
     rc.run(cg, "blocked2", namelist="spec.def", fail="zvo_SSEigen.dat", timeout=120)
     blocker.rmdir()
+    # ... and one which cannot be written (a full device, where there is one)
+    if Path("/dev/full").exists():
+        blocker.symlink_to("/dev/full")
+        rc.run(cg, "full", namelist="spec.def", fail="failed to write zvo_SSEigen.dat", timeout=120)
+        blocker.unlink()
     rc.set_key(cg, "calcmod.def", "CalcType", 0)
     ss_run(cg, "lanczos", 1.0, 0.9, 64, 16, fail='requires method="CG" or "FullDiag"')
     print("spectrum_ss_spin_chain: all checks passed")
