@@ -4,6 +4,12 @@ if(${CMAKE_PROJECT_NAME} STREQUAL "Project")
 endif(${CMAKE_PROJECT_NAME} STREQUAL "Project")
 
 add_definitions(-D__NO_ZDOT)
+# The sources in this directory are verbatim copies of Komega
+# (https://github.com/issp-center-dev/Komega, src/); do not edit them here.
+# Komega selects its MPI reductions with __MPI (HPhi uses MPI).
+if(MPI_FOUND)
+  add_definitions(-D__MPI)
+endif(MPI_FOUND)
 set(SOURCES_KOMEGA komega_bicg.F90 komega_math.F90 komega_vals.F90)
 if(MPI_Fortran_FOUND)
   add_definitions(${MPI_Fortran_COMPILE_FLAGS})
