@@ -14,6 +14,7 @@
 #include "komega/komega.h"
 
 #include <complex.h>
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -147,6 +148,37 @@ int main(int argc, char **argv) {
     }
     komega_bicg_finalize();
     check("overflow of x", status[0] < 0 && status[1] == 5, status);
+  }
+
+  /* 2b. the largest finite number is not an overflow: x = DBL_MAX exactly */
+  {
+    int ndim = 1, nl = 1, nz = 1, itermax = 5;
+    double thr = threshold;
+    double complex z1[1] = {0.5}, x1[1], v2[1] = {1.0}, v4[1] = {1.0}, v12[1], v14[1], r_l[1];
+    status[0] = status[1] = status[2] = 0;
+    komega_bicg_init(&ndim, &nl, &nz, x1, z1, &itermax, &thr, &comm);
+    while (status[0] >= 0) {
+      r_l[0] = 0.5 * DBL_MAX * v2[0];
+      v12[0] = 0.0;
+      v14[0] = 0.0;
+      komega_bicg_update(v12, v2, v14, v4, x1, r_l, status);
+    }
+    komega_bicg_finalize();
+    check("largest finite x is accepted",
+          status[0] < 0 && status[1] == 0 && creal(x1[0]) == DBL_MAX, status);
+  }
+
+  /* 2c. NaN in the projection r_l of one process only */
+  {
+    int ndim = 1, nl = 1, nz = 1, itermax = 5;
+    double thr = threshold;
+    double complex z1[1] = {0.5}, x1[1], v2[1] = {1.0}, v4[1] = {1.0}, v12[1] = {0.0}, v14[1] = {0.0}, r_l[1];
+    status[0] = status[1] = status[2] = 0;
+    r_l[0] = bad_here ? NAN : 1.0;
+    komega_bicg_init(&ndim, &nl, &nz, x1, z1, &itermax, &thr, &comm);
+    komega_bicg_update(v12, v2, v14, v4, x1, r_l, status);
+    komega_bicg_finalize();
+    check("NaN in r_l on one process", status[0] < 0 && status[1] == 5, status);
   }
 
   /* 3. non-finite restart data */

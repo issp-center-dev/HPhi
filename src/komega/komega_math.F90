@@ -226,8 +226,8 @@ FUNCTION komega_finite_c(n, array) RESULT(lfinite)
   !
   lfinite = .TRUE.
   DO ii = 1, n
-     IF(.NOT. (ABS(DBLE(array(ii))) < HUGE(0d0) .AND. &
-     &         ABS(AIMAG(array(ii))) < HUGE(0d0))) THEN
+     IF(.NOT. (ABS(DBLE(array(ii))) <= HUGE(0d0) .AND. &
+     &         ABS(AIMAG(array(ii))) <= HUGE(0d0))) THEN
         lfinite = .FALSE.
         RETURN
      END IF

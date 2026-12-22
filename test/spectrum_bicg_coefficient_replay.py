@@ -1,5 +1,6 @@
 """Check BiCG coefficient replay against analytic Hubbard dimer and ring spectra."""
 from pathlib import Path
+import struct
 import tempfile
 
 import numpy as np
@@ -84,7 +85,30 @@ def check_ring(folder):
     assert int(coefficients.read_text().splitlines()[0]) >= 4
 
 
+def check_rejected_vectors(folder):
+    # A NaN in the saved shadow residual enters none of the replayed scalars.
+    # The solver rejects it at restart, and HPhi must stop there instead of
+    # iterating on the rejected state.
+    prepare(folder, electrons=6, sites=6)
+    rc.set_key(folder, "modpara.def", "LanczosEps", 10)
+    start = -1.4 + 0.4j
+    spectrum(folder, 3, start, "save-vectors", count=7, width=2.8)
+    vectors = folder / "output/zvo_recalcvec_rank_0.dat"
+    data = bytearray(vectors.read_bytes())
+    # int steps, unsigned long idim_max, then v2, v12, v4, v14 with idim_max+1
+    # complex doubles each (element 0 is not used).
+    dim = struct.unpack_from("=L", data, 4)[0] if struct.calcsize("L") == 4 else \
+        struct.unpack_from("=Q", data, 4)[0]
+    header = 4 + struct.calcsize("L")
+    assert len(data) == header + 4 * (dim + 1) * 16, (len(data), dim)
+    struct.pack_into("=d", data, header + 2 * (dim + 1) * 16 + 16, float("nan"))
+    vectors.write_bytes(bytes(data))
+    spectrum(folder, 4, start, "nan-in-shadow", count=7, width=2.8,
+             fail="BiCG restart data were rejected by the solver")
+
+
 with tempfile.TemporaryDirectory(prefix="bicg-replay-", dir=Path.cwd()) as temp:
     check_seed(Path(temp) / "one-electron")
     check_regrid(Path(temp) / "two-electron")
     check_ring(Path(temp) / "six-site-ring")
+    check_rejected_vectors(Path(temp) / "rejected-vectors")

@@ -129,20 +129,18 @@ END SUBROUTINE komega_BICG_set_failure
 SUBROUTINE komega_BICG_check_projection(r_l, status)
   !
   USE komega_parameter, ONLY : nl
+  USE komega_math, ONLY : komega_finite_c, komega_finite_all
   !
   IMPLICIT NONE
   !
   COMPLEX(8),INTENT(IN) :: r_l(nl)
   INTEGER,INTENT(INOUT) :: status(3)
   !
-  INTEGER :: il
+  ! r_l can differ between the processes when the projection is distributed:
+  ! the decision to stop is reduced over them.
   !
-  DO il = 1, nl
-     IF(.NOT. komega_BICG_isfinite_c(r_l(il))) THEN
-        CALL komega_BICG_set_failure(status, 5)
-        RETURN
-     END IF
-  END DO
+  IF(.NOT. komega_finite_all(komega_finite_c(nl, r_l))) &
+  &  CALL komega_BICG_set_failure(status, 5)
   !
 END SUBROUTINE komega_BICG_check_projection
 !
