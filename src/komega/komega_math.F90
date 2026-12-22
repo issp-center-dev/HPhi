@@ -77,7 +77,7 @@ CONTAINS
 !
 FUNCTION ddotMPI(n,dx,dy) RESULT(prod)
   !
-#if defined(MPI)
+#if defined(__MPI)
   USE mpi
   USE komega_parameter, ONLY : comm, lmpi
 #endif
@@ -88,14 +88,14 @@ FUNCTION ddotMPI(n,dx,dy) RESULT(prod)
   REAL(8),INTENT(IN) :: dx(n), dy(n)
   REAL(8) prod
   !
-#if defined(MPI)
+#if defined(__MPI)
   INTEGER :: ierr
   REAL(8) :: local_prod
 #endif
   !
   prod = ddot(n,dx,1,dy,1)
   !
-#if defined(MPI)
+#if defined(__MPI)
   IF(lmpi) THEN
      local_prod = prod
      CALL MPI_Allreduce(local_prod, prod, 1, &
@@ -107,9 +107,13 @@ END FUNCTION ddotMPI
 !
 ! zdotc with MPI allreduce
 !
+!
+! local_prod_out (optional): the contribution of this process, before the
+! reduction (for diagnostics).
+!
 FUNCTION zdotcMPI(n,zx,zy,local_prod_out) RESULT(prod)
   !
-#if defined(MPI)
+#if defined(__MPI)
   USE mpi
   USE komega_parameter, ONLY : comm, lmpi
 #endif
@@ -122,7 +126,7 @@ FUNCTION zdotcMPI(n,zx,zy,local_prod_out) RESULT(prod)
   COMPLEX(8) prod
   COMPLEX(8) :: local_prod
   !
-#if defined(MPI)
+#if defined(__MPI)
   INTEGER :: ierr
 #endif
   !
@@ -134,7 +138,7 @@ FUNCTION zdotcMPI(n,zx,zy,local_prod_out) RESULT(prod)
   IF(PRESENT(local_prod_out)) local_prod_out = local_prod
   prod = local_prod
   !
-#if defined(MPI)
+#if defined(__MPI)
   IF(lmpi) THEN
      CALL MPI_Allreduce(local_prod, prod, 1, &
      &                  MPI_DOUBLE_COMPLEX, MPI_SUM, comm, ierr)
@@ -147,7 +151,7 @@ END FUNCTION zdotcMPI
 !
 FUNCTION zdotuMPI(n,zx,zy) RESULT(prod)
   !
-#if defined(MPI)
+#if defined(__MPI)
   USE mpi
   USE komega_parameter, ONLY : comm, lmpi
 #endif
@@ -158,7 +162,7 @@ FUNCTION zdotuMPI(n,zx,zy) RESULT(prod)
   COMPLEX(8),INTENT(IN) :: zx(n), zy(n)
   COMPLEX(8) prod
   !
-#if defined(MPI)
+#if defined(__MPI)
   INTEGER :: ierr
   COMPLEX(8) :: local_prod
 #endif
@@ -169,7 +173,7 @@ FUNCTION zdotuMPI(n,zx,zy) RESULT(prod)
   prod = zdotu(n,zx,1,zy,1)
 #endif
   !
-#if defined(MPI)
+#if defined(__MPI)
   IF(lmpi) THEN
      local_prod = prod
      CALL MPI_Allreduce(local_prod, prod, 1, &
@@ -183,7 +187,7 @@ END FUNCTION zdotuMPI
 !
 FUNCTION dabsmax(array, n) RESULT(maxarray)
   !
-#if defined(MPI)
+#if defined(__MPI)
   USE mpi
   USE komega_parameter, ONLY : comm, lmpi
 #endif
@@ -194,14 +198,14 @@ FUNCTION dabsmax(array, n) RESULT(maxarray)
   REAL(8),INTENT(IN) :: array(n)
   REAL(8) maxarray
   !
-#if defined(MPI)
+#if defined(__MPI)
   INTEGER :: ierr
   REAL(8) :: local_maxarray
 #endif
   !
   maxarray = MAXVAL(ABS(array))
   !
-#if defined(MPI)
+#if defined(__MPI)
   IF(lmpi) THEN
      local_maxarray = maxarray
      CALL MPI_Allreduce(local_maxarray, maxarray, 1, &
@@ -210,10 +214,65 @@ FUNCTION dabsmax(array, n) RESULT(maxarray)
 #endif
   !
 END FUNCTION dabsmax
-!
-! .TRUE. if no element of a complex array is NaN or Inf (local).
-! The parts are tested separately: ABS of a finite complex number can overflow.
-!
+!>
+!! Logical AND of a flag over all processes (the flag itself without MPI).
+!! A decision to stop the iteration must be the same on every process;
+!! otherwise the remaining processes wait forever in the next reduction.
+!! Use this for a test on data which may differ between processes
+!! (e.g. the projected vectors r_l and x when they are distributed).
+!!
+FUNCTION komega_finite_all(lfinite0) RESULT(lfinite)
+  !
+#if defined(__MPI)
+  USE mpi
+  USE komega_parameter, ONLY : comm, lmpi
+#endif
+  !
+  IMPLICIT NONE
+  !
+  LOGICAL,INTENT(IN) :: lfinite0
+  LOGICAL :: lfinite
+  !
+#if defined(__MPI)
+  INTEGER :: iflag, iflag_all, ierr
+  !
+  iflag = 0
+  IF(lfinite0) iflag = 1
+  iflag_all = iflag
+  IF(lmpi) &
+  &  CALL MPI_Allreduce(iflag, iflag_all, 1, &
+  &                     MPI_INTEGER, MPI_MIN, comm, ierr)
+  lfinite = (iflag_all == 1)
+#else
+  lfinite = lfinite0
+#endif
+  !
+END FUNCTION komega_finite_all
+!>
+!! .TRUE. if all the elements are finite (neither NaN nor Inf).
+!! This is a local test: on data which may differ between processes,
+!! combine it with komega_finite_all.
+!!
+FUNCTION komega_finite_r(n, array) RESULT(lfinite)
+  !
+  IMPLICIT NONE
+  !
+  INTEGER,INTENT(IN) :: n
+  REAL(8),INTENT(IN) :: array(n)
+  LOGICAL :: lfinite
+  !
+  INTEGER :: ii
+  !
+  lfinite = .TRUE.
+  DO ii = 1, n
+     ! A comparison with NaN is false
+     IF(.NOT. (ABS(array(ii)) <= HUGE(0d0))) lfinite = .FALSE.
+  END DO
+  !
+END FUNCTION komega_finite_r
+!>
+!! Complex version of komega_finite_r
+!!
 FUNCTION komega_finite_c(n, array) RESULT(lfinite)
   !
   IMPLICIT NONE
@@ -227,45 +286,9 @@ FUNCTION komega_finite_c(n, array) RESULT(lfinite)
   lfinite = .TRUE.
   DO ii = 1, n
      IF(.NOT. (ABS(DBLE(array(ii))) <= HUGE(0d0) .AND. &
-     &         ABS(AIMAG(array(ii))) <= HUGE(0d0))) THEN
-        lfinite = .FALSE.
-        RETURN
-     END IF
+     &         ABS(AIMAG(array(ii))) <= HUGE(0d0))) lfinite = .FALSE.
   END DO
   !
 END FUNCTION komega_finite_c
-!
-! .TRUE. only if the flag is .TRUE. on every process (MPI allreduce).
-! A decision to stop which is taken from data that can differ between the
-! processes must go through this, so that no process leaves the iteration alone.
-!
-FUNCTION komega_finite_all(lfinite0) RESULT(lfinite)
-  !
-#if defined(MPI)
-  USE mpi
-  USE komega_parameter, ONLY : comm, lmpi
-#endif
-  !
-  IMPLICIT NONE
-  !
-  LOGICAL,INTENT(IN) :: lfinite0
-  LOGICAL :: lfinite
-  !
-#if defined(MPI)
-  INTEGER :: ierr, iflag, iflag_all
-#endif
-  !
-  lfinite = lfinite0
-  !
-#if defined(MPI)
-  IF(lmpi) THEN
-     iflag = 0
-     IF(lfinite0) iflag = 1
-     CALL MPI_Allreduce(iflag, iflag_all, 1, MPI_INTEGER, MPI_MIN, comm, ierr)
-     lfinite = (iflag_all == 1)
-  END IF
-#endif
-  !
-END FUNCTION komega_finite_all
 !
 end MODULE komega_math

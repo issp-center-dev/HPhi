@@ -6,6 +6,10 @@
  *  3. NaN/Inf in the data given to komega_bicg_restart,
  *  4. komega_bicg_restart with 0 < itermax < iter_old (the arrays for the
  *     restart data must hold iter_old entries).
+ *  5. a well-conditioned system with a large scale (H ~ 1e60): alpha is tiny
+ *     (~1e-61) but valid and must not be reported as breakdown 2,
+ *  6. restart data with which the seed switch overflows: the failure must
+ *     not be replaced by "itermax reached".
  * Without the guards, cases 1-3 report "converged" (status[1] == 0) and
  * case 4 writes beyond the allocated arrays.
  * With MPI every process holds a copy of the same small system and the bad
@@ -206,6 +210,45 @@ int main(int argc, char **argv) {
   check("stopped at itermax", status[0] == -half && status[1] == 1, status);
   restart(&part, 1, x, status);
   check("restart with 0 < itermax < iter_old", status[0] == -half && status[1] == 1, status);
+
+  /* 5. large scale of H: every process holds the same 2x2 system */
+  {
+    int n = 2, nl = 2, nz = 2, itermax = 8, j;
+    double thr = 1e-12, h[2] = {1e60, 2e60}, err = 0.0;
+    double complex z2[2] = {0.0, 1e59}, r[2] = {1, 1}, s[2] = {1, 1}, x2[4], hr[2], hs[2], r_l[2];
+    status[0] = status[1] = status[2] = 0;
+    komega_bicg_init(&n, &nl, &nz, x2, z2, &itermax, &thr, &comm);
+    while (status[0] >= 0) {
+      for (i = 0; i < n; i++) {
+        hr[i] = h[i] * r[i];
+        hs[i] = h[i] * s[i];
+        r_l[i] = r[i];
+      }
+      komega_bicg_update(hr, r, hs, s, x2, r_l, status);
+    }
+    komega_bicg_finalize();
+    for (j = 0; j < nz; j++)
+      for (i = 0; i < n; i++) {
+        double complex exact = 1.0 / (z2[j] - h[i]);
+        double d = cabs(x2[i + n * j] - exact) / cabs(exact);
+        if (!(d <= err)) err = d;
+      }
+    check("large scale of H", status[0] < 0 && status[1] == 0 && err < 1e-10, status);
+  }
+
+  /* 6. the seed switch overflows while the restart data are replayed */
+  {
+    int n = 1, nl = 1, nz = 1, itermax = 2, iter_old = 2;
+    double thr = 1e-12;
+    double complex z1[1] = {-1 + 1e-10}, x1[1], z_seed = 0.0;
+    double complex a2[2] = {1, 1}, b2[2] = {0, 0}, r_l[2] = {1, 1};
+    double complex v2[1] = {1}, v4[1] = {1}, v12[1] = {1e150}, v14[1] = {1e150};
+    status[0] = status[1] = status[2] = 0;
+    komega_bicg_restart(&n, &nl, &nz, x1, z1, &itermax, &thr, status, &iter_old,
+                        v2, v12, v4, v14, a2, b2, &z_seed, r_l, &comm);
+    komega_bicg_finalize();
+    check("overflow in the seed switch at restart", status[0] < 0 && status[1] == 5, status);
+  }
 
 #ifdef MPI
   {

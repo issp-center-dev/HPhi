@@ -49,7 +49,7 @@
 !!      - \f${\boldsymbol q} = \left( 1 + \frac{\alpha \beta}{\alpha^{\rm old}} \right) {\boldsymbol r} -
 !!           \alpha {\boldsymbol q} - \frac{\alpha \beta}{\alpha^{\rm old}} {\boldsymbol r}^{\rm old},\;
 !!           {\boldsymbol r}^{\rm old} = {\boldsymbol r},\; {\boldsymbol r} = {\boldsymbol q}\f$
-!!      - \f${\boldsymbol q} = (z_{\rm seed}^* {\hat I} - {\hat H}) {\tilde {\boldsymbol r}},\;
+!!      - \f${\boldsymbol q} = (z_{\rm seed}^* {\hat I} - {\hat H}^\dagger) {\tilde {\boldsymbol r}},\;
 !!           {\boldsymbol q} = \left( 1 + \frac{\alpha^* \beta^*}{\alpha^{{\rm old}*}} \right)
 !!           {\tilde {\boldsymbol r}} - \alpha^* {\boldsymbol q} -
 !!           \frac{\alpha^* \beta^*}{\alpha^{{\rm old} *}} {\tilde {\boldsymbol r}}^{\rm old},\;
@@ -85,11 +85,14 @@ MODULE komega_bicg
   INTEGER :: bicg_diag_iter = 0
   INTEGER :: bicg_diag_seed = 0
   COMPLEX(8) :: bicg_diag_values(BICG_DIAG_VALUE_COUNT) = CMPLX(0d0, 0d0, KIND(0d0))
+#if defined(__KOMEGA_THREAD)
+  !$OMP THREADPRIVATE(bicg_diag_stage, bicg_diag_iter, bicg_diag_seed, bicg_diag_values)
+#endif
   !
 CONTAINS
 !>
-!! Non-finite checks.  These avoid compiler-dependent IEEE module support and
-!! follow the existing ABS-based breakdown style in this bundled Komega source.
+!! Non-finite checks of the scalars of the recurrence. These avoid
+!! compiler-dependent IEEE module support.
 !!
 LOGICAL FUNCTION komega_BICG_isfinite_c(val)
   !
@@ -111,9 +114,15 @@ LOGICAL FUNCTION komega_BICG_isfinite_r(val)
   !
 END FUNCTION komega_BICG_isfinite_r
 !
+!>
+!! Stop the iteration with a breakdown (code 2, 3, 4) or because NaN or Inf
+!! appeared (code 5).
+!!
 SUBROUTINE komega_BICG_set_failure(status, code)
   !
-  USE komega_parameter, ONLY : iter, iz_seed
+  USE komega_parameter, ONLY : iter, itermax, nl, iz_seed
+  USE komega_vals_c, ONLY : alpha_save, beta_save
+  USE komega_vecs_c, ONLY : r_l_save
   !
   IMPLICIT NONE
   !
@@ -123,6 +132,16 @@ SUBROUTINE komega_BICG_set_failure(status, code)
   status(1) = -iter
   status(2) = code
   IF(status(3) == 0) status(3) = iz_seed
+  !
+  ! Stopped before the restart data of this iteration were stored
+  ! (stage 8 of komega_BICG_update): leave defined values there.
+  !
+  IF(bicg_diag_stage >= 1 .AND. bicg_diag_stage < 8 .AND. &
+  &  itermax > 0 .AND. iter >= 1 .AND. iter <= itermax) THEN
+     alpha_save(iter) = CMPLX(0d0, 0d0, KIND(0d0))
+     beta_save(iter) = CMPLX(0d0, 0d0, KIND(0d0))
+     r_l_save(1:nl,iter) = CMPLX(0d0, 0d0, KIND(0d0))
+  END IF
   !
 END SUBROUTINE komega_BICG_set_failure
 !
@@ -162,7 +181,11 @@ SUBROUTINE komega_BICG_check_shiftedeqn(status)
      CALL komega_BICG_set_failure(status, 5)
      RETURN
   END IF
-  IF(ABS(alpha_old) < almost0) THEN
+  !
+  ! alpha scales with 1/H, so a small alpha is not a breakdown by itself:
+  ! only an exact zero (a division by it follows) is.
+  !
+  IF(ABS(alpha_old) == 0d0) THEN
      CALL komega_BICG_set_failure(status, 2)
      RETURN
   END IF
@@ -374,7 +397,7 @@ SUBROUTINE komega_BICG_init(ndim0, nl0, nz0, x, z0, itermax0, threshold0, comm0)
   REAL(C_DOUBLE),INTENT(IN) :: threshold0
   COMPLEX(C_DOUBLE_COMPLEX),INTENT(IN) :: z0(nz0)
   COMPLEX(C_DOUBLE_COMPLEX),INTENT(OUT) :: x(nl0,nz0)
-  INTEGER(C_INT),INTENT(IN) :: comm0
+  INTEGER(C_INT),INTENT(IN),OPTIONAL :: comm0
   !
   ndim = ndim0
   nl = nl0
@@ -382,11 +405,11 @@ SUBROUTINE komega_BICG_init(ndim0, nl0, nz0, x, z0, itermax0, threshold0, comm0)
   itermax = itermax0
   threshold = threshold0
   !
-  comm = comm0
-#if defined(MPI)
-  lmpi = .TRUE.
-#else
+  comm = 0
+  IF(PRESENT(comm0)) comm = comm0
   lmpi = .FALSE.
+#if defined(__MPI)
+  IF(PRESENT(comm0)) lmpi = .TRUE.
 #endif
   !
   ALLOCATE(z(nz), v3(ndim), v5(ndim), pi(nz), pi_old(nz), p(nl,nz), lz_conv(nz))
@@ -435,7 +458,7 @@ SUBROUTINE komega_BICG_restart(ndim0, nl0, nz0, x, z0, itermax0, threshold0, sta
   COMPLEX(C_DOUBLE_COMPLEX),INTENT(IN) :: z0(nz0)
   COMPLEX(C_DOUBLE_COMPLEX),INTENT(OUT) :: x(nl0,nz0)
   INTEGER(C_INT),INTENT(OUT) :: status(3)
-  INTEGER(C_INT),INTENT(IN) :: comm0
+  INTEGER(C_INT),INTENT(IN),OPTIONAL :: comm0
   !
   ! For Restarting
   !
@@ -456,7 +479,11 @@ SUBROUTINE komega_BICG_restart(ndim0, nl0, nz0, x, z0, itermax0, threshold0, sta
   itermax_alloc = itermax0
   IF(itermax0 > 0 .AND. itermax0 < iter_old) itermax_alloc = iter_old
   !
-  CALL komega_BICG_init(ndim0, nl0, nz0, x, z0, itermax_alloc, threshold0, comm0)
+  IF(PRESENT(comm0)) THEN
+     CALL komega_BICG_init(ndim0, nl0, nz0, x, z0, itermax_alloc, threshold0, comm0)
+  ELSE
+     CALL komega_BICG_init(ndim0, nl0, nz0, x, z0, itermax_alloc, threshold0)
+  END IF
   !
   z_seed = z_seed0
   iz_seed = 0
@@ -498,6 +525,16 @@ SUBROUTINE komega_BICG_restart(ndim0, nl0, nz0, x, z0, itermax0, threshold0, sta
   ! Convergence check
   !
   resnorm = SQRT(DBLE(zdotcMPI(ndim,v2,v2)))
+  !
+  ! The seed switch stopped (pi_seed = 0, or NaN/Inf): its scalars are the
+  ! same on all processes, so they all return here. The failure must not be
+  ! replaced by "converged" or "itermax reached" below.
+  !
+  IF(status(2) /= 0) THEN
+     status(1) = - iter
+     IF(ndim > 0) v12(1) = resnorm
+     RETURN
+  END IF
   !
   DO iz = 1, nz
      IF(ABS(resnorm/pi(iz)) < threshold) lz_conv(iz) = .TRUE.
@@ -619,7 +656,8 @@ SUBROUTINE komega_BICG_update(v12, v2, v14, v4, x, r_l, status) BIND(C)
      CALL komega_BICG_set_failure(status, 5)
      RETURN
   END IF
-  IF(ABS(alpha) < almost0) THEN
+  ! (only an exact zero: alpha scales with 1/H and may be small)
+  IF(ABS(alpha) == 0d0) THEN
      CALL komega_BICG_set_failure(status, 2)
      RETURN
   END IF
