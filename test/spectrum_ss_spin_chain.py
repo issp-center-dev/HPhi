@@ -122,29 +122,33 @@ def main():
     assert rank < 16
     np.testing.assert_allclose(by_fd[:, [0, 2]], part[:, [0, 2]], rtol=0, atol=1e-8)
 
-    # 3. 4 sites, the whole spectrum
-    exact4 = eigenvalues(root, "full4", 4)
-    e4 = exact4.min()
-    width = exact4.max() - e4
-    cg4 = prepare(root, "cg4", 4)
-    rc.set_key(cg4, "modpara.def", "OmegaOrg", "{:.16e} 0.0".format(e4))
-    whole, rank, _ = ss_run(cg4, "whole", 0.5 * width, 0.5 * width + 1.0, 32, 8)
-    assert rank < 8 and len(whole) == rank and rank >= 2, (len(whole), rank)
-    assert abs(whole[:, 2].sum() - 0.25) < 1e-10, whole[:, 2].sum()
-    for energy in whole[:, 4]:
-        assert np.abs(exact4 - energy).min() < 1e-10, energy
-    for key in SS_KEYS:
-        rc.drop_key(cg4, "modpara.def", key)
-    rc.set_key(cg4, "modpara.def", "OmegaIm", "0.1")
-    rc.set_key(cg4, "modpara.def", "NOmega", 7)
-    rc.set_key(cg4, "modpara.def", "OmegaMin", "-1.0 0.0")
-    rc.set_key(cg4, "modpara.def", "OmegaMax", "6.0 0.0")
-    rc.run(cg4, "normal", namelist="spec.def")
-    assert not (cg4 / "output/zvo_SSEigen.dat").exists()
-    rows = np.loadtxt(cg4 / "output/zvo_DynamicalGreen.dat", ndmin=2)
-    z = rows[:, 0] + 0.1j
-    green = (whole[:, 2][None, :] / (z[:, None] - whole[:, 0][None, :])).sum(axis=1)
-    np.testing.assert_allclose(rows[:, 2] + 1j * rows[:, 3], green, rtol=0, atol=1e-9)
+    # 3. 4 sites, the whole spectrum (a chain this short cannot be split over
+    #    more than a few processes)
+    if rc.mpi_size() > 4:
+        print("spectrum_ss_spin_chain: 4-site part skipped with {} processes".format(rc.mpi_size()), flush=True)
+    else:
+        exact4 = eigenvalues(root, "full4", 4)
+        e4 = exact4.min()
+        width = exact4.max() - e4
+        cg4 = prepare(root, "cg4", 4)
+        rc.set_key(cg4, "modpara.def", "OmegaOrg", "{:.16e} 0.0".format(e4))
+        whole, rank, _ = ss_run(cg4, "whole", 0.5 * width, 0.5 * width + 1.0, 32, 8)
+        assert rank < 8 and len(whole) == rank and rank >= 2, (len(whole), rank)
+        assert abs(whole[:, 2].sum() - 0.25) < 1e-10, whole[:, 2].sum()
+        for energy in whole[:, 4]:
+            assert np.abs(exact4 - energy).min() < 1e-10, energy
+        for key in SS_KEYS:
+            rc.drop_key(cg4, "modpara.def", key)
+        rc.set_key(cg4, "modpara.def", "OmegaIm", "0.1")
+        rc.set_key(cg4, "modpara.def", "NOmega", 7)
+        rc.set_key(cg4, "modpara.def", "OmegaMin", "-1.0 0.0")
+        rc.set_key(cg4, "modpara.def", "OmegaMax", "6.0 0.0")
+        rc.run(cg4, "normal", namelist="spec.def")
+        assert not (cg4 / "output/zvo_SSEigen.dat").exists()
+        rows = np.loadtxt(cg4 / "output/zvo_DynamicalGreen.dat", ndmin=2)
+        z = rows[:, 0] + 0.1j
+        green = (whole[:, 2][None, :] / (z[:, None] - whole[:, 0][None, :])).sum(axis=1)
+        np.testing.assert_allclose(rows[:, 2] + 1j * rows[:, 3], green, rtol=0, atol=1e-9)
 
     # 4. too few moments: the result is flagged, not silently accepted
     _, rank, text = ss_run(cg, "small", 1.0, 0.9, 8, 2)
