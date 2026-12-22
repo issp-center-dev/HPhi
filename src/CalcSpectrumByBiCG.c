@@ -416,6 +416,15 @@ static enum BiCGStart ReadTMComponents_BiCG(
     max_step += steps;
     komega_bicg_restart(&idim_max2int, &nBra, &Nomega, dcSpectrum, dcomega, &max_step, &eps_Lanczos, status,
                         &steps, &v2[1], &v12[1], &v4[1], &v14[1], alpha, beta, &seed, projected, &comm);
+    if (status[1] >= 2) {
+      /* Breakdown or non-finite restart data (the status is the same on all processes):
+         do not iterate on a state the solver has rejected. */
+      fprintf(stdoutMPI, "Error: BiCG restart data were rejected by the solver after %d saved steps "
+                         "(status=%d: %s, seed=%d).\n",
+              steps, status[1], BiCGStatusReason(status[1]), status[2]);
+      komega_bicg_finalize();
+      goto cleanup;
+    }
     result = BICG_ITERATE;
   }
 
@@ -569,6 +578,15 @@ int CalcSpectrumByBiCG(
   if (nBra > 1 && X->Bind.Def.iFlgCalcSpec != RECALC_NOT) {
     fprintf(stderr, "Error: multi-bra BiCG (SpectrumNumBra>1) supports only CalcSpec=\"Normal\" "
                     "(no restart/recalc); the restart format carries one residual stream per step.\n");
+    return FALSE;
+  }
+  /* Komega takes the local dimension as a C int. Refuse a dimension beyond its range
+     instead of passing a truncated value; the decision is reduced over the processes
+     so that all of them return together. */
+  if (SumMPI_i(X->Bind.Check.idim_max > (unsigned long int)INT_MAX) != 0) {
+    fprintf(stdoutMPI, "Error: the dimension per process (%lu on this process) exceeds INT_MAX=%d, "
+                       "the limit of the shifted BiCG solver. Use more MPI processes.\n",
+            X->Bind.Check.idim_max, INT_MAX);
     return FALSE;
   }
   /**
