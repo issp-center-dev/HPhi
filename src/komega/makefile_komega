@@ -3,10 +3,15 @@ include ../make.sys
 .SUFFIXES :
 .SUFFIXES : .o .F90
 
+KOMEGA_EMPTY =
+KOMEGA_SPACE = $(KOMEGA_EMPTY) $(KOMEGA_EMPTY)
+
 # The sources here are verbatim copies of Komega, which selects its MPI
 # reductions with __MPI (HPhi uses MPI). Without it an MPI build would
 # silently use process-local inner products.
-ifneq (,$(filter -DMPI,$(FFLAGS) $(CFLAGS)))
+# Accepted spellings: -DMPI, -DMPI=value, -D MPI, -D MPI=value.
+KOMEGA_FLAGS_JOINED = $(subst -D__SEP__,-D,$(subst $(KOMEGA_SPACE),__SEP__,$(strip $(FFLAGS) $(CFLAGS))))
+ifneq (,$(filter -DMPI -DMPI=%,$(subst __SEP__, ,$(KOMEGA_FLAGS_JOINED))))
   KOMEGA_DEFS = -D__MPI
 endif
 
