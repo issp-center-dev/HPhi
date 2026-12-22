@@ -129,6 +129,45 @@ void komega_cocg_finalize();
 void komega_cg_r_finalize();
 void komega_cg_c_finalize();
 
+/* Sakurai-Sugiura method: eigenvalues inside a circle and their weights.
+ * These two routines are in libkomega_ss (link it in addition to libkomega;
+ * it needs LAPACK). They keep no state and do not communicate.
+ *
+ * komega_ss_points: quadrature points z[j] = center + radius exp(i theta_j),
+ *   theta_j = 2 pi (j + 1/2) / nq (j = 0, ..., nq-1), to be used as the
+ *   shifts of komega_bicg / komega_cocg.
+ * komega_ss_eig:
+ *   g[a + nl*(b + nl*j)] = u_a^dagger (z[j] - H)^{-1} v_b : for the
+ *     right-hand side v_b, the projected solution x[a + nl*j] of the solver.
+ *   nmom : number of block moments; the Hankel matrices have the size
+ *     nl*nmom, which must exceed the number of eigenvalues in and around the
+ *     circle. 2*nmom <= nq.
+ *   tol : singular values of the Hankel matrix <= tol * (the largest) are
+ *     dropped (e.g. 1e-12). The Hankel matrix is that of g(a,b,:) times
+ *     2^(p_a + q_b), with integers p, q chosen (least squares on the
+ *     logarithms) so that the non-zero elements are of the order one: the
+ *     result does not depend on the lengths of u_a and v_b. Singular values
+ *     <= nl*nmom * (2*nmom+2) * DBL_EPSILON * (largest element of the scaled
+ *     g) are dropped whatever tol is: tol = 0 means this rounding-error
+ *     level. If all the moments are below it (e.g. g is a constant), the
+ *     rank is 0.
+ *   neig : number of eigenvalues found inside the circle.
+ *   eig[nl*nmom] : the eigenvalues (the first neig elements), sorted by the
+ *     real part.
+ *   weight[a + nl*(b + nl*i)] : residue of g at eig[i]
+ *     (<u_a|phi_i><phi_i|v_b> for a Hermitian H). The copies of a degenerate
+ *     eigenvalue share its residue: only their sum is meaningful.
+ *   status[0] : 0 success, 1 invalid argument, 2 LAPACK failed or a result
+ *     overflowed,
+ *     3 NaN or Inf in the input.
+ *   status[1] : numerical rank of the Hankel matrix; if it equals nl*nmom,
+ *     increase nmom (or nl).
+ */
+void komega_ss_points(int *nq, double _Complex *center, double *radius, double _Complex *z);
+void komega_ss_eig(int *nq, int *nl, double _Complex *center, double *radius,
+                   double _Complex *g, int *nmom, double *tol, int *neig,
+                   double _Complex *eig, double _Complex *weight, int *status);
+
 #ifdef __cplusplus
 } // extern "C"
 #endif

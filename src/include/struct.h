@@ -315,6 +315,17 @@ struct DefineList {
                        SingleExcitation, sets 1.. from single_ex_<op>.def), writing
                        DynamicalGreen_<idx>_<op>.dat. All sets must map to the same Hilbert sector.
                        Default 0/1 keeps the single-operator behavior.*/
+  int iSSNumQuad;/**<@brief Sakurai-Sugiura method: number of the quadrature points on the circle.
+                       When > 0, the spectrum is computed at these points instead of the grid of
+                       OmegaMin/OmegaMax/NOmega, and the eigenvalues inside the circle and their
+                       weights are written to SSEigen.dat. Default 0: off.*/
+  int iSSNumMoment;/**<@brief Sakurai-Sugiura method: number of the moments (2 iSSNumMoment <= iSSNumQuad).
+                       Default 0: iSSNumQuad / 4.*/
+  double complex dcSSCenter;/**<@brief Sakurai-Sugiura method: center of the circle, as a frequency
+                       (the real part of OmegaOrg is added, like to OmegaMin and OmegaMax).*/
+  double dSSRadius;/**<@brief Sakurai-Sugiura method: radius of the circle.*/
+  double dSSTol;/**<@brief Sakurai-Sugiura method: relative cut-off of the singular values of the
+                       Hankel matrix. Default 1e-12.*/
   double dSpectrumProjectWindow;/**<@brief Energy window for the projected finite-T spectrum.
                        When > 0 (with iSpectrumLoopExct > 0 and iSpectrumNumBra > 1, no excited-list
                        change), for eigenstate idx the components along the computed eigenstates m with

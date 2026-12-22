@@ -10,7 +10,9 @@ add_definitions(-D__NO_ZDOT)
 if(MPI_FOUND)
   add_definitions(-D__MPI)
 endif(MPI_FOUND)
-set(SOURCES_KOMEGA komega_bicg.F90 komega_math.F90 komega_vals.F90)
+# komega_ss.F90 (Sakurai-Sugiura method) is a separate library in Komega because
+# it needs LAPACK; HPhi links LAPACK anyway, so that it is built into this one.
+set(SOURCES_KOMEGA komega_bicg.F90 komega_math.F90 komega_vals.F90 komega_ss.F90)
 if(MPI_Fortran_FOUND)
   add_definitions(${MPI_Fortran_COMPILE_FLAGS})
   link_directories(${MPI_Fortran_LIBRARY_DIRS})

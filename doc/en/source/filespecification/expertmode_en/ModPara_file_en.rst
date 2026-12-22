@@ -506,6 +506,100 @@ Calculating dynamical Green’s functions
    excitations that keep the Hilbert space (e.g. pair excitations in HubbardGC).
    The default :math:`0` disables the projection.
 
+.. _Subsec:modpara_ss:
+
+Sakurai-Sugiura method (eigenvalues inside a circle)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+When ``SSNumQuad`` :math:`>0`, the dynamical Green's function is computed
+at the points
+
+.. math::
+
+   z_j = {\tt OmegaOrg} + {\tt SSCenter} + {\tt SSRadius}\, e^{i \theta_j},
+   \qquad \theta_j = \frac{2\pi (j - 1/2)}{\tt SSNumQuad}
+   \quad (j = 1, \cdots, {\tt SSNumQuad})
+
+on a circle of the complex frequency plane instead of the grid of
+``OmegaMin``, ``OmegaMax`` and ``NOmega`` (these three and ``OmegaIm`` are
+not used), and the Sakurai-Sugiura method extracts its poles and residues
+inside the circle from these values:
+
+.. math::
+
+   G(z) = \langle \Phi | \hat{B}^\dagger (z - \hat{\cal H})^{-1} \hat{A} | \Phi \rangle
+   = \sum_n \frac{\langle \Phi | \hat{B}^\dagger | n \rangle \langle n | \hat{A} | \Phi \rangle}{z - E_n} .
+
+The poles are the eigenvalues :math:`E_n` of the Hamiltonian (in the sector reached by the
+excitation operator) to which the excited state has a non-zero weight,
+and the residues are these weights.
+In other words, the positions and the weights of the delta functions of the spectrum
+are obtained without a broadening.
+They are written to :ref:`##_SSEigen.dat <Subsec:sseigen>`;
+``##_DynamicalGreen.dat`` holds the Green's function at the points :math:`z_j` as usual.
+The eigenvectors are not computed.
+
+This mode is available with ``CalcType`` CG (the shifted BiCG method; all the points are
+obtained from one Krylov subspace) and FullDiag, for a single spectrum
+(not with ``SpectrumLoopExct``, ``SpectrumNumOp`` :math:`>1` or ``SpectrumNumBra`` :math:`>1`).
+The convergence threshold of the BiCG method (``LanczosEps``) should be tight (e.g. 14),
+because the result cannot be more accurate than the Green's function.
+
+.. warning::
+
+   The number of the eigenvalues with a weight inside the circle should be small
+   (up to about six). For more, the accuracy is lost quickly and without an error message,
+   because the method works with powers of the frequency.
+   For example, for :math:`\hat{A} = \hat{S}^z_0` in the 8-site Heisenberg chain
+   the errors of the eigenvalues were :math:`5 \times 10^{-11}` with four of them inside,
+   :math:`3 \times 10^{-10}` with six, and :math:`5 \times 10^{-3}` with eight.
+   To check a result, repeat the calculation with a smaller or a shifted circle
+   around the eigenvalues of interest and compare.
+   With ``CalcSpec`` 2 (recalculation from the saved coefficients) this needs no
+   matrix-vector product.
+
+*  ``SSNumQuad``
+
+   **Type :** Int (default value: 0)
+
+   **Description :** The number of the quadrature points on the circle
+   (:math:`\ge 2`; typically 32-128). The default 0 disables this mode.
+   The points share the matrix-vector products of the BiCG method.
+
+*  ``SSCenter``
+
+   **Type :** Complex (default value: 0)
+
+   **Description :** The center of the circle, as a frequency measured from
+   the real part of ``OmegaOrg`` (like ``OmegaMin`` and ``OmegaMax``).
+   Specify the real and imaginary parts in that order separated by a
+   space; the imaginary part can be omitted.
+
+*  ``SSRadius``
+
+   **Type :** Double (positive; no default value)
+
+   **Description :** The radius of the circle. The circle must not pass close
+   to an eigenvalue.
+
+*  ``SSNumMoment``
+
+   **Type :** Int (default value: ``SSNumQuad``/4)
+
+   **Description :** The number of the moments, i.e. the largest number of poles
+   the method has room for (:math:`1 \le` ``SSNumMoment`` :math:`\le` ``SSNumQuad``/2).
+   The eigenvalues just outside the circle also use this room.
+   The numerical rank which was actually used is printed and written to the output file:
+   when it reaches ``SSNumMoment``, a warning is printed and the result must not be trusted
+   (increase ``SSNumMoment`` and ``SSNumQuad``, or use a smaller circle).
+
+*  ``SSTol``
+
+   **Type :** Double (default value: 1e-12)
+
+   **Description :** The relative cut-off of the singular values of the Hankel matrix
+   of the method (:math:`0 \le` ``SSTol`` :math:`< 1`).
+
 Real time evolution method
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 

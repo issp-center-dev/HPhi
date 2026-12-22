@@ -157,6 +157,8 @@ Quick Reference
      - Description
    * - :doc:`zvo_DynamicalGreen.dat <DynamicalGreen_en>`
      - Dynamical Green's function data
+   * - :doc:`zvo_SSEigen.dat <SSEigen_en>`
+     - Eigenvalues and weights by the Sakurai-Sugiura method
    * - :doc:`zvo_TMcomponents.dat <TMcomponents_en>`
      - Tridiagonal matrix components
    * - :doc:`residual.dat <residual_en>`
@@ -272,5 +274,6 @@ Output files for dynamical Green's function calculations.
    :maxdepth: 1
 
    DynamicalGreen_en
+   SSEigen_en
    TMcomponents_en
    residual_en

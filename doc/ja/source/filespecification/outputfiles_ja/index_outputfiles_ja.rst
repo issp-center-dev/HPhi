@@ -157,6 +157,8 @@
      - 説明
    * - :doc:`zvo_DynamicalGreen.dat <DynamicalGreen_ja>`
      - 動的グリーン関数データ
+   * - :doc:`zvo_SSEigen.dat <SSEigen_ja>`
+     - 櫻井・杉浦法による固有値と重み
    * - :doc:`zvo_TMcomponents.dat <TMcomponents_ja>`
      - 三重対角行列成分
    * - :doc:`residual.dat <residual_ja>`
@@ -272,5 +274,6 @@ TPQ（有限温度）出力
    :maxdepth: 1
 
    DynamicalGreen_ja
+   SSEigen_ja
    TMcomponents_ja
    residual_ja

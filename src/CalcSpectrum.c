@@ -33,6 +33,7 @@
 #include "readdef.h"
 #include "sz.h"
 #include "check.h"
+#include "komega/komega.h"
 #include "diagonalcalc.h"
 #ifdef MPI
 #include <mpi.h>
@@ -80,6 +81,154 @@ int OutputSpectrum(
   return TRUE;
 }/*int OutputSpectrum*/
 
+/// \brief Sakurai-Sugiura mode: validate the SS* parameters of ModPara and
+///        replace the frequency grid by the quadrature points on the circle.
+///
+/// The number of frequencies becomes SSNumQuad, OmegaMin/OmegaMax/NOmega are
+/// not used, and the imaginary part of OmegaOrg (OmegaIm) is dropped: the
+/// circle itself moves the frequencies away from the real axis, and the
+/// eigenvalues are then reported as real frequencies.
+/// \param X [in,out] iNOmega, dcOmegaOrg and iSSNumMoment are set.
+/// \retval TRUE the parameters are valid.
+/// \retval FALSE an invalid parameter or an unsupported combination (already reported).
+static int SetupSS(struct DefineList *X)
+{
+  if (X->iSSNumQuad < 2) {
+    fprintf(stderr, "Error: SSNumQuad must be >= 2 (got %d).\n", X->iSSNumQuad);
+    return FALSE;
+  }
+  if (X->iSSNumMoment == 0) {
+    X->iSSNumMoment = X->iSSNumQuad / 4;
+    if (X->iSSNumMoment < 1) X->iSSNumMoment = 1;
+  }
+  if (X->iSSNumMoment < 1 || X->iSSNumMoment > X->iSSNumQuad / 2) {
+    fprintf(stderr, "Error: SSNumMoment must satisfy 1 <= SSNumMoment <= SSNumQuad/2 (got %d, SSNumQuad=%d).\n",
+            X->iSSNumMoment, X->iSSNumQuad);
+    return FALSE;
+  }
+  if (!(X->dSSRadius > 0.0) || !isfinite(X->dSSRadius)) {
+    fprintf(stderr, "Error: SSRadius must be a positive number (got %g).\n", X->dSSRadius);
+    return FALSE;
+  }
+  if (!isfinite(creal(X->dcSSCenter)) || !isfinite(cimag(X->dcSSCenter))) {
+    fprintf(stderr, "Error: SSCenter is not finite.\n");
+    return FALSE;
+  }
+  if (!(X->dSSTol >= 0.0 && X->dSSTol < 1.0)) {
+    fprintf(stderr, "Error: SSTol must satisfy 0 <= SSTol < 1 (got %g).\n", X->dSSTol);
+    return FALSE;
+  }
+  if (X->iSpectrumLoopExct > 0 || X->iSpectrumNumOp > 1 || X->iSpectrumNumBra > 1) {
+    fprintf(stderr, "Error: the Sakurai-Sugiura mode (SSNumQuad>0) does not support "
+                    "SpectrumLoopExct>0, SpectrumNumOp>1 or SpectrumNumBra>1.\n");
+    return FALSE;
+  }
+  if (X->iCalcType != CG && X->iCalcType != FullDiag) {
+    fprintf(stderr, "Error: the Sakurai-Sugiura mode (SSNumQuad>0) requires method=\"CG\" or \"FullDiag\".\n");
+    return FALSE;
+  }
+  if (cimag(X->dcOmegaOrg) != 0.0) {
+    fprintf(stdoutMPI, "  Note: OmegaIm (the imaginary part of OmegaOrg) is not used in the Sakurai-Sugiura mode.\n");
+  }
+  X->dcOmegaOrg = creal(X->dcOmegaOrg);
+  X->iNOmega = X->iSSNumQuad;
+  return TRUE;
+}/*static int SetupSS*/
+
+/// \brief Sakurai-Sugiura mode: quadrature points z_j = OmegaOrg + SSCenter + SSRadius exp(i theta_j).
+static void SetSSPoints(struct DefineList *X, int Nomega, double complex *dcomega)
+{
+  int nq = Nomega;
+  double complex center = X->dcSSCenter + X->dcOmegaOrg;
+  double radius = X->dSSRadius;
+  komega_ss_points(&nq, &center, &radius, dcomega);
+}/*static void SetSSPoints*/
+
+/// \brief Sakurai-Sugiura mode: eigenvalues inside the circle and their weights
+///        (poles and residues of the computed Green's function), written to SSEigen.dat.
+/// \param X [in] SS* parameters and the frequency origin.
+/// \param Nomega [in] Number of the quadrature points.
+/// \param dcSpectrum [in] Green's function at the quadrature points.
+/// \retval TRUE success.
+/// \retval FALSE komega_ss_eig failed, or the output file could not be opened.
+static int OutputSSEigen(
+  struct EDMainCalStruct *X,
+  int Nomega,
+  double complex *dcSpectrum)
+{
+  FILE *fp;
+  char sdt[D_FileNameMax];
+  int nq = Nomega, nl = 1, nmom = X->Bind.Def.iSSNumMoment, neig = 0, i;
+  int status[2] = {0, 0};
+  int ok = TRUE;
+  double complex center = X->Bind.Def.dcSSCenter + X->Bind.Def.dcOmegaOrg;
+  double radius = X->Bind.Def.dSSRadius, tol = X->Bind.Def.dSSTol;
+  double complex *eig = NULL, *weight = NULL;
+
+  /* The spectrum is post-processed on the first process only; the others
+     learn whether it succeeded, so that all of them return together. */
+  if (myrank == 0) {
+    eig = (double complex *)calloc((size_t)nmom, sizeof(double complex));
+    weight = (double complex *)calloc((size_t)nmom, sizeof(double complex));
+    if (eig == NULL || weight == NULL) {
+      fprintf(stderr, "Error: out of memory in the Sakurai-Sugiura method (SSNumMoment=%d).\n", nmom);
+      ok = FALSE;
+    } else {
+      komega_ss_eig(&nq, &nl, &center, &radius, dcSpectrum, &nmom, &tol, &neig, eig, weight, status);
+      if (status[0] != 0) {
+        fprintf(stderr, "Error: komega_ss_eig failed with status %d (%s).\n", status[0],
+                status[0] == 1 ? "invalid argument" :
+                status[0] == 2 ? "LAPACK failure or overflow" :
+                status[0] == 3 ? "NaN or Inf in the Green's function" : "unknown");
+        ok = FALSE;
+      }
+    }
+  }
+  ok = BcastMPI_i(0, ok);
+  if (ok != TRUE) {
+    free(eig);
+    free(weight);
+    return FALSE;
+  }
+
+  fprintf(stdoutMPI, "  Sakurai-Sugiura method: %d eigenvalue(s) inside the circle, rank %d of %d.\n",
+          neig, status[1], nmom);
+  if (status[1] >= nmom) {
+    fprintf(stdoutMPI, "  WARNING: the rank reached SSNumMoment. The eigenvalues are NOT reliable:\n"
+                       "           increase SSNumMoment (and SSNumQuad), or use a smaller circle.\n");
+  }
+  fprintf(stdoutMPI, "    %5s %25s %25s %25s\n", "#", "omega", "Re[weight]", "Im[weight]");
+  for (i = 0; i < neig; i++) {
+    fprintf(stdoutMPI, "    %5d %25.15e %25.15e %25.15e\n", i + 1,
+            creal(eig[i] - X->Bind.Def.dcOmegaOrg), creal(weight[i]), cimag(weight[i]));
+  }
+  fprintf(stdoutMPI, "\n");
+
+  sprintf(sdt, cFileNameSSEigen, X->Bind.Def.CDataFileHead);
+  if (childfopenMPI(sdt, "w", &fp) != 0) {
+    free(eig);
+    free(weight);
+    return FALSE;
+  }
+  fprintf(fp, "# Sakurai-Sugiura method: poles and residues of the dynamical Green's function\n");
+  fprintf(fp, "# center %.15e %.15e radius %.15e (frequencies relative to OmegaOrg = %.15e)\n",
+          creal(X->Bind.Def.dcSSCenter), cimag(X->Bind.Def.dcSSCenter), radius,
+          creal(X->Bind.Def.dcOmegaOrg));
+  fprintf(fp, "# SSNumQuad %d SSNumMoment %d SSTol %.3e\n", nq, nmom, tol);
+  fprintf(fp, "# NumEigen %d Rank %d%s\n", neig, status[1],
+          status[1] >= nmom ? " (WARNING: rank = SSNumMoment, not reliable)" : "");
+  fprintf(fp, "# Re[omega] Im[omega] Re[weight] Im[weight] Energy(=Re[omega]+OmegaOrg)\n");
+  for (i = 0; i < neig; i++) {
+    fprintf(fp, "%.15e %.15e %.15e %.15e %.15e\n",
+            creal(eig[i] - X->Bind.Def.dcOmegaOrg), cimag(eig[i]),
+            creal(weight[i]), cimag(weight[i]), creal(eig[i]));
+  }
+  fclose(fp);
+  free(eig);
+  free(weight);
+  return TRUE;
+}/*static int OutputSSEigen*/
+
 /// \brief Compute ONE dynamical spectrum from a single input eigenvector
 ///        |v1Org> at spectral shift OmegaOrg (= E_n).
 ///
@@ -123,10 +272,19 @@ static int CalcOneSpectrum(
   for (i = 0; i < Nomega; i++) {
     dcomega[i] = (OmegaMax - OmegaMin) / Nomega * i + OmegaMin;
   }
+  if (X->Bind.Def.iSSNumQuad > 0) {
+    /* Sakurai-Sugiura mode: quadrature points on the circle instead of the grid. */
+    SetSSPoints(&(X->Bind.Def), Nomega, dcomega);
+    fprintf(stdoutMPI, "\nFrequencies on a circle (Sakurai-Sugiura method):\n");
+    fprintf(stdoutMPI, "  Center : %15.5e %15.5e\n", creal(X->Bind.Def.dcSSCenter), cimag(X->Bind.Def.dcSSCenter));
+    fprintf(stdoutMPI, "  Radius : %15.5e\n", X->Bind.Def.dSSRadius);
+    fprintf(stdoutMPI, "  Num. of points : %d\n", Nomega);
+  } else {
   fprintf(stdoutMPI, "\nFrequency range:\n");
   fprintf(stdoutMPI, "  Omega Max. : %15.5e %15.5e\n", creal(OmegaMax), cimag(OmegaMax));
   fprintf(stdoutMPI, "  Omega Min. : %15.5e %15.5e\n", creal(OmegaMin), cimag(OmegaMin));
   fprintf(stdoutMPI, "  Num. of Omega : %d\n", Nomega);
+  }
 
   for (i = 0; i <= X->Bind.Check.idim_max; i++) v0[i] = 0;
 
@@ -1330,6 +1488,10 @@ int CalcSpectrum(
     double complex *dcomega;
 
     //set omega
+    if (X->Bind.Def.iSSNumQuad != 0) {
+        /* Sakurai-Sugiura mode: the frequencies are the quadrature points on a circle. */
+        if (SetupSS(&(X->Bind.Def)) != TRUE) exitMPI(-1);
+    } else
     if (SetOmega(&(X->Bind.Def)) != TRUE) {
         fprintf(stderr, "Error: Fail to set Omega.\n");
         exitMPI(-1);
@@ -1354,6 +1516,7 @@ int CalcSpectrum(
     for (i = 0; i < Nomega; i++) {
         dcomega[i] = (OmegaMax - OmegaMin) / Nomega * i + OmegaMin;
     }
+    if (X->Bind.Def.iSSNumQuad > 0) SetSSPoints(&(X->Bind.Def), Nomega, dcomega);
     /* The frequency-range banner is printed inside CalcOneSpectrum, where the
        per-eigenstate OmegaOrg (and hence the actual grid) is known. */
 
@@ -1623,6 +1786,10 @@ int CalcSpectrum(
      only the single-eigenvector path needs the single OutputSpectrum here. */
   if (bAlreadyOutput == FALSE) {
     iret = OutputSpectrum(X, Nomega, dcSpectrum, dcomega);
+  }
+  /* Sakurai-Sugiura mode: eigenvalues inside the circle from the spectrum on it. */
+  if (iret == TRUE && X->Bind.Def.iSSNumQuad > 0) {
+    iret = OutputSSEigen(X, Nomega, dcSpectrum);
   }
   free_cd_1d_allocate(dcSpectrum);
   free_cd_1d_allocate(dcomega);

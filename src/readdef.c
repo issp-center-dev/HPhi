@@ -962,6 +962,11 @@ int ReadDefFileNInt(
   X->iSpectrumNumOp=1;
   X->iSpectrumNumBra=1;
   X->dSpectrumProjectWindow=0.0;
+  X->iSSNumQuad=0;
+  X->iSSNumMoment=0;
+  X->dcSSCenter=0.0;
+  X->dSSRadius=0.0;
+  X->dSSTol=1e-12;
   X->iNOmega=1000;
   X->NCond=0;
   X->iFlgSzConserved=FALSE;
@@ -1215,6 +1220,21 @@ int ReadDefFileNInt(
               }
               else if(CheckWords(ctmp, "SpectrumProjectWindow")==0){
                 X->dSpectrumProjectWindow=dtmp;
+              }
+              else if(CheckWords(ctmp, "SSNumQuad")==0){
+                X->iSSNumQuad=(int)dtmp;
+              }
+              else if(CheckWords(ctmp, "SSNumMoment")==0){
+                X->iSSNumMoment=(int)dtmp;
+              }
+              else if(CheckWords(ctmp, "SSCenter")==0){
+                X->dcSSCenter=dtmp+dtmp2*I;
+              }
+              else if(CheckWords(ctmp, "SSRadius")==0){
+                X->dSSRadius=dtmp;
+              }
+              else if(CheckWords(ctmp, "SSTol")==0){
+                X->dSSTol=dtmp;
               }
               else if(CheckWords(ctmp, "TargetTPQRand")==0) {
                 X->irand=(int)dtmp;
