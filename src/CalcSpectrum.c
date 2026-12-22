@@ -205,7 +205,10 @@ static int OutputSSEigen(
   fprintf(stdoutMPI, "\n");
 
   sprintf(sdt, cFileNameSSEigen, X->Bind.Def.CDataFileHead);
-  if (childfopenMPI(sdt, "w", &fp) != 0) {
+  ok = (childfopenMPI(sdt, "w", &fp) == 0) ? TRUE : FALSE;
+  /* (only the first process really opens the file) */
+  if (BcastMPI_i(0, ok) != TRUE) {
+    if (ok == TRUE) fclose(fp);
     free(eig);
     free(weight);
     return FALSE;
@@ -1787,9 +1790,12 @@ int CalcSpectrum(
   if (bAlreadyOutput == FALSE) {
     iret = OutputSpectrum(X, Nomega, dcSpectrum, dcomega);
   }
-  /* Sakurai-Sugiura mode: eigenvalues inside the circle from the spectrum on it. */
-  if (iret == TRUE && X->Bind.Def.iSSNumQuad > 0) {
-    iret = OutputSSEigen(X, Nomega, dcSpectrum);
+  /* Sakurai-Sugiura mode: eigenvalues inside the circle from the spectrum on it.
+     Only the first process really opens the output files, so that its result is
+     taken by all of them before the next collective call. */
+  if (X->Bind.Def.iSSNumQuad > 0) {
+    iret = BcastMPI_i(0, iret);
+    if (iret == TRUE) iret = OutputSSEigen(X, Nomega, dcSpectrum);
   }
   free_cd_1d_allocate(dcSpectrum);
   free_cd_1d_allocate(dcomega);

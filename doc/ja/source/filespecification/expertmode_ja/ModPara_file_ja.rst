@@ -465,11 +465,11 @@ TPQ法で使用するパラメータ
 
 .. math::
 
-   z_j = {\tt OmegaOrg} + {\tt SSCenter} + {\tt SSRadius}\, e^{i \theta_j},
+   z_j = {\rm Re}\,{\tt OmegaOrg} + {\tt SSCenter} + {\tt SSRadius}\, e^{i \theta_j},
    \qquad \theta_j = \frac{2\pi (j - 1/2)}{\tt SSNumQuad}
    \quad (j = 1, \cdots, {\tt SSNumQuad})
 
-で計算し(上の3つと ``OmegaIm`` は使用しません)、その値から櫻井・杉浦法によって
+で計算し(上の3つと ``OmegaIm``\ 、\ ``OmegaOrg`` の虚部は使用しません)、その値から櫻井・杉浦法によって
 円の内側にある極と留数を求めます。
 
 .. math::

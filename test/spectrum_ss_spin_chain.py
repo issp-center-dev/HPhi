@@ -48,7 +48,7 @@ def ss_run(folder, label, center, radius, nq, nmom, fail=None, extra=()):
         rc.set_key(folder, "modpara.def", "SSRadius", radius)
     for key, value in extra:
         rc.set_key(folder, "modpara.def", key, value)
-    text = rc.run(folder, label, namelist="spec.def", fail=fail)
+    text = rc.run(folder, label, namelist="spec.def", fail=fail, timeout=120)
     if fail is not None:
         assert not (folder / "output/zvo_SSEigen.dat").exists()
         return None
@@ -100,6 +100,12 @@ def main():
     larger, rank, _ = ss_run(cg, "larger", 1.0, 1.3, 64, 16)
     assert rank < 16
     np.testing.assert_allclose(larger[:, [0, 2]], part[:, [0, 2]], rtol=0, atol=1e-8)
+    # another circle from the saved BiCG coefficients, without H products
+    rc.set_key(cg, "calcmod.def", "CalcSpec", 2)
+    replay, rank, text = ss_run(cg, "replay", 1.0, 1.3, 64, 16)
+    assert "Iteration     Status" not in text, "CalcSpec 2 must not iterate"
+    np.testing.assert_allclose(replay[:, [0, 2]], larger[:, [0, 2]], rtol=0, atol=1e-8)
+    rc.set_key(cg, "calcmod.def", "CalcSpec", 1)
     # the default number of moments is SSNumQuad / 4
     default, rank, text = ss_run(cg, "default", 1.0, 0.9, 64, None)
     assert "rank {} of 16".format(rank) in text
@@ -149,6 +155,27 @@ def main():
     ss_run(cg, "nmom", 1.0, 0.9, 64, 33, fail="SSNumMoment must satisfy")
     ss_run(cg, "tol", 1.0, 0.9, 64, 16, fail="SSTol must satisfy", extra=(("SSTol", 1.0),))
     ss_run(cg, "bra", 1.0, 0.9, 64, 16, fail="does not support", extra=(("SpectrumNumBra", 2),))
+    for key, value in (("SSNumQuad", "1e100"), ("SSNumQuad", "64.5"), ("SSNumQuad", "-0.5"),
+                       ("SSNumQuad", "nan"), ("SSNumMoment", "-0.5"), ("SSNumMoment", "1e100")):
+        rc.set_key(cg, "modpara.def", key, value)
+        rc.run(cg, "integer", namelist="spec.def", fail=key + " must be a non-negative integer")
+        rc.set_key(cg, "modpara.def", key, 64 if key == "SSNumQuad" else 16)
+    # an output file which cannot be opened: all the processes must fail together
+    blocker = cg / "output/zvo_DynamicalGreen.dat"
+    blocker.unlink()
+    blocker.mkdir()
+    ss_run(cg, "blocked", 1.0, 0.9, 64, 16, fail="zvo_DynamicalGreen.dat")
+    blocker.rmdir()
+    blocker = cg / "output/zvo_SSEigen.dat"
+    blocker.mkdir()
+    for key in SS_KEYS:
+        rc.drop_key(cg, "modpara.def", key)
+    rc.set_key(cg, "modpara.def", "SSNumQuad", 64)
+    rc.set_key(cg, "modpara.def", "SSNumMoment", 16)
+    rc.set_key(cg, "modpara.def", "SSCenter", 1.0)
+    rc.set_key(cg, "modpara.def", "SSRadius", 0.9)
+    rc.run(cg, "blocked2", namelist="spec.def", fail="zvo_SSEigen.dat", timeout=120)
+    blocker.rmdir()
     rc.set_key(cg, "calcmod.def", "CalcType", 0)
     ss_run(cg, "lanczos", 1.0, 0.9, 64, 16, fail='requires method="CG" or "FullDiag"')
     print("spectrum_ss_spin_chain: all checks passed")

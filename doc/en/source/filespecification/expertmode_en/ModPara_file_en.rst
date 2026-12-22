@@ -516,13 +516,13 @@ at the points
 
 .. math::
 
-   z_j = {\tt OmegaOrg} + {\tt SSCenter} + {\tt SSRadius}\, e^{i \theta_j},
+   z_j = {\rm Re}\,{\tt OmegaOrg} + {\tt SSCenter} + {\tt SSRadius}\, e^{i \theta_j},
    \qquad \theta_j = \frac{2\pi (j - 1/2)}{\tt SSNumQuad}
    \quad (j = 1, \cdots, {\tt SSNumQuad})
 
 on a circle of the complex frequency plane instead of the grid of
-``OmegaMin``, ``OmegaMax`` and ``NOmega`` (these three and ``OmegaIm`` are
-not used), and the Sakurai-Sugiura method extracts its poles and residues
+``OmegaMin``, ``OmegaMax`` and ``NOmega`` (these three, ``OmegaIm`` and the imaginary
+part of ``OmegaOrg`` are not used), and the Sakurai-Sugiura method extracts its poles and residues
 inside the circle from these values:
 
 .. math::

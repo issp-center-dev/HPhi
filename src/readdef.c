@@ -1222,9 +1222,19 @@ int ReadDefFileNInt(
                 X->dSpectrumProjectWindow=dtmp;
               }
               else if(CheckWords(ctmp, "SSNumQuad")==0){
+                if (!isfinite(dtmp) || dtmp < 0 || dtmp >= INT_MAX || floor(dtmp) != dtmp) {
+                  fprintf(stdoutMPI, "Error: SSNumQuad must be a non-negative integer less than INT_MAX.\n");
+                  fclose(fp);
+                  return -1;
+                }
                 X->iSSNumQuad=(int)dtmp;
               }
               else if(CheckWords(ctmp, "SSNumMoment")==0){
+                if (!isfinite(dtmp) || dtmp < 0 || dtmp >= INT_MAX || floor(dtmp) != dtmp) {
+                  fprintf(stdoutMPI, "Error: SSNumMoment must be a non-negative integer less than INT_MAX.\n");
+                  fclose(fp);
+                  return -1;
+                }
                 X->iSSNumMoment=(int)dtmp;
               }
               else if(CheckWords(ctmp, "SSCenter")==0){
