@@ -3,6 +3,13 @@ include ../make.sys
 .SUFFIXES :
 .SUFFIXES : .o .F90
 
+# The sources here are verbatim copies of Komega, which selects its MPI
+# reductions with __MPI (HPhi uses MPI). Without it an MPI build would
+# silently use process-local inner products.
+ifneq (,$(filter -DMPI,$(FFLAGS) $(CFLAGS)))
+  KOMEGA_DEFS = -D__MPI
+endif
+
 OBJS = \
 komega_bicg.o \
 komega_math.o \
@@ -12,7 +19,7 @@ libkomega.a:$(OBJS)
 	ar -r -v $(AROPT) libkomega.a $(OBJS)
 
 .F90.o:
-	$(F90) -c $< $(FFLAGS)
+	$(F90) -c $< $(FFLAGS) $(KOMEGA_DEFS)
 
 clean:
 	rm -f *.o *.a *.mod
