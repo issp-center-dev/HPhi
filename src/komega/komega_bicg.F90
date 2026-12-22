@@ -428,7 +428,7 @@ SUBROUTINE komega_BICG_restart(ndim0, nl0, nz0, x, z0, itermax0, threshold0, sta
   USE komega_parameter, ONLY : iter, itermax, ndim, nl, threshold, iz_seed, lz_conv, nz, resnorm
   USE komega_vals_c, ONLY : alpha, alpha_old, alpha_save, beta, beta_save, rho, z_seed, pi
   USE komega_vecs_c, ONLY : r_l_save, v3, v5
-  USE komega_math, ONLY : zcopy, zdotcMPI
+  USE komega_math, ONLY : zcopy, zdotcMPI, komega_finite_c, komega_finite_all
   !
   IMPLICIT NONE
   !
@@ -445,12 +445,20 @@ SUBROUTINE komega_BICG_restart(ndim0, nl0, nz0, x, z0, itermax0, threshold0, sta
   COMPLEX(C_DOUBLE_COMPLEX),INTENT(IN) :: &
   & alpha_save0(iter_old), beta_save0(iter_old), z_seed0
   COMPLEX(C_DOUBLE_COMPLEX),INTENT(IN) :: r_l_save0(nl0,iter_old)
-  COMPLEX(C_DOUBLE_COMPLEX),INTENT(INOUT) :: v2(ndim), v12(ndim)
-  COMPLEX(C_DOUBLE_COMPLEX),INTENT(INOUT) :: v4(ndim), v14(ndim)
+  COMPLEX(C_DOUBLE_COMPLEX),INTENT(INOUT) :: v2(ndim0), v12(ndim0)
+  COMPLEX(C_DOUBLE_COMPLEX),INTENT(INOUT) :: v4(ndim0), v14(ndim0)
   !
   INTEGER :: iz
+  INTEGER(C_INT) :: itermax_alloc
+  LOGICAL :: lfinite
   !
-  CALL komega_BICG_init(ndim0, nl0, nz0, x, z0, itermax0, threshold0, comm0)
+  ! The arrays for the restart data must hold the iter_old replayed
+  ! iterations: a positive itermax0 below iter_old is regarded as iter_old.
+  !
+  itermax_alloc = itermax0
+  IF(itermax0 > 0 .AND. itermax0 < iter_old) itermax_alloc = iter_old
+  !
+  CALL komega_BICG_init(ndim0, nl0, nz0, x, z0, itermax_alloc, threshold0, comm0)
   !
   z_seed = z_seed0
   iz_seed = 0
@@ -497,7 +505,25 @@ SUBROUTINE komega_BICG_restart(ndim0, nl0, nz0, x, z0, itermax0, threshold0, sta
      IF(ABS(resnorm/pi(iz)) < threshold) lz_conv(iz) = .TRUE.
   END DO
   !
-  IF(resnorm < threshold) THEN
+  ! NaN or Inf in the saved data, or produced while they are replayed.
+  ! The vectors, r_l_save0 and x may differ between the processes, so the
+  ! decision is reduced over them; the scalars are the same everywhere.
+  ! (The shadow residual v4 enters none of the scalars.)
+  !
+  lfinite = komega_finite_all(komega_finite_c(nl*iter_old, r_l_save0) .AND. &
+  &                           komega_finite_c(nl*nz, x) .AND. &
+  &                           komega_finite_c(ndim, v4))
+  lfinite = lfinite .AND. komega_BICG_isfinite_r(resnorm) .AND. &
+  &         komega_BICG_isfinite_c(rho) .AND. komega_finite_c(nz, pi) .AND. &
+  &         komega_finite_c(iter_old, alpha_save0) .AND. &
+  &         komega_finite_c(iter_old, beta_save0)
+  !
+  IF(.NOT. lfinite) THEN
+     !
+     ! Non-finite data
+     !
+     CALL komega_BICG_set_failure(status, 5)
+  ELSE IF(resnorm < threshold) THEN
      !
      ! Converged
      !
@@ -536,7 +562,8 @@ SUBROUTINE komega_BICG_update(v12, v2, v14, v4, x, r_l, status) BIND(C)
   USE komega_vals_c, ONLY : alpha, alpha_old, alpha_save, &
   &                         beta, beta_save, rho, z, z_seed, pi
   USE komega_vecs_c, ONLY : r_l_save, v3, v5
-  USE komega_math, ONLY : zdotcMPI, zcopy
+  USE komega_math, ONLY : zdotcMPI, zcopy, &
+  &                       komega_finite_c, komega_finite_all
   !
   IMPLICIT NONE
   !
@@ -548,6 +575,7 @@ SUBROUTINE komega_BICG_update(v12, v2, v14, v4, x, r_l, status) BIND(C)
   REAL(8) :: res_shift
   COMPLEX(8) :: rho_old, alpha_inner, alpha_denom, resdot, rayleigh
   LOGICAL :: centered_first_step
+  LOGICAL :: lfinite
   !
   iter = iter + 1
   status(1:3) = 0
@@ -732,6 +760,19 @@ SUBROUTINE komega_BICG_update(v12, v2, v14, v4, x, r_l, status) BIND(C)
      END IF
      IF(res_shift < threshold) lz_conv(iz) = .TRUE.
   END DO
+  !
+  ! The projected solution can overflow while every scalar above is finite,
+  ! and the shadow residual of the last iteration is not used again (NaN from
+  ! the H^dagger product would go unnoticed). Both are local data: the
+  ! decision is reduced over the processes.
+  !
+  lfinite = komega_finite_c(nl*nz, x)
+  IF(resnorm < threshold .OR. iter == itermax) &
+  &  lfinite = lfinite .AND. komega_finite_c(ndim, v4)
+  IF(.NOT. komega_finite_all(lfinite)) THEN
+     CALL komega_BICG_set_failure(status, 5)
+     RETURN
+  END IF
   !
   IF(resnorm < threshold) THEN
      !

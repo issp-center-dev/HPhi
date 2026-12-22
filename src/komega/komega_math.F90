@@ -211,4 +211,61 @@ FUNCTION dabsmax(array, n) RESULT(maxarray)
   !
 END FUNCTION dabsmax
 !
+! .TRUE. if no element of a complex array is NaN or Inf (local).
+! The parts are tested separately: ABS of a finite complex number can overflow.
+!
+FUNCTION komega_finite_c(n, array) RESULT(lfinite)
+  !
+  IMPLICIT NONE
+  !
+  INTEGER,INTENT(IN) :: n
+  COMPLEX(8),INTENT(IN) :: array(n)
+  LOGICAL :: lfinite
+  !
+  INTEGER :: ii
+  !
+  lfinite = .TRUE.
+  DO ii = 1, n
+     IF(.NOT. (ABS(DBLE(array(ii))) < HUGE(0d0) .AND. &
+     &         ABS(AIMAG(array(ii))) < HUGE(0d0))) THEN
+        lfinite = .FALSE.
+        RETURN
+     END IF
+  END DO
+  !
+END FUNCTION komega_finite_c
+!
+! .TRUE. only if the flag is .TRUE. on every process (MPI allreduce).
+! A decision to stop which is taken from data that can differ between the
+! processes must go through this, so that no process leaves the iteration alone.
+!
+FUNCTION komega_finite_all(lfinite0) RESULT(lfinite)
+  !
+#if defined(MPI)
+  USE mpi
+  USE komega_parameter, ONLY : comm, lmpi
+#endif
+  !
+  IMPLICIT NONE
+  !
+  LOGICAL,INTENT(IN) :: lfinite0
+  LOGICAL :: lfinite
+  !
+#if defined(MPI)
+  INTEGER :: ierr, iflag, iflag_all
+#endif
+  !
+  lfinite = lfinite0
+  !
+#if defined(MPI)
+  IF(lmpi) THEN
+     iflag = 0
+     IF(lfinite0) iflag = 1
+     CALL MPI_Allreduce(iflag, iflag_all, 1, MPI_INTEGER, MPI_MIN, comm, ierr)
+     lfinite = (iflag_all == 1)
+  END IF
+#endif
+  !
+END FUNCTION komega_finite_all
+!
 end MODULE komega_math

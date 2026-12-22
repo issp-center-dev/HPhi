@@ -1257,6 +1257,24 @@ add_test(NAME unittest_komega_bicg_nonfinite
 set_tests_properties(unittest_komega_bicg_nonfinite
     PROPERTIES LABELS "unit;spectrum")
 
+# Unit test: komega BiCG guards outside the scalar checks (shadow residual,
+# overflow of x, restart data, restart with itermax < iter_old). With MPI the
+# faults are injected on the last process only; the timeout catches a process
+# leaving the solver alone.
+add_executable(unittest_komega_bicg_guards
+    ${CMAKE_SOURCE_DIR}/test/unittest_komega_bicg_guards.c)
+target_include_directories(unittest_komega_bicg_guards
+    PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(unittest_komega_bicg_guards komega m)
+if(MPI_FOUND)
+    target_link_libraries(unittest_komega_bicg_guards ${MPI_C_LIBRARIES})
+endif(MPI_FOUND)
+add_test(NAME unittest_komega_bicg_guards
+    COMMAND sh -c "exec \$MPIRUNFC \"\$1\""
+            _ "$<TARGET_FILE:unittest_komega_bicg_guards>")
+set_tests_properties(unittest_komega_bicg_guards
+    PROPERTIES LABELS "unit;spectrum" TIMEOUT 120)
+
 add_executable(unittest_komega_bicg_first_step unittest_komega_bicg_first_step.c)
 target_include_directories(unittest_komega_bicg_first_step PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(unittest_komega_bicg_first_step komega m)

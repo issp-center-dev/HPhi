@@ -571,6 +571,15 @@ int CalcSpectrumByBiCG(
                     "(no restart/recalc); the restart format carries one residual stream per step.\n");
     return FALSE;
   }
+  /* Komega takes the local dimension as a C int. Refuse a dimension beyond its range
+     instead of passing a truncated value; the decision is reduced over the processes
+     so that all of them return together. */
+  if (SumMPI_i(X->Bind.Check.idim_max > (unsigned long int)INT_MAX) != 0) {
+    fprintf(stdoutMPI, "Error: the dimension per process (%lu on this process) exceeds INT_MAX=%d, "
+                       "the limit of the shifted BiCG solver. Use more MPI processes.\n",
+            X->Bind.Check.idim_max, INT_MAX);
+    return FALSE;
+  }
   /**
   <ul>
   <li>Malloc vector for old residual vector (@f${\bf r}_{\rm old}@f$)
