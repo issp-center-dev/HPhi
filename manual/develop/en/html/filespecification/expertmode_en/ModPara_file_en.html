@@ -454,6 +454,82 @@ excitations that keep the Hilbert space (e.g. pair excitations in HubbardGC).
 The default <span class="math notranslate nohighlight">\(0\)</span> disables the projection.</p>
 </li>
 </ul>
+<section id="sakurai-sugiura-method-eigenvalues-inside-a-circle">
+<span id="subsec-modpara-ss"></span><h3>Sakurai-Sugiura method (eigenvalues inside a circle)<a class="headerlink" href="#sakurai-sugiura-method-eigenvalues-inside-a-circle" title="Link to this heading">¶</a></h3>
+<p>When <code class="docutils literal notranslate"><span class="pre">SSNumQuad</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span>, the dynamical Green’s function is computed
+at the points</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-1">
+<span class="eqno">(4.7)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-1" title="Link to this equation">¶</a></span>\[z_j = {\rm Re}\,{\tt OmegaOrg} + {\tt SSCenter} + {\tt SSRadius}\, e^{i \theta_j},
+\qquad \theta_j = \frac{2\pi (j - 1/2)}{\tt SSNumQuad}
+\quad (j = 1, \cdots, {\tt SSNumQuad})\]</div>
+<p>on a circle of the complex frequency plane instead of the grid of
+<code class="docutils literal notranslate"><span class="pre">OmegaMin</span></code>, <code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code> and <code class="docutils literal notranslate"><span class="pre">NOmega</span></code> (these three, <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code> and the imaginary
+part of <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code> are not used), and the Sakurai-Sugiura method extracts its poles and residues
+inside the circle from these values:</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-2">
+<span class="eqno">(4.8)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-2" title="Link to this equation">¶</a></span>\[G(z) = \langle \Phi | \hat{B}^\dagger (z - \hat{\cal H})^{-1} \hat{A} | \Phi \rangle
+= \sum_n \frac{\langle \Phi | \hat{B}^\dagger | n \rangle \langle n | \hat{A} | \Phi \rangle}{z - E_n} .\]</div>
+<p>The poles are the eigenvalues <span class="math notranslate nohighlight">\(E_n\)</span> of the Hamiltonian (in the sector reached by the
+excitation operator) to which the excited state has a non-zero weight,
+and the residues are these weights.
+In other words, the positions and the weights of the delta functions of the spectrum
+are obtained without a broadening.
+They are written to <a class="reference internal" href="../outputfiles_en/SSEigen_en.html#subsec-sseigen"><span class="std std-ref">##_SSEigen.dat</span></a>;
+<code class="docutils literal notranslate"><span class="pre">##_DynamicalGreen.dat</span></code> holds the Green’s function at the points <span class="math notranslate nohighlight">\(z_j\)</span> as usual.
+The eigenvectors are not computed.</p>
+<p>This mode is available with <code class="docutils literal notranslate"><span class="pre">CalcType</span></code> CG (the shifted BiCG method; all the points are
+obtained from one Krylov subspace) and FullDiag, for a single spectrum
+(not with <code class="docutils literal notranslate"><span class="pre">SpectrumLoopExct</span></code>, <code class="docutils literal notranslate"><span class="pre">SpectrumNumOp</span></code> <span class="math notranslate nohighlight">\(&gt;1\)</span> or <code class="docutils literal notranslate"><span class="pre">SpectrumNumBra</span></code> <span class="math notranslate nohighlight">\(&gt;1\)</span>).
+The convergence threshold of the BiCG method (<code class="docutils literal notranslate"><span class="pre">LanczosEps</span></code>) should be tight (e.g. 14),
+because the result cannot be more accurate than the Green’s function.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The number of the eigenvalues with a weight inside the circle should be small
+(up to about six). For more, the accuracy is lost quickly and without an error message,
+because the method works with powers of the frequency.
+For example, for <span class="math notranslate nohighlight">\(\hat{A} = \hat{S}^z_0\)</span> in the 8-site Heisenberg chain
+the errors of the eigenvalues were <span class="math notranslate nohighlight">\(5 \times 10^{-11}\)</span> with four of them inside,
+<span class="math notranslate nohighlight">\(3 \times 10^{-10}\)</span> with six, and <span class="math notranslate nohighlight">\(5 \times 10^{-3}\)</span> with eight.
+To check a result, repeat the calculation with a smaller or a shifted circle
+around the eigenvalues of interest and compare.
+With <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> 2 (recalculation from the saved coefficients) this needs no
+matrix-vector product.</p>
+</div>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">SSNumQuad</span></code></p>
+<p><strong>Type :</strong> Int (default value: 0)</p>
+<p><strong>Description :</strong> The number of the quadrature points on the circle
+(<span class="math notranslate nohighlight">\(\ge 2\)</span>; typically 32-128). The default 0 disables this mode.
+The points share the matrix-vector products of the BiCG method.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SSCenter</span></code></p>
+<p><strong>Type :</strong> Complex (default value: 0)</p>
+<p><strong>Description :</strong> The center of the circle, as a frequency measured from
+the real part of <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code> (like <code class="docutils literal notranslate"><span class="pre">OmegaMin</span></code> and <code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code>).
+Specify the real and imaginary parts in that order separated by a
+space; the imaginary part can be omitted.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SSRadius</span></code></p>
+<p><strong>Type :</strong> Double (positive; no default value)</p>
+<p><strong>Description :</strong> The radius of the circle. The circle must not pass close
+to an eigenvalue.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SSNumMoment</span></code></p>
+<p><strong>Type :</strong> Int (default value: <code class="docutils literal notranslate"><span class="pre">SSNumQuad</span></code>/4)</p>
+<p><strong>Description :</strong> The number of the moments, i.e. the largest number of poles
+the method has room for (<span class="math notranslate nohighlight">\(1 \le\)</span> <code class="docutils literal notranslate"><span class="pre">SSNumMoment</span></code> <span class="math notranslate nohighlight">\(\le\)</span> <code class="docutils literal notranslate"><span class="pre">SSNumQuad</span></code>/2).
+The eigenvalues just outside the circle also use this room.
+The numerical rank which was actually used is printed and written to the output file:
+when it reaches <code class="docutils literal notranslate"><span class="pre">SSNumMoment</span></code>, a warning is printed and the result must not be trusted
+(increase <code class="docutils literal notranslate"><span class="pre">SSNumMoment</span></code> and <code class="docutils literal notranslate"><span class="pre">SSNumQuad</span></code>, or use a smaller circle).</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SSTol</span></code></p>
+<p><strong>Type :</strong> Double (default value: 1e-12)</p>
+<p><strong>Description :</strong> The relative cut-off of the singular values of the Hankel matrix
+of the method (<span class="math notranslate nohighlight">\(0 \le\)</span> <code class="docutils literal notranslate"><span class="pre">SSTol</span></code> <span class="math notranslate nohighlight">\(&lt; 1\)</span>).</p>
+</li>
+</ul>
+</section>
 </section>
 <section id="real-time-evolution-method">
 <h2>Real time evolution method<a class="headerlink" href="#real-time-evolution-method" title="Link to this heading">¶</a></h2>
@@ -474,8 +550,8 @@ first-order Taylor propagation. Such inputs now fail validation; set
 <code class="docutils literal notranslate"><span class="pre">ExpandCoef=1</span></code> explicitly to retain that order, or select a higher order
 after checking convergence. Standard-mode inputs are unaffected because
 StdFace always writes this parameter.</p>
-<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-1">
-<span class="eqno">(4.7)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-1" title="Link to this equation">¶</a></span>\[\exp\left(-i \mathcal{H} \Delta t \right) = \sum_{i=0}^{N}\frac{1}{n!}\left(-i \mathcal{H} \Delta t \right)^n.\]</div>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-3">
+<span class="eqno">(4.9)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-3" title="Link to this equation">¶</a></span>\[\exp\left(-i \mathcal{H} \Delta t \right) = \sum_{i=0}^{N}\frac{1}{n!}\left(-i \mathcal{H} \Delta t \right)^n.\]</div>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">ExpecInterval</span></code></p>
 <p><strong>Type :</strong> Int (positive integer)</p>

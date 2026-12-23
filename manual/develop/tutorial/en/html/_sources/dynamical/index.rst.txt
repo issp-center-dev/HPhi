@@ -7,4 +7,5 @@ Tutorial for calculations of dynamical properties
    spectrum
    optical_conductivity
    sqomega
+   sakurai_sugiura
 

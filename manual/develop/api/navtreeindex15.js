@@ -1,5 +1,15 @@
 var NAVTREEINDEX15 =
 {
+"structSymmetryBasisRuntime.html#a57ef2b0f7b1fe91411a52fc2365d9ace":[9,0,57,17],
+"structSymmetryBasisRuntime.html#a58cb3414151b5f48a7d602b787c524dc":[9,0,57,34],
+"structSymmetryBasisRuntime.html#a5cf9cc0b0706e8a83f0d4a143cbe80f6":[9,0,57,5],
+"structSymmetryBasisRuntime.html#a5e56f540af7fc94291c68d8ec61ddcda":[9,0,57,26],
+"structSymmetryBasisRuntime.html#a5f31966acf72615aaafa06b03b696242":[9,0,57,30],
+"structSymmetryBasisRuntime.html#a646d3eb87bf7a7057d95903af94a5b3d":[9,0,57,27],
+"structSymmetryBasisRuntime.html#a6566f824a8b617955d56709957cc473a":[9,0,57,19],
+"structSymmetryBasisRuntime.html#a6986decde7dd4b9de54a6d8ee24ce3c5":[9,0,57,44],
+"structSymmetryBasisRuntime.html#a6fc83a27cb979fead30c5b84a03848b3":[9,0,57,32],
+"structSymmetryBasisRuntime.html#a71076b5f5522fde2d3de9b6b247de5cd":[9,0,57,4],
 "structSymmetryBasisRuntime.html#a738f95fcbc0a88beb0ccf011a04ffad9":[9,0,57,3],
 "structSymmetryBasisRuntime.html#a7c3abceb6edb6fc57c7752094e87576c":[9,0,57,40],
 "structSymmetryBasisRuntime.html#a7d1d81e24d638fc0f56c241afbe2be43":[9,0,57,16],
@@ -239,15 +249,5 @@ var NAVTREEINDEX15 =
 "structSymmetryOptionGate.html#a84a1b9378d01ea95835dbe92879252a3":[9,0,87,3],
 "structSymmetryOptionGate.html#aa1161cf81c2f221b29ee877d33eb3ed0":[9,0,87,2],
 "structSymmetryOptionGate.html#ade68c52c6f2b742e8f973b0bf77d0f5f":[9,0,87,0],
-"structSymmetryRepresentativeBatchOptions.html":[9,0,88],
-"structSymmetryRepresentativeBatchOptions.html#a22890df56f7912698082f534d470cf24":[9,0,88,0],
-"structSymmetryRepresentativeBatchOptions.html#a4c14755f2350f4c99becc790b1533378":[9,0,88,3],
-"structSymmetryRepresentativeBatchOptions.html#ab056362215f4e37cc437322d9bb20c8b":[9,0,88,2],
-"structSymmetryRepresentativeBatchOptions.html#ad64e1676e97dd5f05e7cde8c7e0895c5":[9,0,88,1],
-"structSymmetryRepresentativeBatchStats.html":[9,0,89],
-"structSymmetryRepresentativeBatchStats.html#a0b55216dd8efa6d995219964f48d10d0":[9,0,89,1],
-"structSymmetryRepresentativeBatchStats.html#a10fc7ccbea862f947b2f8efd59d7f5b7":[9,0,89,16],
-"structSymmetryRepresentativeBatchStats.html#a12a9baef34f9720ccf62ee6dab6def24":[9,0,89,13],
-"structSymmetryRepresentativeBatchStats.html#a20dbff1a613b3522ddde30bcfcf3fc1b":[9,0,89,10],
-"structSymmetryRepresentativeBatchStats.html#a44200b55a8fd1dad9362f3afc4951e44":[9,0,89,11]
+"structSymmetryRepresentativeBatchOptions.html":[9,0,88]
 };

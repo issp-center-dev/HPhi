@@ -13,12 +13,15 @@ var CalcSpectrum_8c =
     [ "OutputProjectedWeight", "CalcSpectrum_8c.html#a4d8b667c747e0b07a0583fc03b111dc1", null ],
     [ "OutputSpectrum", "CalcSpectrum_8c.html#ab25f1866d9e94f458722189a626e8c7f", null ],
     [ "OutputSpectrumIdx", "CalcSpectrum_8c.html#a06bd00cdc4125049da4405d2dd31a911", null ],
+    [ "OutputSSEigen", "CalcSpectrum_8c.html#a1bfb6736e2e3d2357d12c99b6e227dea", null ],
     [ "ReadEigenEnergies", "CalcSpectrum_8c.html#acff37181712f57a3428fe302bf2a280d", null ],
     [ "ReadEigenVector", "CalcSpectrum_8c.html#a8f357989501aad3f8dcae0f9731ac292", null ],
     [ "ReadPairExcitationSet", "CalcSpectrum_8c.html#a7bafc8c3f0ef56d89d03da0322244d50", null ],
     [ "ReadSingleExcitationSet", "CalcSpectrum_8c.html#a5091bb975ee3449c72764cabbc983d68", null ],
     [ "RunMultiOpFiniteTLoop", "CalcSpectrum_8c.html#a9d984bc128874ce66d78471a30458489", null ],
     [ "SetOmega", "CalcSpectrum_8c.html#ab57989b65ec16d878470ba35b7903c29", null ],
+    [ "SetSSPoints", "CalcSpectrum_8c.html#a97b796be0fedbbc7d3eed29eaecc1e7a", null ],
+    [ "SetupSS", "CalcSpectrum_8c.html#a417c24ece1430b57d5abfe9e972805dc", null ],
     [ "ValidateSingleExcitationRow", "CalcSpectrum_8c.html#ac080a9c868e7d652c391d91f515c4bcf", null ],
     [ "ValidateSingleExcitationSet", "CalcSpectrum_8c.html#ab4fa96051b57514f0def5eb5ba4e02fa", null ]
 ];

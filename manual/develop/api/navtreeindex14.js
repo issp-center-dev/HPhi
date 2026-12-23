@@ -1,5 +1,15 @@
 var NAVTREEINDEX14 =
 {
+"structLargeList.html#ae17d138429da3b0e55e106e9599c499b":[9,0,26,16],
+"structLargeList.html#ae434b7a485083dd5e96f24a24bc3e9b8":[9,0,26,5],
+"structLargeList.html#af0cde180cab9adb7668d3f8e137ae21e":[9,0,26,27],
+"structLegacyApplyContext.html":[9,0,27],
+"structLegacyApplyContext.html#a7a0dc6179199824968eaa6d0f6fdb302":[9,0,27,1],
+"structLegacyApplyContext.html#aa2c1cdfa3ca33b12a7bcd1a86b87d755":[9,0,27,2],
+"structLegacyApplyContext.html#aa2e031ded933b71101f7bd1142fde7b3":[9,0,27,4],
+"structLegacyApplyContext.html#ad4ef8b65cbae89c6ad166b0328a94456":[9,0,27,3],
+"structLegacyApplyContext.html#af50894866b0e34147f8cb71b82f50f77":[9,0,27,0],
+"structLegacyRawScan.html":[9,0,28],
 "structLegacyRawScan.html#a5ce98d41fb7c01e1c1147b24f346c748":[9,0,28,0],
 "structLegacyRawScan.html#abae05143ed7879750cd70b18b4e42cac":[9,0,28,1],
 "structLegacyRawScan.html#ac911c7c62fdc7a3315915bffd691ab58":[9,0,28,2],
@@ -239,15 +249,5 @@ var NAVTREEINDEX14 =
 "structSymmetryBasisRuntime.html#a4615bb14519b8656206a9b7df14e2d6a":[9,0,57,6],
 "structSymmetryBasisRuntime.html#a4ae631ec7eed75ce178685bbdf972904":[9,0,57,11],
 "structSymmetryBasisRuntime.html#a51943fee1b626c8044c78b9e8b175fbf":[9,0,57,39],
-"structSymmetryBasisRuntime.html#a53ec95e08cd964514455321e8a7da1a6":[9,0,57,15],
-"structSymmetryBasisRuntime.html#a57ef2b0f7b1fe91411a52fc2365d9ace":[9,0,57,17],
-"structSymmetryBasisRuntime.html#a58cb3414151b5f48a7d602b787c524dc":[9,0,57,34],
-"structSymmetryBasisRuntime.html#a5cf9cc0b0706e8a83f0d4a143cbe80f6":[9,0,57,5],
-"structSymmetryBasisRuntime.html#a5e56f540af7fc94291c68d8ec61ddcda":[9,0,57,26],
-"structSymmetryBasisRuntime.html#a5f31966acf72615aaafa06b03b696242":[9,0,57,30],
-"structSymmetryBasisRuntime.html#a646d3eb87bf7a7057d95903af94a5b3d":[9,0,57,27],
-"structSymmetryBasisRuntime.html#a6566f824a8b617955d56709957cc473a":[9,0,57,19],
-"structSymmetryBasisRuntime.html#a6986decde7dd4b9de54a6d8ee24ce3c5":[9,0,57,44],
-"structSymmetryBasisRuntime.html#a6fc83a27cb979fead30c5b84a03848b3":[9,0,57,32],
-"structSymmetryBasisRuntime.html#a71076b5f5522fde2d3de9b6b247de5cd":[9,0,57,4]
+"structSymmetryBasisRuntime.html#a53ec95e08cd964514455321e8a7da1a6":[9,0,57,15]
 };

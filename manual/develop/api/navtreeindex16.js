@@ -1,5 +1,15 @@
 var NAVTREEINDEX16 =
 {
+"structSymmetryRepresentativeBatchOptions.html#a22890df56f7912698082f534d470cf24":[9,0,88,0],
+"structSymmetryRepresentativeBatchOptions.html#a4c14755f2350f4c99becc790b1533378":[9,0,88,3],
+"structSymmetryRepresentativeBatchOptions.html#ab056362215f4e37cc437322d9bb20c8b":[9,0,88,2],
+"structSymmetryRepresentativeBatchOptions.html#ad64e1676e97dd5f05e7cde8c7e0895c5":[9,0,88,1],
+"structSymmetryRepresentativeBatchStats.html":[9,0,89],
+"structSymmetryRepresentativeBatchStats.html#a0b55216dd8efa6d995219964f48d10d0":[9,0,89,1],
+"structSymmetryRepresentativeBatchStats.html#a10fc7ccbea862f947b2f8efd59d7f5b7":[9,0,89,16],
+"structSymmetryRepresentativeBatchStats.html#a12a9baef34f9720ccf62ee6dab6def24":[9,0,89,13],
+"structSymmetryRepresentativeBatchStats.html#a20dbff1a613b3522ddde30bcfcf3fc1b":[9,0,89,10],
+"structSymmetryRepresentativeBatchStats.html#a44200b55a8fd1dad9362f3afc4951e44":[9,0,89,11],
 "structSymmetryRepresentativeBatchStats.html#a5fcf8d7d0a4b3ed1584bbb8ce9fdf650":[9,0,89,14],
 "structSymmetryRepresentativeBatchStats.html#a715b3eafb0237f918d80409bc6091feb":[9,0,89,12],
 "structSymmetryRepresentativeBatchStats.html#a8712f373ba236de523a62dd2ac303d15":[9,0,89,5],
@@ -239,15 +249,5 @@ var NAVTREEINDEX16 =
 "symmetry__basis_8c.html#ac4de6c5a03e9c8263f4d2820eb1e5834":[10,0,92,17],
 "symmetry__basis_8c.html#ac6d4ef85f3ec32c933d27a65728856b2":[10,0,92,47],
 "symmetry__basis_8c.html#ac8d2d9608b94c78bfe17e1db884b2728":[10,0,92,25],
-"symmetry__basis_8c.html#acc9ee07ad01ebe9b44b36296a95fa839":[10,0,92,24],
-"symmetry__basis_8c.html#ad285709ccea2e018d3e14606957744d5":[10,0,92,50],
-"symmetry__basis_8c.html#ada77d0d25f906d162315360ec113262d":[10,0,92,28],
-"symmetry__basis_8c.html#ae6b437c1b5847c43c11291d43cb98ebf":[10,0,92,18],
-"symmetry__basis_8c.html#aec30a814445ae4762eb3e86b60c82809":[10,0,92,5],
-"symmetry__basis_8c.html#af7b60d9d76c45c99846291160e7e8ef6":[10,0,92,15],
-"symmetry__basis_8c.html#af86aae01480c5f78f8d12949b5f7a0a1":[10,0,92,52],
-"symmetry__basis_8c_source.html":[10,0,92],
-"symmetry__basis_8h.html":[10,0,1,97],
-"symmetry__basis_8h.html#a02aef75de62d1d44905a37bfcb59a104":[10,0,1,97,18],
-"symmetry__basis_8h.html#a1021aa3a47d3656ec790997ff73ee13a":[10,0,1,97,28]
+"symmetry__basis_8c.html#acc9ee07ad01ebe9b44b36296a95fa839":[10,0,92,24]
 };

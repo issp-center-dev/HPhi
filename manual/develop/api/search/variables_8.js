@@ -94,8 +94,10 @@ var searchData=
   ['ispectrumnumbra_91',['iSpectrumNumBra',['../structDefineList.html#aa9e1e769951b8b9fc84a1d4dc0e95f85',1,'DefineList']]],
   ['ispectrumnumop_92',['iSpectrumNumOp',['../structDefineList.html#a32f4ad0abed9db0ff5946fef5ce910d0',1,'DefineList']]],
   ['ispinflipparity_93',['iSpinFlipParity',['../structDefineList.html#ade6f2232cb1a938ba23971e05dbdc996',1,'DefineList']]],
-  ['istep_94',['istep',['../structDefineList.html#abe80758171b3ffeca7b5fa790e5ede22',1,'DefineList']]],
-  ['isymmomentumindex_95',['iSymMomentumIndex',['../structDefineList.html#ad1cd67975005cbcd124ce0c479cc859d',1,'DefineList']]],
-  ['itr_96',['itr',['../structLargeList.html#a45c95c0c5b81c69a75ceb2dde08127b2',1,'LargeList']]],
-  ['iv_97',['iv',['../structLargeList.html#a43ad4f4969278cf56fe8556bdf2e7a56',1,'LargeList']]]
+  ['issnummoment_94',['iSSNumMoment',['../structDefineList.html#a8c0e3d1728b7bcfdf5a9ae308c0fb60d',1,'DefineList']]],
+  ['issnumquad_95',['iSSNumQuad',['../structDefineList.html#a532ba619d293da2521a6f1f9c4c98189',1,'DefineList']]],
+  ['istep_96',['istep',['../structDefineList.html#abe80758171b3ffeca7b5fa790e5ede22',1,'DefineList']]],
+  ['isymmomentumindex_97',['iSymMomentumIndex',['../structDefineList.html#ad1cd67975005cbcd124ce0c479cc859d',1,'DefineList']]],
+  ['itr_98',['itr',['../structLargeList.html#a45c95c0c5b81c69a75ceb2dde08127b2',1,'LargeList']]],
+  ['iv_99',['iv',['../structLargeList.html#a43ad4f4969278cf56fe8556bdf2e7a56',1,'LargeList']]]
 ];

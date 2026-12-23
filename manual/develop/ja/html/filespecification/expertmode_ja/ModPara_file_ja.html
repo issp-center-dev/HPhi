@@ -409,8 +409,78 @@ Hilbert 空間を変えない励起演算子(例えば HubbardGC での対励起
 </li>
 </ul>
 </section>
-<section id="id6">
-<h2>実時間発展法で使用するパラメータ<a class="headerlink" href="#id6" title="Link to this heading">¶</a></h2>
+<section id="subsec-modpara-ss">
+<span id="id6"></span><h2>櫻井・杉浦法(円の内側の固有値)で使用するパラメータ<a class="headerlink" href="#subsec-modpara-ss" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">SSNumQuad</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span> の場合、動的グリーン関数を
+<code class="docutils literal notranslate"><span class="pre">OmegaMin</span></code>、<code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code>、<code class="docutils literal notranslate"><span class="pre">NOmega</span></code> で決まる格子点の代わりに、
+複素周波数平面上の円周上の点</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-modpara-file-ja-1">
+<span class="eqno">(4.7)<a class="headerlink" href="#equation-filespecification-expertmode-ja-modpara-file-ja-1" title="Link to this equation">¶</a></span>\[z_j = {\rm Re}\,{\tt OmegaOrg} + {\tt SSCenter} + {\tt SSRadius}\, e^{i \theta_j},
+\qquad \theta_j = \frac{2\pi (j - 1/2)}{\tt SSNumQuad}
+\quad (j = 1, \cdots, {\tt SSNumQuad})\]</div>
+<p>で計算し(上の3つと <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code>、<code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code> の虚部は使用しません)、その値から櫻井・杉浦法によって
+円の内側にある極と留数を求めます。</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-modpara-file-ja-2">
+<span class="eqno">(4.8)<a class="headerlink" href="#equation-filespecification-expertmode-ja-modpara-file-ja-2" title="Link to this equation">¶</a></span>\[G(z) = \langle \Phi | \hat{B}^\dagger (z - \hat{\cal H})^{-1} \hat{A} | \Phi \rangle
+= \sum_n \frac{\langle \Phi | \hat{B}^\dagger | n \rangle \langle n | \hat{A} | \Phi \rangle}{z - E_n} .\]</div>
+<p>極は(励起演算子で移った先のセクターでの)ハミルトニアンの固有値 <span class="math notranslate nohighlight">\(E_n\)</span> のうち
+励起状態が重みを持つもの、留数はその重みです。
+すなわち、スペクトルを構成するデルタ関数の位置と重みが、幅をつけずに得られます。
+結果は <a class="reference internal" href="../outputfiles_ja/SSEigen_ja.html#subsec-sseigen"><span class="std std-ref">##_SSEigen.dat</span></a> に出力されます。
+<code class="docutils literal notranslate"><span class="pre">##_DynamicalGreen.dat</span></code> には通常どおり点 <span class="math notranslate nohighlight">\(z_j\)</span> でのグリーン関数が出力されます。
+固有ベクトルは計算されません。</p>
+<p>このモードは <code class="docutils literal notranslate"><span class="pre">CalcType</span></code> がCG(シフトBiCG法。すべての点が1つのKrylov部分空間から得られます)
+およびFullDiagの場合に、単一のスペクトルに対して使用できます
+(<code class="docutils literal notranslate"><span class="pre">SpectrumLoopExct</span></code>、<code class="docutils literal notranslate"><span class="pre">SpectrumNumOp</span></code> <span class="math notranslate nohighlight">\(&gt;1\)</span>、<code class="docutils literal notranslate"><span class="pre">SpectrumNumBra</span></code> <span class="math notranslate nohighlight">\(&gt;1\)</span> とは併用できません)。
+結果の精度はグリーン関数の精度を超えないので、BiCG法の収束判定(<code class="docutils literal notranslate"><span class="pre">LanczosEps</span></code>)は
+厳しく(例えば14)してください。</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>円の内側にある、重みを持つ固有値の数は少なく(6個程度まで)してください。
+それより多いと、周波数のべき乗を用いる方法であるため、
+エラーメッセージなしに精度が急速に失われます。
+例えば8サイトのハイゼンベルグ鎖で <span class="math notranslate nohighlight">\(\hat{A} = \hat{S}^z_0\)</span> とした場合、
+固有値の誤差は、内側の固有値が4個のとき <span class="math notranslate nohighlight">\(5 \times 10^{-11}\)</span>、
+6個のとき <span class="math notranslate nohighlight">\(3 \times 10^{-10}\)</span>、8個のとき <span class="math notranslate nohighlight">\(5 \times 10^{-3}\)</span> でした。
+結果を確認するには、注目する固有値のまわりで円を小さくするか、ずらして計算し直し、
+結果を比べてください。
+<code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> を2(保存した係数からの再計算)にすれば、行列ベクトル積なしで行えます。</p>
+</div>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">SSNumQuad</span></code></p>
+<p><strong>形式 :</strong> int型 (デフォルト値: 0)</p>
+<p><strong>説明 :</strong> 円周上の求積点の数(<span class="math notranslate nohighlight">\(\ge 2\)</span>、通常32-128程度)。
+デフォルトの0ではこのモードは無効です。
+BiCG法では、これらの点は行列ベクトル積を共有します。</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SSCenter</span></code></p>
+<p><strong>形式 :</strong> complex型 (デフォルト値: 0)</p>
+<p><strong>説明 :</strong> 円の中心。<code class="docutils literal notranslate"><span class="pre">OmegaMin</span></code>、<code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code> と同様に
+<code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code> の実部から測った周波数で指定します。
+実部、虚部の順にスペースで区切って指定します。虚部は省略できます。</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SSRadius</span></code></p>
+<p><strong>形式 :</strong> double型 (正の値。デフォルト値なし)</p>
+<p><strong>説明 :</strong> 円の半径。円周が固有値のすぐ近くを通らないようにしてください。</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SSNumMoment</span></code></p>
+<p><strong>形式 :</strong> int型 (デフォルト値: <code class="docutils literal notranslate"><span class="pre">SSNumQuad</span></code>/4)</p>
+<p><strong>説明 :</strong> モーメントの数、すなわちこの方法が収容できる極の数の上限
+(<span class="math notranslate nohighlight">\(1 \le\)</span> <code class="docutils literal notranslate"><span class="pre">SSNumMoment</span></code> <span class="math notranslate nohighlight">\(\le\)</span> <code class="docutils literal notranslate"><span class="pre">SSNumQuad</span></code>/2)。
+円のすぐ外側にある固有値もこの枠を使います。
+実際に使われた数値ランクが標準出力と出力ファイルに書かれます。
+これが <code class="docutils literal notranslate"><span class="pre">SSNumMoment</span></code> に達した場合は警告が出力され、結果は信用できません
+(<code class="docutils literal notranslate"><span class="pre">SSNumMoment</span></code> と <code class="docutils literal notranslate"><span class="pre">SSNumQuad</span></code> を増やすか、円を小さくしてください)。</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SSTol</span></code></p>
+<p><strong>形式 :</strong> double型 (デフォルト値: 1e-12)</p>
+<p><strong>説明 :</strong> この方法で用いるHankel行列の特異値の相対的な打ち切り値
+(<span class="math notranslate nohighlight">\(0 \le\)</span> <code class="docutils literal notranslate"><span class="pre">SSTol</span></code> <span class="math notranslate nohighlight">\(&lt; 1\)</span>)。</p>
+</li>
+</ul>
+</section>
+<section id="id7">
+<h2>実時間発展法で使用するパラメータ<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h2>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">Lanczos_max</span></code></p>
 <p><strong>形式 :</strong> int型 (自然数)</p>
@@ -426,8 +496,8 @@ v3リスタートでも絶対的な総step数を表します。保存された�
 この値を出力するため、この変更の影響はありません。</p>
 <p><strong>形式 :</strong> int型 (自然数)</p>
 <p><strong>説明 :</strong> 微小時間<span class="math notranslate nohighlight">\(\Delta t\)</span>に対して実時間発展を行う際の</p>
-<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-modpara-file-ja-1">
-<span class="eqno">(4.7)<a class="headerlink" href="#equation-filespecification-expertmode-ja-modpara-file-ja-1" title="Link to this equation">¶</a></span>\[\exp\left(-i \cal H \Delta t \right) \approx \sum_{n=0}^{N}\frac{1}{n!}\left(-i \cal H \Delta t \right)^n\]</div>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-modpara-file-ja-3">
+<span class="eqno">(4.9)<a class="headerlink" href="#equation-filespecification-expertmode-ja-modpara-file-ja-3" title="Link to this equation">¶</a></span>\[\exp\left(-i \cal H \Delta t \right) \approx \sum_{n=0}^{N}\frac{1}{n!}\left(-i \cal H \Delta t \right)^n\]</div>
 </li>
 </ul>
 <blockquote>
