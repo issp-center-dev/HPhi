@@ -71,6 +71,11 @@ MODULE komega_math
      !
   END INTERFACE
   !
+  !> .TRUE. if a scalar is finite
+  INTERFACE komega_isfinite
+     MODULE PROCEDURE komega_isfinite_r, komega_isfinite_c
+  END INTERFACE komega_isfinite
+  !
 CONTAINS
 !
 ! ddot with MPI allreduce
@@ -290,5 +295,32 @@ FUNCTION komega_finite_c(n, array) RESULT(lfinite)
   END DO
   !
 END FUNCTION komega_finite_c
+!>
+!! .TRUE. if a scalar is finite (neither NaN nor Inf). A comparison is used
+!! instead of the IEEE modules, whose support depends on the compiler.
+!!
+FUNCTION komega_isfinite_r(val) RESULT(lfinite)
+  !
+  IMPLICIT NONE
+  !
+  REAL(8),INTENT(IN) :: val
+  LOGICAL :: lfinite
+  !
+  lfinite = ABS(val) <= HUGE(0d0)
+  !
+END FUNCTION komega_isfinite_r
+!>
+!! Complex version of komega_isfinite_r
+!!
+FUNCTION komega_isfinite_c(val) RESULT(lfinite)
+  !
+  IMPLICIT NONE
+  !
+  COMPLEX(8),INTENT(IN) :: val
+  LOGICAL :: lfinite
+  !
+  lfinite = ABS(DBLE(val)) <= HUGE(0d0) .AND. ABS(AIMAG(val)) <= HUGE(0d0)
+  !
+END FUNCTION komega_isfinite_c
 !
 end MODULE komega_math

@@ -18,7 +18,8 @@ endif
 OBJS = \
 komega_bicg.o \
 komega_math.o \
-komega_vals.o
+komega_vals.o \
+komega_ss.o
 
 libkomega.a:$(OBJS)
 	ar -r -v $(AROPT) libkomega.a $(OBJS)

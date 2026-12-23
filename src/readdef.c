@@ -962,6 +962,11 @@ int ReadDefFileNInt(
   X->iSpectrumNumOp=1;
   X->iSpectrumNumBra=1;
   X->dSpectrumProjectWindow=0.0;
+  X->iSSNumQuad=0;
+  X->iSSNumMoment=0;
+  X->dcSSCenter=0.0;
+  X->dSSRadius=0.0;
+  X->dSSTol=1e-12;
   X->iNOmega=1000;
   X->NCond=0;
   X->iFlgSzConserved=FALSE;
@@ -1215,6 +1220,31 @@ int ReadDefFileNInt(
               }
               else if(CheckWords(ctmp, "SpectrumProjectWindow")==0){
                 X->dSpectrumProjectWindow=dtmp;
+              }
+              else if(CheckWords(ctmp, "SSNumQuad")==0){
+                if (!isfinite(dtmp) || dtmp < 0 || dtmp >= INT_MAX || floor(dtmp) != dtmp) {
+                  fprintf(stdoutMPI, "Error: SSNumQuad must be a non-negative integer less than INT_MAX.\n");
+                  fclose(fp);
+                  return -1;
+                }
+                X->iSSNumQuad=(int)dtmp;
+              }
+              else if(CheckWords(ctmp, "SSNumMoment")==0){
+                if (!isfinite(dtmp) || dtmp < 0 || dtmp >= INT_MAX || floor(dtmp) != dtmp) {
+                  fprintf(stdoutMPI, "Error: SSNumMoment must be a non-negative integer less than INT_MAX.\n");
+                  fclose(fp);
+                  return -1;
+                }
+                X->iSSNumMoment=(int)dtmp;
+              }
+              else if(CheckWords(ctmp, "SSCenter")==0){
+                X->dcSSCenter=dtmp+dtmp2*I;
+              }
+              else if(CheckWords(ctmp, "SSRadius")==0){
+                X->dSSRadius=dtmp;
+              }
+              else if(CheckWords(ctmp, "SSTol")==0){
+                X->dSSTol=dtmp;
               }
               else if(CheckWords(ctmp, "TargetTPQRand")==0) {
                 X->irand=(int)dtmp;
