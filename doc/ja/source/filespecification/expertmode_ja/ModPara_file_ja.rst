@@ -725,7 +725,7 @@ Chebyshev多項式は区間の外で指数関数的に増大するためです�
    (:ref:`Sec:realtime_krylov`)で作用させます。 ``TEKrylovDim`` はKrylov部分空間の
    最大次元 :math:`m` です(通常は 20 - 40 程度)。
    この方法は、Taylor展開で使うベクトルに加えて、Hilbert空間の次元をもつベクトルを
-   :math:`m` 本保持します(次元 :math:`\times 16 m` バイト。計算の開始時に大きさを表示します)。
+   :math:`m` 本保持します(次元 :math:`\times 16 m` バイト。 ``CHECK_Memory.dat`` の見積もりに含まれ、計算の開始時にも大きさを表示します)。
    部分空間が大きいほど時間ステップのより長い部分を一度に進めることができ、
    小さいほど時間ステップをより多くの小ステップに分割します。
    どちらの場合も精度は ``TEKrylovTol`` で決まります。
@@ -746,7 +746,7 @@ Chebyshev多項式は区間の外で指数関数的に増大するためです�
    :math:`N` ステップ後の誤差は最大で1ステップの誤差の :math:`N` 倍程度になります
    (:ref:`Sec:realtime_krylov`)。丸め誤差は推定値に含まれません。
    デフォルト値では、 ``1e-9`` の場合と比べてHamiltonianとの積が1ステップあたり数回増えます
-   (:ref:`Sec:realtime_krylov` の例では 1 - 4 回)。
+   (:ref:`Sec:realtime_krylov` の表の2つの場合では 2 回と 4 回)。
    ``TEKrylovDim`` :math:`>0` のときのみ指定できます。
 
 -  ``TEKrylovMaxIter``

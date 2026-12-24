@@ -63,8 +63,10 @@ tolerance ``TEKrylovTol``, where the Taylor expansion has a fixed order:
   rounding error, whatever the tolerance is. It therefore does **not** show the error, as it does for
   the Taylor expansion; check the accuracy by repeating a calculation with another tolerance.
 * A time step which is too long for the Taylor expansion of a given order makes that expansion
-  diverge. The Krylov subspace method divides it into sub-steps instead, and it stops with a message
-  only when a time step would take more than ``TEKrylovMaxIter`` products.
+  diverge. The Krylov subspace method divides it into sub-steps instead. It stops with a message
+  when a time step would take more than ``TEKrylovMaxIter`` products, or when no part of the time step
+  can be done within the tolerance in ``TEKrylovDim`` dimensions (and when the Hamiltonian is found not
+  to be Hermitian, a non-finite number appears, or the diagonalization in the subspace fails).
 * The method keeps :math:`m` vectors of the dimension of the Hilbert space in addition to the three
   vectors of the Taylor expansion, and each product is followed by an orthogonalization against the
   vectors built so far in the sub-step (of the order of :math:`k` inner products and vector updates after the
@@ -85,23 +87,23 @@ to :math:`1.3 \times 10^{-13}`). ``TEKrylovTol`` is :math:`10^{-12}` unless note
 product per step for the energy.
 
 .. csv-table::
-   :header: "method", ":math:`\\Delta t`", "products per step", "products in total", "error at :math:`t = 2`"
+   :header: "method", ":math:`\Delta t`", "products per step", "products in total", "error at :math:`t = 2`"
 
-   "Taylor, order 10", "0.05", "10", "400", ":math:`9 \\times 10^{-11}`"
-   "Taylor, order 10", "0.1", "10", "200", ":math:`7 \\times 10^{-8}`"
-   "Taylor, order 10", "0.2", "10", "100", ":math:`5 \\times 10^{-5}`"
-   "Taylor, order 20", "0.2", "20", "200", ":math:`9 \\times 10^{-12}`"
-   "Taylor, order 20", "0.5", "20", "80", ":math:`9 \\times 10^{-3}`"
-   "Taylor, order 40", "0.5", "40", "160", ":math:`3 \\times 10^{-14}`"
+   "Taylor, order 10", "0.05", "10", "400", ":math:`9 \times 10^{-11}`"
+   "Taylor, order 10", "0.1", "10", "200", ":math:`7 \times 10^{-8}`"
+   "Taylor, order 10", "0.2", "10", "100", ":math:`5 \times 10^{-5}`"
+   "Taylor, order 20", "0.2", "20", "200", ":math:`9 \times 10^{-12}`"
+   "Taylor, order 20", "0.5", "20", "80", ":math:`9 \times 10^{-3}`"
+   "Taylor, order 40", "0.5", "40", "160", ":math:`3 \times 10^{-14}`"
    "Taylor, order 40", "1", "40", "80", "1.3 (norm 5)"
-   "Krylov, :math:`m = 20`", "0.05", "10", "400", ":math:`4 \\times 10^{-12}`"
-   "Krylov, :math:`m = 20`", "0.2", "15", "150", ":math:`7 \\times 10^{-12}`"
-   "Krylov, :math:`m = 20`", "0.5", "34 (2 sub-steps)", "136", ":math:`5 \\times 10^{-13}`"
-   "Krylov, :math:`m = 40`", "0.5", "22", "88", ":math:`2 \\times 10^{-12}`"
-   "Krylov, :math:`m = 40`", "1", "31", "62", ":math:`2 \\times 10^{-12}`"
-   "Krylov, :math:`m = 40`", "2", "64 (2 sub-steps)", "64", ":math:`1 \\times 10^{-13}`"
-   "Krylov, :math:`m = 20`, ``TEKrylovTol`` :math:`= 10^{-9}`", "0.2", "13", "130", ":math:`1 \\times 10^{-9}`"
-   "Krylov, :math:`m = 40`, ``TEKrylovTol`` :math:`= 10^{-9}`", "1", "27", "54", ":math:`8 \\times 10^{-10}`"
+   "Krylov, :math:`m = 20`", "0.05", "10", "400", ":math:`4 \times 10^{-12}`"
+   "Krylov, :math:`m = 20`", "0.2", "15", "150", ":math:`7 \times 10^{-12}`"
+   "Krylov, :math:`m = 20`", "0.5", "34 (2 sub-steps)", "136", ":math:`5 \times 10^{-13}`"
+   "Krylov, :math:`m = 40`", "0.5", "22", "88", ":math:`2 \times 10^{-12}`"
+   "Krylov, :math:`m = 40`", "1", "31", "62", ":math:`2 \times 10^{-12}`"
+   "Krylov, :math:`m = 40`", "2", "64 (2 sub-steps)", "64", ":math:`1 \times 10^{-13}`"
+   "Krylov, :math:`m = 20`, ``TEKrylovTol`` :math:`= 10^{-9}`", "0.2", "13", "130", ":math:`1 \times 10^{-9}`"
+   "Krylov, :math:`m = 40`, ``TEKrylovTol`` :math:`= 10^{-9}`", "1", "27", "54", ":math:`8 \times 10^{-10}`"
 
 For an error of :math:`10^{-11}` the Taylor expansion needs 160 - 200 products here when the order and the time step
 are chosen well, and 400 with the order 10; the Krylov subspace method needs 62 - 150 without such a choice,

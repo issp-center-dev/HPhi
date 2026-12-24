@@ -791,8 +791,8 @@ Real time evolution method
    method (:ref:`Sec:realtime_krylov`) instead of by the Taylor expansion, and ``TEKrylovDim``
    is the largest dimension :math:`m` of the Krylov subspace (20 - 40 is a usual choice).
    The method keeps :math:`m` vectors of the dimension of the Hilbert space in addition to
-   those of the Taylor expansion (16 :math:`m` bytes times the dimension; the size is printed
-   at the start of the calculation). A larger subspace allows a longer part of the time step
+   those of the Taylor expansion (16 :math:`m` bytes times the dimension; they are included in
+   the estimate of ``CHECK_Memory.dat``, and their size is printed at the start of the calculation). A larger subspace allows a longer part of the time step
    to be done at once, a smaller one makes the method divide the time step into more sub-steps;
    the accuracy is set by ``TEKrylovTol`` in both cases.
    With ``TEKrylovDim`` :math:`>0`, ``ExpandCoef`` is not used (it must still be a valid value),
@@ -812,7 +812,7 @@ Real time evolution method
    :math:`N` steps the error is about :math:`N` times that of one step at most
    (:ref:`Sec:realtime_krylov`). Rounding errors are not included in the estimate.
    The default costs a few more products with the Hamiltonian per step than ``1e-9``
-   (1 - 4 in the examples of :ref:`Sec:realtime_krylov`).
+   (2 and 4 more in the two cases of the table in :ref:`Sec:realtime_krylov`).
    Can be given only with ``TEKrylovDim`` :math:`>0`.
 
 *  ``TEKrylovMaxIter``

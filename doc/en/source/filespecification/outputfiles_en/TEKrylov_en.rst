@@ -11,9 +11,16 @@ TEKrylov.dat
   products with the Hamiltonian, the number of sub-steps into which the time step was
   divided, and the estimate of the error of the step. The rows are those of
   ``Norm.dat``; a row of a step which does not propagate the state (the first row of
-  a time table) has zeros. On a restart the file is treated like ``Norm.dat``; when the
-  earlier part was computed with the Taylor expansion, the file starts at the first step
-  of the continuation. An example of the file is as follows.
+  a time table) has zeros. The file belongs to one trajectory: a new (not restarted) time
+  evolution starts it anew, and a new time evolution with the Taylor expansion removes the
+  file of an earlier run. On a restart the rows before the restart step are kept and the
+  later ones are dropped, like in ``Norm.dat``, also when the restart uses the Taylor expansion.
+  Steps computed with the Taylor expansion have no row: when the earlier part was computed
+  with the Taylor expansion, the file starts at the first step of the continuation, and after a
+  restart with the Taylor expansion it ends before the restart step. If the steps of the
+  kept rows do not increase, the rows cannot be those of the continued run: the file is then
+  started anew with a warning (removed when the restart uses the Taylor expansion).
+  An example of the file is as follows.
 
 ::
 
