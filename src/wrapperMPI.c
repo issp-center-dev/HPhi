@@ -187,7 +187,7 @@ void FinalizeMPI(){
 /**
 Grace period, in milliseconds, that MPI ranks other than 0 wait in exitMPI()
 before calling MPI_Abort(). See exitMPI() for the reason. The default can be
-overridden at compile time with -DHPHI_MPI_ABORT_GRACE_MS=<ms>.
+overridden at compile time with `-DHPHI_MPI_ABORT_GRACE_MS=N` (N in milliseconds).
 */
 #ifndef HPHI_MPI_ABORT_GRACE_MS
 #define HPHI_MPI_ABORT_GRACE_MS 2000
@@ -195,11 +195,15 @@ overridden at compile time with -DHPHI_MPI_ABORT_GRACE_MS=<ms>.
 /**
 Time, in milliseconds, that rank 0 waits in exitMPI() between flushing its
 output and calling MPI_Abort(). See exitMPI() for the reason. It must stay
-well below ::HPHI_MPI_ABORT_GRACE_MS. The default can be overridden at
-compile time with -DHPHI_MPI_ABORT_DRAIN_MS=<ms>.
+well below ::HPHI_MPI_ABORT_GRACE_MS (a build with a drain time that is not
+shorter than the grace period is refused). The default can be overridden at
+compile time with `-DHPHI_MPI_ABORT_DRAIN_MS=N` (N in milliseconds).
 */
 #ifndef HPHI_MPI_ABORT_DRAIN_MS
 #define HPHI_MPI_ABORT_DRAIN_MS 200
+#endif
+#if HPHI_MPI_ABORT_DRAIN_MS < 0 || HPHI_MPI_ABORT_DRAIN_MS >= HPHI_MPI_ABORT_GRACE_MS
+#error "HPHI_MPI_ABORT_DRAIN_MS must be non-negative and smaller than HPHI_MPI_ABORT_GRACE_MS"
 #endif
 /**
 @brief Sleep for @c ms milliseconds. The sleep is resumed if a signal
