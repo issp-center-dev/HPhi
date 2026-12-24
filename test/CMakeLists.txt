@@ -931,6 +931,18 @@ add_test(NAME spectrum_kpm_spin_chain
             python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_kpm_spin_chain.py $<TARGET_FILE:HPhi>)
 set_tests_properties(spectrum_kpm_spin_chain PROPERTIES
     LABELS "spectrum;spin" ENVIRONMENT "OMP_NUM_THREADS=1" SKIP_RETURN_CODE 77 TIMEOUT 1200)
+# Real-time evolution by the Krylov subspace method (S = 1/2 model: a power of
+# two processes; the parts with the Hubbard model run on 1 or 4 processes)
+add_test(NAME te_krylov
+    COMMAND /bin/sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:2
+            python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/te_krylov.py $<TARGET_FILE:HPhi>)
+set_tests_properties(te_krylov PROPERTIES
+    LABELS "te;spin;hubbard;restart" ENVIRONMENT "OMP_NUM_THREADS=1" SKIP_RETURN_CODE 77 TIMEOUT 1200)
+# The tests of the time evolution in a symmetry sector, with TEKrylovDim > 0
+add_test(NAME te_krylov_sector
+    COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/te_krylov_sector.py $<TARGET_FILE:HPhi>)
+set_tests_properties(te_krylov_sector PROPERTIES
+    LABELS "te;symmetry" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 1200)
 add_hphi_test(spectrum_loop_multiop_reader_validation)
 add_test(NAME spectrum_finite_t_tool
     COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_finite_t_tool.py $<TARGET_FILE:HPhi>)

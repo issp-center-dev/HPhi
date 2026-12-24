@@ -1,5 +1,6 @@
 """All time slices against independent dense operators, including changing sparsity."""
 import math
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -122,7 +123,8 @@ def check(path, model, length, momentum, states, raw, projector):
             for p in (path/'output').glob('zvo_eigenvec_0_rank_*.dat'):
                 shutil.copyfile(p,p.with_name(p.name.replace('zvo_','seed_')))
             (path/'calc.def').write_text(calc.replace('CalcType 3','CalcType 4')+'InputEigenVec 1\nOutputEigenVec 1\n')
-            (path/'mod.def').write_text(mod.replace('Lanczos_max 400','Lanczos_max 5')+'ExpandCoef 8\nOutputInterval 1\nTimeSlice .035\nTinit 0\n')
+            (path/'mod.def').write_text(mod.replace('Lanczos_max 400','Lanczos_max 5')+'ExpandCoef 8\nOutputInterval 1\nTimeSlice .035\nTinit 0\n'
+                                           +os.environ.get('HPHI_TEST_TE_MODPARA', ''))  # (te_krylov_sector.py)
             (path/'sym.def').write_text(correlation_names+'SpectrumVec seed_eigenvec_0\n'+family+' drive.def\n')
             (path/'drive.def').write_text(schedule if family != 'Laser' else '====\nNLaser 9\n====\n====\n====\n'+''.join('p{} {}\n'.format(i,v) for i,v in enumerate([2,.4,1,1,0,length,1,1,0])))
             fixture.run(path,'evolve_{}_k{}_{}'.format(family,momentum,layout),layout=layout)
