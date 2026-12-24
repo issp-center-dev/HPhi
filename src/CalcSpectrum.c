@@ -321,6 +321,9 @@ static int CalcOneSpectrum(
     fprintf(stderr, "Warning: Norm of an excited vector becomes 0.\n");
     for (i = 0; i < Nomega; i++) dcSpectrum[i] = 0;
     TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_CalcExcitedStateEnd, "a");
+    /* KPM mode: the saved moments must be those of this (vanishing) state,
+       not the file left by an earlier run. */
+    if (X->Bind.Def.iKPMNumMoment > 0 && OutputKPMZeroMoments(X) != TRUE) return FALSE;
     return TRUE;
   }
 #pragma omp parallel for default(none) private(i) shared(v1, v0) firstprivate(dnorm, X)

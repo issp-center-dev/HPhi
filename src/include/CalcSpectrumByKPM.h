@@ -17,6 +17,7 @@
 #include "Common.h"
 
 int SetupKPM(struct DefineList *X);
+int OutputKPMZeroMoments(struct EDMainCalStruct *X);
 
 int CalcSpectrumByKPM(
   struct EDMainCalStruct *X,
