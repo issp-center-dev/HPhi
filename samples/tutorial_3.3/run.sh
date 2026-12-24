@@ -33,16 +33,24 @@ END
 cp output/Norm.dat output/Norm_krylov_dt0.5.dat
 cp output/SS.dat output/SS_krylov_dt0.5.dat
 cp output/TEKrylov.dat output/TEKrylov_dt0.5.dat
-# 6. summary: deviation of the norm from one, change of the energy after the
-#    quench (rows of t > 0), double occupancy at the last time, and the
-#    products with the Hamiltonian (ExpandCoef per step for the Taylor expansion)
-for run in taylor krylov krylov_dt0.5; do
+# 6. reference: Taylor expansion of the order 10 with the time step 0.05 (200
+#    steps). (A new run with the Taylor expansion removes output/TEKrylov.dat:
+#    it was copied above.)
+"$1" -s stan4.in
+cp output/Norm.dat output/Norm_taylor_dt0.05.dat
+cp output/SS.dat output/SS_taylor_dt0.05.dat
+# 7. summary: deviation of the norm from one (a check of the Taylor expansion
+#    only: with the Krylov subspace method it is one whatever the tolerance is),
+#    change of the energy after the quench (rows of t > 0), double occupancy at
+#    the last time, and the products with the Hamiltonian (ExpandCoef per step
+#    for the Taylor expansion)
+for run in taylor_dt0.05 taylor krylov krylov_dt0.5; do
   paste output/Norm_${run}.dat output/SS_${run}.dat | awk -v run=${run} '
     $1 != "#" { d = $2 - 1; if (d < 0) d = -d; if (d > n) n = d
                 if ($3 == 1) e0 = $5
                 if ($3 >= 1) { d = $5 - e0; if (d < 0) d = -d; if (d > e) e = d }
                 t = $1; dbl = $7 }
-    END { printf "%-13s max |norm - 1| = %.1e, max change of the energy = %.1e, doublon(t = %g) = %.10f\n",
+    END { printf "%-14s max |norm - 1| = %.1e, max change of the energy = %.1e, doublon(t = %g) = %.10f\n",
                  run, n, e, t, dbl }'
 done
 for dt in 0.2 0.5; do
