@@ -193,15 +193,23 @@ overridden at compile time with -DHPHI_MPI_ABORT_GRACE_MS=<ms>.
 #define HPHI_MPI_ABORT_GRACE_MS 2000
 #endif
 /**
-@brief Sleep for ::HPHI_MPI_ABORT_GRACE_MS milliseconds. The sleep is resumed
-if a signal interrupts it; the launcher's kill signal terminates the process
-anyway.
+Time, in milliseconds, that rank 0 waits in exitMPI() between flushing its
+output and calling MPI_Abort(). See exitMPI() for the reason. It must stay
+well below ::HPHI_MPI_ABORT_GRACE_MS. The default can be overridden at
+compile time with -DHPHI_MPI_ABORT_DRAIN_MS=<ms>.
 */
-static void WaitAbortGrace(void)
+#ifndef HPHI_MPI_ABORT_DRAIN_MS
+#define HPHI_MPI_ABORT_DRAIN_MS 200
+#endif
+/**
+@brief Sleep for @c ms milliseconds. The sleep is resumed if a signal
+interrupts it; the launcher's kill signal terminates the process anyway.
+*/
+static void WaitAbortGrace(long ms)
 {
   struct timespec req, rem;
-  req.tv_sec = HPHI_MPI_ABORT_GRACE_MS / 1000;
-  req.tv_nsec = (long)(HPHI_MPI_ABORT_GRACE_MS % 1000) * 1000000L;
+  req.tv_sec = ms / 1000;
+  req.tv_nsec = (ms % 1000) * 1000000L;
   while (nanosleep(&req, &rem) != 0 && errno == EINTR) req = rem;
 }
 #endif
@@ -219,6 +227,16 @@ milliseconds before aborting so that rank 0 goes first. When rank 0 aborts,
 the launcher terminates the waiting ranks at once, so the full grace period
 is spent only when rank 0 is not aborting (an error local to another rank),
 which merely delays the end of the job by that period.
+
+Flushing is not enough for rank 0 itself: its output reaches the terminal or
+the log file through the launcher, while MPI_Abort() tells the launcher to
+stop through another channel. The launcher may act on the abort request and
+exit before it has forwarded the text which rank 0 wrote just before
+(observed with MPICH's Hydra: mpiexec exited without reading the diagnostic
+which its proxy had already passed on, so the message and the reason of the
+abort were missing in a few percent of the runs). Rank 0 therefore waits
+::HPHI_MPI_ABORT_DRAIN_MS milliseconds after the flush, which leaves the
+launcher time to forward the output, and only then aborts.
 @author Mitsuaki Kawamura (The University of Tokyo)
 */
 void exitMPI(
@@ -228,9 +246,11 @@ void exitMPI(
   int ierr;
   fflush(stdout);
 #ifdef MPI
-  if (myrank != 0) WaitAbortGrace();
+  if (myrank != 0) WaitAbortGrace(HPHI_MPI_ABORT_GRACE_MS);
   fprintf(stdout,"\n\n #######  [HPhi] You DO NOT have to WORRY about the following MPI-ERROR MESSAGE.  #######\n\n");
   fflush(stdout);
+  fflush(stderr);
+  if (myrank == 0) WaitAbortGrace(HPHI_MPI_ABORT_DRAIN_MS);
   ierr = MPI_Abort(MPI_COMM_WORLD, errorcode);
   ierr = MPI_Finalize();
   if (ierr != 0) fprintf(stderr, "\n  MPI_Finalize() = %d\n\n", ierr);
