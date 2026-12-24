@@ -133,6 +133,7 @@ extern const char* cFileNameOutputEigen;/**> Name of the file to output eigen ve
 extern const char* cFileNameInputEigen;/**> Name of the file to input eigen vector.*/
 extern const char* cFileNameCalcDynamicalGreen;/**> Name of the file to output dynamical Green's function.*/
 extern const char* cFileNameSSEigen;/**> Name of the file to output the eigenvalues found by the Sakurai-Sugiura method.*/
+extern const char* cFileNameKPMMoments;/**> Name of the file of the Chebyshev moments of the kernel polynomial method.*/
 extern const char* cFileNameTridiagonalMatrixComponents;/**> Name of the file to output tridiagonal matrix components.*/
 
 //For TPQ

@@ -967,6 +967,14 @@ int ReadDefFileNInt(
   X->dcSSCenter=0.0;
   X->dSSRadius=0.0;
   X->dSSTol=1e-12;
+  X->iKPMNumMoment=0;
+  X->iKPMKernel=1;
+  X->dKPMLambda=4.0;
+  X->dKPMEmin=0.0;
+  X->dKPMEmax=0.0;
+  X->iFlgKPMEmin=FALSE;
+  X->iFlgKPMEmax=FALSE;
+  X->dKPMMargin=0.01;
   X->iNOmega=1000;
   X->NCond=0;
   X->iFlgSzConserved=FALSE;
@@ -1245,6 +1253,36 @@ int ReadDefFileNInt(
               }
               else if(CheckWords(ctmp, "SSTol")==0){
                 X->dSSTol=dtmp;
+              }
+              else if(CheckWords(ctmp, "KPMNumMoment")==0){
+                if (!isfinite(dtmp) || dtmp < 0 || dtmp >= INT_MAX || floor(dtmp) != dtmp) {
+                  fprintf(stdoutMPI, "Error: KPMNumMoment must be a non-negative integer less than INT_MAX.\n");
+                  fclose(fp);
+                  return -1;
+                }
+                X->iKPMNumMoment=(int)dtmp;
+              }
+              else if(CheckWords(ctmp, "KPMKernel")==0){
+                if (!(dtmp == 0 || dtmp == 1 || dtmp == 2)) {
+                  fprintf(stdoutMPI, "Error: KPMKernel must be 0 (none), 1 (Jackson) or 2 (Lorentz).\n");
+                  fclose(fp);
+                  return -1;
+                }
+                X->iKPMKernel=(int)dtmp;
+              }
+              else if(CheckWords(ctmp, "KPMLambda")==0){
+                X->dKPMLambda=dtmp;
+              }
+              else if(CheckWords(ctmp, "KPMEmin")==0){
+                X->dKPMEmin=dtmp;
+                X->iFlgKPMEmin=TRUE;
+              }
+              else if(CheckWords(ctmp, "KPMEmax")==0){
+                X->dKPMEmax=dtmp;
+                X->iFlgKPMEmax=TRUE;
+              }
+              else if(CheckWords(ctmp, "KPMMargin")==0){
+                X->dKPMMargin=dtmp;
               }
               else if(CheckWords(ctmp, "TargetTPQRand")==0) {
                 X->irand=(int)dtmp;

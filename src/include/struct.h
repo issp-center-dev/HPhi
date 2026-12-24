@@ -326,6 +326,18 @@ struct DefineList {
   double dSSRadius;/**<@brief Sakurai-Sugiura method: radius of the circle.*/
   double dSSTol;/**<@brief Sakurai-Sugiura method: relative cut-off of the singular values of the
                        Hankel matrix. Default 1e-12.*/
+  int iKPMNumMoment;/**<@brief Kernel polynomial method: number of the Chebyshev moments. When > 0,
+                       the spectrum (method CG) is computed from these moments instead of by the
+                       shifted BiCG method, and they are written to KPMMoments.dat. Default 0: off.*/
+  int iKPMKernel;/**<@brief Kernel polynomial method: 0 no kernel, 1 Jackson (default), 2 Lorentz.*/
+  double dKPMLambda;/**<@brief Kernel polynomial method: parameter of the Lorentz kernel. Default 4.*/
+  double dKPMEmin;/**<@brief Kernel polynomial method: lower bound of the eigenvalues of the Hamiltonian
+                       in the sector of the excited state (an energy, not a frequency).*/
+  double dKPMEmax;/**<@brief Kernel polynomial method: upper bound of the eigenvalues.*/
+  int iFlgKPMEmin;/**<@brief TRUE when KPMEmin is given in ModPara (otherwise the bounds are estimated).*/
+  int iFlgKPMEmax;/**<@brief TRUE when KPMEmax is given in ModPara.*/
+  double dKPMMargin;/**<@brief Kernel polynomial method: the interval [KPMEmin, KPMEmax] is scaled to
+                       [-1/(1+KPMMargin), 1/(1+KPMMargin)]. Default 0.01.*/
   double dSpectrumProjectWindow;/**<@brief Energy window for the projected finite-T spectrum.
                        When > 0 (with iSpectrumLoopExct > 0 and iSpectrumNumBra > 1, no excited-list
                        change), for eigenstate idx the components along the computed eigenstates m with

@@ -11,6 +11,7 @@ CalcByTPQ.o \
 CalcSpectrum.o \
 CalcSpectrumByBiCG.o \
 CalcSpectrumByFullDiag.o \
+CalcSpectrumByKPM.o \
 CalcSpectrumByLanczos.o \
 CalcSpectrumByTPQ.o \
 CheckMPI.o \
@@ -77,6 +78,7 @@ include/CalcByLanczos.h \
 include/CalcByTPQ.h \
 include/CalcSpectrum.h \
 include/CalcSpectrumByFullDiag.h \
+include/CalcSpectrumByKPM.h \
 include/CalcSpectrumByLanczos.h \
 include/CalcSpectrumByTPQ.h \
 include/CalcTime.h\
@@ -172,6 +174,7 @@ CalcByTPQ.o:$(HEADERS)
 CalcSpectrum.o:$(HEADERS)
 CalcSpectrumByBiCG.o:$(HEADERS)
 CalcSpectrumByFullDiag.o:$(HEADERS)
+CalcSpectrumByKPM.o:$(HEADERS)
 CalcSpectrumByLanczos.o:$(HEADERS)
 CalcSpectrumByTPQ.o:$(HEADERS)
 CheckMPI.o:$(HEADERS)
