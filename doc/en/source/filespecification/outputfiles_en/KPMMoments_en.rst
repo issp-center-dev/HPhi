@@ -62,6 +62,8 @@ Parameters
    **Type :** Int
 
    **Description :** The number :math:`N` of the moments (the number of the lines from line 9).
+   A recalculation refuses a file in which this number and the lines do not match,
+   or which contains anything else than these lines, comment lines (``#``) and blank lines.
 
 *  :math:`[`\ double01\ :math:`]`, :math:`[`\ double02\ :math:`]`, :math:`[`\ double03\ :math:`]`
 
@@ -79,7 +81,7 @@ Parameters
    **Type :** Int
 
    **Description :** 1 when bra operators were given (:math:`\hat{B} \ne \hat{A}`), 0 otherwise.
-   It is not used by the recalculation.
+   The recalculation does not use it (it must be 0 or 1).
 
 *  :math:`[`\ int03\ :math:`]`
 

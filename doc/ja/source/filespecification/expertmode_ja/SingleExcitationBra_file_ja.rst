@@ -39,6 +39,8 @@ SingleExcitationBra指定ファイル
 
 *  非対角グリーン関数はシフト型 BiCG 法（\ ``method="CG"``\ ）かつ ``CalcSpec="Normal"`` のときのみ利用可能です
    （ブラ演算子を指定した場合、リスタート・保存系のスペクトルモードは利用できません）。
+   カーネル多項式法（ModPara で ``KPMNumMoment`` :math:`>0`\ 、\ :ref:`Subsec:modpara_kpm` 参照）でも、
+   同じく ``method="CG"`` かつ ``CalcSpec="Normal"`` で、1 組のブラ演算子に対して利用できます。
 
 *  ケット（\ :doc:`SingleExcitation <SingleExcitation_file_ja>`\ ）とブラの演算子は、\ :math:`|\phi\rangle`\ を
    \ **同一**\ の励起ヒルベルト空間へ写す必要があり、1 つのファイル内の全演算子も同一のセクター変化をもつ必要があります

@@ -52,7 +52,7 @@ The frequencies are then excitation energies, :math:`z = \omega + E_0 + i \eta` 
 KPM without a kernel
 """"""""""""""""""""
 
-Add two lines to ``modpara.def`` ::
+Add two lines to ``modpara.def`` (keep the five lines above) ::
 
  KPMNumMoment   1200
  KPMKernel      0
@@ -69,7 +69,7 @@ and run again. ::
      KPMEmin     : -5.8067597397e+00
      KPMEmax     : 3.4193543630e+00
    Start: Calculate the Chebyshev moments.
-     KPMNumMoment : 1200 (two moments from each product)
+     KPMNumMoment : 1200 (two moments from each product, 600 products)
 
 All the eigenvalues must lie in the interval [``KPMEmin``, ``KPMEmax``]. Since we did not give it,
 HPhi estimated it by a short Lanczos run and widened it by 5 % on each side
@@ -101,12 +101,15 @@ for any number of moments, and each delta function becomes a nearly Gaussian pea
 is about :math:`\pi a / N` at the center of the interval, and smaller towards its ends.
 This broadening replaces :math:`\eta`, so that we set ``OmegaIm`` to 0.
 The moments need not be computed again: set ``CalcSpec`` to 2 in ``calcmod.def``,
-and in ``modpara.def`` ::
+and in ``modpara.def`` change the values of the three existing lines of
+``OmegaIm``, ``KPMNumMoment`` and ``KPMKernel`` to ::
 
  OmegaIm        0.0
  KPMNumMoment   200
  KPMKernel      1
 
+(Replace the lines, do not append them: each keyword must appear once.
+In particular, a second ``OmegaIm`` line would be added to the first one.)
 ``KPMNumMoment`` may be any number up to that of the saved moments. ::
 
  HPhi -e namelist.def
@@ -132,13 +135,14 @@ The peaks are at the same positions: the lowest excitation at :math:`\omega = 0.
 at :math:`\omega = 1.79` (see the :doc:`previous tutorial <sakurai_sugiura>` for their exact positions and weights),
 Lorentzian in the first file and nearly Gaussian in the second one.
 The integral of the Jackson spectrum over all frequencies is :math:`\mu_0 = \langle 0|\hat{A}^\dagger \hat{A}|0\rangle = 11.79`,
-the first number in ``zvo_KPMMoments.dat``.
+the :math:`n = 0` moment in ``output/zvo_KPMMoments.dat``.
 
 Remarks
 """""""
 
 *  The resolution is :math:`\propto a / N`: choose ``KPMNumMoment`` from the resolution you need.
-   The cost is ``KPMNumMoment``/2 products (``KPMNumMoment`` - 1 when bra operators are given).
+   The cost is ``KPMNumMoment``/2 products (rounded up for an odd number), and
+   ``KPMNumMoment`` - 1 products when bra operators are given.
 *  An interval which does not contain all the eigenvalues makes the recursion diverge.
    HPhi then stops with a message which asks for a wider interval; nothing is written.
    If you are not sure about an automatic interval, repeat with a wider one given by hand:

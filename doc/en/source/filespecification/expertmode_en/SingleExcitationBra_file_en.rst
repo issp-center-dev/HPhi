@@ -42,6 +42,9 @@ Use rules
 *  The off-diagonal Green's function is available only with the shifted BiCG
    method (``method="CG"``) and ``CalcSpec="Normal"`` (restart/save spectrum
    modes are not supported together with a bra operator).
+   It is also available with the kernel polynomial method
+   (``KPMNumMoment`` :math:`>0` in ModPara, see :ref:`Subsec:modpara_kpm`),
+   again with ``method="CG"`` and ``CalcSpec="Normal"``, for one bra set.
 
 *  The ket (:doc:`SingleExcitation <SingleExcitation_file_en>`) and bra operators
    must map :math:`|\phi\rangle` into the **same** excited Hilbert sector, and all

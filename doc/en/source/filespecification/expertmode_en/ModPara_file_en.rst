@@ -603,7 +603,7 @@ because the result cannot be more accurate than the Green's function.
 .. _Subsec:modpara_kpm:
 
 Kernel polynomial method (spectrum from Chebyshev moments)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 When ``KPMNumMoment`` :math:`>0`, the dynamical Green's function on the frequency grid of
 ``OmegaMin``, ``OmegaMax`` and ``NOmega`` is computed by the kernel polynomial method (KPM)
@@ -632,10 +632,10 @@ The result is written to ``##_DynamicalGreen.dat`` in the usual format, and the 
 :ref:`##_KPMMoments.dat <Subsec:kpmmoments>`.
 
 **Cost.** One matrix-vector product gives two moments when there is no bra operator
-(:math:`N/2` products for an even :math:`N`), and one moment otherwise
-(:math:`N-1` products). The number of the products is fixed in advance: there is no
+(:math:`N/2` products for an even :math:`N`, :math:`(N+1)/2` for an odd one), and one moment
+when bra operators are given (:math:`N-1` products). The number of the products is printed. The number of the products is fixed in advance: there is no
 convergence criterion and no breakdown, and all the frequencies share the products.
-Three vectors are used besides the excited state(s), and one more during the
+Three vectors are used besides the excited state(s), also during the
 automatic estimate of the spectral bounds.
 
 **Resolution, and the meaning of** ``OmegaIm``. The series is a polynomial of degree :math:`N-1`
@@ -681,11 +681,15 @@ for results which are reproducible to rounding errors.
 ``PairExcitation``, optionally with bra operators (``SingleExcitationBra`` / ``PairExcitationBra``);
 ``CalcSpec`` 1 (the moments are computed and saved) and 2 (the spectrum is recomputed from the
 saved moments without matrix-vector products: another frequency grid, ``OmegaIm``, kernel, or a
-smaller ``KPMNumMoment``; the interval and the bra/ket operators are those of the saved run).
+smaller ``KPMNumMoment``; the interval, ``KPMMargin`` and the bra/ket operators are those of the saved run:
+``KPMEmin``, ``KPMEmax`` and ``KPMMargin`` of ModPara are not used, and a note is printed when they differ).
+The file is validated as a whole.
 Not supported, and rejected with an error message: ``SpectrumLoopExct``,
 ``SpectrumNumOp`` :math:`>1`, ``SpectrumNumBra`` :math:`>1`, the Sakurai-Sugiura mode,
 ``CalcSpec`` 3-5 (a calculation of the moments cannot be continued), and ``CalcSpec`` 2
-together with bra operators in the namelist.
+together with bra operators in the namelist. To recompute a spectrum which was saved with bra operators
+(an off-diagonal Green's function), remove ``SingleExcitationBra`` / ``PairExcitationBra`` from the
+namelist of the ``CalcSpec`` 2 run: the saved moments already are those of the bra and the ket.
 
 *  ``KPMNumMoment``
 
@@ -722,7 +726,7 @@ together with bra operators in the namelist.
    **Description :** The interval is scaled to
    :math:`[-1/(1 + {\tt KPMMargin}), 1/(1 + {\tt KPMMargin})]` instead of :math:`[-1, 1]`
    (:math:`\ge 0`), which keeps eigenvalues at the bounds away from the ends, where the
-   expansion is singular.
+   expansion is singular. With ``CalcSpec`` 2 it is not used (that of the saved moments is taken).
 
 Real time evolution method
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
