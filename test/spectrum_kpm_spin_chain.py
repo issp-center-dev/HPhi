@@ -7,13 +7,16 @@ the reference does not depend on HPhi:
 
 1. The Chebyshev moments in KPMMoments.dat are the exact ones (diagonal case
    with an even and with an odd number of moments, and with a bra operator).
+   The reference runs are checked to have taken the BiCG path and the others
+   the KPM path (a KPM keyword left in modpara.def would compare KPM with itself).
 2. Without a kernel and with enough moments the Green's function is the exact
    one at z = omega + E_0 + i OmegaIm, and it agrees with the shifted BiCG
    method of HPhi.
 3. With the Jackson and the Lorentz kernel it is the kernel-damped Chebyshev
    series of the exact moments (evaluated here independently).
 4. CalcSpec = 2 recomputes the spectrum from the saved moments (other grid,
-   other kernel, fewer moments) without a product with the Hamiltonian.
+   other kernel, fewer moments) without a product with the Hamiltonian; a
+   damaged file of the moments is refused as a whole.
 5. The automatic estimate of the spectral bounds contains the spectrum, and a
    too narrow interval given by hand stops the calculation with a message
    (on all the processes: the test would hang otherwise).
@@ -37,6 +40,8 @@ ETA = 0.2
 EXACT_TOL = 2e-7  # against the numbers of numpy (measured 1e-8: the accuracy of the ground state)
 FILE_TOL = 1e-9   # between two results of HPhi from the same ground state (measured below 1e-10)
 MOMENTS = "output/zvo_KPMMoments.dat"
+KPM_MARK = "Spectrum calculation with the kernel polynomial method"
+BICG_MARK = "BiCG residual summary"
 GREEN = "output/zvo_DynamicalGreen.dat"
 
 
@@ -131,6 +136,21 @@ def kpm_run(folder, label, nmom, fail=None, namelist="spec.def", timeout=300, **
     text = rc.run(folder, label, namelist=namelist, fail=fail, timeout=timeout)
     if fail is not None:
         assert not green.exists(), "a failed run must not write a spectrum"
+    else:
+        assert KPM_MARK in text and BICG_MARK not in text, "this run did not take the KPM path"
+    return text
+
+
+def bicg_run(folder, label, namelist="spec.def"):
+    """Reference run with the shifted BiCG method: no KPM keyword may be left in modpara.def."""
+    for key in KPM_KEYS:
+        rc.drop_key(folder, "modpara.def", key)
+    assert "KPM" not in (folder / "modpara.def").read_text()
+    green = folder / GREEN
+    if green.is_file():
+        green.unlink()
+    text = rc.run(folder, label, namelist=namelist, timeout=300)
+    assert BICG_MARK in text and KPM_MARK not in text, "this run did not take the BiCG path"
     return text
 
 
@@ -163,7 +183,7 @@ def grid(folder, e0, eta=ETA, nomega=41, lo=-1.0, hi=7.0):
     rc.set_key(folder, "modpara.def", "OmegaMax", "{} 0.0".format(hi))
 
 
-def against_bicg(root, name, stan, operators, nmom, tol, eta=0.3):
+def against_bicg(root, name, stan, operators, nmom, tol, eta=0.3, bra=None):
     """KPM without a kernel against the shifted BiCG method of HPhi for another model.
 
     The interval is the automatic one; a second run with the same interval
@@ -190,19 +210,44 @@ def against_bicg(root, name, stan, operators, nmom, tol, eta=0.3):
     assert "Spectral bounds estimated" in text
     head, _ = read_moments(folder)
     emin, emax = head["KPMEmin"], head["KPMEmax"]
-    _, auto = read_green(folder)
     grid(folder, energy, eta=eta, nomega=31, lo=emin - energy - 1.0, hi=emax - energy + 1.0)
-    rc.run(folder, "bicg", namelist="spec.def", timeout=300)
+    bicg_run(folder, "bicg")
     _, bicg = read_green(folder)
     assert np.abs(bicg).max() > 1e-2, "the reference spectrum is empty"
+    assert np.abs(bicg.imag).max() > 1e-2
     kpm_run(folder, "kpm", nmom, KPMKernel=0, KPMEmin=repr(emin), KPMEmax=repr(emax))
     _, kpm = read_green(folder)
     err = np.abs(kpm - bicg).max()
     assert err < tol, (name, err)
-    return err, (emin, emax), np.abs(bicg).max()
+    # the comparison is sensitive: with 100 moments the series has not converged
+    kpm_run(folder, "kpm100", 100, KPMKernel=0, KPMEmin=repr(emin), KPMEmax=repr(emax))
+    low = np.abs(read_green(folder)[1] - bicg).max()
+    assert low > 1e-6, (name, low)
+    # the automatic interval again, now on the same grid as the reference
+    kpm_run(folder, "auto2", nmom, KPMKernel=0)
+    _, auto = read_green(folder)
+    assert np.abs(auto - bicg).max() < tol, (name, np.abs(auto - bicg).max())
+    if bra is not None:
+        # off-diagonal function with a non-Hermitian bra operator: conjugation of the bra
+        (folder / "exbra.def").write_text(bra[1])
+        (folder / "specbra.def").write_text((folder / "spec.def").read_text() + "{} exbra.def\n".format(bra[0]))
+        bicg_run(folder, "bicgbra", namelist="specbra.def")
+        _, bicg_bra = read_green(folder)
+        assert np.abs(bicg_bra - bicg).max() > 1e-2
+        kpm_run(folder, "kpmbra", nmom, namelist="specbra.def", KPMKernel=0, KPMEmin=repr(emin), KPMEmax=repr(emax))
+        _, kpm = read_green(folder)
+        errbra = np.abs(kpm - bicg_bra).max()
+        assert errbra < tol, (name, errbra)
+        print("spectrum_kpm_spin_chain: {}: with a bra operator, |KPM - BiCG| = {:.1e}".format(name, errbra), flush=True)
+    return (low, err), (emin, emax), np.abs(bicg).max()
 
 
 def main():
+    size = rc.mpi_size()
+    if size & (size - 1) != 0:
+        # (the test is registered with this condition in CMakeLists.txt as well)
+        print("Skipping: S = 1/2 models need 2^n processes, not {}".format(size), flush=True)
+        return 77
     root = rc.fresh_dir("spectrum_kpm_spin_chain")
     exact = Exact()
     emin, emax, margin = exact.energy[0] - 0.3, exact.energy[-1] + 0.3, 0.01
@@ -216,7 +261,7 @@ def main():
     rc.set_key(cg, "modpara.def", "LanczosEps", 14)
 
     # reference of HPhi itself: the shifted BiCG method on the same grid
-    rc.run(cg, "bicg", namelist="spec.def")
+    bicg_run(cg, "bicg")
     omega, bicg = read_green(cg)
     z = omega.real + exact.e0 + 1j * ETA
     assert np.allclose(omega.imag, 0.0)  # the columns are omega - OmegaOrg, complex
@@ -226,7 +271,7 @@ def main():
 
     # 1.-2. no kernel, enough moments (even number: two moments from each product)
     text = kpm_run(cg, "none", 600, KPMKernel=0, **bounds)
-    assert "two moments from each product" in text and "Iteration     Status" not in text
+    assert "two moments from each product, 300 products" in text
     head, mu = read_moments(cg)
     assert head == dict(KPMNumMoment=600, KPMEmin=emin, KPMEmax=emax, KPMMargin=margin, OffDiagonal=0), head
     mu_exact = exact.moments(600, emin, emax, margin)
@@ -240,11 +285,16 @@ def main():
     assert np.abs(kpm - bicg).max() < FILE_TOL, np.abs(kpm - bicg).max()
     none600 = kpm
 
-    # an odd number of moments: one moment from each product
+    # an odd number of moments: rounded up inside (151 products), 301 moments written
     text = kpm_run(cg, "odd", 301, KPMKernel=0, **bounds)
-    assert "one moment from each product" in text
-    _, mu_odd = read_moments(cg)
+    assert "two moments from each product, 151 products" in text
+    head, mu_odd = read_moments(cg)
+    assert head["KPMNumMoment"] == 301 and len(mu_odd) == 301
+    assert np.abs(mu_odd - mu_exact[:301]).max() < EXACT_TOL
     assert np.abs(mu_odd - mu_none[:301]).max() < 1e-13, np.abs(mu_odd - mu_none[:301]).max()
+    _, kpm = read_green(cg)
+    ref = kpm_green(mu_odd, z, emin, emax, margin, 0)
+    assert np.abs(kpm - ref).max() < FILE_TOL, np.abs(kpm - ref).max()
 
     # 3. Jackson (the default) and Lorentz kernels, another margin
     kpm_run(cg, "jackson", 200, KPMMargin=0.05, **bounds)
@@ -263,7 +313,7 @@ def main():
 
     # off-diagonal: bra operator S^z_1
     text = kpm_run(cg, "bra", 600, namelist="specbra.def", KPMKernel=0, **bounds)
-    assert "one moment from each product" in text
+    assert "one moment from each product, 599 products" in text
     head, mu = read_moments(cg)
     assert head["OffDiagonal"] == 1
     assert np.abs(mu - exact.moments(600, emin, emax, margin, True)).max() < EXACT_TOL
@@ -276,16 +326,48 @@ def main():
     saved = (cg / MOMENTS).read_text()
     rc.set_key(cg, "calcmod.def", "CalcSpec", 2)
     grid(cg, exact.e0, eta=0.1, nomega=23, lo=-0.5, hi=5.0)
-    text = kpm_run(cg, "recalc", 400, KPMKernel=1)  # no KPMEmin / KPMEmax: taken from the file
+    # no KPMEmin / KPMEmax: taken from the file, and so is KPMMargin (a Note says so)
+    text = kpm_run(cg, "recalc", 400, KPMKernel=1, KPMMargin=0.05)
     assert "Calculate the Chebyshev moments" not in text and "Input the Chebyshev moments" in text
+    assert "Note: KPMMargin of ModPara" in text and "Note: KPMEmin" not in text
+    text = kpm_run(cg, "recalc2", 400, KPMKernel=1, KPMEmin=-10, KPMEmax=10)
+    assert "Note: KPMEmin and KPMEmax of ModPara are not used" in text and "Note: KPMMargin" not in text
     assert (cg / MOMENTS).read_text() == saved, "CalcSpec = 2 must not rewrite the moments"
     omega2, kpm = read_green(cg)
     z2 = omega2.real + exact.e0 + 0.1j
     ref = kpm_green(mu_none[:400], z2, emin, emax, margin, 1)
     assert len(z2) == 23 and np.abs(kpm - ref).max() < FILE_TOL, np.abs(kpm - ref).max()
     kpm_run(cg, "toomany", 602, fail="fewer than KPMNumMoment")
-    (cg / MOMENTS).write_text(saved.replace("KPMEmin", "KPMemin"))
-    kpm_run(cg, "badfile", 400, fail="not a valid file of KPM moments")
+    # the whole file is validated, also beyond the moments which are requested
+    lines = saved.splitlines()
+    assert lines[8].split()[0] == "0" and lines[-1].split()[0] == "599" and len(lines) == 608
+    row500 = lines[508].split()
+    bad_files = {
+        "key": saved.replace("KPMEmin", "KPMemin"),
+        "truncated": "\n".join(lines[:458]) + "\n",                # 600 declared, 450 rows
+        "nanrow": "\n".join(lines[:508] + ["500 nan " + row500[2]] + lines[509:]) + "\n",
+        "infrow": "\n".join(lines[:508] + ["500 " + row500[1] + " inf"] + lines[509:]) + "\n",
+        "offdiag": saved.replace("OffDiagonal 0", "OffDiagonal 2"),
+        "offdiagnan": saved.replace("OffDiagonal 0", "OffDiagonal nan"),
+        "extrarow": saved + "600 0.0 0.0\n",
+        "garbage": saved + "end of file\n",
+        "column": "\n".join(lines[:508] + [lines[508] + " 1.0"] + lines[509:]) + "\n",
+        "order": "\n".join(lines[:508] + [lines[509], lines[508]] + lines[510:]) + "\n",
+        "margin": saved.replace("KPMMargin 1.0", "KPMMargin -1.0"),
+        "interval": saved.replace(lines[3], "KPMEmin 99.0"),
+        "count": saved.replace("KPMNumMoment 600", "KPMNumMoment 600.5"),
+    }
+    for label, content in bad_files.items():
+        assert content != saved, label
+        if rc.mpi_size() > 1 and label not in ("key", "truncated", "nanrow", "offdiag"):
+            continue  # (a failing parallel run takes seconds: the reader itself runs on one process)
+        (cg / MOMENTS).write_text(content)
+        kpm_run(cg, "bad_" + label, 400, timeout=120, fail="not a valid file of KPM moments")
+    # harmless: comment and blank lines at the end
+    (cg / MOMENTS).write_text(saved + "\n# end\n")
+    kpm_run(cg, "trailingcomment", 400, KPMKernel=1)
+    assert np.abs(read_green(cg)[1] - ref).max() < FILE_TOL
+    (cg / MOMENTS).write_text(saved)
     (cg / MOMENTS).unlink()
     kpm_run(cg, "nofile", 400, fail="cannot open")
     kpm_run(cg, "recalcbra", 400, namelist="specbra.def", fail="CalcSpec = 2 must not be combined")
@@ -342,9 +424,7 @@ def main():
     kpm_run(cg, "lanczos", 100, fail='requires method="CG"', **bounds)
     rc.set_key(cg, "calcmod.def", "CalcType", 3)
     # without the keyword nothing changes: the BiCG result again, and no moments file
-    for key in KPM_KEYS:
-        rc.drop_key(cg, "modpara.def", key)
-    rc.run(cg, "bicg2", namelist="spec.def")
+    bicg_run(cg, "bicg2")
     assert not (cg / MOMENTS).exists()
     assert np.array_equal(read_green(cg)[1], bicg)
 
@@ -352,18 +432,28 @@ def main():
     single = ("SingleExcitation", "=====\nNSingle 1\n=====\n=====\n=====\n0 0 1 1.0 0.0\n")
     pair_x = ("PairExcitation", "=====\nNPairExcitation 2\n=====\n=====\n=====\n"
                                 "0 0 0 0 1 0.5 0.0\n0 1 0 1 1 -0.5 0.0\n")
+    # S^-_1 with a complex coefficient plus S^z_2: neither Hermitian nor real
+    bra_c = ("PairExcitationBra", "=====\nNPairExcitation 3\n=====\n=====\n=====\n"
+                                  "1 1 1 0 1 0.6 0.3\n2 0 2 0 1 0.5 -0.2\n2 1 2 1 1 -0.5 0.2\n")
     for name, stan, operators in (
             ("hubbard", "L=6\nmodel=Hubbard\nlattice=chain\nt=1\nU=4\nnelec=6\n2Sz=0\n", single),
             ("spingc", "L=8\nmodel=SpinGC\nlattice=chain\nJ=1\nGamma=0.7\nh=0.3\n", pair_x),
-            ("complex", "L=8\nmodel=SpinGC\nlattice=chain\nJ=1\nD=0.4\nGamma=0.5\n", pair_x)):
-        if name == "hubbard" and rc.mpi_size() not in (1, 4, 16):
-            # an itinerant-electron model needs 4^n processes
+            # Dzyaloshinskii-Moriya (J0xy = -J0yx) and yz terms: imaginary matrix elements
+            ("complex", "L=8\nmodel=SpinGC\nlattice=chain\nJ0x=1\nJ0y=1\nJ0z=1\nJ0xy=0.4\nJ0yx=-0.4\n"
+                        "J0yz=0.3\nJ0zy=0.3\nGamma=0.5\n", pair_x)):
+        if name == "hubbard" and rc.mpi_size() not in (1, 4):
+            # an itinerant-electron model needs 4^n processes (and 6 sites are few for 16)
             print("spectrum_kpm_spin_chain: Hubbard part skipped with {} processes".format(rc.mpi_size()),
                   flush=True)
             continue
-        err, interval, peak = against_bicg(root, name, stan, operators, 800, FILE_TOL)
-        print("spectrum_kpm_spin_chain: {}: interval [{:.3f}, {:.3f}], max|G| = {:.2f}, |KPM - BiCG| = {:.1e}"
-              .format(name, interval[0], interval[1], peak, err), flush=True)
+        err, interval, peak = against_bicg(root, name, stan, operators, 800, FILE_TOL,
+                                           bra=bra_c if name == "complex" else None)
+        if name == "complex":
+            rows = [l.split() for l in (root / name / "interall.def").read_text().splitlines()[5:]]
+            assert any(float(r[9]) != 0.0 for r in rows), "this Hamiltonian is not complex"
+        print("spectrum_kpm_spin_chain: {}: interval [{:.3f}, {:.3f}], max|G| = {:.2f}, eta = 0.3, "
+              "|KPM - BiCG| = {:.1e} (100 moments), {:.1e} (800 moments)"
+              .format(name, interval[0], interval[1], peak, err[0], err[1]), flush=True)
     print("spectrum_kpm_spin_chain: all checks passed")
 
 
