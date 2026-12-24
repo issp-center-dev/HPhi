@@ -682,8 +682,10 @@ for results which are reproducible to rounding errors.
 ``CalcSpec`` 1 (the moments are computed and saved) and 2 (the spectrum is recomputed from the
 saved moments without matrix-vector products: another frequency grid, ``OmegaIm``, kernel, or a
 smaller ``KPMNumMoment``; the interval, ``KPMMargin`` and the bra/ket operators are those of the saved run:
-``KPMEmin``, ``KPMEmax`` and ``KPMMargin`` of ModPara are not used, and a note is printed when they differ).
-The file is validated as a whole.
+``KPMEmin``, ``KPMEmax`` and ``KPMMargin`` of ModPara are not used, and a note is printed when they differ;
+they must nevertheless be valid if they are present).
+The file is validated as a whole (see :ref:`##_KPMMoments.dat <Subsec:kpmmoments>`).
+When the excited state vanishes, the spectrum is zero and moments which are all zero are saved.
 Not supported, and rejected with an error message: ``SpectrumLoopExct``,
 ``SpectrumNumOp`` :math:`>1`, ``SpectrumNumBra`` :math:`>1`, the Sakurai-Sugiura mode,
 ``CalcSpec`` 3-5 (a calculation of the moments cannot be continued), and ``CalcSpec`` 2

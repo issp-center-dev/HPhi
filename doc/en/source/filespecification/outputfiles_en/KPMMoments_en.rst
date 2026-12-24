@@ -54,6 +54,24 @@ File format
 
 *  Lines 9-: :math:`[`\ int03\ :math:`]` :math:`[`\ double04\ :math:`]` :math:`[`\ double05\ :math:`]`
 
+What a recalculation requires
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+With ``CalcSpec`` 2 the whole file is checked, also when fewer moments are requested
+than it holds, and the calculation stops with an error message unless
+
+*  the five lines ``KPMNumMoment``, ``KPMEmin``, ``KPMEmax``, ``KPMMargin`` and ``OffDiagonal`` come in this order,
+   each with one value: :math:`N \ge 2` (an integer, not smaller than ``KPMNumMoment`` of ModPara),
+   ``KPMEmin`` :math:`<` ``KPMEmax``, ``KPMMargin`` :math:`\ge 0`, ``OffDiagonal`` 0 or 1;
+*  they are followed by exactly :math:`N` lines with the index :math:`0, 1, \cdots, N-1` in this order
+   and two finite numbers, without further columns;
+*  there is nothing else in the file. Lines which begin with ``#`` and blank lines are allowed anywhere
+   (also after the last moment), and the line ends may be LF or CRLF.
+
+When the excited state vanishes (the operator annihilates the input vector), HPhi writes a file
+in which all the moments are zero, with an additional comment line and with the interval
+:math:`[-1, 1]` if ``KPMEmin`` and ``KPMEmax`` are not given; a recalculation then gives the zero spectrum.
+
 Parameters
 ~~~~~~~~~~
 
@@ -62,8 +80,6 @@ Parameters
    **Type :** Int
 
    **Description :** The number :math:`N` of the moments (the number of the lines from line 9).
-   A recalculation refuses a file in which this number and the lines do not match,
-   or which contains anything else than these lines, comment lines (``#``) and blank lines.
 
 *  :math:`[`\ double01\ :math:`]`, :math:`[`\ double02\ :math:`]`, :math:`[`\ double03\ :math:`]`
 

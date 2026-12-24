@@ -37,10 +37,11 @@ PairExcitationBra指定ファイル
 *  本ファイルに記載する演算子は\ :math:`B`\ であり\ :math:`B^{\dagger}`\ ではありません
    （計算される量は\ :math:`\langle\phi|B^{\dagger}(z-H)^{-1}A|\phi\rangle`\ です）。
 
-*  非対角グリーン関数はシフト型 BiCG 法（\ ``method="CG"``\ ）かつ ``CalcSpec="Normal"`` のときのみ利用可能です
-   （ブラ演算子を指定した場合、リスタート・保存系のスペクトルモードは利用できません）。
-   カーネル多項式法（ModPara で ``KPMNumMoment`` :math:`>0`\ 、\ :ref:`Subsec:modpara_kpm` 参照）でも、
-   同じく ``method="CG"`` かつ ``CalcSpec="Normal"`` で、1 組のブラ演算子に対して利用できます。
+*  非対角グリーン関数は ``method="CG"`` かつ ``CalcSpec="Normal"`` のときに利用可能です。
+   計算はシフト型 BiCG 法（ブラ演算子を指定した場合、リスタート・保存系のスペクトルモードは利用できません）、
+   またはカーネル多項式法（ModPara で ``KPMNumMoment`` :math:`>0`\ 、\ :ref:`Subsec:modpara_kpm` 参照。1 組のブラ演算子）で行われます。
+   カーネル多項式法ではモーメントが保存され、namelist からブラ演算子のファイルを削除したうえで
+   ``CalcSpec`` 2 とすれば、そこからスペクトルを再計算できます。
 
 *  ケット（\ :doc:`PairExcitation <PairExcitation_file_ja>`\ ）とブラの演算子は、\ :math:`|\phi\rangle`\ を
    \ **同一**\ の励起ヒルベルト空間（粒子数・\ :math:`S_z`\ の変化が同じ）へ写す必要があります。
