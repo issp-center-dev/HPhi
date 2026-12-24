@@ -101,6 +101,8 @@ Quick Reference
      - Spin-spin correlation during time evolution
    * - :doc:`Flct.dat <Flct_en>`
      - Fluctuations during time evolution
+   * - :doc:`TEKrylov.dat <TEKrylov_en>`
+     - Cost of the time steps of the Krylov subspace method
 
 **Physical Quantities**
 
@@ -236,6 +238,7 @@ Output files for time evolution calculations.
    Norm_en
    SS_en
    Flct_en
+   TEKrylov_en
 
 Physical Quantities
 ^^^^^^^^^^^^^^^^^^^

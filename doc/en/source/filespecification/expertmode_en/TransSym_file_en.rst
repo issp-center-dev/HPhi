@@ -951,6 +951,12 @@ cache a common sparsity pattern or update only plan coefficients. The manifest r
 ``te_hamiltonian_<step>`` for each effective parsed Hamiltonian. The same
 digest is written into that row's checkpoint header.
 
+With ``TEKrylovDim`` :math:`>0` in ``ModPara`` (:ref:`TEKrylovDim <Subsec:modpara_tekrylov>`)
+the Taylor polynomial of each row, static or time-dependent, is replaced by the Krylov
+subspace method with the same Hamiltonian and the same times. The manifest then also records
+``te_krylov_dim`` and ``te_krylov_tol``, and ``te_integrator=right_endpoint_krylov`` in place
+of ``te_integrator=right_endpoint_taylor``; ``expand_coef`` is still written but not used.
+
 Sector vector checkpoints
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 

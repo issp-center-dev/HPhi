@@ -714,6 +714,52 @@ Chebyshev多項式は区間の外で指数関数的に増大するためです�
    **説明 :** 時間発展中の波動関数を出力するステップ間隔を指定する整数。
    (``CalcMod``\ ファイルで\ ``OutputEigenVec=1``\ にすると有効になります)
 
+.. _Subsec:modpara_tekrylov:
+
+-  ``TEKrylovDim``
+
+   **形式 :** int型 (0 または 2 以上の整数、デフォルト値: 0)
+
+   **説明 :** ``TEKrylovDim`` :math:`>0` のとき、各時間ステップの時間発展演算子
+   :math:`\exp(-i {\cal H} \Delta t)` を、Taylor展開の代わりにKrylov部分空間法
+   (:ref:`Sec:realtime_krylov`)で作用させます。 ``TEKrylovDim`` はKrylov部分空間の
+   最大次元 :math:`m` です(通常は 20 - 40 程度)。
+   この方法は、Taylor展開で使うベクトルに加えて、Hilbert空間の次元をもつベクトルを
+   :math:`m` 本保持します(次元 :math:`\times 16 m` バイト。計算の開始時に大きさを表示します)。
+   部分空間が大きいほど時間ステップのより長い部分を一度に進めることができ、
+   小さいほど時間ステップをより多くの小ステップに分割します。
+   どちらの場合も精度は ``TEKrylovTol`` で決まります。
+   ``TEKrylovDim`` :math:`>0` のとき ``ExpandCoef`` は使用されません(有効な値である必要はあります)。
+   また、ファイル ``TEKrylov.dat`` (:ref:`Subsec:tekrylov`)が出力されます。
+   各ステップのHamiltonian、時刻、出力、リスタートはTaylor展開の場合と同じで、
+   一方の方法で始めた計算を他方の方法で継続することもできます。
+   プロセスあたりのHilbert空間の次元は :math:`2^{31}` 未満である必要があります。
+   このキーワードは実時間発展でのみ使用できます。
+
+-  ``TEKrylovTol``
+
+   **形式 :** double型 (正の数、デフォルト値: 1e-12)
+
+   **説明 :** 時間ステップ **1回** の後の状態の誤差の推定値に対する許容値です。
+   状態のノルムに対する相対値で、厳密な :math:`\exp(-i {\cal H} \Delta t)|\Phi\rangle`
+   との差の2-ノルムに対するものです。各ステップの誤差は加算されるので、
+   :math:`N` ステップ後の誤差は最大で1ステップの誤差の :math:`N` 倍程度になります
+   (:ref:`Sec:realtime_krylov`)。丸め誤差は推定値に含まれません。
+   デフォルト値では、 ``1e-9`` の場合と比べてHamiltonianとの積が1ステップあたり数回増えます
+   (:ref:`Sec:realtime_krylov` の例では 1 - 4 回)。
+   ``TEKrylovDim`` :math:`>0` のときのみ指定できます。
+
+-  ``TEKrylovMaxIter``
+
+   **形式 :** int型 (自然数、デフォルト値: 100 :math:`\times` ``TEKrylovDim``)
+
+   **説明 :** 時間ステップ1回で行うHamiltonianとの積の回数の上限です。
+   この回数で時間ステップが完了しない場合、および ``TEKrylovDim`` 次元では
+   時間ステップのどの部分も ``TEKrylovTol`` 以内で進められない場合は、
+   メッセージを出力して(全プロセスで)計算を停止します。時間ステップを小さくするか、
+   ``TEKrylovDim`` 、 ``TEKrylovMaxIter`` または ``TEKrylovTol`` を大きくしてください。
+   ``TEKrylovDim`` :math:`>0` のときのみ指定できます。
+
 
 
 TransSymを使うHubbardGC・SpinlessFermionGC

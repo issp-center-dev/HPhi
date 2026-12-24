@@ -789,6 +789,12 @@ raw Hilbert空間を列挙し直す必要がなく、項の出現・消滅にも
 各時刻の実効Hamiltonian digest ``te_hamiltonian_<step>`` を記録します。
 同じdigestをその行のcheckpoint headerにも記録します。
 
+``ModPara`` で ``TEKrylovDim`` :math:`>0` (:ref:`TEKrylovDim <Subsec:modpara_tekrylov>`)とすると、
+静的・時間依存のどちらの場合も、各行のTaylor多項式の代わりに、同じHamiltonianと同じ時刻で
+Krylov部分空間法を使います。このときmanifestには ``te_krylov_dim`` と ``te_krylov_tol`` も記録し、
+``te_integrator=right_endpoint_taylor`` の代わりに ``te_integrator=right_endpoint_krylov`` を記録します。
+``expand_coef`` も出力されますが、使用されません。
+
 セクターベクトルcheckpoint
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
