@@ -454,7 +454,9 @@ int check(struct BindStruct *X){
       X->Check.max_mem = X->Check.idim_max * 8.0 * X->Check.idim_max * 8.0 / (pow(10, 9));
       break;
     case TimeEvolution:
-      X->Check.max_mem = (4 + 2 + 1) * X->Check.idim_max * 16.0 / (pow(10, 9));
+      /* (TEKrylovDim > 0: the basis vectors of the Krylov subspace in addition) */
+      X->Check.max_mem = (4 + 2 + 1 + (X->Def.iTEKrylovDim > 0 ? X->Def.iTEKrylovDim : 0))
+                         * X->Check.idim_max * 16.0 / (pow(10, 9));
       break;
     default:
       return FALSE;

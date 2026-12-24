@@ -85,7 +85,7 @@ int TEKrylovSetup(struct BindStruct *X)
   unsigned long int i_max = X->Check.idim_max;
   size_t n1, nbasis = 0;
   int failed, mmax = X->Def.iTEKrylovDim;
-  long int itermax;
+  int itermax;
   double gbyte;
 
   TEKrylovFree();
@@ -97,13 +97,17 @@ int TEKrylovSetup(struct BindStruct *X)
     return -1;
   }
   /* Komega takes the local dimension as a C int. */
-  if (SumMPI_i(i_max > (unsigned long int)INT_MAX) != 0) {
-    fprintf(stdoutMPI, "Error: the dimension per process (%lu on this process) exceeds INT_MAX=%d, "
-                       "the limit of the Krylov time evolution. Use more MPI processes.\n", i_max, INT_MAX);
-    return -1;
+  {
+    unsigned long int largest = MaxMPI_li(i_max);
+    if (largest > (unsigned long int)INT_MAX) {
+      fprintf(stdoutMPI, "Error: the largest dimension per process (%lu) exceeds INT_MAX=%d, "
+                         "the limit of the Krylov time evolution. Use more MPI processes.\n", largest, INT_MAX);
+      return -1;
+    }
   }
-  itermax = X->Def.iTEKrylovMaxIter > 0 ? (long int)X->Def.iTEKrylovMaxIter : 100L * (long int)mmax;
-  if (itermax > INT_MAX) itermax = INT_MAX;
+  /* (default 100 * TEKrylovDim, saturated: the product must not overflow) */
+  if (X->Def.iTEKrylovMaxIter > 0) itermax = X->Def.iTEKrylovMaxIter;
+  else itermax = mmax > INT_MAX / 100 ? INT_MAX : 100 * mmax;
   n1 = i_max > 0 ? (size_t)i_max : 1;
   failed = n1 > SIZE_MAX / sizeof(double complex) / (size_t)mmax;
   if (!failed) {
@@ -119,7 +123,7 @@ int TEKrylovSetup(struct BindStruct *X)
     return -1;
   }
   krylov_mmax = mmax;
-  krylov_itermax = (int)itermax;
+  krylov_itermax = itermax;
   last_nprod = 0; last_nsub = 0; last_err = 0.0;
   total_nprod = 0; total_nsub = 0; total_nstep = 0; max_err = 0.0;
   gbyte = SumMPI_d((double)nbasis * (double)sizeof(double complex)) / 1073741824.0;
@@ -141,7 +145,10 @@ int TEKrylovSetup(struct BindStruct *X)
 int TEKrylovStep(struct BindStruct *X)
 {
   long int i, i_max;
-  int status[3] = {0, 0, 0}, iwork[16], ndim, comm = 0, *pcomm = NULL;
+  int status[3] = {0, 0, 0}, iwork[16], ndim, *pcomm = NULL;
+#ifdef MPI
+  int comm = 0;
+#endif
   double est[2] = {0.0, 0.0}, tol, dt = 0.0, norm;
   double complex coef, dnorm = 0.0;
   int invalid = X == NULL || v0 == NULL || v1 == NULL || v2 == NULL ||

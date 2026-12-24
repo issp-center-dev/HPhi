@@ -66,6 +66,7 @@
 #include "symmetry_te.h"
 #include "restart_checkpoint.h"
 #include "restart_manifest.h"
+#include <errno.h>
 #include "restart_output.h"
 #include "TEKrylov.h"
 #ifdef HPHI_TEST_SYMMETRY_PROBE
@@ -159,6 +160,47 @@ static int te_recover_green(struct BindStruct *X, const struct RestartSeriesRule
     if (RestartRecoverTimeSeries(X, name, &spec) != 0) return -1;
   }
   return 0;
+}
+
+/* State of TEKrylov.dat (called on the first process only).
+ * A new run (recover = 0) removes the file: 1 is returned, or -1 if it cannot
+ * be removed. On a restart, after the rows at and beyond the restart step
+ * have been dropped: 0 if the remaining rows have increasing steps, 1 if
+ * there is no file, 2 if the steps do not increase (such rows cannot be the
+ * history of the continued run; the file is then removed), -1 on an error. */
+static int te_krylov_file_state(const char *name, int recover)
+{
+  char path[2 * D_FileNameMax];
+  char line[1024];
+  FILE *fp_old;
+  long int previous = -1;
+  int state = 0;
+  int n = snprintf(path, sizeof(path), "%s%s", cParentOutputFolder, name);
+  if (n < 0 || (size_t)n >= sizeof(path)) return -1;
+  if (recover) {
+    fp_old = fopen(path, "r");
+    if (fp_old == NULL) return errno == ENOENT ? 1 : -1;
+    while (state == 0 && fgets(line, sizeof(line), fp_old) != NULL) {
+      char *p = line, *last = NULL, *end = NULL;
+      long int step;
+      while (*p == ' ' || *p == '\t') ++p;
+      if (*p == '#' || *p == '\n' || *p == '\r' || *p == '\0') continue;
+      if (strchr(line, '\n') == NULL) { state = 2; break; }
+      for (p = strtok(line, " \t\r\n"); p != NULL; p = strtok(NULL, " \t\r\n")) last = p;
+      step = last != NULL ? strtol(last, &end, 10) : -1;
+      if (last == NULL || *end != '\0' || step <= previous) state = 2;
+      previous = step;
+    }
+    if (ferror(fp_old)) state = -1;
+    if (fclose(fp_old) != 0) state = -1;
+    if (state != 2) return state;
+  }
+  errno = 0;
+  if (remove(path) != 0 && errno != ENOENT) {
+    fprintf(stdoutMPI, "Error: cannot remove %s of an earlier run.\n", path);
+    return -1;
+  }
+  return recover ? 2 : 1;
 }
 
 /* Record the TE schedule and, for continuation, its restored source clock. */
@@ -420,28 +462,30 @@ static int calc_by_tem(
     TE_AGREE_OR_RETURN(GreenOutputCloseChecked(fp));
   }
 
-  /* Krylov subspace method: what each time step cost. */
-  if (krylov) {
-    if(X->Bind.Def.iOutputDataHead==1){
-      sprintf(sdt_krylov, "%s_%s", X->Bind.Def.CDataFileHead, cFileNameTEKrylov);
-    }else{
-      sprintf(sdt_krylov, "%s", cFileNameTEKrylov);
-    }
-    /* A continuation of a run with the Taylor expansion has no such file:
-       it then starts at the first step of this run. */
-    int missing = 0;
-    if (recover && myrank == 0) {
-      char path[2 * D_FileNameMax];
-      FILE *fp_old;
-      snprintf(path, sizeof(path), "%s%s", cParentOutputFolder, sdt_krylov);
-      fp_old = fopen(path, "r");
-      if (fp_old == NULL) missing = 1;
-      else fclose(fp_old);
-    }
-    missing = SumMPI_i(missing);
-    if (recover && missing == 0) {
-      if (RestartRecoverTimeSeries(&(X->Bind), sdt_krylov, &series) != 0) return -1;
-    } else {
+  /* TEKrylov.dat: what each time step of the Krylov subspace method cost.
+     The file belongs to one trajectory: a new run of either propagator
+     starts it anew (Krylov) or removes it (Taylor), so that on a restart its
+     rows can only be those of the run which is continued. */
+  if(X->Bind.Def.iOutputDataHead==1){
+    sprintf(sdt_krylov, "%s_%s", X->Bind.Def.CDataFileHead, cFileNameTEKrylov);
+  }else{
+    sprintf(sdt_krylov, "%s", cFileNameTEKrylov);
+  }
+  {
+    /* 0: usable rows, 1: no file, 2: rows which are not a history, -1: error */
+    int state = 0;
+    if (recover && RestartRecoverTimeSeries(&(X->Bind), sdt_krylov, &series) != 0) return -1;
+    if (myrank == 0) state = te_krylov_file_state(sdt_krylov, recover);
+    TE_AGREE_OR_RETURN(state < 0 ? -1 : 0);
+    state = SumMPI_i(state);
+    if (!recover && !krylov) {
+      /* (removed by te_krylov_file_state) */
+    } else if (krylov && (!recover || state != 0)) {
+      /* A continuation of a run with the Taylor expansion has no rows for
+         the steps of that run: the file starts at the first step of this one. */
+      if (state == 2)
+        fprintf(stdoutMPI, "Warning: the rows of %s are not those of the continued run "
+                           "(steps not increasing); the file is started anew.\n", sdt_krylov);
       if (te_open(sdt_krylov, "w", &fp) != 0) return -1;
       fprintf(fp, "%s", cLogTEKrylov);
       TE_AGREE_OR_RETURN(GreenOutputCloseChecked(fp));
@@ -550,7 +594,7 @@ static int calc_by_tem(
     fprintf(fp, "%.16lf %.16lf %d\n", Time, global_norm, step_i);
     TE_AGREE_OR_RETURN(GreenOutputCloseChecked(fp));
 
-    if (krylov) {
+    if (krylov) {  /* (a Taylor step writes no row) */
       long int nprod;
       int nsub;
       double err;

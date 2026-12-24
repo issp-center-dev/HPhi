@@ -132,9 +132,10 @@ def te_run(path, label, expand=10, fail=None, timeout=300, first=1, **krylov):
     rc.drop_key(path, "modpara.def", "TEKrylov")
     for key, value in krylov.items():
         rc.set_key(path, "modpara.def", "TEKrylov" + key, value)
-    for stale in [path / "output" / COST] + list((path / "output").glob("zvo_eigenvec_*")):
-        if stale.exists():
-            stale.unlink()
+    # (TEKrylov.dat is deliberately not removed here: a run with the Taylor
+    # expansion must not leave that of an earlier run behind)
+    for stale in (path / "output").glob("zvo_eigenvec_*"):
+        stale.unlink()
     text = rc.run(path, label, fail=fail, timeout=timeout)
     if fail is not None:
         return text
@@ -152,6 +153,13 @@ def te_run(path, label, expand=10, fail=None, timeout=300, first=1, **krylov):
         total = "{} time steps, {} products".format(cost.shape[0] - first, int(cost[:, 1].sum()))
         assert total in text, (total, text)
         result.cost = cost
+        budget = int(krylov.get("MaxIter", 100 * int(krylov["Dim"])))
+        assert "TEKrylovMaxIter = {}.".format(budget) in text, text
+    # CHECK_Memory.dat counts the 7 vectors of the time evolution and those of the Krylov subspace
+    memory = (path / "output" / "CHECK_Memory.dat").read_text().split()
+    local = int(memory[memory.index("DIMENSION") + 1].split("=")[1])
+    vectors = 7 + (int(krylov["Dim"]) if used else 0)
+    assert abs(float(memory[-2].split("=")[1]) - vectors * local * 16e-9) < 6e-7, (memory, vectors)
     return result
 
 
@@ -218,15 +226,16 @@ def spin_chain(root):
     te_run(path, "fail_iter", Dim=10, MaxIter=5, timeout=120, fail="covered only the part")
     te_run(path, "fail_small", Dim=2, Tol=1e-14, timeout=120, fail="covered only the part")
     for keys, message in [
-            (dict(Dim=1), "TEKrylovDim must be 0 (off) or an integer >= 2"),
-            (dict(Dim=-4), "TEKrylovDim must be a non-negative integer"),
-            (dict(Dim=2.5), "TEKrylovDim must be a non-negative integer"),
-            (dict(Dim=1073741816), "TEKrylovDim must be 0 (off) or an integer >= 2"),
+            (dict(Dim=1), "TEKrylovDim must be 0 (off) or an integer from 2 to 1073741815 (got 1)"),
+            (dict(Dim=-4), "TEKrylovDim must be 0 (off) or an integer from 2 to 1073741815."),
+            (dict(Dim=2.5), "TEKrylovDim must be 0 (off) or an integer from 2 to 1073741815."),
+            (dict(Dim=1073741816), "TEKrylovDim must be 0 (off) or an integer from 2 to 1073741815 (got 1073741816)"),
             (dict(Dim=10, Tol=0), "TEKrylovTol must be a positive number"),
             (dict(Dim=10, Tol=-1e-8), "TEKrylovTol must be a positive number"),
             (dict(Dim=10, Tol="nan"), "TEKrylovTol must be a positive number"),
-            (dict(Dim=10, MaxIter=0), "TEKrylovMaxIter must be a positive integer"),
-            (dict(Dim=10, MaxIter=1.5), "TEKrylovMaxIter must be a non-negative integer"),
+            (dict(Dim=10, MaxIter=0), "TEKrylovMaxIter must be a positive integer less than INT_MAX"),
+            (dict(Dim=10, MaxIter=1.5), "TEKrylovMaxIter must be a positive integer less than INT_MAX"),
+            (dict(Dim=10, MaxIter=-3), "TEKrylovMaxIter must be a positive integer less than INT_MAX"),
             (dict(Tol=1e-8), "used only with TEKrylovDim > 0"),
             (dict(Dim=0, MaxIter=30), "used only with TEKrylovDim > 0")]:
         te_run(path, "invalid", timeout=120, fail=message, **keys)
@@ -257,10 +266,24 @@ def restart(root, spin):
         full = te_run(ref, "reference", **keys)
         rc.set_key(cont, "modpara.def", "Lanczos_max", nstep // 2)
         rc.set_key(cont, "calcmod.def", "ReStart", 1)
+        cost = cont / "output" / COST
         if first == "krylov":
             te_run(cont, "first", **keys)
+            # rows of steps at and beyond the restart (an interrupted run) are dropped
+            cost.write_text(cost.read_text() + "9.9 99 9 9.0e-01 {}\n9.9 99 9 9.0e-01 {}\n"
+                            .format(nstep // 2, nstep // 2 + 3))
         else:
+            # an earlier Krylov run in the same directory (other tolerance): the new
+            # run with the Taylor expansion removes its TEKrylov.dat, which would
+            # otherwise be taken for the history of the run continued below
+            rc.set_key(cont, "calcmod.def", "ReStart", 0)
+            rc.set_key(cont, "modpara.def", "Lanczos_max", nstep + 1)
+            te_run(cont, "earlier", Dim=12, Tol=1e-6)
+            assert cost.exists()
+            rc.set_key(cont, "modpara.def", "Lanczos_max", nstep // 2)
+            rc.set_key(cont, "calcmod.def", "ReStart", 1)
             te_run(cont, "first", expand=30)
+            assert not cost.exists()
         saved = rc.manifest(cont)
         assert saved is not None and saved[1][0]["step"] == nstep // 2
         rc.set_key(cont, "modpara.def", "Lanczos_max", nstep + 1)
@@ -290,6 +313,44 @@ def restart(root, spin):
             diff = np.linalg.norm(vector - full.vector)
             assert diff < 2 * nstep * keys["Tol"] + ROUND, diff
         print("restart after a first half with {}: final vector differs by {:.1e}".format(first, diff), flush=True)
+    # rows whose steps do not increase are not a history: the file is started anew
+    # (Krylov), or removed (Taylor)
+    for second in ("krylov", "taylor"):
+        odd = root / ("restart_odd_" + second)
+        shutil.copytree(str(spin), str(odd))
+        rc.set_key(odd, "modpara.def", "Lanczos_max", nstep // 2)
+        rc.set_key(odd, "calcmod.def", "ReStart", 1)
+        te_run(odd, "first", **keys)
+        cost = odd / "output" / COST
+        lines = cost.read_text().splitlines()
+        cost.write_text("\n".join(lines[:3] + [lines[2]] + lines[3:]) + "\n")
+        rc.set_key(odd, "modpara.def", "Lanczos_max", nstep + 1)
+        rc.set_key(odd, "calcmod.def", "ReStart", 3)
+        rc.set_key(odd, "calcmod.def", "InputEigenVec", 0)
+        if second == "taylor":
+            rc.drop_key(odd, "modpara.def", "TEKrylov")
+            # (a consistent file would be kept, with the rows before the restart: checked below)
+        text = rc.run(odd, "second")
+        if second == "krylov":
+            assert "are not those of the continued run" in text
+            assert np.array_equal(rc.rows(odd, COST)[:, 4], np.arange(nstep // 2, nstep + 1))
+        else:
+            assert not cost.exists()
+    # Krylov, then a restart with the Taylor expansion: the rows before the restart stay
+    kept = root / "restart_kept"
+    shutil.copytree(str(spin), str(kept))
+    rc.set_key(kept, "modpara.def", "Lanczos_max", nstep // 2)
+    rc.set_key(kept, "calcmod.def", "ReStart", 1)
+    te_run(kept, "first", **keys)
+    before = (kept / "output" / COST).read_text()
+    rc.set_key(kept, "modpara.def", "Lanczos_max", nstep + 1)
+    rc.set_key(kept, "calcmod.def", "ReStart", 3)
+    rc.set_key(kept, "calcmod.def", "InputEigenVec", 0)
+    rc.drop_key(kept, "modpara.def", "TEKrylov")
+    assert TAYLOR_MARK in rc.run(kept, "second")
+    assert (kept / "output" / COST).read_text() == before
+    assert np.array_equal(rc.rows(kept, "Norm.dat")[:, 2], np.arange(nstep + 1))
+    print("TEKrylov.dat across runs and restarts PASS", flush=True)
 
 
 def other_calctype(root):
