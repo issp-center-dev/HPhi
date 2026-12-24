@@ -14,9 +14,11 @@
 #include <math.h>
 #include <stdio.h>
 #include "komega.h"
+#include "komega_expm_wrap.h" /* after <mpi.h>: komega_expm_set_comm */
 
 #define NGLOBAL 64
 #define NMOM 6
+#define NMOM_GREEN 120
 #define MMAX 16
 #define NRHS 2
 #define NZ 2
@@ -91,6 +93,69 @@ static void check_kpm(void) {
   for (n = 1; n < NMOM; n++) ref += 2.0 * creal(mu[n]) * cos(n * acos(e));
   ref /= acos(-1.0) * sqrt(1.0 - e * e);
   check("kpm: density of states", dstatus == 0 && cabs(dos[0] - ref) < 1e-13, cabs(dos[0] - ref));
+}
+
+/* <r|(z - H)^{-1}|r> from the moments. Without a kernel the truncation error
+   falls as exp(-nmom * eta') with eta' of the order of Im z in the scaled
+   variable, so that 120 moments are far more than enough at Im z = 0.5 (measured error
+   3e-16; the tolerance is 1e-12). */
+static void check_kpm_green(void) {
+  int ndim = nloc, nl = 1, nmom = NMOM_GREEN, idouble = 1, status[3], i, kernel = 0, nz = 2, gstatus;
+  double emin = -1.0, emax = 1.0, margin = 0.05, kparam = 0.0, err = 0.0;
+  double complex v2[NGLOBAL], v12[NGLOBAL], mu[NMOM_GREEN], v_l[1] = {0.0}, ref;
+  double complex z[2] = {0.3 + 0.5 * I, -0.6 - 0.5 * I}, g[2];
+
+  for (i = 0; i < nloc; i++) v2[i] = 1.0 / sqrt((double)NGLOBAL);
+  komega_kpm_init(&ndim, &nl, &nmom, &emin, &emax, &margin, &idouble, v2, status, comm_ptr);
+  while (status[0] >= 0) {
+    matvec(v2, v12);
+    komega_kpm_update(v12, v2, v_l, mu, status); /* v_l is not referenced with idouble = 1 */
+  }
+  komega_kpm_finalize();
+  check("kpm: moments for the Green's function", status[1] == 0 && status[2] == NMOM_GREEN, (double)status[1]);
+  if (status[1] != 0) return;
+  komega_kpm_green(&nl, &nmom, mu, &emin, &emax, &margin, &kernel, &kparam, &nz, z, g, &gstatus);
+  for (i = 0; i < nz && gstatus == 0; i++) {
+    int j;
+    ref = 0.0;
+    for (j = 0; j < NGLOBAL; j++) ref += 1.0 / (z[i] - diag[j]) / NGLOBAL;
+    err = fmax(err, cabs(g[i] - ref));
+  }
+  check("kpm: Green's function", gstatus == 0 && err < 1e-12, gstatus == 0 ? err : (double)gstatus);
+}
+
+static void matvec_cb(const double complex *v, double complex *out, void *ctx) {
+  (void)ctx;
+  matvec(v, out);
+}
+
+/* the same evolution through komega_expm_apply of komega_expm_wrap.h */
+static void check_expm_wrap(void) {
+  komega_expm_problem p = {0};
+  komega_expm_result res;
+  double complex psi[NGLOBAL];
+  double err = 0.0, t = 0.7;
+  int i, code;
+
+  p.ndim = nloc;
+  p.mmax = MMAX;
+  p.itermax = 100;
+  p.tol = 1e-12;
+  p.matvec = matvec_cb;
+#ifdef MPI
+  komega_expm_set_comm(&p, MPI_COMM_WORLD);
+#endif
+  for (i = 0; i < nloc; i++) psi[i] = 1.0 / sqrt((double)NGLOBAL);
+  code = komega_expm_apply(&p, -I * t, psi, &res);
+  check("expm wrapper: finished", code == KOMEGA_EXPM_FINISHED && res.done == 1.0, (double)code);
+  if (code != KOMEGA_EXPM_FINISHED) {
+    if (myrank == 0) printf("       %s\n", komega_expm_status_message(code));
+    return;
+  }
+  for (i = 0; i < nloc; i++)
+    err = fmax(err, cabs(psi[i] - cexp(-I * t * diag[global_index[i]]) / sqrt((double)NGLOBAL)));
+  err = max_all(err);
+  check("expm wrapper: exp(-i t H) psi", err < 1e-11, err);
 }
 
 /* exp(-i t H)|r> */
@@ -178,7 +243,9 @@ int main(int argc, char **argv) {
     if (i % nprocs == myrank) global_index[nloc++] = i;
   }
   check_kpm();
+  check_kpm_green();
   check_expm();
+  check_expm_wrap();
   check_bbicg();
   if (myrank == 0) printf("komega_new_solvers_check: %s\n", nfail == 0 ? "all checks passed" : "FAILED");
 #ifdef MPI

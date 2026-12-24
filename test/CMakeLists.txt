@@ -114,9 +114,13 @@ target_link_libraries(unittest_komega_new_solvers komega ${LAPACK_LIBRARIES} m
 if(MPI_FOUND)
     target_link_libraries(unittest_komega_new_solvers ${MPI_C_LIBRARIES})
 endif()
-add_test(NAME unittest_komega_new_solvers COMMAND unittest_komega_new_solvers)
-set_tests_properties(unittest_komega_new_solvers PROPERTIES LABELS "unit;komega")
+add_test(NAME unittest_komega_new_solvers
+    # One process; ${MPIRUNFC} as for unittest_komega_bicg_nonfinite below.
+    COMMAND sh -c "exec \$MPIRUNFC \"\$1\""
+            _ "$<TARGET_FILE:unittest_komega_new_solvers>")
+set_tests_properties(unittest_komega_new_solvers PROPERTIES LABELS "unit;komega" TIMEOUT 60)
 if(MPI_FOUND)
+    # Fixed process counts through CMake's launcher, as unittest_restart_*_mpi.
     foreach(np 2 4)
         add_test(NAME unittest_komega_new_solvers_mpi_np${np}
             COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${np}

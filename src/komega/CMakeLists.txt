@@ -6,6 +6,7 @@ endif(${CMAKE_PROJECT_NAME} STREQUAL "Project")
 add_definitions(-D__NO_ZDOT)
 # The sources in this directory are verbatim copies of Komega
 # (https://github.com/issp-center-dev/Komega, src/); do not edit them here.
+# The upstream revision and the list of the files are in README.md.
 # Komega selects its MPI reductions with __MPI (HPhi uses MPI).
 if(MPI_FOUND)
   add_definitions(-D__MPI)
