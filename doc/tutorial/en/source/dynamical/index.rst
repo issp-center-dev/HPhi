@@ -8,4 +8,5 @@ Tutorial for calculations of dynamical properties
    optical_conductivity
    sqomega
    sakurai_sugiura
+   kpm
 
