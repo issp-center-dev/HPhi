@@ -26,6 +26,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
+#include <sys/stat.h>
 #ifdef MPI
 #include <mpi.h>
 #endif
@@ -438,17 +439,29 @@ static int KPMParseDouble(const char **pp, double *val)
 /// \retval 2 read error
 /// \retval 3 larger than ::KPM_FILE_MAXBYTES
 /// \retval 4 out of memory
+/// \retval 5 not a regular file (a directory, a FIFO, a device, ...)
 static int KPMLoadFile(const char *path, char **buf, size_t *len)
 {
   FILE *fp;
   char *data = NULL, *grown;
   size_t size = 0, cap = 0, nread;
   int code = 0;
+  struct stat st;
 
   *buf = NULL;
   *len = 0;
+  /* Only a regular file is read. The path is examined before it is opened,
+     because opening a FIFO without a writer blocks (and the other processes
+     would wait for this one for ever); the opened file is examined again, in
+     case the path was replaced in between. */
+  if (stat(path, &st) != 0) return 1;
+  if (!S_ISREG(st.st_mode)) return 5;
   fp = fopen(path, "rb");
   if (fp == NULL) return 1;
+  if (fstat(fileno(fp), &st) != 0 || !S_ISREG(st.st_mode)) {
+    fclose(fp);
+    return 5;
+  }
   for (;;) {
     if (size + 1 >= cap) {
       /* room for at least one more byte and the final '\0' */
@@ -592,6 +605,8 @@ static int ReadKPMMomentsRoot(
     fprintf(stderr, "Error: %s is larger than %lu bytes: not read.\n", path, (unsigned long)KPM_FILE_MAXBYTES);
   } else if (code == 4) {
     fprintf(stderr, "Error: out of memory while reading %s.\n", path);
+  } else if (code == 5) {
+    fprintf(stderr, "Error: %s is not a regular file.\n", path);
   }
   if (code != 0) return FALSE;
   if (len == 0) {

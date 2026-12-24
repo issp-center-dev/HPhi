@@ -25,8 +25,10 @@ the reference does not depend on HPhi:
 7. Other models against the BiCG method: Hubbard chain with a single
    excitation, spin chain without S^z conservation, complex Hamiltonian.
 """
+import os
 from pathlib import Path
 import sys
+import time
 
 import numpy as np
 
@@ -416,6 +418,19 @@ def main():
         kpm_run(cg, "bad_" + label, 400, timeout=120, fail="not a valid file of KPM moments")
     (cg / MOMENTS).write_bytes(b"")
     kpm_run(cg, "bad_empty", 400, timeout=120, fail="zvo_KPMMoments.dat is empty")
+    # Not a regular file. A FIFO without a writer would block the open for
+    # ever (and the other processes with it): the time limit turns a
+    # regression into a failure.
+    (cg / MOMENTS).unlink()
+    (cg / MOMENTS).mkdir()
+    kpm_run(cg, "bad_directory", 400, timeout=60, fail="zvo_KPMMoments.dat is not a regular file")
+    (cg / MOMENTS).rmdir()
+    os.mkfifo(str(cg / MOMENTS))
+    start = time.time()
+    kpm_run(cg, "bad_fifo", 400, timeout=60, fail="zvo_KPMMoments.dat is not a regular file")
+    print("spectrum_kpm_spin_chain: FIFO at the path of the moments refused in {:.1f} s".format(time.time() - start),
+          flush=True)
+    (cg / MOMENTS).unlink()
     # accepted: no newline at the end, a very long comment line, a long blank line
     for label, content in (("noeol", saved[:-1]), ("longcomment", saved + "#" + "x" * 5000 + "\n"),
                            ("longblank", saved + " " * 5000 + "\r\n"), ("noeolcr", saved[:-1] + "\r")):

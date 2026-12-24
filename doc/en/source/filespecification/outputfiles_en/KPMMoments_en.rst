@@ -68,7 +68,8 @@ than it holds, and the calculation stops with an error message unless
    and two finite numbers, without further columns;
 *  there is nothing else in the file. Lines which begin with ``#`` and blank lines are allowed anywhere
    (also after the last moment), the line ends may be LF or CRLF, and the last line need not end with a line end.
-   An empty file, a file which contains a NUL byte and a file larger than 1 GiB are refused.
+   An empty file, a file which contains a NUL byte and a file larger than 1 GiB are refused,
+   and so is a path which is not a regular file (a directory, a FIFO, a device).
 
 When the excited state vanishes (the operator annihilates the input vector), HPhi writes a file
 in which all the moments are zero (``OffDiagonal`` is still 1 when bra operators were given), with an additional comment line and with the interval
