@@ -105,6 +105,7 @@ const char* cFileNameRestartManifest="%s_restart_manifest.dat";
 const char* cFileNameTEStep="%s_Time_TE_Step.dat";
 const char* cFileNameSS="SS.dat";
 const char* cFileNameNorm="Norm.dat";
+const char* cFileNameTEKrylov="TEKrylov.dat";
 const char* cFileNameFlct="Flct.dat";
 
 //For FullDiag

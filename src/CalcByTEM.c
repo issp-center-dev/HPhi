@@ -67,6 +67,7 @@
 #include "restart_checkpoint.h"
 #include "restart_manifest.h"
 #include "restart_output.h"
+#include "TEKrylov.h"
 #ifdef HPHI_TEST_SYMMETRY_PROBE
 #include "symmetry_sector_probe.h"
 #endif
@@ -184,7 +185,10 @@ static int record_sector_te(const struct BindStruct *X, const struct SymmetryChe
         fprintf(fp, "te_time_%u=%.17g\n", i, SymmetryTETime(&X->Def, i));
         if (view) fprintf(fp, "te_hamiltonian_%u=%016" PRIx64 "\n", i, view->digests[i]);
       }
-      if (view) fprintf(fp, "te_integrator=right_endpoint_taylor\nte_plan_update=rebuild_with_fixed_basis\n");
+      if (X->Def.iTEKrylovDim > 0)
+        fprintf(fp, "te_krylov_dim=%d\nte_krylov_tol=%.17g\n", X->Def.iTEKrylovDim, X->Def.dTEKrylovTol);
+      if (view) fprintf(fp, "te_integrator=%s\nte_plan_update=rebuild_with_fixed_basis\n",
+                        X->Def.iTEKrylovDim > 0 ? "right_endpoint_krylov" : "right_endpoint_taylor");
       if (ferror(fp)) error = 1;
       if (fclose(fp) != 0) error = 1;
     }
@@ -267,6 +271,8 @@ static int calc_by_tem(
   char sdt_phys[D_FileNameMax];
   char sdt_norm[D_FileNameMax];
   char sdt_flct[D_FileNameMax];
+  char sdt_krylov[D_FileNameMax];
+  const int krylov = X->Bind.Def.iTEKrylovDim > 0;
   int rand_i=0;
   int step_initial = 0;
   FILE *fp = NULL;
@@ -305,7 +311,7 @@ static int calc_by_tem(
   if (view && ValidateSymmetryTESchedule(&(X->Bind), view) != 0) return -1;
   step_spin = ExpecInterval;
   X->Bind.Def.St = 0;
-  fprintf(stdoutMPI, "%s", cLogTEM_Start);
+  fprintf(stdoutMPI, "%s", krylov ? cLogTEMKrylov_Start : cLogTEM_Start);
   int is_v3 = 0, legacy_step = 0;
   double restored_time = 0;
   if (te_restore(&(X->Bind), view, dt, &step_initial, &restored_time, &is_v3, &legacy_step) != 0)
@@ -414,6 +420,34 @@ static int calc_by_tem(
     TE_AGREE_OR_RETURN(GreenOutputCloseChecked(fp));
   }
 
+  /* Krylov subspace method: what each time step cost. */
+  if (krylov) {
+    if(X->Bind.Def.iOutputDataHead==1){
+      sprintf(sdt_krylov, "%s_%s", X->Bind.Def.CDataFileHead, cFileNameTEKrylov);
+    }else{
+      sprintf(sdt_krylov, "%s", cFileNameTEKrylov);
+    }
+    /* A continuation of a run with the Taylor expansion has no such file:
+       it then starts at the first step of this run. */
+    int missing = 0;
+    if (recover && myrank == 0) {
+      char path[2 * D_FileNameMax];
+      FILE *fp_old;
+      snprintf(path, sizeof(path), "%s%s", cParentOutputFolder, sdt_krylov);
+      fp_old = fopen(path, "r");
+      if (fp_old == NULL) missing = 1;
+      else fclose(fp_old);
+    }
+    missing = SumMPI_i(missing);
+    if (recover && missing == 0) {
+      if (RestartRecoverTimeSeries(&(X->Bind), sdt_krylov, &series) != 0) return -1;
+    } else {
+      if (te_open(sdt_krylov, "w", &fp) != 0) return -1;
+      fprintf(fp, "%s", cLogTEKrylov);
+      TE_AGREE_OR_RETURN(GreenOutputCloseChecked(fp));
+    }
+  }
+
   if (recover) {
     if (te_recover_green(&(X->Bind), &rule) != 0) return -1;
   } else {
@@ -493,7 +527,11 @@ static int calc_by_tem(
     else {
       TimeKeeperWithStep(&(X->Bind), cFileNameTEStep, cTEStep, "a", step_i);
     }
-    TE_AGREE_OR_RETURN(MultiplyForTEM(&(X->Bind)));
+    if (krylov) {
+      TE_AGREE_OR_RETURN(TEKrylovStep(&(X->Bind)));
+    } else {
+      TE_AGREE_OR_RETURN(MultiplyForTEM(&(X->Bind)));
+    }
     //Add Diagonal Parts
     //Multiply Diagonal
     TE_AGREE_OR_RETURN(expec_energy_flct(&(X->Bind)));
@@ -511,6 +549,18 @@ static int calc_by_tem(
     }
     fprintf(fp, "%.16lf %.16lf %d\n", Time, global_norm, step_i);
     TE_AGREE_OR_RETURN(GreenOutputCloseChecked(fp));
+
+    if (krylov) {
+      long int nprod;
+      int nsub;
+      double err;
+      TEKrylovLastStep(&nprod, &nsub, &err);
+      if (te_open(sdt_krylov, "a", &fp) != 0) {
+        return -1;
+      }
+      fprintf(fp, "%.16lf %ld %d %.6e %d\n", Time, nprod, nsub, err, step_i);
+      TE_AGREE_OR_RETURN(GreenOutputCloseChecked(fp));
+    }
 
     if (te_open(sdt_flct, "a", &fp) != 0) {
       return -1;
@@ -546,18 +596,27 @@ static int calc_by_tem(
     } else if (write_raw_te_vector(&(X->Bind), no_remaining ? step_initial : rand_i, step_i) != 0) return -1;
   }
 
-  fprintf(stdoutMPI, "%s",cLogTEM_End);
+  if (krylov) TEKrylovSummary();
+  fprintf(stdoutMPI, "%s", krylov ? cLogTEMKrylov_End : cLogTEM_End);
   return 0;
 }
 
 int CalcByTEM(const int ExpecInterval, struct EDMainCalStruct *X)
 {
-  if (!SymmetryTEIsDynamic(&X->Bind.Def)) return calc_by_tem(ExpecInterval, X, NULL);
+  int result;
+  /* Krylov subspace method (TEKrylovDim > 0): the work arrays live for the whole run. */
+  if (TEKrylovSetup(&(X->Bind)) != 0) return -1;
+  if (!SymmetryTEIsDynamic(&X->Bind.Def)) {
+    result = calc_by_tem(ExpecInterval, X, NULL);
+    TEKrylovFree();
+    return result;
+  }
   struct SymmetryTEHamiltonian view = {0};
   view.base = X->Bind.Def;
-  int result = calc_by_tem(ExpecInterval, X, &view);
+  result = calc_by_tem(ExpecInterval, X, &view);
   X->Bind.Def = view.base;
   FreeSymmetryTEHamiltonian(&view);
+  TEKrylovFree();
   return result;
 }
 

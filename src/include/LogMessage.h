@@ -139,6 +139,7 @@ extern const char* cLogTPQEnd;
 extern const char* cLogTEStep;
 extern const char* cLogSS;
 extern const char* cLogNorm;
+extern const char* cLogTEKrylov;
 extern const char* cLogFlct;
 
 extern const char* cLogInputVecStart;

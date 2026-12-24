@@ -182,6 +182,7 @@ extern const char* cFileNameRestartManifest;/**> Name of the v3 restart manifest
 extern const char* cFileNameTEStep; /**> Name of the Time_TE_Step file.*/
 extern const char* cFileNameSS;/**> Name of the SS file.*/
 extern const char* cFileNameNorm;/**> Name of the Norm file.*/
+extern const char* cFileNameTEKrylov;/**> Name of the file of the cost of the time steps of the Krylov subspace method.*/
 extern const char* cFileNameFlct;/**> Name of the Flct file.*/
 
 //For FullDiag

@@ -63,4 +63,6 @@ const char* cLogFinish ="######  Finish Calculation.  ######\n";
 
 const char* cLogTEM_Start="######  Start: TimeEvolution by Taylor Expansion.  ######\n\n";
 const char* cLogTEM_End="######  End  : TimeEvolution by Taylor Expansion.  ######\n\n";
+const char* cLogTEMKrylov_Start="######  Start: TimeEvolution by Krylov Subspace Method.  ######\n\n";
+const char* cLogTEMKrylov_End="######  End  : TimeEvolution by Krylov Subspace Method.  ######\n\n";
 

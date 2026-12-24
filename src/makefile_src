@@ -15,6 +15,7 @@ CalcSpectrumByKPM.o \
 CalcSpectrumByLanczos.o \
 CalcSpectrumByTPQ.o \
 CheckMPI.o \
+TEKrylov.o \
 ErrorMessage.o \
 FileIO.o \
 FirstMultiply.o \
@@ -82,6 +83,7 @@ include/CalcSpectrumByKPM.h \
 include/CalcSpectrumByLanczos.h \
 include/CalcSpectrumByTPQ.h \
 include/CalcTime.h\
+include/TEKrylov.h \
 include/CheckMPI.h \
 include/Common.h \
 include/DefCommon.h \
@@ -178,6 +180,7 @@ CalcSpectrumByKPM.o:$(HEADERS)
 CalcSpectrumByLanczos.o:$(HEADERS)
 CalcSpectrumByTPQ.o:$(HEADERS)
 CheckMPI.o:$(HEADERS)
+TEKrylov.o:$(HEADERS)
 ErrorMessage.o:$(HEADERS)
 FileIO.o:$(HEADERS)
 FirstMultiply.o:$(HEADERS)

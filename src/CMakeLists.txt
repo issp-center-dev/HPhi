@@ -74,7 +74,7 @@ target_sources(HPhi PRIVATE
 
 # Time evolution
 target_sources(HPhi PRIVATE
-  CalcByTEM.c
+  CalcByTEM.c TEKrylov.c
 )
 
 # Physical quantities

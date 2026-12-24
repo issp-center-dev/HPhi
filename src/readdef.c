@@ -885,6 +885,43 @@ void SetRestartIdentity(struct DefineList *X)
   X->iRestartFixedFlags = flags;
 }
 
+/// \brief Validate the TEKrylov* parameters of ModPara.
+///
+/// Called on every process with the same input. A keyword that would have no
+/// effect is refused, so that a run cannot silently use another propagator
+/// than the one the input asks for.
+/// \retval 0 valid
+/// \retval -1 invalid (already reported)
+int ValidateTEKrylovKeys(const struct DefineList *X)
+{
+  if (X->iTEKrylovDim == 0) {
+    if (X->iFlgTEKrylovTol == TRUE || X->iFlgTEKrylovMaxIter == TRUE) {
+      fprintf(stdoutMPI, "Error: TEKrylovTol and TEKrylovMaxIter are used only with TEKrylovDim > 0.\n");
+      return -1;
+    }
+    return 0;
+  }
+  if (X->iCalcType != TimeEvolution) {
+    fprintf(stdoutMPI, "Error: TEKrylovDim is used only by the real-time evolution (CalcType 4).\n");
+    return -1;
+  }
+  /* (2 * TEKrylovDim + 16 must fit in an int: the work array of the library) */
+  if (X->iTEKrylovDim < 2 || X->iTEKrylovDim > (INT_MAX - 16) / 2) {
+    fprintf(stdoutMPI, "Error: TEKrylovDim must be 0 (off) or an integer >= 2 (got %d).\n", X->iTEKrylovDim);
+    return -1;
+  }
+  if (!(X->dTEKrylovTol > 0.0) || !isfinite(X->dTEKrylovTol)) {
+    fprintf(stdoutMPI, "Error: TEKrylovTol must be a positive number (got %g).\n", X->dTEKrylovTol);
+    return -1;
+  }
+  /* (0: the default, 100 * TEKrylovDim) */
+  if (X->iFlgTEKrylovMaxIter == TRUE && X->iTEKrylovMaxIter < 1) {
+    fprintf(stdoutMPI, "Error: TEKrylovMaxIter must be a positive integer (got %d).\n", X->iTEKrylovMaxIter);
+    return -1;
+  }
+  return 0;
+}
+
 int ValidateRestartKeys(const struct DefineList *X)
 {
   if (X->Param.CheckpointInterval > 0 && X->iCalcType == TimeEvolution) {
@@ -975,6 +1012,11 @@ int ReadDefFileNInt(
   X->iFlgKPMEmin=FALSE;
   X->iFlgKPMEmax=FALSE;
   X->dKPMMargin=0.01;
+  X->iTEKrylovDim=0;
+  X->dTEKrylovTol=1e-12;
+  X->iTEKrylovMaxIter=0;
+  X->iFlgTEKrylovTol=FALSE;
+  X->iFlgTEKrylovMaxIter=FALSE;
   X->iNOmega=1000;
   X->NCond=0;
   X->iFlgSzConserved=FALSE;
@@ -1283,6 +1325,27 @@ int ReadDefFileNInt(
               }
               else if(CheckWords(ctmp, "KPMMargin")==0){
                 X->dKPMMargin=dtmp;
+              }
+              else if(CheckWords(ctmp, "TEKrylovDim")==0){
+                if (!isfinite(dtmp) || dtmp < 0 || dtmp >= INT_MAX || floor(dtmp) != dtmp) {
+                  fprintf(stdoutMPI, "Error: TEKrylovDim must be a non-negative integer less than INT_MAX.\n");
+                  fclose(fp);
+                  return -1;
+                }
+                X->iTEKrylovDim=(int)dtmp;
+              }
+              else if(CheckWords(ctmp, "TEKrylovTol")==0){
+                X->dTEKrylovTol=dtmp;
+                X->iFlgTEKrylovTol=TRUE;
+              }
+              else if(CheckWords(ctmp, "TEKrylovMaxIter")==0){
+                if (!isfinite(dtmp) || dtmp < 0 || dtmp >= INT_MAX || floor(dtmp) != dtmp) {
+                  fprintf(stdoutMPI, "Error: TEKrylovMaxIter must be a non-negative integer less than INT_MAX.\n");
+                  fclose(fp);
+                  return -1;
+                }
+                X->iTEKrylovMaxIter=(int)dtmp;
+                X->iFlgTEKrylovMaxIter=TRUE;
               }
               else if(CheckWords(ctmp, "TargetTPQRand")==0) {
                 X->irand=(int)dtmp;
@@ -1860,6 +1923,7 @@ int ReadDefFileNInt(
   X->NdownOrg=X->Ndown;
   SetRestartIdentity(X);
   if (ValidateRestartKeys(X) != 0) return -1;
+  if (ValidateTEKrylovKeys(X) != 0) return -1;
   return 0;
 }
 
