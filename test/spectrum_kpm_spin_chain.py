@@ -143,7 +143,7 @@ def kpm_run(folder, label, nmom, fail=None, namelist="spec.def", timeout=300, **
     return text
 
 
-def kpm_run_zero(folder, label, nmom, **keys):
+def kpm_run_zero(folder, label, nmom, namelist="speczero.def", **keys):
     """KPM run with the operator which annihilates the ground state (no recursion is done)."""
     for key in KPM_KEYS:
         rc.drop_key(folder, "modpara.def", key)
@@ -153,7 +153,7 @@ def kpm_run_zero(folder, label, nmom, **keys):
     green = folder / GREEN
     if green.is_file():
         green.unlink()
-    return rc.run(folder, label, namelist="speczero.def", timeout=300)
+    return rc.run(folder, label, namelist=namelist, timeout=300)
 
 
 def bicg_run(folder, label, namelist="spec.def"):
@@ -180,6 +180,7 @@ def spec_files(folder, vec="zvo_eigenvec_0"):
         "=====\nNPairExcitation {}\n=====\n=====\n=====\n".format(2 * SITES)
         + "".join("{0} 0 {0} 0 1 0.5 0.0\n{0} 1 {0} 1 1 -0.5 0.0\n".format(i) for i in range(SITES)))
     (folder / "speczero.def").write_text(base + "PairExcitation pairzero.def\n")
+    (folder / "speczerobra.def").write_text(base + "PairExcitation pairzero.def\nPairExcitationBra pairbra.def\n")
     (folder / "specbra.def").write_text(base + "PairExcitation pair.def\nPairExcitationBra pairbra.def\n")
 
 
@@ -394,14 +395,33 @@ def main():
         "attached": "\n".join(lines[:508] + ["500 " + row500[1] + "x " + row500[2]] + lines[509:]) + "\n",
         "crgarbage": saved + "\rgarbage\n",
         "keyattached": saved.replace("KPMEmin ", "KPMEminX ", 1),
+        # a NUL byte must not hide what follows it
+        "nulrow": saved[:-1] + "\0garbage\n",
+        "nulrownoeol": saved[:-1] + "\0garbage",
+        "nulline": saved + "\0garbage\n",
+        "nulonly": saved + "\0",
+        "nulhead": saved.replace("KPMEmax", "KPMEmax\0", 1),
+        "longgarbage": saved + "x" * 5000 + "\n",
+        "longrow": saved[:-1] + " " * 5000 + "1.0\n",
+        # an interval whose scaled half-width overflows
+        "scale": saved.replace(lines[3], "KPMEmin -1e308").replace(lines[4], "KPMEmax 1e308")
+                      .replace(lines[5], "KPMMargin 1.0"),
     }
     assert bad_files["index"].splitlines()[8].split()[0] == "4294967296"
     for label, content in bad_files.items():
         assert content != saved, label
-        if rc.mpi_size() > 1 and label not in ("key", "truncated", "nanrow", "offdiag"):
+        if rc.mpi_size() > 1 and label not in ("key", "truncated", "nanrow", "offdiag", "index", "nulline"):
             continue  # (a failing parallel run takes seconds: the reader itself runs on one process)
-        (cg / MOMENTS).write_text(content)
+        (cg / MOMENTS).write_bytes(content.encode())
         kpm_run(cg, "bad_" + label, 400, timeout=120, fail="not a valid file of KPM moments")
+    (cg / MOMENTS).write_bytes(b"")
+    kpm_run(cg, "bad_empty", 400, timeout=120, fail="zvo_KPMMoments.dat is empty")
+    # accepted: no newline at the end, a very long comment line, a long blank line
+    for label, content in (("noeol", saved[:-1]), ("longcomment", saved + "#" + "x" * 5000 + "\n"),
+                           ("longblank", saved + " " * 5000 + "\r\n"), ("noeolcr", saved[:-1] + "\r")):
+        (cg / MOMENTS).write_bytes(content.encode())
+        kpm_run(cg, "ok_" + label, 400, KPMKernel=1)
+        assert np.abs(read_green(cg)[1] - ref).max() < FILE_TOL, label
     # harmless: comment and blank lines at the end
     (cg / MOMENTS).write_text(saved + "\n# end\n")
     kpm_run(cg, "trailingcomment", 400, KPMKernel=1)
@@ -435,9 +455,13 @@ def main():
         assert head["KPMNumMoment"] == 100 and len(mu) == 100 and np.all(mu == 0.0)
         assert np.all(read_green(cg)[1] == 0.0)
         rc.set_key(cg, "calcmod.def", "CalcSpec", 2)
-        kpm_run(cg, label + "recalc", 50, namelist="speczero.def")
-        assert np.all(read_green(cg)[1] == 0.0) and len(read_green(cg)[1]) == 41
+        for kernel, nmom in ((0, 50), (1, 100), (2, 2), (1, 99)):  # fewer moments and all of them
+            kpm_run(cg, "{}recalc{}_{}".format(label, kernel, nmom), nmom, namelist="speczero.def", KPMKernel=kernel)
+            assert np.all(read_green(cg)[1] == 0.0) and len(read_green(cg)[1]) == 41
         rc.set_key(cg, "calcmod.def", "CalcSpec", 1)
+    # with bra operators the file says so
+    kpm_run_zero(cg, "zerobra", 10, namelist="speczerobra.def", **bounds)
+    assert read_moments(cg)[0]["OffDiagonal"] == 1
 
     # 5. automatic bounds (a random vector is used: the interval depends on the
     #    number of the processes, the converged spectrum does not)
@@ -461,6 +485,12 @@ def main():
     kpm_run(cg, "minonly", 100, fail="KPMEmin and KPMEmax must be given together", KPMEmin=emin)
     kpm_run(cg, "order", 100, fail="KPMEmin < KPMEmax is required", KPMEmin=emax, KPMEmax=emin)
     kpm_run(cg, "margin", 100, fail="KPMMargin must be a non-negative number", KPMMargin=-0.1, **bounds)
+    # finite and ordered, but the scaled half-width overflows: refused at input,
+    # also for a vanishing state (which would otherwise save an unusable file)
+    for namelist in ("spec.def", "speczero.def"):
+        kpm_run(cg, "scale", 100, namelist=namelist, fail="do not give a usable scale",
+                KPMEmin="-1e308", KPMEmax="1e308", KPMMargin=1.0)
+    assert not (cg / MOMENTS).exists()
     kpm_run(cg, "lambda", 100, fail="KPMLambda must be a positive number", KPMKernel=2, KPMLambda=0, **bounds)
     kpm_run(cg, "kernel", 100, fail="KPMKernel must be 0 (none), 1 (Jackson) or 2 (Lorentz)", KPMKernel=3, **bounds)
     kpm_run(cg, "ss", 100, fail="cannot be used together", SSNumQuad=64, SSRadius=1.0, **bounds)
