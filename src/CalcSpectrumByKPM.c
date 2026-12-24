@@ -50,6 +50,19 @@
 
 void dstev_(const char *jobz, int *n, double *d, double *e, double *z, int *ldz, double *work, int *info);
 
+/// \brief Make n doubles the same on all the processes: those of the first one.
+///
+/// The numbers on which the processes decide to stop or to go on come from
+/// reductions and should already be equal; the decisions must not rely on it.
+static void BcastRoot_d(double *val, int n)
+{
+#ifdef MPI
+  if (MPI_Bcast(val, n, MPI_DOUBLE, 0, MPI_COMM_WORLD) != MPI_SUCCESS) exitMPI(-1);
+#else
+  (void)val; (void)n;
+#endif
+}/*static void BcastRoot_d*/
+
 /// \brief KPM mode: validate the KPM* parameters of ModPara and the
 ///        combination with the other spectrum options.
 ///
@@ -146,8 +159,10 @@ static int RitzExtremes(int n, const double *alpha, const double *beta, double *
 /// This is an estimate, not a proof: komega_kpm_update() still stops the
 /// calculation if the Chebyshev vectors grow.
 ///
-/// All the numbers on which a decision depends are reduced over the
-/// processes, so that all of them take the same branch.
+/// Every decision (failure, convergence, exhausted Krylov space) is taken by
+/// the first process and broadcast, and so are the Lanczos coefficients and
+/// the resulting interval: no process can leave the loop while another one
+/// enters the next product.
 /// \param X [in,out]
 /// \param q0,q1,w [out] work vectors [idim_max+1]
 /// \param emin,emax [out] the widened interval
@@ -182,7 +197,8 @@ static int EstimateBounds(
     q0[idim] = 0.0;
   }
   dnorm = NormMPI_dc(i_max, q1);
-  if (!(dnorm > 0.0) || !isfinite(dnorm)) {
+  BcastRoot_d(&dnorm, 1);
+  if (BcastMPI_i(0, !(dnorm > 0.0) || !isfinite(dnorm)) != 0) {
     fprintf(stdoutMPI, "Error: KPM: cannot make a start vector for the estimate of the spectral bounds.\n");
     return FALSE;
   }
@@ -190,7 +206,8 @@ static int EstimateBounds(
   for (idim = 1; idim <= i_max; idim++) q1[idim] /= dnorm;
 
   for (step = 0; step < KPM_BOUND_MAXSTEP; step++) {
-    double a, b, bprev = (step > 0) ? beta[step - 1] : 0.0;
+    double ab[2], a, b, bprev = (step > 0) ? beta[step - 1] : 0.0;
+    int decision; /* 0 go on, 1 converged, 2 exhausted, -1 NaN / Inf, -2 LAPACK */
 #pragma omp parallel for default(none) shared(w) firstprivate(i_max) private(idim)
     for (idim = 1; idim <= i_max; idim++) w[idim] = 0.0;
     iret = mltply(&X->Bind, w, q1);
@@ -199,37 +216,47 @@ static int EstimateBounds(
       return FALSE;
     }
     a = creal(VecProdMPI(i_max, q1, w));
+    BcastRoot_d(&a, 1);
 #pragma omp parallel for default(none) shared(w, q0, q1) firstprivate(i_max, a, bprev) private(idim)
     for (idim = 1; idim <= i_max; idim++) w[idim] -= a * q1[idim] + bprev * q0[idim];
     b = NormMPI_dc(i_max, w);
-    if (!isfinite(a) || !isfinite(b)) {
-      fprintf(stdoutMPI, "Error: KPM: NaN or Inf appeared in the estimate of the spectral bounds.\n");
-      return FALSE;
-    }
+    ab[0] = a; ab[1] = b;
+    BcastRoot_d(ab, 2);
+    a = ab[0]; b = ab[1];
     alpha[step] = a;
     beta[step] = b;
     nstep = step + 1;
-    if (fabs(a) > scale) scale = fabs(a);
-    if (b > scale) scale = b;
-    if (RitzExtremes(nstep, alpha, beta, work, &tmin, &tmax) != 0) {
-      fprintf(stdoutMPI, "Error: KPM: LAPACK dstev failed in the estimate of the spectral bounds.\n");
-      return FALSE;
+    decision = 0;
+    if (!isfinite(a) || !isfinite(b)) {
+      decision = -1;
+    } else {
+      if (fabs(a) > scale) scale = fabs(a);
+      if (b > scale) scale = b;
+      if (RitzExtremes(nstep, alpha, beta, work, &tmin, &tmax) != 0) {
+        decision = -2;
+      } else if (b <= 1.0e-10 * scale) {
+        /* The Krylov space is exhausted (a small matrix): the Ritz values are the eigenvalues. */
+        decision = 2;
+      } else if (nstep >= KPM_BOUND_MINSTEP && step >= KPM_BOUND_LAG) {
+        double tol = KPM_BOUND_TOL * (tmax - tmin);
+        if (fabs(tmin - tmin_hist[step - KPM_BOUND_LAG]) <= tol &&
+            fabs(tmax - tmax_hist[step - KPM_BOUND_LAG]) <= tol) decision = 1;
+      }
     }
     tmin_hist[step] = tmin;
     tmax_hist[step] = tmax;
-    /* The Krylov space is exhausted (a small matrix): the Ritz values are the eigenvalues. */
-    if (b <= 1.0e-10 * scale) {
-      exhausted = TRUE;
-      break;
+    decision = BcastMPI_i(0, decision);
+    if (decision == -1) {
+      fprintf(stdoutMPI, "Error: KPM: NaN or Inf appeared in the estimate of the spectral bounds.\n");
+      return FALSE;
     }
-    if (nstep >= KPM_BOUND_MINSTEP && step >= KPM_BOUND_LAG) {
-      double tol = KPM_BOUND_TOL * (tmax - tmin);
-      if (fabs(tmin - tmin_hist[step - KPM_BOUND_LAG]) <= tol &&
-          fabs(tmax - tmax_hist[step - KPM_BOUND_LAG]) <= tol) {
-        converged = TRUE;
-        break;
-      }
+    if (decision == -2) {
+      fprintf(stdoutMPI, "Error: KPM: LAPACK dstev failed in the estimate of the spectral bounds.\n");
+      return FALSE;
     }
+    if (decision == 2) exhausted = TRUE;
+    if (decision == 1) converged = TRUE;
+    if (decision != 0) break;
 #pragma omp parallel for default(none) shared(w) firstprivate(i_max, b) private(idim)
     for (idim = 1; idim <= i_max; idim++) w[idim] /= b;
     qtmp = q0; q0 = q1; q1 = w; w = qtmp;
@@ -252,8 +279,15 @@ static int EstimateBounds(
     if (floor_pad < 1.0e-6) floor_pad = 1.0e-6;
     if (pad < floor_pad) pad = floor_pad;
   }
-  *emin = tmin - pad;
-  *emax = tmax + pad;
+  {
+    /* (the Ritz values and the interval of the first process, on all of them) */
+    double buf[4];
+    buf[0] = tmin; buf[1] = tmax; buf[2] = tmin - pad; buf[3] = tmax + pad;
+    BcastRoot_d(buf, 4);
+    tmin = buf[0]; tmax = buf[1];
+    *emin = buf[2];
+    *emax = buf[3];
+  }
   fprintf(stdoutMPI, "  Spectral bounds estimated by %d Lanczos steps from a random vector%s:\n"
                      "    Ritz values : %.10e ... %.10e\n"
                      "    KPMEmin     : %.10e\n"
@@ -305,9 +339,22 @@ static int OutputKPMMoments(
   return (BcastMPI_i(0, ok) == TRUE) ? TRUE : FALSE;
 }/*static int OutputKPMMoments*/
 
+/// \brief TRUE when the rest of the line (after a parsed number) is blank.
+static int KPMRestIsBlank(const char *p)
+{
+  while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
+  return (*p == '\0') ? TRUE : FALSE;
+}/*static int KPMRestIsBlank*/
+
 /// \brief Read the Chebyshev moments saved by OutputKPMMoments() (first process only).
+///
+/// The whole file is validated, also the moments beyond those requested: the
+/// five header keys in the order of the writer, every declared row (index,
+/// two finite numbers, nothing else on the line), nothing but blank or
+/// comment lines after the last one, no read error.
 /// \param nmom_want [in] number of the moments requested (KPMNumMoment)
 /// \param mu [out] [nmom_want]
+/// \param emin,emax,margin [out] the interval and the margin of the saved run
 /// \retval TRUE success
 /// \retval FALSE missing or malformed file, or fewer moments than requested (already reported)
 static int ReadKPMMomentsRoot(
@@ -318,13 +365,17 @@ static int ReadKPMMomentsRoot(
   double *emax,
   double *margin)
 {
+  static const char *keys[5] = {"KPMNumMoment", "KPMEmin", "KPMEmax", "KPMMargin", "OffDiagonal"};
   FILE *fp;
   char path[D_FileNameMax], name[D_FileNameMax], line[512], key[64];
-  int nmom_file = -1, have = 0, n = 0, idx;
-  double val, re, im;
+  int nmom_file = 0, have = 0, n = 0, idx, used, valid = TRUE, io_ok;
+  double val[5] = {0.0, 0.0, 0.0, 0.0, 0.0}, re, im;
 
   sprintf(name, cFileNameKPMMoments, X->Bind.Def.CDataFileHead);
-  if (strlen(cParentOutputFolder) + strlen(name) >= sizeof(path)) return FALSE;
+  if (strlen(cParentOutputFolder) + strlen(name) >= sizeof(path)) {
+    fprintf(stderr, "Error: the name of the file of the KPM moments is too long.\n");
+    return FALSE;
+  }
   strcpy(path, cParentOutputFolder);
   strcat(path, name);
   fp = fopen(path, "r");
@@ -332,38 +383,52 @@ static int ReadKPMMomentsRoot(
     fprintf(stderr, "Error: cannot open %s (CalcSpec = 2 in the KPM mode needs the moments saved by a run with CalcSpec = 1).\n", path);
     return FALSE;
   }
-  while (fgets(line, sizeof(line), fp) != NULL) {
-    if (line[0] == '#' || line[0] == '\n') continue;
+  while (valid == TRUE && fgets(line, sizeof(line), fp) != NULL) {
+    const char *p = line;
+    if (strchr(line, '\n') == NULL && !feof(fp)) { valid = FALSE; break; } /* too long a line */
+    while (*p == ' ' || *p == '\t') p++;
+    if (*p == '#' || *p == '\n' || *p == '\r' || *p == '\0') continue;
     if (have < 5) {
-      if (sscanf(line, "%63s %lf", key, &val) != 2) break;
-      if (strcmp(key, "KPMNumMoment") == 0 && have == 0 &&
-          val >= 2 && val < INT_MAX && floor(val) == val) nmom_file = (int)val;
-      else if (strcmp(key, "KPMEmin") == 0 && have == 1) *emin = val;
-      else if (strcmp(key, "KPMEmax") == 0 && have == 2) *emax = val;
-      else if (strcmp(key, "KPMMargin") == 0 && have == 3) *margin = val;
-      else if (strcmp(key, "OffDiagonal") == 0 && have == 4) { /* information only */ }
-      else break;
+      used = 0;
+      if (sscanf(p, "%63s %lf%n", key, &val[have], &used) != 2 || used == 0 ||
+          KPMRestIsBlank(p + used) != TRUE || strcmp(key, keys[have]) != 0 || !isfinite(val[have])) {
+        valid = FALSE;
+        break;
+      }
       have++;
-      if (have == 1 && nmom_file < nmom_want) {
-        fprintf(stderr, "Error: %s holds %d moments, fewer than KPMNumMoment = %d.\n", path, nmom_file, nmom_want);
-        fclose(fp);
-        return FALSE;
+      if (have == 1) {
+        if (!(val[0] >= 2.0) || !(val[0] < (double)INT_MAX) || floor(val[0]) != val[0]) { valid = FALSE; break; }
+        nmom_file = (int)val[0];
       }
       continue;
     }
-    if (n >= nmom_want) break; /* the remaining moments are not used */
-    if (sscanf(line, "%d %lf %lf", &idx, &re, &im) != 3 || idx != n || !isfinite(re) || !isfinite(im)) {
-      n = -1;
+    used = 0;
+    if (n >= nmom_file || sscanf(p, "%d %lf %lf%n", &idx, &re, &im, &used) != 3 || used == 0 ||
+        KPMRestIsBlank(p + used) != TRUE || idx != n || !isfinite(re) || !isfinite(im)) {
+      valid = FALSE; /* a row too many, a malformed row or a number which is not finite */
       break;
     }
-    mu[n++] = re + im * I;
+    if (n < nmom_want) mu[n] = re + im * I;
+    n++;
   }
-  fclose(fp);
-  if (have < 5 || n != nmom_want ||
-      !isfinite(*emin) || !isfinite(*emax) || !(*emin < *emax) || !isfinite(*margin) || !(*margin >= 0.0)) {
+  io_ok = (ferror(fp) == 0) ? TRUE : FALSE;
+  if (fclose(fp) != 0) io_ok = FALSE;
+  if (io_ok != TRUE) {
+    fprintf(stderr, "Error: failed to read %s.\n", path);
+    return FALSE;
+  }
+  if (valid != TRUE || have < 5 || n != nmom_file ||
+      !(val[1] < val[2]) || !(val[3] >= 0.0) || !(val[4] == 0.0 || val[4] == 1.0)) {
     fprintf(stderr, "Error: %s is not a valid file of KPM moments.\n", path);
     return FALSE;
   }
+  if (nmom_file < nmom_want) {
+    fprintf(stderr, "Error: %s holds %d moments, fewer than KPMNumMoment = %d.\n", path, nmom_file, nmom_want);
+    return FALSE;
+  }
+  *emin = val[1];
+  *emax = val[2];
+  *margin = val[3];
   return TRUE;
 }/*static int ReadKPMMomentsRoot*/
 
@@ -405,7 +470,8 @@ int CalcSpectrumByKPM(
 
   fprintf(stdoutMPI, "#####  Spectrum calculation with the kernel polynomial method  #####\n\n");
 
-  mu = (double complex *)calloc((size_t)nmom, sizeof(double complex));
+  /* (one more than requested: an odd number is rounded up in the diagonal case) */
+  mu = (double complex *)calloc((size_t)nmom + 1, sizeof(double complex));
   if (SumMPI_i(mu == NULL) != 0) {
     fprintf(stdoutMPI, "Error: out of memory in the KPM mode (KPMNumMoment=%d).\n", nmom);
     free(mu);
@@ -427,14 +493,18 @@ int CalcSpectrumByKPM(
         fprintf(stdoutMPI, "  Note: KPMEmin and KPMEmax of ModPara are not used with CalcSpec = 2;\n"
                            "        those of the saved moments are taken.\n");
       }
+      if (ok == TRUE && X->Bind.Def.dKPMMargin != buf[2]) {
+        fprintf(stdoutMPI, "  Note: KPMMargin of ModPara (%g) is not used with CalcSpec = 2;\n"
+                           "        that of the saved moments (%g) is taken.\n", X->Bind.Def.dKPMMargin, buf[2]);
+      }
     }
     if (BcastMPI_i(0, ok) != TRUE) {
       free(mu);
       return FALSE;
     }
 #ifdef MPI
-    MPI_Bcast(buf, 3, MPI_DOUBLE, 0, MPI_COMM_WORLD);
-    MPI_Bcast(mu, nmom, MPI_C_DOUBLE_COMPLEX, 0, MPI_COMM_WORLD);
+    if (MPI_Bcast(buf, 3, MPI_DOUBLE, 0, MPI_COMM_WORLD) != MPI_SUCCESS ||
+        MPI_Bcast(mu, nmom, MPI_C_DOUBLE_COMPLEX, 0, MPI_COMM_WORLD) != MPI_SUCCESS) exitMPI(-1);
 #endif
     emin = buf[0];
     emax = buf[1];
@@ -442,7 +512,7 @@ int CalcSpectrumByKPM(
     fprintf(stdoutMPI, "  End:   Input the Chebyshev moments.\n\n");
   }/*if (recalc)*/
   else {
-    int comm = 0, idouble, ndim, nmom_done = 0;
+    int comm = 0, idouble, ndim, nmom_done = 0, nmom_run, stop;
     double complex v_l = 0.0;
 #ifdef MPI
     comm = MPI_Comm_c2f(MPI_COMM_WORLD);
@@ -479,17 +549,20 @@ int CalcSpectrumByKPM(
     }
     /**
     <li>Chebyshev recursion. In the diagonal case two moments are obtained
-    from each vector (the number of the moments is then rounded up to an even
-    number inside this loop only).</li>
+    from each product; an odd KPMNumMoment is rounded up to the next even
+    number inside this block only (the additional moment is neither written
+    nor used).</li>
     */
     vk[0] = 0.0;
     vHk[0] = 0.0;
 #pragma omp parallel for default(none) shared(vk, vrhs) firstprivate(i_max) private(idim)
     for (idim = 1; idim <= i_max; idim++) vk[idim] = vrhs[idim];
-    idouble = (vlhs == NULL && nmom % 2 == 0) ? 1 : 0;
+    idouble = (vlhs == NULL) ? 1 : 0;
+    nmom_run = (idouble == 1) ? nmom + nmom % 2 : nmom;
     if (vlhs == NULL) vlhs = vrhs;
 
-    komega_kpm_init(&ndim, &nl, &nmom, &emin, &emax, &margin, &idouble, &vk[1], status, &comm);
+    komega_kpm_init(&ndim, &nl, &nmom_run, &emin, &emax, &margin, &idouble, &vk[1], status, &comm);
+    status[1] = BcastMPI_i(0, status[1]);
     if (status[1] != 0) {
       fprintf(stdoutMPI, "Error: komega_kpm_init failed with status %d (%s).\n", status[1],
               status[1] == 1 ? "invalid argument" :
@@ -499,15 +572,16 @@ int CalcSpectrumByKPM(
       return FALSE;
     }
     fprintf(stdoutMPI, "  Start: Calculate the Chebyshev moments.\n");
-    fprintf(stdoutMPI, "    KPMNumMoment : %d (%s)\n", nmom,
-            idouble == 1 ? "two moments from each product" : "one moment from each product");
+    fprintf(stdoutMPI, "    KPMNumMoment : %d (%s, %d products)\n", nmom,
+            idouble == 1 ? "two moments from each product" : "one moment from each product",
+            idouble == 1 ? nmom_run / 2 : nmom - 1);
     fprintf(stdoutMPI, "    KPMEmin      : %.10e\n", emin);
     fprintf(stdoutMPI, "    KPMEmax      : %.10e\n", emax);
     fprintf(stdoutMPI, "    KPMMargin    : %.10e\n\n", margin);
     TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_GetTridiagonalStart, "a");
     for (;;) {
       /* The last vector is not multiplied when it gives one moment only. */
-      const int need_product = (idouble == 1) || (nmom_done + 1 < nmom);
+      const int need_product = (idouble == 1) || (nmom_done + 1 < nmom_run);
       if (need_product) {
 #pragma omp parallel for default(none) shared(vHk) firstprivate(i_max) private(idim)
         for (idim = 1; idim <= i_max; idim++) vHk[idim] = 0.0;
@@ -521,12 +595,16 @@ int CalcSpectrumByKPM(
       }
       if (idouble == 0) v_l = VecProdMPI(i_max, vlhs, vk);
       komega_kpm_update(&vHk[1], &vk[1], &v_l, mu, status);
-      nmom_done = status[2];
+      /* The status comes from reduced numbers; the decision to leave the
+         loop is nevertheless that of the first process, on all of them. */
+      status[1] = BcastMPI_i(0, status[1]);
+      nmom_done = BcastMPI_i(0, status[2]);
+      stop = BcastMPI_i(0, status[0] < 0);
       if (status[1] != 0) break;
-      if (abs(status[0]) % 100 == 0 || status[0] < 0) {
-        fprintf(stdoutMPI, "    %9d moments\n", nmom_done);
+      if (abs(status[0]) % 100 == 0 || stop) {
+        fprintf(stdoutMPI, "    %9d moments\n", nmom_done < nmom ? nmom_done : nmom);
       }
-      if (status[0] < 0) break;
+      if (stop) break;
     }
     komega_kpm_finalize();
     free(vk);
@@ -550,6 +628,11 @@ int CalcSpectrumByKPM(
       return FALSE;
     }
     fprintf(stdoutMPI, "  End:   Calculate the Chebyshev moments.\n\n");
+#ifdef MPI
+    /* The moments are reduced numbers; make them identical on all the
+       processes, so that the Green's function and its status are as well. */
+    if (MPI_Bcast(mu, nmom, MPI_C_DOUBLE_COMPLEX, 0, MPI_COMM_WORLD) != MPI_SUCCESS) exitMPI(-1);
+#endif
     /**
     <li>Save the moments.</li>
     */
@@ -570,6 +653,7 @@ int CalcSpectrumByKPM(
   komega_kpm_green(&nl, &nmom, mu, &emin, &emax, &margin, &kernel, &kparam,
                    &Nomega, dcomega, dcSpectrum, &gstatus);
   free(mu);
+  gstatus = BcastMPI_i(0, gstatus);
   if (gstatus == 1 || gstatus == 3) {
     fprintf(stdoutMPI, "Error: komega_kpm_green failed with status %d (%s).\n", gstatus,
             gstatus == 1 ? "invalid argument" : "NaN or Inf in the moments, the frequencies or the result");
