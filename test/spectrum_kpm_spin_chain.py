@@ -16,7 +16,8 @@ the reference does not depend on HPhi:
    series of the exact moments (evaluated here independently).
 4. CalcSpec = 2 recomputes the spectrum from the saved moments (other grid,
    other kernel, fewer moments) without a product with the Hamiltonian; a
-   damaged file of the moments is refused as a whole.
+   damaged file of the moments is refused as a whole, a file with CRLF line
+   ends is read. A vanishing excited state saves zero moments.
 5. The automatic estimate of the spectral bounds contains the spectrum, and a
    too narrow interval given by hand stops the calculation with a message
    (on all the processes: the test would hang otherwise).
@@ -112,7 +113,8 @@ def read_moments(folder):
         word = line.split()
         if word and word[0] in ("KPMNumMoment", "KPMEmin", "KPMEmax", "KPMMargin", "OffDiagonal"):
             head[word[0]] = float(word[1])
-    rows = np.loadtxt(path, ndmin=2, skiprows=7)
+    rows = np.array([[float(x) for x in line.split()] for line in path.read_text().splitlines()
+                     if line.split() and line.split()[0].isdigit()])
     assert rows.shape == (int(head["KPMNumMoment"]), 3), (rows.shape, head)
     assert np.array_equal(rows[:, 0], np.arange(len(rows)))
     return head, rows[:, 1] + 1j * rows[:, 2]
@@ -141,6 +143,19 @@ def kpm_run(folder, label, nmom, fail=None, namelist="spec.def", timeout=300, **
     return text
 
 
+def kpm_run_zero(folder, label, nmom, **keys):
+    """KPM run with the operator which annihilates the ground state (no recursion is done)."""
+    for key in KPM_KEYS:
+        rc.drop_key(folder, "modpara.def", key)
+    rc.set_key(folder, "modpara.def", "KPMNumMoment", nmom)
+    for key, value in keys.items():
+        rc.set_key(folder, "modpara.def", key, value)
+    green = folder / GREEN
+    if green.is_file():
+        green.unlink()
+    return rc.run(folder, label, namelist="speczero.def", timeout=300)
+
+
 def bicg_run(folder, label, namelist="spec.def"):
     """Reference run with the shifted BiCG method: no KPM keyword may be left in modpara.def."""
     for key in KPM_KEYS:
@@ -160,6 +175,11 @@ def spec_files(folder, vec="zvo_eigenvec_0"):
     (folder / "pair.def").write_text(PAIR.format(0))
     (folder / "pairbra.def").write_text(PAIR.format(1))
     (folder / "spec.def").write_text(base + "PairExcitation pair.def\n")
+    # total S^z: annihilates every state of the sector S^z = 0
+    (folder / "pairzero.def").write_text(
+        "=====\nNPairExcitation {}\n=====\n=====\n=====\n".format(2 * SITES)
+        + "".join("{0} 0 {0} 0 1 0.5 0.0\n{0} 1 {0} 1 1 -0.5 0.0\n".format(i) for i in range(SITES)))
+    (folder / "speczero.def").write_text(base + "PairExcitation pairzero.def\n")
     (folder / "specbra.def").write_text(base + "PairExcitation pair.def\nPairExcitationBra pairbra.def\n")
 
 
@@ -296,6 +316,16 @@ def main():
     ref = kpm_green(mu_odd, z, emin, emax, margin, 0)
     assert np.abs(kpm - ref).max() < FILE_TOL, np.abs(kpm - ref).max()
 
+    # the smallest numbers of moments
+    for few in (2, 3):
+        text = kpm_run(cg, "few{}".format(few), few, KPMKernel=0, **bounds)
+        assert "two moments from each product, {} products".format((few + 1) // 2) in text
+        head, mu_few = read_moments(cg)
+        assert head["KPMNumMoment"] == few and len(mu_few) == few
+        assert np.abs(mu_few - mu_exact[:few]).max() < EXACT_TOL
+        assert np.abs(mu_few - mu_none[:few]).max() < 1e-13
+        assert np.abs(read_green(cg)[1] - kpm_green(mu_few, z, emin, emax, margin, 0)).max() < FILE_TOL
+
     # 3. Jackson (the default) and Lorentz kernels, another margin
     kpm_run(cg, "jackson", 200, KPMMargin=0.05, **bounds)
     head, mu = read_moments(cg)
@@ -356,7 +386,16 @@ def main():
         "margin": saved.replace("KPMMargin 1.0", "KPMMargin -1.0"),
         "interval": saved.replace(lines[3], "KPMEmin 99.0"),
         "count": saved.replace("KPMNumMoment 600", "KPMNumMoment 600.5"),
+        "countrange": saved.replace("KPMNumMoment 600", "KPMNumMoment 4294967898"),
+        # a row index which is not representable as an int must not wrap to 0
+        "index": saved.replace("\n0 ", "\n4294967296 ", 1),
+        "indexneg": saved.replace("\n0 ", "\n-4294967296 ", 1),
+        "overflow": "\n".join(lines[:508] + ["500 1e999 0.0"] + lines[509:]) + "\n",
+        "attached": "\n".join(lines[:508] + ["500 " + row500[1] + "x " + row500[2]] + lines[509:]) + "\n",
+        "crgarbage": saved + "\rgarbage\n",
+        "keyattached": saved.replace("KPMEmin ", "KPMEminX ", 1),
     }
+    assert bad_files["index"].splitlines()[8].split()[0] == "4294967296"
     for label, content in bad_files.items():
         assert content != saved, label
         if rc.mpi_size() > 1 and label not in ("key", "truncated", "nanrow", "offdiag"):
@@ -366,13 +405,39 @@ def main():
     # harmless: comment and blank lines at the end
     (cg / MOMENTS).write_text(saved + "\n# end\n")
     kpm_run(cg, "trailingcomment", 400, KPMKernel=1)
-    assert np.abs(read_green(cg)[1] - ref).max() < FILE_TOL
+    jackson400 = read_green(cg)[1]
+    assert np.abs(jackson400 - ref).max() < FILE_TOL
+    # a file with CRLF line ends (and blank lines made of CR, spaces and tabs) is the same file
+    (cg / MOMENTS).write_bytes(saved.replace("\n", "\r\n").encode() + b"\r\n \t\r\n")
+    kpm_run(cg, "crlf", 400, KPMKernel=1)
+    assert np.array_equal(read_green(cg)[1], jackson400)
     (cg / MOMENTS).write_text(saved)
+    # exactly the saved number of moments
+    kpm_run(cg, "all", 600, KPMKernel=0)
+    ref_all = kpm_green(mu_none, z2, emin, emax, margin, 0)
+    assert np.abs(read_green(cg)[1] - ref_all).max() < FILE_TOL
+    assert (cg / MOMENTS).read_text() == saved
     (cg / MOMENTS).unlink()
     kpm_run(cg, "nofile", 400, fail="cannot open")
     kpm_run(cg, "recalcbra", 400, namelist="specbra.def", fail="CalcSpec = 2 must not be combined")
     rc.set_key(cg, "calcmod.def", "CalcSpec", 1)
     grid(cg, exact.e0)
+
+    # A vanishing excited state: the spectrum is zero, and the moments which are
+    # saved are zero as well (not those left by the run before), so that
+    # CalcSpec = 2 gives the zero spectrum again.
+    for label, keys in (("zero", bounds), ("zeroauto", {})):
+        kpm_run(cg, "before" + label, 200, KPMKernel=0, **bounds)
+        assert np.abs(read_moments(cg)[1]).max() > 0.1
+        text = kpm_run_zero(cg, label, 100, **keys)
+        assert "Norm of an excited vector becomes 0" in text and "the excited state vanishes" in text
+        head, mu = read_moments(cg)
+        assert head["KPMNumMoment"] == 100 and len(mu) == 100 and np.all(mu == 0.0)
+        assert np.all(read_green(cg)[1] == 0.0)
+        rc.set_key(cg, "calcmod.def", "CalcSpec", 2)
+        kpm_run(cg, label + "recalc", 50, namelist="speczero.def")
+        assert np.all(read_green(cg)[1] == 0.0) and len(read_green(cg)[1]) == 41
+        rc.set_key(cg, "calcmod.def", "CalcSpec", 1)
 
     # 5. automatic bounds (a random vector is used: the interval depends on the
     #    number of the processes, the converged spectrum does not)
