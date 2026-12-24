@@ -159,6 +159,8 @@ Quick Reference
      - Dynamical Green's function data
    * - :doc:`zvo_SSEigen.dat <SSEigen_en>`
      - Eigenvalues and weights by the Sakurai-Sugiura method
+   * - :doc:`zvo_KPMMoments.dat <KPMMoments_en>`
+     - Chebyshev moments of the kernel polynomial method
    * - :doc:`zvo_TMcomponents.dat <TMcomponents_en>`
      - Tridiagonal matrix components
    * - :doc:`residual.dat <residual_en>`
@@ -275,5 +277,6 @@ Output files for dynamical Green's function calculations.
 
    DynamicalGreen_en
    SSEigen_en
+   KPMMoments_en
    TMcomponents_en
    residual_en
