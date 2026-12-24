@@ -925,6 +925,10 @@ add_test(NAME spectrum_ss_spin_chain
     COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_ss_spin_chain.py $<TARGET_FILE:HPhi>)
 set_tests_properties(spectrum_ss_spin_chain PROPERTIES
     LABELS "spectrum;spin" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 300)
+add_test(NAME spectrum_kpm_spin_chain
+    COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_kpm_spin_chain.py $<TARGET_FILE:HPhi>)
+set_tests_properties(spectrum_kpm_spin_chain PROPERTIES
+    LABELS "spectrum;spin" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 600)
 add_hphi_test(spectrum_loop_multiop_reader_validation)
 add_test(NAME spectrum_finite_t_tool
     COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_finite_t_tool.py $<TARGET_FILE:HPhi>)
