@@ -52,6 +52,30 @@
 
 void dstev_(const char *jobz, int *n, double *d, double *e, double *z, int *ldz, double *work, int *info);
 
+/// \brief Scaling of the energy, a = (emax - emin) (1 + margin) / 2 and
+///        b = (emax + emin) / 2, with the same expressions and the same
+///        conditions as komega_kpm_scale() of the library.
+///
+/// The only place where an interval is accepted: the values of ModPara, those
+/// of a file of moments and the automatic estimate all pass through it, so
+/// that an interval which is stored or used is one the library accepts.
+/// \retval TRUE emin < emax and margin >= 0 are finite, a > 0, and a, 2 / a and 2 b / a are finite
+/// \retval FALSE otherwise (a and b are not set)
+static int KPMScale(double emin, double emax, double margin, double *a, double *b)
+{
+  double a0, b0;
+  if (!isfinite(emin) || !isfinite(emax) || !isfinite(margin)) return FALSE;
+  if (!(emin < emax) || !(margin >= 0.0)) return FALSE;
+  /* (halved first: emax - emin can overflow) */
+  a0 = (0.5 * emax - 0.5 * emin) * (1.0 + margin);
+  b0 = 0.5 * emax + 0.5 * emin;
+  if (!(a0 > 0.0) || !isfinite(a0)) return FALSE;
+  if (!isfinite(2.0 / a0) || !isfinite(2.0 * (b0 / a0))) return FALSE;
+  if (a != NULL) *a = a0;
+  if (b != NULL) *b = b0;
+  return TRUE;
+}/*static int KPMScale*/
+
 /// \brief Make n doubles the same on all the processes: those of the first one.
 ///
 /// The numbers on which the processes decide to stop or to go on come from
@@ -98,6 +122,15 @@ int SetupKPM(struct DefineList *X)
   if (X->iFlgKPMEmin == TRUE &&
       (!isfinite(X->dKPMEmin) || !isfinite(X->dKPMEmax) || !(X->dKPMEmin < X->dKPMEmax))) {
     fprintf(stderr, "Error: KPMEmin < KPMEmax is required (got %g and %g).\n", X->dKPMEmin, X->dKPMEmax);
+    return FALSE;
+  }
+  /* The scaled interval must be usable: with the given bounds, or (when they
+     are estimated later, or not needed) at least with the margin alone. */
+  if (KPMScale(X->iFlgKPMEmin == TRUE ? X->dKPMEmin : -1.0,
+               X->iFlgKPMEmin == TRUE ? X->dKPMEmax : 1.0, X->dKPMMargin, NULL, NULL) != TRUE) {
+    fprintf(stderr, "Error: KPMEmin, KPMEmax and KPMMargin do not give a usable scale: the half-width "
+                    "(KPMEmax - KPMEmin) (1 + KPMMargin) / 2 must be positive and finite, "
+                    "and so must its inverse.\n");
     return FALSE;
   }
   if (X->iSSNumQuad != 0) {
@@ -394,21 +427,141 @@ static int KPMParseDouble(const char **pp, double *val)
   return TRUE;
 }/*static int KPMParseDouble*/
 
-/// \brief Read the Chebyshev moments saved by OutputKPMMoments() (first process only).
+/** Largest file of moments which is read (bytes). A row of the writer has
+    at most 62 bytes: this is room for more than 10^7 moments. */
+#define KPM_FILE_MAXBYTES ((size_t)1 << 30)
+
+/// \brief Read a whole file into memory, with a known number of bytes.
+/// \param buf [out] [*len + 1] the bytes, followed by one '\0' (to be freed by the caller)
+/// \retval 0 success
+/// \retval 1 cannot open
+/// \retval 2 read error
+/// \retval 3 larger than ::KPM_FILE_MAXBYTES
+/// \retval 4 out of memory
+static int KPMLoadFile(const char *path, char **buf, size_t *len)
+{
+  FILE *fp;
+  char *data = NULL, *grown;
+  size_t size = 0, cap = 0, nread;
+  int code = 0;
+
+  *buf = NULL;
+  *len = 0;
+  fp = fopen(path, "rb");
+  if (fp == NULL) return 1;
+  for (;;) {
+    if (size + 1 >= cap) {
+      /* room for at least one more byte and the final '\0' */
+      size_t newcap = (cap == 0) ? 65536 : 2 * cap;
+      if (newcap > KPM_FILE_MAXBYTES + 2) newcap = KPM_FILE_MAXBYTES + 2;
+      if (newcap <= cap) { code = 3; break; }
+      grown = (char *)realloc(data, newcap);
+      if (grown == NULL) { code = 4; break; }
+      data = grown;
+      cap = newcap;
+    }
+    nread = fread(data + size, 1, cap - 1 - size, fp);
+    size += nread;
+    if (ferror(fp)) { code = 2; break; }
+    if (size > KPM_FILE_MAXBYTES) { code = 3; break; }
+    if (nread == 0 || feof(fp)) break;
+  }
+  if (fclose(fp) != 0 && code == 0) code = 2;
+  if (code != 0) {
+    free(data);
+    return code;
+  }
+  data[size] = '\0';
+  *buf = data;
+  *len = size;
+  return 0;
+}/*static int KPMLoadFile*/
+
+/// \brief Parse the text of a file of moments (no input / output here).
 ///
-/// The whole file is validated, also the moments beyond those requested:
-/// the five header lines "key value" in the order of the writer
-/// (KPMNumMoment an integer >= 2, KPMEmin < KPMEmax, KPMMargin >= 0,
-/// OffDiagonal 0 or 1), then the rows "n Re Im" with n = 0, 1, ..., N-1 and
-/// finite numbers, nothing else on a line, and nothing after the last row.
-/// Lines whose first non-blank character is '#' and blank lines (only
-/// spaces, tabs, CR) are skipped anywhere, so that a file with CRLF line
-/// ends is read as well.
+/// The text is split into lines at '\n' (the last line may lack it); each
+/// line is then a C string, because a text with a NUL byte is refused first.
+/// A line of blanks only (space, tab, CR: so CRLF line ends are read) and a
+/// line whose first non-blank character is '#' are skipped anywhere. The
+/// other lines must be, in this order: the five header lines "key value"
+/// (KPMNumMoment an integer >= 2, KPMEmin, KPMEmax, KPMMargin, OffDiagonal 0
+/// or 1), then exactly N rows "n Re Im" with n = 0, 1, ..., N-1 and finite
+/// numbers. Nothing else may be on a line or in the file, and the interval
+/// must give a usable scale (KPMScale()). Everything is checked, also the
+/// moments beyond those requested.
+/// \param text [in,out] [len + 1] the file; the line ends are overwritten
+/// \param mu [out] [nmom_want]
+/// \retval 0 success
+/// \retval 1 not a valid file of moments
+/// \retval 2 valid, but fewer moments than requested (*nmom_file is set)
+static int KPMParseMoments(
+  char *text,
+  size_t len,
+  int nmom_want,
+  double complex *mu,
+  double *emin,
+  double *emax,
+  double *margin,
+  long *nmom_file)
+{
+  static const char *keys[5] = {"KPMNumMoment", "KPMEmin", "KPMEmax", "KPMMargin", "OffDiagonal"};
+  int have = 0;
+  long nfile = 0, n = 0, idx = 0, flag = 0;
+  double val[5] = {0.0, 0.0, 0.0, 0.0, 0.0}, re = 0.0, im = 0.0;
+  size_t pos = 0;
+
+  if (memchr(text, '\0', len) != NULL) return 1;
+  while (pos < len) {
+    const char *p = text + pos;
+    char *eol = (char *)memchr(p, '\n', len - pos);
+    if (eol != NULL) {
+      *eol = '\0';
+      pos = (size_t)(eol - text) + 1;
+    } else {
+      pos = len; /* the last line, without '\n': text[len] is '\0' */
+    }
+    p = KPMSkipBlank(p);
+    if (*p == '\0' || *p == '#') continue; /* a blank line or a comment */
+    if (have < 5) {
+      size_t klen = strlen(keys[have]);
+      if (strncmp(p, keys[have], klen) != 0) return 1;
+      p += klen;
+      if (*p == '\0' || KPMTokenEnd(p) != TRUE) return 1;
+      if (have == 0) {
+        if (KPMParseInt(&p, 2, (long)INT_MAX - 1, &nfile) != TRUE) return 1;
+      } else if (have == 4) {
+        if (KPMParseInt(&p, 0, 1, &flag) != TRUE) return 1;
+      } else {
+        if (KPMParseDouble(&p, &val[have]) != TRUE) return 1;
+      }
+      if (*KPMSkipBlank(p) != '\0') return 1; /* something else on the line */
+      have++;
+      continue;
+    }
+    /* a row too many, a wrong index, a malformed number or an additional column */
+    if (n >= nfile ||
+        KPMParseInt(&p, n, n, &idx) != TRUE ||
+        KPMParseDouble(&p, &re) != TRUE || KPMParseDouble(&p, &im) != TRUE ||
+        *KPMSkipBlank(p) != '\0') return 1;
+    if (n < nmom_want) mu[n] = re + im * I;
+    n++;
+  }
+  if (have < 5 || n != nfile || KPMScale(val[1], val[2], val[3], NULL, NULL) != TRUE) return 1;
+  *nmom_file = nfile;
+  if (nfile < nmom_want) return 2;
+  *emin = val[1];
+  *emax = val[2];
+  *margin = val[3];
+  return 0;
+}/*static int KPMParseMoments*/
+
+/// \brief Read the Chebyshev moments saved by OutputKPMMoments() (first process only):
+///        KPMLoadFile() and KPMParseMoments(), with the error messages.
 /// \param nmom_want [in] number of the moments requested (KPMNumMoment)
 /// \param mu [out] [nmom_want]
 /// \param emin,emax,margin [out] the interval and the margin of the saved run
 /// \retval TRUE success
-/// \retval FALSE missing or malformed file, or fewer moments than requested (already reported)
+/// \retval FALSE missing, unreadable, empty or malformed file, or fewer moments than requested (already reported)
 static int ReadKPMMomentsRoot(
   struct EDMainCalStruct *X,
   int nmom_want,
@@ -417,12 +570,11 @@ static int ReadKPMMomentsRoot(
   double *emax,
   double *margin)
 {
-  static const char *keys[5] = {"KPMNumMoment", "KPMEmin", "KPMEmax", "KPMMargin", "OffDiagonal"};
-  FILE *fp;
-  char path[D_FileNameMax], name[D_FileNameMax], line[512];
-  int have = 0, valid = TRUE, io_ok;
-  long nmom_file = 0, n = 0, idx = 0, flag = 0;
-  double val[5] = {0.0, 0.0, 0.0, 0.0, 0.0}, re = 0.0, im = 0.0;
+  char path[D_FileNameMax], name[D_FileNameMax];
+  char *text = NULL;
+  size_t len = 0;
+  long nmom_file = 0;
+  int code;
 
   sprintf(name, cFileNameKPMMoments, X->Bind.Def.CDataFileHead);
   if (strlen(cParentOutputFolder) + strlen(name) >= sizeof(path)) {
@@ -431,62 +583,30 @@ static int ReadKPMMomentsRoot(
   }
   strcpy(path, cParentOutputFolder);
   strcat(path, name);
-  fp = fopen(path, "r");
-  if (fp == NULL) {
+  code = KPMLoadFile(path, &text, &len);
+  if (code == 1) {
     fprintf(stderr, "Error: cannot open %s (CalcSpec = 2 in the KPM mode needs the moments saved by a run with CalcSpec = 1).\n", path);
-    return FALSE;
-  }
-  while (valid == TRUE && fgets(line, sizeof(line), fp) != NULL) {
-    const char *p;
-    if (strchr(line, '\n') == NULL && !feof(fp)) { valid = FALSE; break; } /* too long a line */
-    p = KPMSkipBlank(line);
-    if (*p == '\0' || *p == '#') continue; /* a blank line or a comment */
-    if (have < 5) {
-      size_t len = strlen(keys[have]);
-      if (strncmp(p, keys[have], len) != 0 || KPMTokenEnd(p + len) != TRUE || *(p + len) == '\0') {
-        valid = FALSE;
-        break;
-      }
-      p += len;
-      if (have == 0) {
-        if (KPMParseInt(&p, 2, (long)INT_MAX - 1, &nmom_file) != TRUE) valid = FALSE;
-      } else if (have == 4) {
-        if (KPMParseInt(&p, 0, 1, &flag) != TRUE) valid = FALSE;
-      } else {
-        if (KPMParseDouble(&p, &val[have]) != TRUE) valid = FALSE;
-      }
-      if (valid == TRUE && *KPMSkipBlank(p) != '\0') valid = FALSE; /* something else on the line */
-      have++;
-      continue;
-    }
-    if (n >= nmom_file ||
-        KPMParseInt(&p, n, n, &idx) != TRUE ||
-        KPMParseDouble(&p, &re) != TRUE || KPMParseDouble(&p, &im) != TRUE ||
-        *KPMSkipBlank(p) != '\0') {
-      valid = FALSE; /* a row too many, a wrong index, a malformed number or an additional column */
-      break;
-    }
-    if (n < nmom_want) mu[n] = re + im * I;
-    n++;
-  }
-  io_ok = (ferror(fp) == 0) ? TRUE : FALSE;
-  if (fclose(fp) != 0) io_ok = FALSE;
-  if (io_ok != TRUE) {
+  } else if (code == 2) {
     fprintf(stderr, "Error: failed to read %s.\n", path);
+  } else if (code == 3) {
+    fprintf(stderr, "Error: %s is larger than %lu bytes: not read.\n", path, (unsigned long)KPM_FILE_MAXBYTES);
+  } else if (code == 4) {
+    fprintf(stderr, "Error: out of memory while reading %s.\n", path);
+  }
+  if (code != 0) return FALSE;
+  if (len == 0) {
+    fprintf(stderr, "Error: %s is empty.\n", path);
+    free(text);
     return FALSE;
   }
-  if (valid != TRUE || have < 5 || n != nmom_file || !(val[1] < val[2]) || !(val[3] >= 0.0)) {
+  code = KPMParseMoments(text, len, nmom_want, mu, emin, emax, margin, &nmom_file);
+  free(text);
+  if (code == 1) {
     fprintf(stderr, "Error: %s is not a valid file of KPM moments.\n", path);
-    return FALSE;
-  }
-  if (nmom_file < nmom_want) {
+  } else if (code == 2) {
     fprintf(stderr, "Error: %s holds %ld moments, fewer than KPMNumMoment = %d.\n", path, nmom_file, nmom_want);
-    return FALSE;
   }
-  *emin = val[1];
-  *emax = val[2];
-  *margin = val[3];
-  return TRUE;
+  return (code == 0) ? TRUE : FALSE;
 }/*static int ReadKPMMomentsRoot*/
 
 /// \brief The excited state A|phi> vanishes: write a valid file of moments
@@ -515,7 +635,8 @@ int OutputKPMZeroMoments(struct EDMainCalStruct *X)
     return FALSE;
   }
   fprintf(stdoutMPI, "  KPM: the excited state vanishes; moments which are all zero are saved.\n");
-  ok = OutputKPMMoments(X, X->Bind.Def.iKPMNumMoment, mu, emin, emax, X->Bind.Def.dKPMMargin, 0,
+  ok = OutputKPMMoments(X, X->Bind.Def.iKPMNumMoment, mu, emin, emax, X->Bind.Def.dKPMMargin,
+                        (X->Bind.Def.NSingleExcitationOperatorBra > 0 || X->Bind.Def.NPairExcitationOperatorBra > 0),
                         "# The excited state vanishes: all the moments are zero (the interval is not significant).\n");
   free(mu);
   return ok;
@@ -631,6 +752,12 @@ int CalcSpectrumByKPM(
       ok = EstimateBounds(X, vk, vHk, vtmp, &emin, &emax);
       free(vtmp);
       vtmp = NULL;
+      /* (emin and emax were broadcast: the same decision on all the processes) */
+      if (ok == TRUE && KPMScale(emin, emax, margin, NULL, NULL) != TRUE) {
+        fprintf(stdoutMPI, "Error: KPM: the estimated spectral bounds do not give a usable scale. "
+                           "Give KPMEmin and KPMEmax.\n");
+        ok = FALSE;
+      }
       if (ok != TRUE) {
         free(mu); free(vk); free(vHk);
         return FALSE;
@@ -737,8 +864,12 @@ int CalcSpectrumByKPM(
   is the result.</li>
   </ul>
   */
-  a = (0.5 * emax - 0.5 * emin) * (1.0 + margin);
-  b = 0.5 * emax + 0.5 * emin;
+  if (KPMScale(emin, emax, margin, &a, &b) != TRUE) {
+    /* (not reachable: every source of the interval was checked; all the processes have the same numbers) */
+    fprintf(stdoutMPI, "Error: KPM: the interval does not give a usable scale.\n");
+    free(mu);
+    return FALSE;
+  }
   komega_kpm_green(&nl, &nmom, mu, &emin, &emax, &margin, &kernel, &kparam,
                    &Nomega, dcomega, dcSpectrum, &gstatus);
   free(mu);
