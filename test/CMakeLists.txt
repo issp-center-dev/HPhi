@@ -103,6 +103,30 @@ target_compile_definitions(unittest_restart_output PRIVATE HPHI_TEST_RESTART_IO)
 add_test(NAME unittest_restart_output COMMAND unittest_restart_output)
 set_tests_properties(unittest_restart_output PROPERTIES LABELS "unit;restart")
 
+# The solvers added to the bundled Komega library: built, linked and called
+# with HPhi's conventions (serial and MPI).
+add_executable(unittest_komega_new_solvers
+    ${CMAKE_SOURCE_DIR}/test/unit/komega_new_solvers_check.c)
+target_include_directories(unittest_komega_new_solvers PRIVATE
+    ${CMAKE_SOURCE_DIR}/src/komega)
+target_link_libraries(unittest_komega_new_solvers komega ${LAPACK_LIBRARIES} m
+    ${HPHI_OPENMP_C_LIBRARIES})
+if(MPI_FOUND)
+    target_link_libraries(unittest_komega_new_solvers ${MPI_C_LIBRARIES})
+endif()
+add_test(NAME unittest_komega_new_solvers COMMAND unittest_komega_new_solvers)
+set_tests_properties(unittest_komega_new_solvers PROPERTIES LABELS "unit;komega")
+if(MPI_FOUND)
+    foreach(np 2 4)
+        add_test(NAME unittest_komega_new_solvers_mpi_np${np}
+            COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${np}
+                    ${MPIEXEC_PREFLAGS} $<TARGET_FILE:unittest_komega_new_solvers>
+                    ${MPIEXEC_POSTFLAGS})
+        set_tests_properties(unittest_komega_new_solvers_mpi_np${np} PROPERTIES
+            LABELS "unit;komega;mpi" PROCESSORS ${np} TIMEOUT 60)
+    endforeach()
+endif()
+
 add_executable(unittest_symmetry_kondo
     ${CMAKE_SOURCE_DIR}/test/unittest_symmetry_kondo.c
     ${CMAKE_SOURCE_DIR}/src/makeHamSym.c

@@ -19,7 +19,10 @@ OBJS = \
 komega_bicg.o \
 komega_math.o \
 komega_vals.o \
-komega_ss.o
+komega_ss.o \
+komega_kpm.o \
+komega_expm.o \
+komega_bbicg.o
 
 libkomega.a:$(OBJS)
 	ar -r -v $(AROPT) libkomega.a $(OBJS)
@@ -33,4 +36,8 @@ clean:
 komega_bicg.o:komega_math.o
 komega_bicg.o:komega_vals.o
 komega_math.o:komega_vals.o
+komega_kpm.o:komega_math.o
+komega_expm.o:komega_math.o
+komega_bbicg.o:komega_math.o
+komega_bbicg.o:komega_vals.o
 
