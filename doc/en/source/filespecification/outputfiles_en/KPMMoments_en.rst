@@ -62,14 +62,16 @@ than it holds, and the calculation stops with an error message unless
 
 *  the five lines ``KPMNumMoment``, ``KPMEmin``, ``KPMEmax``, ``KPMMargin`` and ``OffDiagonal`` come in this order,
    each with one value: :math:`N \ge 2` (an integer, not smaller than ``KPMNumMoment`` of ModPara),
-   ``KPMEmin`` :math:`<` ``KPMEmax``, ``KPMMargin`` :math:`\ge 0`, ``OffDiagonal`` 0 or 1;
+   ``KPMEmin`` :math:`<` ``KPMEmax``, ``KPMMargin`` :math:`\ge 0`
+   (with a finite half-width :math:`a` whose inverse is finite as well), ``OffDiagonal`` 0 or 1;
 *  they are followed by exactly :math:`N` lines with the index :math:`0, 1, \cdots, N-1` in this order
    and two finite numbers, without further columns;
 *  there is nothing else in the file. Lines which begin with ``#`` and blank lines are allowed anywhere
-   (also after the last moment), and the line ends may be LF or CRLF.
+   (also after the last moment), the line ends may be LF or CRLF, and the last line need not end with a line end.
+   An empty file, a file which contains a NUL byte and a file larger than 1 GiB are refused.
 
 When the excited state vanishes (the operator annihilates the input vector), HPhi writes a file
-in which all the moments are zero, with an additional comment line and with the interval
+in which all the moments are zero (``OffDiagonal`` is still 1 when bra operators were given), with an additional comment line and with the interval
 :math:`[-1, 1]` if ``KPMEmin`` and ``KPMEmax`` are not given; a recalculation then gives the zero spectrum.
 
 Parameters

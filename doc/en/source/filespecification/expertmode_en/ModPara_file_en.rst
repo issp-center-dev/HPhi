@@ -718,7 +718,8 @@ namelist of the ``CalcSpec`` 2 run: the saved moments already are those of the b
    **Type :** Double (no default value: estimated by the Lanczos method)
 
    **Description :** A lower and an upper bound of the eigenvalues of the Hamiltonian in the
-   sector of the excited state. They must be given together. With ``CalcSpec`` 2 they are not
+   sector of the excited state. They must be given together, and the half-width :math:`a`
+   above and its inverse must be finite. With ``CalcSpec`` 2 they are not
    used (those of the saved moments are taken).
 
 *  ``KPMMargin``
