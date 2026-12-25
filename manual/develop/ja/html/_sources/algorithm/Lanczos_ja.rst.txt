@@ -47,7 +47,7 @@ Lanczos法では、 :math:`\mathcal{K}_{n}({\mathcal H},\vec{x}_{0})`
 から正規直交ベクトル\ :math:`{\vec{v}_{0},\dots,\vec{v}_{n-1}}`\ を次の手続きにしたがって
 順次生成していきます。 初期条件を
 :math:`\vec{v}_{0} =\vec{x}_{0}/|\vec{x}_{0}|`,
-:math:`\beta_{0}=0,\vec{x}_{-1}=0`
+:math:`\beta_{0}=0,\vec{v}_{-1}=0`
 とすると、正規直交基底は次の手続きによって逐次的に生成することができます。
 
 .. math::
@@ -56,11 +56,11 @@ Lanczos法では、 :math:`\mathcal{K}_{n}({\mathcal H},\vec{x}_{0})`
    \alpha_{k} &= ({\mathcal H}\vec{v}_{k},\vec{v}_{k}) \\
    \vec{w}   &= {\mathcal H}\vec{v}_{k}-\beta_{k}\vec{v}_{k-1}-\alpha_{k}\vec{v}_{k} \\
    \beta_{k+1} &= |\vec{w}| \\
-   \vec{v}_{k+1} &= \frac{\vec{v}_{k}}{|\vec{v}_{k}|}\end{aligned}
+   \vec{v}_{k+1} &= \frac{\vec{w}}{\beta_{k+1}}\quad(\beta_{k+1}>0)\end{aligned}
 
 この定義から、\ :math:`\alpha_{k}`,\ :math:`\beta_{k}` ともに実数であることに注意する必要があります。
 
-これらの正規直交基底が成すKryrov部分空間の中で
+これらの正規直交基底が成すKrylov部分空間の中で
 もとのハミルトニアンに対する固有値問題は、
 
 .. math::
@@ -83,7 +83,7 @@ Lanczos法では、 :math:`\mathcal{K}_{n}({\mathcal H},\vec{x}_{0})`
 (Hilbert空間の次元 :math:`\times` Lanczos法の反復回数)の
 大きさの行列を保持することは不可能です。
 そこで、Lanczos法で固有値を求めた後、
-:math:`\tilde{\vec{e}_{i}}`\ を保存しておき  [4]_、
+:math:`\tilde{\vec{e}_{i}}`\ を保存しておき [#]_ 、
 再び同じLanczos法の計算を行い
 求めた\ :math:`V`\ から元の固有ベクトルを再現 するようにしています。
 
@@ -151,20 +151,17 @@ Lanczos法では、スタンダードモード用の入力ファイル、もし�
 
    で指定します。ここで、\ :math:`n_{\rm run}`\ はrunの回数であり、runの最大回数はスタンダードモード用入力ファイル、もしくはModParaで指定される入力ファイルの\ ``NumAve``\ で指定します。\ ``initial_iv``\ は入力ファイルで指定します。乱数はSIMD-oriented
    Fast Mersenne Twister
-   (dSFMT)を用い発生させています [5]_ 。
+   (dSFMT)を用い発生させています [#]_ 。
 
 収束判定について
 ^^^^^^^^^^^^^^^^
 
-:math:`{\mathcal H}\Phi` では、\ :math:`T_{n}`\ の対角化にlapackのルーチン
-:math:`\rm dsyev`\ を使用しており、
-:math:`T_{n}`\ の基底状態の次の固有値（第一励起状態のエネルギー）
-を収束判定条件に用いています。 デフォルトの設定では、
-最初の5回のLanczosステップの後に、
-２回毎に\ :math:`T_{n}`\ の対角化を行い、
-前のLanczosステップの第一励起状態のエネルギーと
-指定した精度以内で一致すれば、収束したと判定しています。
-なお、収束する際の精度は ``CDataFileHead``  (エキスパートモードではModParaファイル内)で指定することが可能です。
+通常基底の Lanczos 法では、三重対角行列 :math:`T_n` を対角化し、
+``LanczosTarget`` で指定した固有値の変化を調べます。前回との差の絶対値を
+今回の固有値の絶対値で割り、:math:`10^{-\mathrm{LanczosEps}}` 未満になると
+収束と判定します。今回の固有値が0の場合は差の絶対値を使います。
+Krylov 部分空間をそれ以上広げられない場合も反復を終了します。
+設定は :ref:`ModPara <Subsec:modpara>` を参照してください。
 
 その後、Lanczos法を再度行い、 逐次\ :math:`V`\ を求めて、指定した
 準位の固有ベクトルを求めます。

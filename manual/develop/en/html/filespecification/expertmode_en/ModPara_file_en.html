@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>ModPara file &#8212; HΦ Documentation 3.7.2 documentation</title>
+    <title>ModPara file &#8212; HΦ Documentation 4.0.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=9814fe92" />
-    <script src="../../_static/documentation_options.js?v=b11cb048"></script>
+    <script src="../../_static/documentation_options.js?v=3304f9e4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -232,17 +232,17 @@ obtained from the ground energy by the Lanczos method.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">LanczosEps</span></code></p>
 <p><strong>Type :</strong> Int (positive integer)</p>
 <p><strong>Description :</strong> An integer for judging the convergence of the
-Lanczos method. The convergence is determined by whether the
-condition is satisfied that the relative error between an eigenvalue
-and an eigenvalue at the Lanczos step of the one step before is less
-than <span class="math notranslate nohighlight">\(10^{- \verb|LanczosEps|}\)</span>.</p>
+Lanczos method. The iteration converges when the relative change in
+the target eigenvalue (absolute change at zero) is less than
+<span class="math notranslate nohighlight">\(10^{-\mathrm{LanczosEps}}\)</span>.</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">LanczosTarget</span></code></p>
-<p><strong>Type :</strong> Int (positive integer)</p>
-<p><strong>Description :</strong> An integer giving the target of the eigenvalue for
-judging the convergence of the Lanczos method. For example, the
-target becomes a ground state when <code class="docutils literal notranslate"><span class="pre">LanczosTarget</span></code> is equal to one,
-and a first excited state when <code class="docutils literal notranslate"><span class="pre">LanczosTarget</span></code> is equal to two.</p>
+<p><strong>Type</strong> Non-negative integer</p>
+<p>In the ordinary basis this is the zero-based index of the Ritz value
+monitored for convergence. HPhi raises values below <code class="docutils literal notranslate"><span class="pre">exct</span></code> to <code class="docutils literal notranslate"><span class="pre">exct</span></code>
+and caps the index at the last available level. For example, with
+<code class="docutils literal notranslate"><span class="pre">exct</span> <span class="pre">1</span></code> and at least three levels, <code class="docutils literal notranslate"><span class="pre">LanczosTarget</span> <span class="pre">2</span></code> monitors
+the third eigenvalue. The requested state is still the ground state.</p>
 </li>
 </ul>
 </section>
@@ -379,6 +379,19 @@ the conventional behavior in which a single eigenvector specified by
 <code class="docutils literal notranslate"><span class="pre">SpectrumVec</span></code> is used. This mode requires <code class="docutils literal notranslate"><span class="pre">CalcSpec=Normal</span></code> and
 is incompatible with <code class="docutils literal notranslate"><span class="pre">OutputExVec=1</span></code> (the per-state excited vectors
 would overwrite one another).</p>
+<p>In a numbered <code class="docutils literal notranslate"><span class="pre">**_energy.dat</span></code> file, <code class="docutils literal notranslate"><span class="pre">State</span></code> indices must run from
+zero without gaps, with one finite <code class="docutils literal notranslate"><span class="pre">Energy</span></code> value per state. Files
+with only unnumbered energy entries remain supported. Before writing
+spectra, HPhi checks that the eigenvector files exist on every rank
+for the requested states and all states in their projection windows.
+For example, when <code class="docutils literal notranslate"><span class="pre">SpectrumLoopExct</span> <span class="pre">2</span></code> selects states 0 and 1, the
+vector for state 2 is also required if it lies in the window of state 1.</p>
+<p>The example script <code class="docutils literal notranslate"><span class="pre">tool/finite_T_spectrum.py</span></code> uses this loop for a
+single ket and bra. Set its <code class="docutils literal notranslate"><span class="pre">exct</span></code> to the number of states to average
+and <code class="docutils literal notranslate"><span class="pre">T_list</span></code> to the desired positive temperatures. The script uses
+the same states for the Boltzmann sum and its normalization. It checks
+the new spectra and frequency grids before replacing the per-state files.
+A failed run can leave earlier results on disk. Check the exit status.</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">SpectrumNumOp</span></code></p>
 <p><strong>Type :</strong> Int (default value: 1)</p>

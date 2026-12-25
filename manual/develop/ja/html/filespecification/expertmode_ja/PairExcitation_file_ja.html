@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>PairExcitation指定ファイル &#8212; HΦ マニュアル 3.7.2 ドキュメント</title>
+    <title>PairExcitation指定ファイル &#8212; HΦ マニュアル 4.0.0 ドキュメント</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=9814fe92" />
-    <script src="../../_static/documentation_options.js?v=28060be6"></script>
+    <script src="../../_static/documentation_options.js?v=aa1e424a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/translations.js?v=4755f45a"></script>
@@ -41,6 +41,9 @@
 通常基底の tJ・Kondo 模型で <code class="docutils literal notranslate"><span class="pre">Ncond</span></code> のみを指定した場合、密度演算子、
 向きのあるホッピング演算子、スピン反転演算子は元と同じ粒子数の基底に作用します。
 tJ 模型では二重占有を除き、Kondo 模型では局在スピンサイトの占有数を1に保ちます。</p>
+<p><code class="docutils literal notranslate"><span class="pre">PairExcitation</span></code> と <code class="docutils literal notranslate"><span class="pre">PairExcitationBra</span></code> のどちらも、演算子の行数を
+宣言した件数に合わせ、各行に7項目を記入してください。係数の実部と
+虚部には有限値を指定し、虚部がゼロのときも <code class="docutils literal notranslate"><span class="pre">0.0</span></code> と明記します。</p>
 <p>以下にファイル例を記載します。</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>===============================
 NPair         24

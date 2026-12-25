@@ -163,12 +163,12 @@ By using the ``-v`` (or ``--version``) option as follows, you can check which ve
 
 The version number is printed in the following form, and :math:`{\mathcal H}\Phi` finishes with the exit status 0.
 
-::
+.. parsed-literal::
 
- HPhi version 3.7.2 (ec323885)
+   HPhi version |release| (0123abcd)
 
-The string in the parentheses is the first 8 digits of the hash of the git commit
-from which :math:`{\mathcal H}\Phi` was built.
+The eight characters in parentheses are the start of the Git commit hash.
+The example uses a fictitious hash.
 ``-dirty`` follows it, as ``(211bd466-dirty)``, when the source had changes which were not committed
 (files which are not under the version control are not taken into account).
 The hash is printed also when :math:`{\mathcal H}\Phi` is built from a release archive.

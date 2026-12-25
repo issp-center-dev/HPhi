@@ -60,9 +60,9 @@ ELPA (Eigenvalue soLvers for Petaflop Applications) is a parallel
 library for dense eigenvalue problems that uses the same
 two-dimensional block-cyclic distribution as ScaLAPACK while achieving
 higher parallel efficiency. :math:`{\mathcal H}\Phi` uses the complex
-Hermitian solver and selects the 1-stage/2-stage algorithm itself: GPU
-runs always use 1-stage, and CPU runs use 2-stage when the block size
-can take its default value, falling back to 1-stage when the matrix is
+Hermitian solver. HPhi requests the one-stage algorithm on GPUs by
+default. On CPUs it selects the two-stage algorithm when the block size
+can take its default value, falling back to one stage when the matrix is
 small relative to the process grid and the block size is capped.
 Setting ``NGPU`` :math:`\geq 1` enables the GPU version; the
 process-to-GPU assignment is handled by ELPA (one process per GPU is
@@ -287,44 +287,60 @@ MaxRSS on kugui, and exclude fixed overhead such as the MPI runtime):
 * ``Solver 3`` (CPU): generation is also distributed — about
   :math:`64 N^2` bytes **for the whole job** (roughly four matrix
   copies; :math:`64 N^2 / P` per process).
-* ``Solver 3`` (GPU): in addition to the host memory above, about
-  :math:`40 N^2 / P` bytes of device memory **per GPU** (complex
-  matrix + eigenvectors + the real workspace of the tridiagonal
-  stage).
+* ``Solver 3`` (GPU): on the complex one-stage path the main arrays
+  occupy about :math:`40 N^2 / P` bytes **per GPU** at one rank per GPU
+  (matrix,
+  eigenvectors and real tridiagonal workspace). The device must also
+  accommodate additional allocations.
 
 .. csv-table::
-   :header: ":math:`N`", "Solver 0 (per process)", "Solver 3 CPU (whole job)", "Solver 3 GPU (per GPU, :math:`P=4`)"
+   :header: ":math:`N`", "Solver 0 (per process)", "Solver 3 CPU (whole job)", "Solver 3 GPU (main arrays per GPU, :math:`P=4`)"
    :widths: 12, 22, 22, 26
 
    "16,384", "8.6 GB", "17 GB", "2.7 GB"
-   "63,504", "129 GB", "258 GB", "40 GB (the A100-40GB limit)"
+   "63,504", "129 GB", "258 GB", "40 GB"
    "200,000", "1.3 TB", "2.6 TB", "400 GB (infeasible at :math:`P=4`)"
 
 Maximum feasible size
 ~~~~~~~~~~~~~~~~~~~~~
 
-The reachable matrix dimension :math:`N` is limited mainly by memory
-(guidelines based on measurements on kugui):
+For CPU runs with ``Solver 3``, allow about :math:`64 N^2` bytes across
+all processes. For GPU runs, leave room on each device for allocations
+beyond the main arrays. At :math:`N=48620` on four GPUs, the one-stage
+estimate is 22,544 MiB per GPU. The observed peak was about 32,100 MiB.
 
-* **CPU (Solver 3)**: the job-wide peak is about :math:`64 N^2` bytes
-  (roughly four simultaneous matrix copies). In practice
-  :math:`N=63504` (the 10-site Hubbard chain) completed on 4 nodes
-  (128 processes) with a 23-minute diagonalization and about
-  67 GB/node (~91% parallel efficiency relative to the 16-rank
-  baseline). Extrapolating with this model, about
-  :math:`N \sim 2 \times 10^5` (diagonalization ~3 h) is the practical
-  ceiling on 16 nodes (~3.8 TB).
-* **GPU (Solver 3)**: the matrix and the eigenvectors are distributed
-  across device memories as well. On the complex 1-stage path of ELPA
-  (2025.06) the peak is about :math:`40 N^2 / P` bytes per GPU (the
-  complex matrix and eigenvectors plus the real workspace of the
-  tridiagonal stage). On 4 :math:`\times` A100 40GB,
-  :math:`N=48620` works (199 s diagonalization) while
-  :math:`N=63504` stops with a device-memory allocation failure,
-  consistent with this model's boundary of
-  :math:`N \approx 6.2 \times 10^4`. The ceiling grows as
-  :math:`\sqrt{P}` with the number of GPUs; beyond the available GPU
-  count, use CPU nodes.
+The table gives the range of sampled peak memory across four A100 40 GB
+GPUs on two nodes, with one MPI rank per GPU. We used ``Solver 3``,
+``NGPU 2`` and ``ExpecMode 1``. The CPU reference used 128 MPI ranks
+and ``NGPU 0``. These measurements used ELPA 2025.06.001 with NVIDIA
+kernels and HPhi commit ``cdbd63960`` with solver diagnostics enabled
+after the MPI redistribution fix
+(`validation details <https://github.com/issp-center-dev/HPhi/issues/421>`_).
+
+.. csv-table::
+   :header: "Periodic chain", ":math:`N`", "One stage (MiB)", "Two stages (MiB)"
+   :widths: 32, 14, 27, 27
+
+   "18-site Heisenberg", "48,620", "32,089–32,133", "14,063–14,079"
+   "10-site Hubbard", "63,504", "Allocation failed", "23,633–23,649"
+
+* For the spin-1/2 chain (:math:`J=1, S^z=0`), both GPU algorithms
+  matched all CPU eigenvalues at the printed precision. The lowest and
+  highest energies were :math:`-8.0227490870` and :math:`4.5`.
+  Diagonalization took 231 s with one stage and 761 s with two stages.
+* For the half-filled Hubbard chain (:math:`t=1, U=4, S^z=0`), the
+  maximum absolute difference between the two-stage GPU and CPU
+  eigenvalues was about :math:`10^{-10}` over all 63,504 states.
+
+If one stage exceeds device memory, consider a CPU run or test two
+stages on a compatible GPU build. For this comparison we set the
+following ELPA environment variables on all GPU ranks for the two-stage
+run only. HPhi does not switch stages automatically on allocation failure.
+
+.. code-block:: sh
+
+   export ELPA_FORCE_solver=ELPA_SOLVER_2STAGE
+   export ELPA_FORCE_complex_kernel=ELPA_2STAGE_COMPLEX_NVIDIA_GPU
 
 Guidelines
 ~~~~~~~~~~

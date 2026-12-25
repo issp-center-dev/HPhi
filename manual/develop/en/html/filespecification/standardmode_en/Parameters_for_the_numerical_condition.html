@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>4.1.5. Parameters for the numerical condition &#8212; HΦ Documentation 3.7.2 documentation</title>
+    <title>4.1.5. Parameters for the numerical condition &#8212; HΦ Documentation 4.0.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=9814fe92" />
-    <script src="../../_static/documentation_options.js?v=b11cb048"></script>
+    <script src="../../_static/documentation_options.js?v=3304f9e4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -132,17 +132,18 @@ satisfied.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">LanczosEps</span></code></p>
 <p><strong>Type :</strong> Positive integer (default value: <code class="docutils literal notranslate"><span class="pre">14</span></code>)</p>
 <p><strong>Description :</strong> The convergence criterion for the Lanczos method is
-specified with this parameter. If the difference between the old and
-the new target eigenvalue falls below
+specified with this parameter. If the relative change in the target
+eigenvalue (absolute change at zero) falls below
 <span class="math notranslate nohighlight">\(10^{- {\tt LanczosEps}}\)</span>, the Lanczos step will finish. For <code class="docutils literal notranslate"><span class="pre">method=&quot;CG&quot;</span></code>, see
 <a class="reference internal" href="#cg-correlation-convergence"><span class="std std-ref">Checking CG convergence near closely spaced levels</span></a> for the residual criterion and an
 example of checking the observables.</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">LanczosTarget</span></code></p>
-<p><strong>Type :</strong> Positive integer (default value: <code class="docutils literal notranslate"><span class="pre">2</span></code>)</p>
-<p><strong>Description :</strong> The target eigenenergy for the convergence
-criterion is specified. If it is set to <code class="docutils literal notranslate"><span class="pre">1</span></code>, the target eigenenergy
-becomes the ground state.</p>
+<p><strong>Type</strong> Integer (default <code class="docutils literal notranslate"><span class="pre">2</span></code>)</p>
+<p>For ordinary Lanczos calculations this selects the zero-based index
+of the eigenvalue monitored for convergence. It is raised to at least
+<code class="docutils literal notranslate"><span class="pre">exct</span></code> and capped at the last available level. See
+<a class="reference internal" href="../expertmode_en/ModPara_file_en.html#subsec-modpara"><span class="std std-ref">ModPara</span></a>.</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">LargeValue</span></code></p>
 <p><strong>Type :</strong> Double (the default value is provided below)</p>
