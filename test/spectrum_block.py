@@ -20,6 +20,7 @@ of one block solve. Every DynamicalGreen file is compared
    Hamiltonian (checked to have imaginary entries; non-Hermitian operators;
    a ket which depends on others with complex coefficients).
 5. Invalid combinations are rejected, on all the processes.
+6. CHECK_Memory.dat grows with NOmega as the arrays of the block solver do.
 
 Which solver ran is asserted from the standard output and from
 zvo_SpectrumBlock.dat: the reference runs have no SpectrumBlock keyword and
@@ -226,10 +227,41 @@ def run(folder, label, block, fail=None, timeout=600, env=None):
         assert not (folder / LOG).exists()
         return text, green, None
     assert BLOCK_ANY in text, "this run did not take the block path"
+    assert "# threshold (Frobenius norm of the residual block) = " in (folder / LOG).read_text()
     record = np.loadtxt(folder / LOG, ndmin=2)
     assert record.shape == (nstate, 10) and np.array_equal(record[:, 0], np.arange(nstate)), record
     assert np.all(record[:, 1] == nket) and np.all(record[:, 2] + record[:, 3] + record[:, 4] == nket), record
     return text, green, record
+
+
+def memory_estimate(folder, nomega, block):
+    """max_mem of CHECK_Memory.dat (GB) of a spectrum run with this number of frequencies."""
+    saved = (folder / "modpara.def").read_text()
+    rc.drop_key(folder, "modpara.def", "SpectrumBlock")
+    if block:
+        rc.set_key(folder, "modpara.def", "SpectrumBlock", 1)
+    rc.set_key(folder, "modpara.def", "NOmega", nomega)
+    clean(folder)
+    rc.run(folder, "memory", namelist="spec.def", timeout=600)
+    (folder / "modpara.def").write_text(saved)
+    clean(folder)
+    found = re.search(r"max_mem=(\S+) GB", (folder / "output/CHECK_Memory.dat").read_text())
+    return float(found.group(1))
+
+
+def memory_growth(folder, nket, nbra):
+    """CHECK_Memory.dat counts the arrays of the block solver which grow with NOmega."""
+    more = 20000
+    nl = nbra if nbra > 1 else nket
+    nout = max(nbra, 1)
+    expected = more * ((3 * nket * nket + 2 * nl * nket + nout * nket) * 16 + 2 * nket * 4) / 1e9
+    grown = memory_estimate(folder, NOMEGA + more, True) - memory_estimate(folder, NOMEGA, True)
+    # (the file has six digits after the decimal point)
+    assert abs(grown - expected) < 1.5e-6, (nket, nbra, grown, expected)
+    plain = memory_estimate(folder, NOMEGA + more, False) - memory_estimate(folder, NOMEGA, False)
+    assert abs(plain) < 1e-9, plain
+    print("spectrum_block: memory estimate: {} more frequencies, n_op {} n_bra {}: +{:.6f} GB "
+          "(expected {:.6f})".format(more, nket, nbra, grown, expected), flush=True)
 
 
 def omega_grid():
@@ -344,6 +376,12 @@ def spin_chain(root):
     assert "not converged, status 1 at iteration 3" in text and "fallback" in text
     run(folder, "itermax1", False, fail="BiCG spectrum did not finish successfully", timeout=120)
     rc.set_key(folder, "modpara.def", "Lanczos_max", 2000)
+
+    # the memory estimate grows with the number of frequencies as the arrays of the solver do
+    operators(folder, [sz_rows(0), sz_rows(1)])
+    memory_growth(folder, 2, 1)
+    operators(folder, [sz_rows(0), sz_rows(1), sz_rows(3)], [sz_rows(2), sz_rows(5)])
+    memory_growth(folder, 3, 2)
 
     # 5. rejected input (every process must stop: the runs have a time limit)
     operators(folder, [sz_rows(0), sz_rows(1)])
