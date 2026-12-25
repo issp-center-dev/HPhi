@@ -187,6 +187,9 @@ CalcModファイル
    FullDiag のスペクトル計算では ``CalcSpec=1`` と入力固有ベクトルを指定します。
    2～5 は Krylov 法の再開データを扱うモードです。FullDiag は行列を定義から生成する場合も
    ファイルから読み込む場合も、これらのモードを入力時にエラーとして扱います。
+   カーネル多項式法のモード(ModParaで ``KPMNumMoment`` :math:`>0`\ 、
+   :ref:`Subsec:modpara_kpm` 参照)では、1はChebyshevモーメントを計算して保存し、
+   2は保存したモーメントからスペクトルを再計算します。3～5はエラーになります。
 
 -  ``OutputHam``
 

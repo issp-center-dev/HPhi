@@ -39,9 +39,13 @@ Use rules
 *  The operator written here is :math:`B`, **not** :math:`B^{\dagger}`. The
    computed quantity is :math:`\langle\phi|B^{\dagger}(z-H)^{-1}A|\phi\rangle`.
 
-*  The off-diagonal Green's function is available only with the shifted BiCG
-   method (``method="CG"``) and ``CalcSpec="Normal"`` (restart/save spectrum
-   modes are not supported together with a bra operator).
+*  The off-diagonal Green's function requires ``method="CG"`` and
+   ``CalcSpec="Normal"``. It is computed either by the shifted BiCG method
+   (the restart/save spectrum modes are not supported together with a bra
+   operator), or by the kernel polynomial method (``KPMNumMoment`` :math:`>0`
+   in ModPara, see :ref:`Subsec:modpara_kpm`) for one bra set. The kernel
+   polynomial method saves the moments, and the spectrum can be recomputed
+   from them with ``CalcSpec`` 2 after removing the bra file from the namelist.
 
 *  The ket (:doc:`SingleExcitation <SingleExcitation_file_en>`) and bra operators
    must map :math:`|\phi\rangle` into the **same** excited Hilbert sector, and all

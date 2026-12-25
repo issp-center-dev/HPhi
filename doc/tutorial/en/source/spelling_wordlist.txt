@@ -157,3 +157,9 @@ countings
 Frommer
 calcmod
 Sakurai
+Chebyshev
+Lorentzian
+Lorentz
+Ritz
+KPM
+KPMMoments

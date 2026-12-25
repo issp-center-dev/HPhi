@@ -22,6 +22,7 @@
 #include "CalcSpectrumByBiCG.h"
 #include "CalcSpectrumByTPQ.h"
 #include "CalcSpectrumByFullDiag.h"
+#include "CalcSpectrumByKPM.h"
 #include "CalcTime.h"
 #include "SingleEx.h"
 #include "PairEx.h"
@@ -320,6 +321,9 @@ static int CalcOneSpectrum(
     fprintf(stderr, "Warning: Norm of an excited vector becomes 0.\n");
     for (i = 0; i < Nomega; i++) dcSpectrum[i] = 0;
     TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_CalcExcitedStateEnd, "a");
+    /* KPM mode: the saved moments must be those of this (vanishing) state,
+       not the file left by an earlier run. */
+    if (X->Bind.Def.iKPMNumMoment > 0 && OutputKPMZeroMoments(X) != TRUE) return FALSE;
     return TRUE;
   }
 #pragma omp parallel for default(none) private(i) shared(v1, v0) firstprivate(dnorm, X)
@@ -373,6 +377,11 @@ static int CalcOneSpectrum(
     case CG: {
       /* Single bra: the namelist B|phi> if present, else the ket itself (diagonal G_AA). */
       double complex *braList[1] = { (v0_Bra != NULL) ? v0_Bra : v0 };
+      if (X->Bind.Def.iKPMNumMoment > 0) {
+        /* Kernel polynomial method instead of the shifted BiCG method. */
+        iret = CalcSpectrumByKPM(X, v0, v0_Bra, Nomega, dcSpectrum, dcomega);
+        break;
+      }
       iret = CalcSpectrumByBiCG(X, v0, braList, 1, v1, vg, Nomega, dcSpectrum, dcomega);
       break;
     }
@@ -1496,6 +1505,10 @@ int CalcSpectrum(
     double complex *dcomega;
 
     //set omega
+    if (X->Bind.Def.iKPMNumMoment != 0) {
+        /* Kernel polynomial method: the usual frequency grid, another solver. */
+        if (SetupKPM(&(X->Bind.Def)) != TRUE) exitMPI(-1);
+    }
     if (X->Bind.Def.iSSNumQuad != 0) {
         /* Sakurai-Sugiura mode: the frequencies are the quadrature points on a circle. */
         if (SetupSS(&(X->Bind.Def)) != TRUE) exitMPI(-1);
@@ -1755,6 +1768,11 @@ int CalcSpectrum(
       case CG: {
         /* Restart path: diagonal only (bra == ket). */
         double complex *braList[1] = { v0 };
+        if (X->Bind.Def.iKPMNumMoment > 0) {
+          /* KPM, CalcSpec = 2: the spectrum from the saved moments (no vector is used). */
+          iret = CalcSpectrumByKPM(X, NULL, NULL, Nomega, dcSpectrum, dcomega);
+          break;
+        }
         iret = CalcSpectrumByBiCG(X, v0, braList, 1, v1, vg, Nomega, dcSpectrum, dcomega);
         break;
       }
