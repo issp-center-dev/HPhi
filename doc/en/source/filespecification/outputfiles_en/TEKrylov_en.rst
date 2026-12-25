@@ -22,6 +22,9 @@ TEKrylov.dat
   started anew with a warning (removed without a warning when the restart uses the Taylor expansion).
   A time evolution with the Taylor expansion does not use the file: if it cannot remove or
   update the file of an earlier run, it prints a warning and goes on.
+  Use regular files for this output and its temporary file (``.part``).
+  If either path needed by the solver is a directory, a symbolic link or a named pipe,
+  Taylor propagation leaves it alone and Krylov propagation stops with an error.
   An example of the file is as follows.
 
 ::

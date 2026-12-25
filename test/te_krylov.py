@@ -22,6 +22,7 @@ Krylov runs print a line and write TEKrylov.dat, the Taylor runs do neither
 
 The parts with the Hubbard model need 1 or 4 processes and are skipped otherwise.
 """
+import os
 import shutil
 import struct
 
@@ -357,7 +358,7 @@ def unused_file(root, spin):
     """The Taylor expansion does not use TEKrylov.dat: it must never fail because of it."""
     warning = "it is not a record of this run"
     outputs = {}
-    for case in ("absent", "removable", "blocked"):
+    for case in ("absent", "removable", "blocked", "empty_dir"):
         path = root / ("unused_" + case)
         shutil.copytree(str(spin), str(path))
         cost = path / "output" / COST
@@ -369,18 +370,36 @@ def unused_file(root, spin):
             # cannot be removed: a directory which is not empty
             cost.mkdir()
             (cost / "keep").write_text("x\n")
+        elif case == "empty_dir":
+            cost.mkdir()
         rc.set_key(path, "modpara.def", "ExpandCoef", 10)
         rc.drop_key(path, "modpara.def", "TEKrylov")
         text = rc.run(path, "taylor")
         assert TAYLOR_MARK in text and "End  : TimeEvolution by Taylor Expansion" in text
-        assert (warning in text) == (case == "blocked"), text
-        assert (cost / "keep").exists() if case == "blocked" else not cost.exists()
+        assert (warning in text) == (case in ("blocked", "empty_dir")), text
+        if case in ("blocked", "empty_dir"):
+            assert cost.is_dir()
+        else:
+            assert not cost.exists()
+        if case == "blocked":
+            assert (cost / "keep").exists()
         outputs[case] = {name: (path / "output" / name).read_bytes() for name in ("SS.dat", "Norm.dat", "Flct.dat")}
         outputs[case]["vector"] = read_vector(path, "zvo_eigenvec_0")[0].tobytes()
-    assert outputs["absent"] == outputs["removable"] == outputs["blocked"]
+        if case == "empty_dir":
+            # A Krylov run needs its cost log. All ranks must stop before
+            # replacing the time series left by the previous calculation.
+            rc.set_key(path, "modpara.def", "TEKrylovDim", 8)
+            rc.run(path, "krylov_blocked", fail="cannot safely update", timeout=60)
+            assert cost.is_dir()
+            for name in ("SS.dat", "Norm.dat", "Flct.dat"):
+                assert (path / "output" / name).read_bytes() == outputs[case][name]
+    assert all(result == outputs["absent"] for result in outputs.values())
     # the same on a restart with the Taylor expansion
     reference = None
-    for case in ("absent", "blocked"):
+    cases = ["absent", "blocked", "part_link"]
+    if hasattr(os, "mkfifo") and rc.mpi_size() == 1:
+        cases.extend(["pipe", "part_pipe"])
+    for case in cases:
         path = root / ("unused_restart_" + case)
         shutil.copytree(str(spin), str(path))
         cost = path / "output" / COST
@@ -395,12 +414,30 @@ def unused_file(root, spin):
         if case == "blocked":
             cost.mkdir()
             (cost / "keep").write_text("x\n")
+        elif case == "part_link":
+            cost.write_text("# earlier run\n")
+            (cost.parent / "keep").write_text("unrelated\n")
+            cost.with_name(COST + ".part").symlink_to("keep")
+        elif case == "pipe":
+            os.mkfifo(cost)
+        elif case == "part_pipe":
+            cost.write_text("# earlier run\n")
+            os.mkfifo(str(cost) + ".part")
         rc.set_key(path, "modpara.def", "Lanczos_max", steps + 1)
         rc.set_key(path, "calcmod.def", "ReStart", 3)
         rc.set_key(path, "calcmod.def", "InputEigenVec", 0)
-        text = rc.run(path, "second")
+        text = rc.run(path, "second", timeout=30 if case.endswith("pipe") else 600)
         assert "End  : TimeEvolution by Taylor Expansion" in text
-        assert (warning in text) == (case == "blocked"), text
+        assert (warning in text) == (case != "absent"), text
+        if case == "part_link":
+            assert cost.read_text() == "# earlier run\n"
+            assert cost.with_name(COST + ".part").is_symlink()
+            assert (cost.parent / "keep").read_text() == "unrelated\n"
+        elif case == "pipe":
+            assert cost.is_fifo()
+        elif case == "part_pipe":
+            assert cost.read_text() == "# earlier run\n"
+            assert cost.with_name(COST + ".part").is_fifo()
         found = {name: (path / "output" / name).read_bytes() for name in ("SS.dat", "Norm.dat", "Flct.dat")}
         if reference is None:
             reference = found
