@@ -405,6 +405,17 @@ def spin_chain(root):
     rc.set_key(folder, "calcmod.def", "CalcType", 0)
     rc.run(folder, "reject_method", namelist="spec.def", fail="requires the shifted BiCG solver", timeout=120)
     (folder / "calcmod.def").write_text(saved)
+    # one bra through the namelist with SpectrumNumBra = 1: several operators do not take it
+    # (with or without the block solver), so the block never replaces an off-diagonal element
+    # by a diagonal one
+    operators(folder, [sz_rows(0), sz_rows(1)])
+    pair_file(folder / "pair_ex_bra_0.def", sz_rows(2))
+    with open(folder / "spec.def", "a") as f:
+        f.write("PairExcitationBra pair_ex_bra_0.def\n")
+    clean(folder)
+    rc.run(folder, "reject_single_bra", namelist="spec.def", timeout=120,
+           fail="SpectrumNumOp>1 is not supported with a single bra excitation operator")
+    assert not list((folder / "output").glob("zvo_DynamicalGreen_*.dat"))
     rc.drop_key(folder, "modpara.def", "SpectrumBlock")
     # after the rejections the same input still works
     operators(folder, [sz_rows(0), sz_rows(1)])
