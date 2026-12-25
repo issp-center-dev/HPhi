@@ -23,6 +23,7 @@
 #include "CalcSpectrumByTPQ.h"
 #include "CalcSpectrumByFullDiag.h"
 #include "CalcSpectrumByKPM.h"
+#include "CalcSpectrumByBlockBiCG.h"
 #include "CalcTime.h"
 #include "SingleEx.h"
 #include "PairEx.h"
@@ -1374,6 +1375,15 @@ static int RunMultiOpFiniteTLoop(
     }
   }
 
+  /* Shifted block BiCG: the spectra of all the operator sets of one eigenstate. */
+  double complex *specBlock = NULL;
+  if (iret == TRUE && X->Bind.Def.iSpectrumBlock == 1) {
+    specBlock = cd_1d_allocate((unsigned long int)nop * nBra * Nomega);
+    if (specBlock == NULL) {
+      fprintf(stderr, "Error: out of memory allocating the spectra of the block (SpectrumNumOp=%d).\n", nop);
+      exitMPI(-1);
+    }
+  }
   for (idx = 0; iret == TRUE && idx < nloop; idx++) {
     const double Eidx = Eall[idx];
     if (ReadEigenVector(X, idx, TRUE, v1Org) != TRUE) { iret = FALSE; break; } /* read ONCE per eigenstate */
@@ -1402,6 +1412,21 @@ static int RunMultiOpFiniteTLoop(
         fprintf(stdoutMPI, "Warning: the projection window of eigenstate %d reaches the highest computed "
                         "eigenstate %d; increase exct if the window is not complete.\n", idx, nEne - 1);
       }
+    }
+    if (specBlock != NULL) {
+      /* One block solve for the kets of all the operator sets; the files of the one-by-one path. */
+      iret = CalcSpectrumByBlockBiCG(X, v1Org, Eidx + dOmegaOrgIm * I, idx, Nomega, dcomega,
+                                     nop, set_N, set_ops, set_para,
+                                     nBra, bra_N, bra_ops, bra_para, isPair, specBlock);
+      for (op = 0; iret == TRUE && op < nop; op++) {
+        for (b = 0; b < nBra; b++) {
+          if (OutputSpectrumIdx(X, idx, op, useOp, b, nBra > 1, nBra, Nomega,
+                                specBlock + (unsigned long int)op * nBra * Nomega, dcomega) != TRUE) {
+            iret = FALSE; break;
+          }
+        }
+      }
+      continue;
     }
     for (op = 0; op < nop; op++) {
       /* Point X->Def at this operator set; the ket is built from X->Def. */
@@ -1467,6 +1492,7 @@ static int RunMultiOpFiniteTLoop(
     free(projVecs);
   }
   free(Eall); free(projE); free(projIdx);
+  if (specBlock != NULL) free_cd_1d_allocate(specBlock);
   if (projWeight != NULL) free_cd_1d_allocate(projWeight);
   return iret;
 }/*int RunMultiOpFiniteTLoop*/
@@ -1627,6 +1653,8 @@ int CalcSpectrum(
                     "for general-spin models.\n");
     exitMPI(-1);
   }
+  /* Shifted block BiCG (SpectrumBlock = 1): the operator sets of SpectrumNumOp as one block. */
+  if (SetupSpectrumBlock(&(X->Bind.Def)) != TRUE) exitMPI(-1);
   if (X->Bind.Def.iSpectrumNumBra > 1) {
     if (X->Bind.Def.iSpectrumLoopExct == 0) {
       fprintf(stderr, "Error: SpectrumNumBra>1 requires SpectrumLoopExct>0 "

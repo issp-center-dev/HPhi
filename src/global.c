@@ -56,6 +56,7 @@ const char* cFileNameInputEigen="%s_eigenvec_%d_rank_%d.dat";
 const char* cFileNameCalcDynamicalGreen="%s_DynamicalGreen.dat";
 const char* cFileNameSSEigen="%s_SSEigen.dat";
 const char* cFileNameKPMMoments="%s_KPMMoments.dat";
+const char* cFileNameSpectrumBlock="%s_SpectrumBlock.dat";
 const char* cFileNameTridiagonalMatrixComponents="%s_TMComponents.dat";
 
 

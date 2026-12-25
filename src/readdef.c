@@ -999,6 +999,7 @@ int ReadDefFileNInt(
   X->iSpectrumLoopExct=0;
   X->iSpectrumNumOp=1;
   X->iSpectrumNumBra=1;
+  X->iSpectrumBlock=0;
   X->dSpectrumProjectWindow=0.0;
   X->iSSNumQuad=0;
   X->iSSNumMoment=0;
@@ -1268,6 +1269,14 @@ int ReadDefFileNInt(
               }
               else if(CheckWords(ctmp, "SpectrumNumBra")==0){
                 X->iSpectrumNumBra=(int)dtmp;
+              }
+              else if(CheckWords(ctmp, "SpectrumBlock")==0){
+                if(!(dtmp == 0.0 || dtmp == 1.0)){
+                  fprintf(stdoutMPI, "Error: SpectrumBlock must be 0 (off) or 1 (shifted block BiCG).\n");
+                  fclose(fp);
+                  return -1;
+                }
+                X->iSpectrumBlock=(int)dtmp;
               }
               else if(CheckWords(ctmp, "SpectrumProjectWindow")==0){
                 X->dSpectrumProjectWindow=dtmp;

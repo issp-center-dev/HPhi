@@ -410,6 +410,12 @@ int check(struct BindStruct *X){
           X->Check.max_mem = (6 * X->Def.k_exct + 2
             + ((X->Def.NSingleExcitationOperatorBra > 0 || X->Def.NPairExcitationOperatorBra > 0) ? 1.0 : 0.0))
             * X->Check.idim_max * 16.0 / (pow(10, 9));
+          /* (SpectrumBlock = 1: the kets, the four blocks of the iteration and the two blocks
+             kept by the library, 7 vectors for each operator set, and the bra vectors) */
+          if (X->Def.iSpectrumBlock == 1)
+            X->Check.max_mem += (7.0 * (double)X->Def.iSpectrumNumOp
+              + (X->Def.iSpectrumNumBra > 1 ? (double)X->Def.iSpectrumNumBra : 0.0))
+              * (double)X->Check.idim_max * 16.0 / (pow(10, 9));
           break;
         case HubbardGC:
         case SpinGC:
@@ -417,6 +423,12 @@ int check(struct BindStruct *X){
           X->Check.max_mem = (6 * X->Def.k_exct + 1.5
             + ((X->Def.NSingleExcitationOperatorBra > 0 || X->Def.NPairExcitationOperatorBra > 0) ? 1.0 : 0.0))
             * X->Check.idim_max * 16.0 / (pow(10, 9));
+          /* (SpectrumBlock = 1: the kets, the four blocks of the iteration and the two blocks
+             kept by the library, 7 vectors for each operator set, and the bra vectors) */
+          if (X->Def.iSpectrumBlock == 1)
+            X->Check.max_mem += (7.0 * (double)X->Def.iSpectrumNumOp
+              + (X->Def.iSpectrumNumBra > 1 ? (double)X->Def.iSpectrumNumBra : 0.0))
+              * (double)X->Check.idim_max * 16.0 / (pow(10, 9));
           break;
       }
       break;
