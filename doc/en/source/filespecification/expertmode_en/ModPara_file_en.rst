@@ -396,7 +396,8 @@ Calculating dynamical Green’s functions
 
 *  ``NOmega``
 
-   **Type :** Int
+   **Type :** Positive integer less than ``INT_MAX`` (default 1000).
+   The Sakurai-Sugiura method uses ``SSNumQuad`` and ignores ``NOmega``.
 
    **Description :** The integer for defining the step size of the
    frequency :math:`\Delta \omega = (` ``OmegaMax`` -
@@ -643,8 +644,10 @@ in the energy, so that structures finer than about :math:`\pi a / N` cannot be r
 
 *  ``KPMKernel`` 1 (Jackson, the default): each delta function of the spectrum becomes a nearly
    Gaussian peak of the width :math:`\sigma \simeq \pi a / N` at the center of the interval
-   (narrower towards its ends), **in addition to** the Lorentzian width ``OmegaIm``. The spectrum is positive
-   and free of oscillations. Choose :math:`N` from the resolution needed, and ``OmegaIm`` smaller
+   (narrower towards its ends), **in addition to** the Lorentzian width ``OmegaIm``.
+   For a diagonal retarded response (:math:`B=A`), the Jackson kernel suppresses Gibbs
+   oscillations and preserves the nonnegativity of :math:`-\mathrm{Im}\,G/\pi`.
+   Off-diagonal responses can have either sign. Choose :math:`N` from the resolution needed, and ``OmegaIm`` smaller
    than :math:`\pi a / N` (it may be 0) unless a Lorentzian width is wanted.
 *  ``KPMKernel`` 0 (no kernel): the truncated series. With ``OmegaIm`` :math:`= \eta > 0` it
    converges to the exact Green's function, i.e. to the result of the BiCG method,

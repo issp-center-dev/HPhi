@@ -96,10 +96,10 @@ oscillates around the exact function: this is what a kernel is for.
 Jackson kernel, from the saved moments
 """"""""""""""""""""""""""""""""""""""
 
-With the Jackson kernel (``KPMKernel 1``, the default) the spectrum is positive and smooth
-for any number of moments, and each delta function becomes a nearly Gaussian peak whose width
+With the Jackson kernel (``KPMKernel 1``, the default) this diagonal spectrum is nonnegative.
+Each delta function becomes a nearly Gaussian peak whose width
 is about :math:`\pi a / N` at the center of the interval, and smaller towards its ends.
-This broadening replaces :math:`\eta`, so that we set ``OmegaIm`` to 0.
+We set ``OmegaIm`` to 0 to avoid adding Lorentzian broadening to the Jackson kernel.
 The moments need not be computed again: set ``CalcSpec`` to 2 in ``calcmod.def``,
 and in ``modpara.def`` change the values of the three existing lines of
 ``OmegaIm``, ``KPMNumMoment`` and ``KPMKernel`` to ::

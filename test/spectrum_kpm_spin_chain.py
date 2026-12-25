@@ -280,6 +280,19 @@ def main():
     energy = float([l for l in (cg / "output/zvo_energy.dat").read_text().splitlines()
                     if l.split() and l.split()[0] == "Energy"][0].split()[1])
     assert abs(energy - exact.e0) < 1e-8, (energy, exact.e0)  # the same Hamiltonian
+    # Reject an invalid grid before loading a vector or overwriting either output.
+    # This parser check needs no MPI launcher, even in a multi-rank test.
+    rc.set_key(cg, "modpara.def", "KPMNumMoment", 8)
+    for i, value in enumerate(("0", "-1", "0.5", "3.5", "nan", "inf", "2147483647", "1e100")):
+        rc.set_key(cg, "modpara.def", "NOmega", value)
+        rc.run(cg, "bad_grid_{}".format(i), namelist="spec.def", mpi=False,
+               fail="NOmega must be a positive integer")
+        assert not (cg / GREEN).exists() and not (cg / MOMENTS).exists()
+    rc.drop_key(cg, "modpara.def", "KPMNumMoment")
+    rc.set_key(cg, "modpara.def", "NOmega", "0.5")
+    rc.run(cg, "bad_bicg_grid", namelist="spec.def", mpi=False,
+           fail="NOmega must be a positive integer")
+    assert not (cg / GREEN).exists()
     grid(cg, exact.e0)
     rc.set_key(cg, "modpara.def", "LanczosEps", 14)
 
@@ -358,6 +371,12 @@ def main():
     kpm_run(cg, "save", 600, KPMKernel=0, **bounds)
     saved = (cg / MOMENTS).read_text()
     rc.set_key(cg, "calcmod.def", "CalcSpec", 2)
+    # The smallest grid still contains its first frequency.
+    grid(cg, exact.e0, nomega=1)
+    kpm_run(cg, "one_point", 600, KPMKernel=0)
+    first, value = read_green(cg)
+    np.testing.assert_array_equal(first, omega[:1])
+    np.testing.assert_allclose(value, none600[:1], rtol=0, atol=FILE_TOL)
     grid(cg, exact.e0, eta=0.1, nomega=23, lo=-0.5, hi=5.0)
     # no KPMEmin / KPMEmax: taken from the file, and so is KPMMargin (a Note says so)
     text = kpm_run(cg, "recalc", 400, KPMKernel=1, KPMMargin=0.05)

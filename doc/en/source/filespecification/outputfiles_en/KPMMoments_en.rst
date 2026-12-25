@@ -93,13 +93,13 @@ Parameters
    :math:`a = ([`\ double02\ :math:`] - [`\ double01\ :math:`]) (1 + [`\ double03\ :math:`]) / 2`,
    :math:`b = ([`\ double02\ :math:`] + [`\ double01\ :math:`]) / 2`: the values of
    ``KPMEmin``, ``KPMEmax`` and ``KPMMargin``, or the interval which HPhi estimated.
-   They are written with 17 significant digits, so that the recalculation uses exactly the same numbers.
+   Scientific notation with 17 digits after the decimal point preserves these values for recalculation.
 
 *  :math:`[`\ int02\ :math:`]`
 
    **Type :** Int
 
-   **Description :** 1 when bra operators were given (:math:`\hat{B} \ne \hat{A}`), 0 otherwise.
+   **Description :** 1 when bra operators were supplied explicitly, even if they match the ket operators, and 0 otherwise.
    The recalculation does not use it (it must be 0 or 1).
 
 *  :math:`[`\ int03\ :math:`]`
