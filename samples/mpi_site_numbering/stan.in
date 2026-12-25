@@ -1,0 +1,8 @@
+model = "Spin"
+method = "CG"
+lattice = "Square"
+W = 4
+L = 8
+2Sz = 0
+J = 1.0
+LanczosEps = 14

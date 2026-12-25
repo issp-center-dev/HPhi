@@ -47,6 +47,8 @@
 #include "mltplyMPISpin.h"
 #include "mltplyMPISpinCore.h"
 #include "expec_totalspin.h"
+#include "expec_energy_flct.h"
+#include "symmetry_observables.h"
 
 /**
  * @brief Calculate total spin \f$\langle S^2 \rangle\f$ and \f$\langle S_z \rangle\f$
@@ -681,22 +683,37 @@ int expec_totalSz(
  double complex *vec
 ) {
   X->Large.mode = M_TOTALS;
-  switch (X->Def.iCalcModel) {
+  /* sz() normalizes number-only models after constructing their basis lists. */
+  switch (X->Def.iCalcModelInput) {
+    case HubbardNConserved:
+    case tJNConserved:
+    case KondoNConserved:
+    case tJGC:
+    case KondoGC:
+      return EvaluateHubbardMoments(X, vec);
+    case Kondo:
+      if (X->Def.iFlgSymmetryBasis == TRUE)
+        return EvaluateHubbardMoments(X, vec);
+      /* fall through */
+    case Hubbard:
+    case tJ:
     case Spin:
       X->Phys.Sz = X->Def.Total2SzMPI / 2.;
       break;
     case SpinGC:
+      if (X->Def.iFlgSymmetryBasis == TRUE)
+        return EvaluateSymmetrySpinGCMoments(X, vec);
       totalSz_SpinGC(X, vec);
       break;
-    case Hubbard:
-    case Kondo:
-      X->Phys.Sz = X->Def.Total2SzMPI / 2.;
-
-      break;
     case HubbardGC:
-    case KondoGC:
+      if (X->Def.iFlgSymmetryBasis == TRUE)
+        return EvaluateHubbardMoments(X, vec);
       totalSz_HubbardGC(X, vec);
       break;
+    case SpinlessFermionGC:
+      if (X->Def.iFlgSymmetryBasis == TRUE)
+        return EvaluateSymmetrySpinlessGCMoments(X, vec);
+      /* fall through */
     default:
       X->Phys.Sz = 0.0;
   }

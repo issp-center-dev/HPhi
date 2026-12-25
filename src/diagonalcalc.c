@@ -126,7 +126,10 @@ int diagonalcalc
       isite1 = X->Def.CoulombIntra[i][0]+1;
       tmp_V  = X->Def.ParaCoulombIntra[i];     
       fprintf(fp,"i=%ld isite1=%ld tmp_V=%lf \n",i,isite1,tmp_V);    
-      SetDiagonalCoulombIntra(isite1, tmp_V, X);
+      if (SetDiagonalCoulombIntra(isite1, tmp_V, X) != 0) {
+        fclose(fp);
+        return -1;
+      }
     }
     fclose(fp);
   }
@@ -141,6 +144,7 @@ int diagonalcalc
       tmp_V  = -X->Def.EDParaChemi[i];
       fprintf(fp,"i=%ld spin=%ld isite1=%ld tmp_V=%lf \n",i,spin,isite1,tmp_V);
       if(SetDiagonalChemi(isite1, tmp_V,spin,  X) !=0){
+        fclose(fp);
         return -1;
       }
     }
@@ -157,6 +161,7 @@ int diagonalcalc
       tmp_V  = X->Def.ParaCoulombInter[i];
       fprintf(fp,"i=%ld isite1=%ld isite2=%ld tmp_V=%lf \n",i,isite1,isite2,tmp_V);
       if(SetDiagonalCoulombInter(isite1, isite2, tmp_V,  X) !=0){
+        fclose(fp);
         return -1;
       }
     }
@@ -171,6 +176,7 @@ int diagonalcalc
       isite2 = X->Def.HundCoupling[i][1]+1;
       tmp_V  = -X->Def.ParaHundCoupling[i];
       if(SetDiagonalHund(isite1, isite2, tmp_V,  X) !=0){
+        fclose(fp);
         return -1;
       }
       fprintf(fp,"i=%ld isite1=%ld isite2=%ld tmp_V=%lf \n",i,isite1,isite2,tmp_V);    

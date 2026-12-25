@@ -28,8 +28,8 @@ InterAll  = np.zeros([max_site,2,max_site,2,max_site,2,max_site,2],dtype=np.comp
 #[s] read pair.txt
 siteI   = np.zeros([num],dtype=np.int64)
 siteJ   = np.zeros([num],dtype=np.int64)
-intT1   = np.zeros([num],dtype=np.compat.unicode)
-intT2   = np.zeros([num],dtype=np.compat.unicode)
+intT1   = np.zeros([num],dtype="U1")
+intT2   = np.zeros([num],dtype="U1")
 para    = np.zeros([num],dtype=np.float64)
 read.func_readpair(tmp_sdt,siteI,siteJ,intT1,intT2,para)
 #[e] read pair.txt

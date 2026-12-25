@@ -14,41 +14,38 @@ SpectrumVec指定ファイル
 
 -  ##\_rank\_$$.dat
 
-##はSpectrumVecで指定されるヘッダ、$$はランク番号を表します。また、&&はTPQ時のサンプリングの番号を表します。
+## はnamelistの ``SpectrumVec`` で指定した接頭辞、$$ はランク番号です。
+
+.. _fulldiag-spectrum:
+
+FullDiagの1つの固有状態からスペクトルを求める
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+1. 1プロセスのLAPACK（``CalcType 2``、``Solver 0``）で、CalcModに
+   ``OutputEigenVec 1`` と ``CalcSpec 0`` を指定します。出力名が既定値の場合、
+   基底状態のベクトルは ``output/zvo_eigenvec_0_rank_0.dat`` に保存されます。
+2. 同じハミルトニアンでCalcModを ``CalcSpec 1`` に変更します。namelistに
+   ``SpectrumVec zvo_eigenvec_0`` と、測定する演算子の ``PairExcitation`` または
+   ``SingleExcitation`` ファイルを指定します。接頭辞の末尾の番号を変えると、
+   保存した別の固有状態を選択できます。
+3. ModParaに ``OmegaMin`` と ``OmegaMax`` の両方を指定し、``NOmega`` で周波数点の数を決めます。
+   選んだ固有状態を励起エネルギーの基準にするには、その固有エネルギーを ``OmegaOrg`` の実部、
+   幅を虚部に指定します。例えば ``OmegaOrg -0.75 0.1``、``OmegaMin 0``、
+   ``OmegaMax 2``、``NOmega 4`` で、相対周波数は0、0.5、1、1.5です。
+
+固有状態の計算とスペクトルの計算で各1回、``HPhi -e namelist.def`` を実行します。
+結果は ``output/zvo_DynamicalGreen.dat`` に出力されます。Standardモードでは初回に
+``method = "FullDiag"`` と ``EigenVecIO = "out"``、2回目に ``CalcSpec = "Normal"``
+と計算したい ``SpectrumType`` を指定します。Standardモードが生成するModParaには周波数の両端が入ります。
 
 ファイル形式
 ^^^^^^^^^^^^
 
--  1行目：\ :math:`[`\ int01\ :math:`]`
+スペクトル計算では :ref:`eigenvec.dat <Subsec:eigenvec>` と同じバイナリ形式を、次の順序で読み込みます。
 
--  2行目：\ :math:`[`\ int02\ :math:`]`
-
--  2行目-:
-   :math:`[`\ double01\ :math:`]`  :math:`[`\ double02\ :math:`]`
-
-パラメータ
-^^^^^^^^^^
-
--  :math:`[`\ int01\ :math:`]`
-
-   **形式 :** int型
-
-   **説明 :** 計算対象のヒルベルト空間数を指定する整数。
-
--  :math:`[`\ int02\ :math:`]`
-
-   **形式 :** int型
-
-   **説明 :**
-   計算に要したステップ数を表します。Lanczos法ではLanczosステップ数、TPQ法ではハミルトニアンを乗算した回数を記載します。
-
--  :math:`[`\ double01\ :math:`]`, :math:`[`\ double02\ :math:`]`
-
-   **形式 :** double型
-
-   | **説明 :** 入力するベクトルの値を表します。
-   | :math:`[`\ double01\ :math:`]`\ が実部、\ :math:`[`\ double02\ :math:`]`\ が虚部を表します。
-
+1. 保存時のステップ数（``int``、FullDiagでは0）。
+2. ベクトルの次元 :math:`D` （``unsigned long int``）。
+3. ``complex double`` 型の :math:`D+1` 個の値。要素1から :math:`D` が固有ベクトルの成分で、要素0は未使用です。
 
 .. raw:: latex
 

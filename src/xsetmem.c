@@ -47,8 +47,11 @@
  */
 #include "Common.h"
 #include "common/setmemory.h"
+#include "symmetry_basis.h"
 #include "xsetmem.h"
 #include "wrapperMPI.h"
+#include <limits.h>
+#include <stdint.h>
 
 /**
  * @brief Allocate memory for output file name headers
@@ -85,18 +88,29 @@ void setmem_def
   X->Phys.charge_real_cor = d_1d_allocate(X->Def.Nsite * X->Def.Nsite);
   X->Phys.loc_spin_z = d_1d_allocate(X->Def.Nsite * X->Def.Nsite);
 
-  X->Def.EDChemi = i_1d_allocate(X->Def.EDNChemi + X->Def.NInterAll + X->Def.NTransfer);
-  X->Def.EDSpinChemi = i_1d_allocate(X->Def.EDNChemi + X->Def.NInterAll + X->Def.NTransfer);
-  X->Def.EDParaChemi = d_1d_allocate(X->Def.EDNChemi + X->Def.NInterAll + X->Def.NTransfer);
-  X->Def.GeneralTransfer = i_2d_allocate(X->Def.NTransfer, 4);
-  X->Def.ParaGeneralTransfer = cd_1d_allocate(X->Def.NTransfer);
+  /* Each InterAll row can produce at most one additional transfer. Keep the
+   * input counts intact until reading/aggregation, but reserve the full bound
+   * for both static and time-dependent normalization. */
+  uint64_t transfer_capacity = (uint64_t)X->Def.NTransfer + X->Def.NInterAll;
+  uint64_t te_transfer_capacity = (uint64_t)X->Def.NTETransferMax + X->Def.NTEInterAllMax;
+  if (transfer_capacity + te_transfer_capacity > INT_MAX) {
+    fprintf(stdoutMPI, "Error: transfer capacity including InterAll contractions is too large.\n");
+    exitMPI(-1);
+  }
+  X->Def.NTransferCapacity = (unsigned int)transfer_capacity;
+  X->Def.NTETransferCapacity = (unsigned int)te_transfer_capacity;
+  X->Def.EDChemi = i_1d_allocate(X->Def.EDNChemi + X->Def.NTransferCapacity);
+  X->Def.EDSpinChemi = i_1d_allocate(X->Def.EDNChemi + X->Def.NTransferCapacity);
+  X->Def.EDParaChemi = d_1d_allocate(X->Def.EDNChemi + X->Def.NTransferCapacity);
+  X->Def.GeneralTransfer = i_2d_allocate(X->Def.NTransferCapacity, 4);
+  X->Def.ParaGeneralTransfer = cd_1d_allocate(X->Def.NTransferCapacity);
 
   if (X->Def.iCalcType == TimeEvolution) {
-    X->Def.EDGeneralTransfer = i_2d_allocate(X->Def.NTransfer + X->Def.NTETransferMax, 4);
-    X->Def.EDParaGeneralTransfer = cd_1d_allocate(X->Def.NTransfer + X->Def.NTETransferMax);
+    X->Def.EDGeneralTransfer = i_2d_allocate(X->Def.NTransferCapacity + X->Def.NTETransferCapacity, 4);
+    X->Def.EDParaGeneralTransfer = cd_1d_allocate(X->Def.NTransferCapacity + X->Def.NTETransferCapacity);
   } else {
-    X->Def.EDGeneralTransfer = i_2d_allocate(X->Def.NTransfer, 4);
-    X->Def.EDParaGeneralTransfer = cd_1d_allocate(X->Def.NTransfer);
+    X->Def.EDGeneralTransfer = i_2d_allocate(X->Def.NTransferCapacity, 4);
+    X->Def.EDParaGeneralTransfer = cd_1d_allocate(X->Def.NTransferCapacity);
   }
 
   X->Def.CoulombIntra = i_2d_allocate(X->Def.NCoulombIntra, 1);
@@ -149,6 +163,20 @@ void setmem_def
     X->Def.AnomalousG = i_2d_allocate(anomalousg_terms, 5);
   }
 
+  {
+    /* SpinFlipParity appends (g, Px) after the input operations; readdef
+     * rejects a doubled count that does not fit. Without room the extension
+     * itself fails, so never allocate a wrapped size here. */
+    unsigned int symtrans = X->Def.NSymTrans > 0 ? X->Def.NSymTrans : 1;
+    const unsigned int symsites = X->Def.Nsite > 0 ? X->Def.Nsite : 1;
+    if (X->Def.iSpinFlipParity != 0 && symtrans <= UINT_MAX / 2U) symtrans *= 2U;
+    X->Def.NSymTransCapacity = symtrans;
+    X->Def.SymTrans = i_2d_allocate(symtrans, symsites);
+    X->Def.SymTransAnti = i_2d_allocate(symtrans, symsites);
+    X->Def.SymTransChar = cd_1d_allocate(symtrans);
+    X->Def.SymTransFlip = i_1d_allocate(symtrans);
+  }
+
   X->Def.CisAjt = i_2d_allocate(X->Def.NCisAjt, 4);
   X->Def.CisAjtCkuAlvDC = i_2d_allocate(X->Def.NCisAjtCkuAlvDC, 8);
 
@@ -184,10 +212,10 @@ void setmem_def
     //Time-dependent Transfer
     X->Def.NTETransfer = ui_1d_allocate(X->Def.NTETimeSteps);
     X->Def.NTETransferDiagonal = ui_1d_allocate(X->Def.NTETimeSteps);
-    X->Def.TETransfer = i_3d_allocate(X->Def.NTETimeSteps, X->Def.NTETransferMax, 4);
-    X->Def.TETransferDiagonal = i_3d_allocate(X->Def.NTETimeSteps, X->Def.NTETransferMax, 2);
-    X->Def.ParaTETransfer = cd_2d_allocate(X->Def.NTETimeSteps, X->Def.NTETransferMax);
-    X->Def.ParaTETransferDiagonal = d_2d_allocate(X->Def.NTETimeSteps, X->Def.NTETransferMax);
+    X->Def.TETransfer = i_3d_allocate(X->Def.NTETimeSteps, X->Def.NTETransferCapacity, 4);
+    X->Def.TETransferDiagonal = i_3d_allocate(X->Def.NTETimeSteps, X->Def.NTETransferCapacity, 2);
+    X->Def.ParaTETransfer = cd_2d_allocate(X->Def.NTETimeSteps, X->Def.NTETransferCapacity);
+    X->Def.ParaTETransferDiagonal = d_2d_allocate(X->Def.NTETimeSteps, X->Def.NTETransferCapacity);
     //Time-dependent InterAll
     X->Def.NTEInterAll = ui_1d_allocate(X->Def.NTETimeSteps);
     X->Def.NTEInterAllDiagonal = ui_1d_allocate(X->Def.NTETimeSteps);
@@ -219,11 +247,46 @@ int setmem_large
  ) {
 
   unsigned long int j = 0;
+#ifdef MPI
   unsigned long int idim_maxMPI;
+#endif
+  unsigned long long vector_length;
+  int use_symmetry_storage;
 
+#ifdef MPI
   idim_maxMPI = MaxMPI_li(X->Check.idim_max);
+#endif
+  use_symmetry_storage = X->Def.iFlgSymmetryBasis == TRUE;
 
-  if (GetlistSize(X) == TRUE) {
+  if (use_symmetry_storage) {
+    if (X->Sym == NULL || X->Sym->enabled != TRUE ||
+        X->Check.idim_max != (X->Def.iCalcType == FullDiag ? X->Sym->dim : X->Sym->local_dim) ||
+        (X->Def.iCalcType == FullDiag && X->Sym->basis_layout != SYMMETRY_BASIS_REPLICATED) ||
+        X->Check.idim_maxMPI != X->Sym->dim ||
+        X->Check.idim_max == ULONG_MAX ||
+        list_1 != NULL || list_1buf != NULL ||
+        list_2_1 != NULL || list_2_2 != NULL ||
+        list_Diagonal != NULL) {
+      return -1;
+    }
+    vector_length = (unsigned long long)X->Check.idim_max + 1ULL;
+    if (vector_length > ULLONG_MAX / 3ULL) return -1;
+    X->Sym->allocation_raw_basis_list_elements = 0ULL;
+    X->Sym->allocation_raw_diagonal_elements = 0ULL;
+    X->Sym->allocation_initial_vector_elements =
+        (X->Def.iCalcType == TPQCalc || X->Def.iCalcType == cTPQ)
+            ? 2ULL * vector_length + 1ULL : 3ULL * vector_length;
+#ifdef MPI
+    X->Sym->allocation_mpi_vector_buffer_elements = 1ULL;
+#else
+    X->Sym->allocation_mpi_vector_buffer_elements = 0ULL;
+#endif
+    X->Sym->allocation_auxiliary_vector_elements =
+        (X->Def.iCalcType == TimeEvolution || X->Def.iCalcType == cTPQ)
+            ? vector_length : 1ULL;
+  }
+
+  if (!use_symmetry_storage && GetlistSize(X) == TRUE) {
       list_1 = lui_1d_allocate(X->Check.idim_max + 1);
 #ifdef MPI
       list_1buf = lui_1d_allocate(idim_maxMPI + 1);
@@ -238,7 +301,9 @@ int setmem_large
       }
   }
 
+  if (!use_symmetry_storage) {
     list_Diagonal = d_1d_allocate(X->Check.idim_max + 1);
+  }
     v0 = cd_1d_allocate(X->Check.idim_max + 1);
     v1 = cd_1d_allocate(X->Check.idim_max + 1);
   if (X->Def.iCalcType == TimeEvolution || X->Def.iCalcType == cTPQ) {
@@ -247,7 +312,11 @@ int setmem_large
       v2 = cd_1d_allocate(1);
   }
 #ifdef MPI
+  if (use_symmetry_storage) {
+    v1buf = cd_1d_allocate(1);
+  } else {
     v1buf = cd_1d_allocate(idim_maxMPI + 1);
+  }
 #endif // MPI
   if (X->Def.iCalcType == TPQCalc || X->Def.iCalcType == cTPQ) {
       vg = cd_1d_allocate(1);
@@ -258,10 +327,14 @@ int setmem_large
     beta = d_1d_allocate(X->Def.Lanczos_max + 1);
 
   if (
-          list_Diagonal == NULL
+          (!use_symmetry_storage && list_Diagonal == NULL)
           || v0 == NULL
           || v1 == NULL
           || vg == NULL
+          || (use_symmetry_storage && v2 == NULL)
+#ifdef MPI
+          || (use_symmetry_storage && v1buf == NULL)
+#endif
           ) {
     return -1;
   }
@@ -283,8 +356,37 @@ int setmem_large
       X->Phys.all_doublon = d_1d_allocate(X->Check.idim_max + 1);
       X->Phys.all_sz = d_1d_allocate(X->Check.idim_max + 1);
       X->Phys.all_s2 = d_1d_allocate(X->Check.idim_max + 1);
-      Ham = cd_2d_allocate(X->Check.idim_max + 1, X->Check.idim_max + 1);
-      L_vec = cd_2d_allocate(X->Check.idim_max + 1, X->Check.idim_max + 1);
+#ifdef _ELPA
+      if (X->Def.iSolver == SOLVER_ELPA && nproc > 1) {
+        /* Distributed-panel mode (design doc sec. 3 phase 2):
+           each rank stores only its owned 1D column block.
+           NC = ceil(N/P); rank p owns 1-based columns
+           [p*NC+1, min((p+1)*NC, N)]. Ham/L_vec stay unallocated. */
+        long int NN = X->Check.idim_max;
+        long int NC = (NN + nproc - 1) / nproc;
+        long int jb = (long int)myrank * NC + 1;
+        long int je = ((long int)myrank + 1) * NC;
+        if (je > NN) je = NN;
+        if (jb > NN) { jb = 1; je = 0; } /* rank owns no column */
+        HamColBegin = jb;
+        HamColEnd = je;
+        HamPanelLd = NN;
+        iHamPanelActive = 1;
+        {
+          long int ncols = (je >= jb) ? (je - jb + 1) : 0;
+          long int nelem = NN * ncols;
+          if (nelem < 1) nelem = 1;
+          Ham_local = (double complex *)malloc(nelem * sizeof(double complex));
+          if (Ham_local == NULL) return -1;
+          for (long int k = 0; k < nelem; k++) Ham_local[k] = 0.0;
+        }
+      } else
+#endif
+      {
+        Ham = cd_2d_allocate(X->Check.idim_max + 1, X->Check.idim_max + 1);
+        if (!(X->Def.iSolver == SOLVER_SCALAPACK && nproc > 1))
+          L_vec = cd_2d_allocate(X->Check.idim_max + 1, X->Check.idim_max + 1);
+      }
 
     if (X->Phys.all_num_down == NULL
         || X->Phys.all_num_up == NULL
@@ -294,10 +396,19 @@ int setmem_large
             ) {
       return -1;
     }
-    for (j = 0; j < X->Check.idim_max + 1; j++) {
-      if (Ham[j] == NULL || L_vec[j] == NULL) {
-        return -1;
+    if (!iHamPanelActive) {
+      int need_lvec = !(X->Def.iSolver == SOLVER_SCALAPACK && nproc > 1);
+      if (Ham == NULL || (need_lvec && L_vec == NULL)) return -1;
+      for (j = 0; j < X->Check.idim_max + 1; j++) {
+        if (Ham[j] == NULL || (need_lvec && L_vec[j] == NULL)) {
+          return -1;
+        }
       }
+    }
+    if (use_symmetry_storage) {
+      fprintf(stdoutMPI, "Symmetry FullDiag storage: dimension=%lu metadata=replicated matrix=%s eigenvectors=%s raw_basis_elements=0\n",
+              X->Check.idim_max, iHamPanelActive ? "column_panel" : "replicated",
+              L_vec == NULL ? "distributed" : "replicated");
     }
   } else if (X->Def.iCalcType == CG) {
       X->Phys.all_num_down = d_1d_allocate(X->Def.k_exct);
@@ -306,6 +417,17 @@ int setmem_large
       X->Phys.all_doublon = d_1d_allocate(X->Def.k_exct);
       X->Phys.all_sz = d_1d_allocate(X->Def.k_exct);
       X->Phys.all_s2 = d_1d_allocate( X->Def.k_exct);
+  }
+  if (use_symmetry_storage) {
+    fprintf(stdoutMPI,
+            "Symmetry allocation: raw_dim=%lu global_dim=%lu local_dim=%lu "
+            "raw_basis_list_elements=0 raw_diagonal_elements=0 "
+            "initial_vector_elements=%llu mpi_vector_buffer_elements=%llu "
+            "auxiliary_vector_elements=%llu\n",
+            X->Sym->full_dim, X->Sym->dim, X->Sym->local_dim,
+            X->Sym->allocation_initial_vector_elements,
+            X->Sym->allocation_mpi_vector_buffer_elements,
+            X->Sym->allocation_auxiliary_vector_elements);
   }
   fprintf(stdoutMPI, "%s", cProFinishAlloc);
   return 0;

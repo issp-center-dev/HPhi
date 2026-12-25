@@ -2,8 +2,9 @@
 
 # Regression coverage for SpectrumLoopExct + SpectrumNumOp additional
 # single_ex_<op>.def readers. The additional files must accept the normal
-# SingleExcitation header style and reject invalid operator rows before the
-# spectrum calculation starts.
+# SingleExcitation header style and reject invalid operator rows, or more
+# operator rows than the header declares, before the spectrum calculation
+# starts.
 
 HPHI=../../src/HPhi
 
@@ -130,5 +131,10 @@ expect_reject "invalid_site" "invalid site index"
 
 write_single_ex_1 1 0 2
 expect_reject "invalid_type" "invalid single-excitation type"
+
+# More operator lines than the header declares must not be ignored.
+write_single_ex_1 1 0 0
+echo "2 0 0         1.000000000000000         0.000000000000000" >> single_ex_1.def
+expect_reject "extra_rows" "more operator lines"
 
 exit 0

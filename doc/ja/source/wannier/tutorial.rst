@@ -100,6 +100,11 @@ RESPACKのプログラム ``calc_wannier``, ``calc_chiqw``, ``calc_j3d``,
 Wannier90の形式で ``dir-model`` ディレクトリに格納される.
 (RESPACKのバージョン20190227 以前では,  ``dir-mvmc`` ディレクトリ)
 
+RESPACK の生の出力を変換する場合は、``dir-wan``、``dir-wfn``、``dir-intW``、
+``dir-intJ`` があるディレクトリで、インストール済みの ``respack2wan90.py zvo`` を実行する。
+Python 3.9 以降と、その Python に対応する NumPy 1.26.x または 2.x を使用する。
+``zvo_hr.dat``、``zvo_ur.dat``、``zvo_jr.dat``、``zvo_geom.dat`` が生成される。
+
 HPhi/mVMCによるモデル計算
 -------------------------
 

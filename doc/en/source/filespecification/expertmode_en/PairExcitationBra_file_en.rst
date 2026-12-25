@@ -40,9 +40,13 @@ Use rules
 *  The operator written here is :math:`B`, **not** :math:`B^{\dagger}`. The
    computed quantity is :math:`\langle\phi|B^{\dagger}(z-H)^{-1}A|\phi\rangle`.
 
-*  The off-diagonal Green's function is available only with the shifted BiCG
-   method (``method="CG"``) and ``CalcSpec="Normal"`` (restart/save spectrum
-   modes are not supported together with a bra operator).
+*  The off-diagonal Green's function requires ``method="CG"`` and
+   ``CalcSpec="Normal"``. It is computed either by the shifted BiCG method
+   (the restart/save spectrum modes are not supported together with a bra
+   operator), or by the kernel polynomial method (``KPMNumMoment`` :math:`>0`
+   in ModPara, see :ref:`Subsec:modpara_kpm`) for one bra set. The kernel
+   polynomial method saves the moments, and the spectrum can be recomputed
+   from them with ``CalcSpec`` 2 after removing the bra file from the namelist.
 
 *  The ket (:doc:`PairExcitation <PairExcitation_file_en>`) and bra operators
    must map :math:`|\phi\rangle` into the **same** excited Hilbert sector (the
@@ -50,10 +54,16 @@ Use rules
    file must also share the same sector change. Otherwise the program is
    terminated.
 
-*  Supported models: Hubbard, Spin, and SpinGC. (Other models are not yet
+*  Supported models: Hubbard, HubbardGC, Spin, and SpinGC. (Other models are not yet
    supported for the off-diagonal Green's function; the program is terminated for
    them.) ``SingleExcitationBra`` and ``PairExcitationBra`` cannot be specified
    at the same time.
+
+*  Several bra sets can be projected from one BiCG solve with ``SpectrumNumBra``
+   :math:`>1` (and several ket sets with ``SpectrumNumOp`` :math:`>1`) in the
+   finite-temperature loop (``SpectrumLoopExct``); the additional sets are read
+   from ``pair_ex_bra_<b>.def`` (and ``pair_ex_<op>.def``). See
+   :ref:`ModPara <Subsec:modpara>`.
 
 .. raw:: latex
 

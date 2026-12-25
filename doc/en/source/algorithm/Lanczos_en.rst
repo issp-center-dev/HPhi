@@ -54,7 +54,7 @@ we successively generate the normalized orthogonal basis
 :math:`\boldsymbol{v}_{0},\dots,\boldsymbol{v}_{n-1}` from the Krylov subspace :math:`\mathcal{K}_{n}(\hat{\mathcal H },\boldsymbol{x}_{0})`.
 We define an initial vector and associated components as 
 :math:`\boldsymbol{v}_{0} =\boldsymbol{x}_{0}/|\boldsymbol{x}_{0}|`,
-:math:`\beta_{0}=0,\boldsymbol{x}_{-1}=0`.
+:math:`\beta_{0}=0,\boldsymbol{v}_{-1}=0`.
 From this initial condition,
 we can obtain the normalized orthogonal basis:
 
@@ -63,9 +63,9 @@ we can obtain the normalized orthogonal basis:
    \alpha_{k} &= (\hat{\mathcal H }\boldsymbol{v}_{k},\boldsymbol{v}_{k}), \\
    \boldsymbol{w}   &= \hat{\mathcal H }\boldsymbol{v}_{k}-\beta_{k}\boldsymbol{v}_{k-1}-\alpha_{k}\boldsymbol{v}_{k}, \\
    \beta_{k+1} &= |\boldsymbol{w}|, \\
-   \boldsymbol{v}_{k+1} &= \frac{\boldsymbol{v}_{k}}{|\boldsymbol{v}_{k}|}.\\
+   \boldsymbol{v}_{k+1} &= \frac{\boldsymbol{w}}{\beta_{k+1}}\quad(\beta_{k+1}>0).\\
 
-From these definitions, it it obvious that :math:`\alpha_{k}`, :math:`\beta_{k}` are real numbers.
+It follows that :math:`\alpha_{k}`, :math:`\beta_{k}` are real numbers.
 
 In the subspace spanned by these normalized orthogonal basis,
 the Hamiltonian is transformed as
@@ -169,19 +169,13 @@ For the Lanczos method, an initial vector is specified with ``initial_iv``:math:
 **Convergence condition**
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-In :math:`{\mathcal H}\Phi`,
-we use ``dsyev`` (routine of LAPACK)
-for diagonalization of :math:`T_{n}`.
-We use the energy of the first excited state of :math:`T_{n}`
-as the criterion of convergence. 
-In the standard setting,
-after five Lanczos steps,
-we diagonalize :math:`T_{n}` every two Lanczos steps.
-If the energy of the first excited states coincides with
-the previous energy within the specified accuracy,
-the Lanczos iteration finishes.
-The accuracy of the convergence can be specified by 
-``CDataFileHead``\(ModPara file in the expert mode).
+In the ordinary basis HPhi diagonalizes the tridiagonal matrix
+:math:`T_n` and tracks the eigenvalue selected by ``LanczosTarget``.
+The iteration converges when the absolute change since the previous
+check divided by the absolute value of the current eigenvalue is below
+:math:`10^{-\mathrm{LanczosEps}}`. For a zero eigenvalue HPhi uses
+the absolute change. Iteration also stops when the Krylov subspace
+cannot be extended. See :ref:`ModPara <Subsec:modpara>` for the settings.
 
 After obtaining the eigenvalues,
 we again perform the Lanczos iteration

@@ -27,6 +27,9 @@
 #include "wrapperMPI.h"
 #include "CalcTime.h"
 #include "mltply.h"
+#ifdef HPHI_TEST_SYMMETRY_PROBE
+#include "symmetry_sector_probe.h"
+#endif
 
 /**
  * @file   CalcByLanczos.c
@@ -104,8 +107,11 @@ int CalcByLanczos(
       initial_mode = 1; // 1 -> random initial vector
       break;
     case Hubbard:
+    case HubbardNConserved:
     case tJ:
+    case tJNConserved:
     case Kondo:
+    case KondoNConserved:
     case KondoGC:
     case Spin:
     case SpinlessFermion:
@@ -141,8 +147,9 @@ int CalcByLanczos(
 
     if(X->Bind.Check.idim_maxMPI != 1){
       StartTimer(4200);
-      Lanczos_EigenVector(&(X->Bind));
+      iret = Lanczos_EigenVector(&(X->Bind));
       StopTimer(4200);
+      if (iret != 0) return FALSE;
 
       StartTimer(4300);
       iret=expec_energy_flct(&(X->Bind));
@@ -182,8 +189,8 @@ int CalcByLanczos(
         //}
       }
     }
-    else{//idim_max=1
-      v0[1]=1;
+    else{//global idim_maxMPI=1
+      if(X->Bind.Check.idim_max == 1) v0[1]=1;
       StartTimer(4300);
       iret=expec_energy_flct(&(X->Bind));
       StopTimer(4300);
@@ -238,7 +245,7 @@ int CalcByLanczos(
     TimeKeeper(&(X->Bind), cFileNameTimeKeep, cReadEigenVecFinish, "a");
     if (byte_size == 0) printf("byte_size: %d \n", (int)byte_size);
     /*[s]mltply*/
-    mltply(&(X->Bind), v0, v1); // v0+=H*v1
+    if (mltply(&(X->Bind), v0, v1) != 0) return FALSE;
     /*[e]mltply*/
     dnorm = 0.0;
 #pragma omp parallel for reduction(+:dnorm) default(none) private(i) shared(v0) firstprivate(i_max)
@@ -256,6 +263,10 @@ int CalcByLanczos(
 
   fprintf(stdoutMPI, "%s", cLogLanczos_EigenVecEnd);
   // v1 is eigen vector
+
+#ifdef HPHI_TEST_SYMMETRY_PROBE
+  if (SymmetryProbeFinalVector(&(X->Bind), v1) != 0) return FALSE;
+#endif
 
   StartTimer(4500);
   if(expec_cisajs(&(X->Bind), v1)!=0){

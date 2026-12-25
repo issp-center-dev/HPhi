@@ -7,6 +7,133 @@ on:
     - cron: '0 0 1,15 * *' # JST 9:00 on 1st and 15th every month
 
 jobs:
+  elpa:
+    runs-on: ubuntu-24.04
+    env:
+      OMP_NUM_THREADS: 1
+
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Install ELPA, ScaLAPACK, and MPI
+        run: |
+          sudo apt update
+          sudo apt install libblas-dev liblapack-dev openmpi-bin libopenmpi-dev \
+            libscalapack-openmpi-dev libelpa-dev pkg-config
+
+      - name: Setup Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.11"
+
+      - name: Install test dependencies
+        run: python3 -m pip install numpy
+
+      - name: Configure ELPA build
+        run: |
+          cmake -S "$GITHUB_WORKSPACE" -B "$RUNNER_TEMP/hphi-elpa-build" \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_VERBOSE_MAKEFILE=ON \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DMPIEXEC_PREFLAGS=--oversubscribe \
+            -DUSE_ELPA=ON
+
+      - name: Build ELPA configuration
+        run: cmake --build "$RUNNER_TEMP/hphi-elpa-build" -j4
+
+      - name: ELPA and MPI regression tests (2 ranks)
+        env:
+          MPIRUN: mpiexec --oversubscribe -np 2
+        run: |
+          ctest --test-dir "$RUNNER_TEMP/hphi-elpa-build" --output-on-failure \
+            -R '^(fulldiag_solver_keyword|green_partial_merge_check|elpa_configure_check|fulldiag_elpa_hubbard_chain|fulldiag_output_open_failure|fulldiag_output_open_failure_scalapack|fulldiag_eigenvector_output_elpa_np2|fulldiag_eigenvector_output_scalapack_np2|elpa_redist_check|elpa_statepanel_check|elpa_redist_check_tiles|elpa_statepanel_check_tiles|fulldiag_expecmode_equiv_np2|fulldiag_expecmode_scalapack_np2|symmetry_spingc_fulldiag|symmetry_kondo_fulldiag)$'
+
+      - name: NConserved sector FullDiag backends (2 ranks)
+        env:
+          MPIRUN: mpiexec --oversubscribe -np 2
+          HPHI_TEST_NCONSERVED_CORE_SCOPE: fulldiag
+          HPHI_FD_REQUIRE_BACKENDS: LAPACK,ScaLAPACK,ELPA
+        run: |
+          ctest --test-dir "$RUNNER_TEMP/hphi-elpa-build" --output-on-failure --no-tests=error \
+            -R '^symmetry_nconserved_core$'
+
+      - name: Spinless FullDiag states and correlations (2 and 16 ranks)
+        env:
+          HPHI_FD_REQUIRE_BACKENDS: LAPACK,ScaLAPACK,ELPA
+        run: |
+          for ranks in 2 16; do
+            MPIRUN="mpiexec --oversubscribe -np $ranks" \
+              ctest --test-dir "$RUNNER_TEMP/hphi-elpa-build" --output-on-failure --no-tests=error \
+              -R '^fulldiag_spinless_backends$'
+          done
+
+      - name: Raw FullDiag matrix I/O and observable output (2 ranks)
+        env:
+          MPIRUN: mpiexec --oversubscribe -np 2
+        run: |
+          ctest --test-dir "$RUNNER_TEMP/hphi-elpa-build" --output-on-failure --no-tests=error \
+            -R '^fulldiag_(raw_matrix|phys_output)_scalapack$'
+
+      - name: Fermion GC sector FullDiag backends with pairs (2 ranks)
+        env:
+          MPIRUN: mpiexec --oversubscribe -np 2
+          HPHI_TEST_FERMION_GC_CORE_SCOPE: fulldiag
+          HPHI_FD_REQUIRE_BACKENDS: LAPACK,ScaLAPACK,ELPA
+        run: |
+          ctest --test-dir "$RUNNER_TEMP/hphi-elpa-build" --output-on-failure \
+            -R '^symmetry_fermion_gc_core$'
+
+      - name: Spin-flip sector FullDiag backends (2 ranks)
+        env:
+          MPIRUN: mpiexec --oversubscribe -np 2
+          HPHI_TEST_SPINFLIP_CORE_SCOPE: fulldiag
+          HPHI_FD_REQUIRE_BACKENDS: LAPACK,ScaLAPACK,ELPA
+        run: |
+          ctest --test-dir "$RUNNER_TEMP/hphi-elpa-build" --output-on-failure \
+            -R '^symmetry_spinflip_core$'
+
+      - name: Sector FullDiag states, correlations, matrix I/O and reuse (2 ranks)
+        env:
+          MPIRUN: mpiexec --oversubscribe -np 2
+          HPHI_FD_REQUIRE_BACKENDS: LAPACK,ScaLAPACK,ELPA
+        run: |
+          ctest --test-dir "$RUNNER_TEMP/hphi-elpa-build" --output-on-failure \
+            -R '^(symmetry_fulldiag|symmetry_fulldiag_(reference|hamiltonian_contract|checkpoint_contract|states|correlations|green_failures|hamiltonian|matrix_failures|reuse|io_failures))$'
+
+      - name: Sector FullDiag empty-owner regression (4 ranks)
+        env:
+          MPIRUN: mpiexec --oversubscribe -np 4
+          HPHI_FD_CASES: boundary
+          HPHI_FD_REQUIRE_BACKENDS: LAPACK,ScaLAPACK,ELPA
+        run: |
+          ctest --test-dir "$RUNNER_TEMP/hphi-elpa-build" --output-on-failure \
+            -R '^symmetry_fulldiag_(states|correlations|hamiltonian|reuse)$'
+
+      - name: Sector FullDiag empty-owner regression (16 ranks)
+        env:
+          MPIRUN: mpiexec --oversubscribe -np 16
+          HPHI_FD_CASES: boundary
+          HPHI_FD_REQUIRE_BACKENDS: LAPACK,ScaLAPACK,ELPA
+        run: |
+          ctest --test-dir "$RUNNER_TEMP/hphi-elpa-build" --output-on-failure \
+            -R '^symmetry_fulldiag_(states|correlations|hamiltonian|reuse)$'
+
+      # Keep this in the existing Debug build: optimization can mask the
+      # signed-overflow loop on empty canonical Kondo ranks.
+      - name: Canonical Kondo empty ranks (16 ranks, Debug)
+        env:
+          MPIRUN: mpiexec --oversubscribe -np 16
+        run: |
+          ctest --test-dir "$RUNNER_TEMP/hphi-elpa-build" --output-on-failure \
+            -R '^kondo_mpi_dimension$'
+
+      - name: ELPA three-rank regression tests
+        env:
+          MPIRUN: mpiexec --oversubscribe -np 3
+        run: |
+          ctest --test-dir "$RUNNER_TEMP/hphi-elpa-build" --output-on-failure \
+            -R '^(elpa_eigen_check|elpa_statepanel_zero_owner|elpa_redist_check_tiles_np3|elpa_statepanel_check_tiles_np3|elpa_statepanel_zero_owner_tiles|fulldiag_expecmode_equiv_np3|fulldiag_expecmode_scalapack_np3)$'
+
   ctest:
     runs-on: ${{ matrix.os }}
 
@@ -40,7 +167,7 @@ jobs:
       - name: brew
         if: ${{ runner.os == 'macOS' }}
         run: |
-          brew install openmpi scalapack
+          brew install openmpi scalapack libomp
 
       - name: Setup Python
         uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
@@ -52,54 +179,83 @@ jobs:
           python3 -m pip install numpy
 
       - name: make workspace
-        run: cmake -E make_directory ${{runner.workspace}}/build
+        run: cmake -E make_directory ${{ runner.temp }}/hphi-ctest-build
 
       - name: cmake
-        working-directory: ${{runner.workspace}}/build
+        working-directory: ${{ runner.temp }}/hphi-ctest-build
         shell: bash
         run: |
-          if [ ${{ runner.os }} = "macOS" ] ; then
+          omp_args=()
+          if [ "${{ runner.os }}" = "macOS" ]; then
             export FC=gfortran-15
+            omp_prefix=$(brew --prefix libomp)
+            omp_args=("-DOpenMP_C_FLAGS=-Xpreprocessor -fopenmp -I$omp_prefix/include"
+                      "-DOpenMP_C_LIB_NAMES=omp"
+                      "-DOpenMP_omp_LIBRARY=$omp_prefix/lib/libomp.dylib")
           fi
-          cmake -DCMAKE_VERBOSE_MAKEFILE=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5 $GITHUB_WORKSPACE
+          cmake -DCMAKE_VERBOSE_MAKEFILE=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DMPIEXEC_PREFLAGS=--oversubscribe "${omp_args[@]}" "$GITHUB_WORKSPACE"
 
       - name: build
-        working-directory: ${{runner.workspace}}/build
+        working-directory: ${{ runner.temp }}/hphi-ctest-build
         shell: bash
         run: cmake --build ./ -j4
 
+      - name: Build and check Clang OpenMP on Linux
+        if: ${{ runner.os == 'Linux' && matrix.mpisize == 1 && matrix.ompsize == 1 }}
+        env:
+          CC: clang-18
+          OMP_NUM_THREADS: 2
+          MPIRUN: mpiexec --oversubscribe -np 2
+        run: |
+          sudo apt install -y clang-18 libomp-18-dev
+          cmake -S "$GITHUB_WORKSPACE" -B "$RUNNER_TEMP/hphi-clang" \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DMPIEXEC_PREFLAGS=--oversubscribe
+          cmake --build "$RUNNER_TEMP/hphi-clang" -j4
+          ctest --test-dir "$RUNNER_TEMP/hphi-clang" --output-on-failure --no-tests=error \
+            -R '^(exitmpi_abort_grace_mpi|green_partial_merge_check|unittest_restart_checkpoint_mpi)$'
+
+      - name: Run HPhi from a relocated installation
+        if: ${{ matrix.mpisize == 1 && matrix.ompsize == 1 }}
+        env:
+          OMP_NUM_THREADS: 2
+        run: sh "$GITHUB_WORKSPACE/test/relocated_install.sh" "${{ runner.temp }}/hphi-ctest-build"
+
       - name: ctest (mpisize=1, exclude mpi consistency/batching)
         if: ${{ matrix.mpisize == 1 }}
-        working-directory: ${{runner.workspace}}/build
+        working-directory: ${{ runner.temp }}/hphi-ctest-build
         shell: bash
         run: ctest -V -LE "consistency|batching"
 
       - name: ctest (mpisize=3/9, spin-1 tests only)
         if: ${{ matrix.mpisize == 3 || matrix.mpisize == 9 }}
-        working-directory: ${{runner.workspace}}/build
+        working-directory: ${{ runner.temp }}/hphi-ctest-build
         shell: bash
         run: ctest -V -R "spinone|threebody_generalspin"
 
       - name: ctest (mpisize=4, baseline)
         if: ${{ matrix.mpisize == 4 }}
-        working-directory: ${{runner.workspace}}/build
+        working-directory: ${{ runner.temp }}/hphi-ctest-build
         shell: bash
         run: ctest -V -E spinone -LE "consistency|batching"
 
       - name: ctest (mpisize=4, mpi consistency)
         if: ${{ matrix.mpisize == 4 }}
-        working-directory: ${{runner.workspace}}/build
+        working-directory: ${{ runner.temp }}/hphi-ctest-build
         shell: bash
         run: ctest -V -L consistency
 
       - name: ctest (mpisize=16, baseline)
         if: ${{ matrix.mpisize == 16 }}
-        working-directory: ${{runner.workspace}}/build
+        working-directory: ${{ runner.temp }}/hphi-ctest-build
         shell: bash
-        run: ctest -V -E spinone -LE "consistency|batching"
+        # The NConserved, fermion GC and spin-flip TPQ/cTPQ/TE suites are
+        # pre-release np16 checks; their continuation smoke stays in the
+        # io_restart suites.
+        run: ctest -V -E "spinone|^symmetry_nconserved_evolution$|^symmetry_fermion_gc_evolution$|^symmetry_spinflip_evolution$" -LE "consistency|batching"
 
       - name: ctest (mpisize=16, mpi batching)
         if: ${{ matrix.mpisize == 16 }}
-        working-directory: ${{runner.workspace}}/build
+        working-directory: ${{ runner.temp }}/hphi-ctest-build
         shell: bash
         run: ctest -V -L batching

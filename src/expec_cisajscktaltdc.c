@@ -29,6 +29,10 @@
 #include "mltplyMPISpinlessFermion.h"
 #include "common/setmemory.h"
 #include "green_output.h"
+#include "green_row_format.h"
+#include "rearray_interactions.h"
+#include "symmetry_correlation.h"
+#include "symmetry_mpi_exchange.h"
 
 /**
  * @file   expec_cisajscktaltdc.c
@@ -55,20 +59,86 @@ int expec_cisajscktalt_SpinGC(struct BindStruct *X,double complex *vec, FILE **_
 int expec_cisajscktalt_SpinGCHalf(struct BindStruct *X,double complex *vec, FILE **_fp);
 int expec_cisajscktalt_SpinGCGeneral(struct BindStruct *X,double complex *vec, FILE **_fp);
 
-int Rearray_Interactions(
-        int i,
-        long unsigned int *org_isite1,
-        long unsigned int *org_isite2,
-        long unsigned int *org_isite3,
-        long unsigned int *org_isite4,
-        long unsigned int *org_sigma1,
-        long unsigned int *org_sigma2,
-        long unsigned int *org_sigma3,
-        long unsigned int *org_sigma4,
-        double complex *tmp_V,
-        struct BindStruct *X,
-        int type
-);
+static void write_symmetry_green_row(FILE *fp, struct BindStruct *X,
+                                     const int *row, unsigned int factors,
+                                     double complex value)
+{
+  unsigned int k, nint = 4U * factors;
+  GreenOutputWriteIndexPrefix(fp, X);
+  for (k = 0; k < nint; ++k) {
+    /* Preserve the legacy fixed-body raw layout, including its grouping
+     * spaces before factors four and five. */
+    if ((factors >= 4U && k == 12U) || (factors >= 6U && k == 16U)) fputc(' ', fp);
+    fprintf(fp, " %4ld", (long)row[k]);
+  }
+  if ((factors == 2U && X->Def.iCalcModel == Spin) || factors >= 3U)
+    fprintf(fp, " %.10lf %.10lf \n", creal(value), cimag(value));
+  else
+    fprintf(fp, " %.10lf %.10lf\n", creal(value), cimag(value));
+}
+
+static int expec_cisajscktalt_Symmetry(struct BindStruct *X,
+                                       double complex *vec,
+                                       FILE **fp2, FILE **fp3,
+                                       FILE **fp4, FILE **fp6)
+{
+  struct CorrelationKind {
+    int **rows;
+    unsigned int count;
+    unsigned int factors;
+    FILE *fp;
+  } kinds[4] = {
+    { X->Def.CisAjtCkuAlvDC, X->Def.NCisAjtCkuAlvDC, 2U, *fp2 },
+    { X->Def.TBody, X->Def.NTBody, 3U, *fp3 },
+    { X->Def.FBody, X->Def.NFBody, 4U, *fp4 },
+    { X->Def.SBody, X->Def.NSBody, 6U, *fp6 }
+  };
+  size_t total = 0, ints = 0, n = 0, slot = 0, off = 0;
+  unsigned int kind, i;
+  int *index = NULL;
+  long *map = NULL;
+  struct SymmetryCorrelationOperator *ops = NULL;
+  double complex *values = NULL;
+  int status = -1, local_error;
+  for (kind = 0; kind < 4U; ++kind) {
+    total += kinds[kind].count;
+    ints += (size_t)kinds[kind].count * 4U * kinds[kind].factors;
+  }
+  index = (int *)malloc((ints + 4U) * sizeof(*index));
+  map = (long *)malloc((total + 1U) * sizeof(*map));
+  ops = (struct SymmetryCorrelationOperator *)calloc(total + 1U, sizeof(*ops));
+  values = (double complex *)calloc(total + 1U, sizeof(*values));
+  local_error = index == NULL || map == NULL || ops == NULL || values == NULL;
+  if (SymmetryMpiAgreeError(SymmetryMpiCollectivesActive(), local_error) != 0)
+    goto done;
+  for (kind = 0; kind < 4U; ++kind) {
+    for (i = 0; i < kinds[kind].count; ++i, ++slot) {
+      const int *row = kinds[kind].rows[i];
+      unsigned int len = 4U * kinds[kind].factors;
+      memcpy(index + off, row, len * sizeof(*index));
+      ops[n].factors = kinds[kind].factors;
+      ops[n].index = index + off;
+      map[slot] = (long)n++;
+      off += len;
+    }
+  }
+  if (n > 0U && SymmetryCorrelationExpectation(X, vec, ops, n, values) != 0)
+    goto done;
+  slot = 0;
+  for (kind = 0; kind < 4U; ++kind)
+    for (i = 0; i < kinds[kind].count; ++i, ++slot)
+      write_symmetry_green_row(kinds[kind].fp, X, kinds[kind].rows[i],
+                               kinds[kind].factors,
+                               map[slot] >= 0L ? values[map[slot]] : 0.0);
+  status = 0;
+done:
+  free(index);
+  free(map);
+  free(ops);
+  free(values);
+  return status;
+}
+
 /**
  * @brief Compute two-body Green's functions <psi| c†_i c_j c†_k c_l |psi>
  *
@@ -109,6 +179,32 @@ int Rearray_Interactions(
  * @author Takahiro Misawa (The University of Tokyo)
  * @author Kazuyoshi Yoshimi (The University of Tokyo)
  */
+/* Agree on the root open result before any numerical collective.
+ * SumMPI_i remains local inside FullDiag ExpecLocal sessions. */
+static int open_green_file(struct BindStruct *X, GreenOutputKind kind,
+                           const char *name, FILE **fp)
+{
+  int failed = GreenOutputKindUsesAggregate(X, kind)
+      ? GreenOutputOpenAggregate(X, kind, fp) != 0
+      : childfopenMPI(name, "w", fp) != 0;
+  if (GreenOutputAgreeError(X, failed) == 0) return 0;
+  if (*fp != NULL) fclose(*fp);
+  *fp = NULL;
+  GreenOutputReportFailure(X, kind, name, "open");
+  return -1;
+}
+
+static int close_green_file(struct BindStruct *X, GreenOutputKind kind,
+                            const char *name, FILE *fp)
+{
+  int failed = GreenOutputKindUsesAggregate(X, kind)
+      ? GreenOutputCloseAggregate(kind, fp) != 0
+      : GreenOutputCloseChecked(fp) != 0;
+  if (failed)
+    GreenOutputReportFailure(X, kind, name, "close");
+  return failed;
+}
+
 int expec_cisajscktaltdc
 (
  struct BindStruct *X,
@@ -116,13 +212,14 @@ int expec_cisajscktaltdc
  )
 {
 
-  FILE *fp,*fp_2,*fp_3,*fp_4;
+  FILE *fp = NULL, *fp_2 = NULL, *fp_3 = NULL, *fp_4 = NULL;
   char sdt[D_FileNameMax],sdt_2[D_FileNameMax],sdt_3[D_FileNameMax],sdt_4[D_FileNameMax],*tmp_char;
   long unsigned int irght,ilft,ihfbit;
 
   //For TPQ
   int step=0;
   int rand_i=0;
+  int sector_status = 0;
 
   if(X->Def.NCisAjtCkuAlvDC < 1 && X->Def.NTBody < 1 && X->Def.NFBody < 1 && X->Def.NSBody < 1) return 0;
   X->Large.mode=M_CORR;
@@ -179,52 +276,48 @@ int expec_cisajscktaltdc
     sprintf(sdt_4,cFileName6BGreen_FullDiag, X->Def.CDataFileHead, X->Phys.eigen_num);
     break;
   }
-  if (GreenOutputKindUsesAggregate(X, GreenOutputTwoBody) &&
-      GreenOutputFileName(X, GreenOutputTwoBody, sdt) != 0) return -1;
-  if (GreenOutputKindUsesAggregate(X, GreenOutputThreeBody) &&
-      GreenOutputFileName(X, GreenOutputThreeBody, sdt_2) != 0) return -1;
-  if (GreenOutputKindUsesAggregate(X, GreenOutputFourBody) &&
-      GreenOutputFileName(X, GreenOutputFourBody, sdt_3) != 0) return -1;
-  if (GreenOutputKindUsesAggregate(X, GreenOutputSixBody) &&
-      GreenOutputFileName(X, GreenOutputSixBody, sdt_4) != 0) return -1;
   if(X->Def.iCalcModel == Spin &&
      (X->Def.NTBody>0 || X->Def.NFBody>0 || X->Def.NSBody>0)){
     fprintf(stdoutMPI,
             "Error: ThreeBodyG/FourBodyG/SixBodyG for canonical Spin is not supported. Use SpinGC or remove the N-body Green function request.\n");
     return -1;
   }
-  if(X->Def.NCisAjtCkuAlvDC>0){
-    // If the number of two-body interactions is zero, the file name is not used.
-    if(childfopenMPI(sdt, GreenOutputOpenMode(X), &fp)!=0){
-      return -1;
-    }
-  }
+  /* Files of unrequested families are not opened; their pointers alias fp.
+   * On a failed open, close only the files this rank opened before. */
+  if(X->Def.NCisAjtCkuAlvDC>0 &&
+     open_green_file(X, GreenOutputTwoBody, sdt, &fp) != 0) return -1;
   if(X->Def.NTBody>0){
-    // If the number of three-body interactions is zero, the file name is not used.
-    if(childfopenMPI(sdt_2, GreenOutputOpenMode(X), &fp_2)!=0){
+    if (open_green_file(X, GreenOutputThreeBody, sdt_2, &fp_2) != 0) {
+      if (fp != NULL) fclose(fp);
       return -1;
     }
   }else{
     fp_2 = fp;
   }
   if(X->Def.NFBody>0){
-    // If the number of four-body interactions is zero, the file name is not used.
-    if(childfopenMPI(sdt_3, GreenOutputOpenMode(X), &fp_3)!=0){
+    if (open_green_file(X, GreenOutputFourBody, sdt_3, &fp_3) != 0) {
+      if (fp != NULL) fclose(fp);
+      if (X->Def.NTBody>0) fclose(fp_2);
       return -1;
     }
   }else{
     fp_3 = fp;
   }
   if(X->Def.NSBody>0){
-    // If the number of six-body interactions is zero, the file name is not used.
-    if(childfopenMPI(sdt_4, GreenOutputOpenMode(X), &fp_4)!=0){
+    if (open_green_file(X, GreenOutputSixBody, sdt_4, &fp_4) != 0) {
+      if (fp != NULL) fclose(fp);
+      if (X->Def.NTBody>0) fclose(fp_2);
+      if (X->Def.NFBody>0) fclose(fp_3);
       return -1;
     }
   }else{
     fp_4 = fp;
   }
 
-  switch(X->Def.iCalcModel){
+  if (X->Def.iFlgSymmetryBasis == TRUE) {
+    sector_status = expec_cisajscktalt_Symmetry(
+        X, vec, &fp, &fp_2, &fp_3, &fp_4);
+  } else switch(X->Def.iCalcModel){
   case HubbardGC:
       if(expec_cisajscktalt_HubbardGC(X, vec, &fp)!=0){
           return -1;
@@ -515,22 +608,21 @@ int expec_cisajscktaltdc
     return -1;
   }
   
-  if(X->Def.NCisAjtCkuAlvDC>0){
-    // If the number of two-body interactions is zero, the file name is not used.
-    fclose(fp);
+  {
+    int close_failed = 0;
+    if(X->Def.NCisAjtCkuAlvDC>0)
+      close_failed |= close_green_file(X, GreenOutputTwoBody, sdt, fp);
+    if(X->Def.NTBody>0)
+      close_failed |= close_green_file(X, GreenOutputThreeBody, sdt_2, fp_2);
+    if(X->Def.NFBody>0)
+      close_failed |= close_green_file(X, GreenOutputFourBody, sdt_3, fp_3);
+    if(X->Def.NSBody>0)
+      close_failed |= close_green_file(X, GreenOutputSixBody, sdt_4, fp_4);
+    if (GreenOutputAgreeError(X, sector_status != 0 || close_failed) != 0)
+      return -1;
   }
-  if(X->Def.NTBody>0){
-    // If the number of three-body interactions is zero, the file name is not used.
-    fclose(fp_2);
-  }
-  if(X->Def.NFBody>0){
-    // If the number of four-body interactions is zero, the file name is not used.
-    fclose(fp_3);
-  }
-  if(X->Def.NSBody>0){
-    // If the number of six-body interactions is zero, the file name is not used.
-    fclose(fp_4);
-  }
+
+  if (sector_status != 0) return -1;
   
   if(X->Def.iCalcType==Lanczos){
     if(X->Def.St==0){
@@ -564,129 +656,9 @@ int expec_cisajscktaltdc
   return 0;
 }
 
-///
-/// \brief Rearray interactions
-/// \param i
-/// \param org_isite1 a site number on the site 1.
-/// \param org_isite2 a site number on the site 2.
-/// \param org_isite3 a site number on the site 3.
-/// \param org_isite4 a site number on the site 4.
-/// \param org_sigma1 a spin index on the site 1.
-/// \param org_sigma2 a spin index on the site 2.
-/// \param org_sigma3 a spin index on the site 3.
-/// \param org_sigma4 a spin index on the site 4.
-/// \param tmp_V a value of interaction
-/// \param X  data list for calculation
-/// \return 0 normally finished
-/// \return -1 unnormally finished
-int Rearray_Interactions(
-                         int i,
-                         long unsigned int *org_isite1,
-                         long unsigned int *org_isite2,
-                         long unsigned int *org_isite3,
-                         long unsigned int *org_isite4,
-                         long unsigned int *org_sigma1,
-                         long unsigned int *org_sigma2,
-                         long unsigned int *org_sigma3,
-                         long unsigned int *org_sigma4,
-                         double complex *tmp_V,
-                         struct BindStruct *X,
-                         int type
-                         )
-{
-  long unsigned int tmp_org_isite1,tmp_org_isite2,tmp_org_isite3,tmp_org_isite4;
-  long unsigned int tmp_org_sigma1,tmp_org_sigma2,tmp_org_sigma3,tmp_org_sigma4;
-
-  if(type==6){
-    tmp_org_isite1   = X->Def.SBody[i][0]+1;
-    tmp_org_sigma1   = X->Def.SBody[i][1];
-    tmp_org_isite2   = X->Def.SBody[i][2]+1;
-    tmp_org_sigma2   = X->Def.SBody[i][3];
-    tmp_org_isite3   = X->Def.SBody[i][4]+1;
-    tmp_org_sigma3   = X->Def.SBody[i][5];
-    tmp_org_isite4   = X->Def.SBody[i][6]+1;
-    tmp_org_sigma4   = X->Def.SBody[i][7];
-  }else if(type==4){
-    tmp_org_isite1   = X->Def.FBody[i][0]+1;
-    tmp_org_sigma1   = X->Def.FBody[i][1];
-    tmp_org_isite2   = X->Def.FBody[i][2]+1;
-    tmp_org_sigma2   = X->Def.FBody[i][3];
-    tmp_org_isite3   = X->Def.FBody[i][4]+1;
-    tmp_org_sigma3   = X->Def.FBody[i][5];
-    tmp_org_isite4   = X->Def.FBody[i][6]+1;
-    tmp_org_sigma4   = X->Def.FBody[i][7];
-  }else if(type==3){
-    tmp_org_isite1   = X->Def.TBody[i][0]+1;
-    tmp_org_sigma1   = X->Def.TBody[i][1];
-    tmp_org_isite2   = X->Def.TBody[i][2]+1;
-    tmp_org_sigma2   = X->Def.TBody[i][3];
-    tmp_org_isite3   = X->Def.TBody[i][4]+1;
-    tmp_org_sigma3   = X->Def.TBody[i][5];
-    tmp_org_isite4   = X->Def.TBody[i][6]+1;
-    tmp_org_sigma4   = X->Def.TBody[i][7];
-  }else{
-    tmp_org_isite1   = X->Def.CisAjtCkuAlvDC[i][0]+1;
-    tmp_org_sigma1   = X->Def.CisAjtCkuAlvDC[i][1];
-    tmp_org_isite2   = X->Def.CisAjtCkuAlvDC[i][2]+1;
-    tmp_org_sigma2   = X->Def.CisAjtCkuAlvDC[i][3];
-    tmp_org_isite3   = X->Def.CisAjtCkuAlvDC[i][4]+1;
-    tmp_org_sigma3   = X->Def.CisAjtCkuAlvDC[i][5];
-    tmp_org_isite4   = X->Def.CisAjtCkuAlvDC[i][6]+1;
-    tmp_org_sigma4   = X->Def.CisAjtCkuAlvDC[i][7];
-  }
-
-  if(tmp_org_isite1==tmp_org_isite2 && tmp_org_isite3==tmp_org_isite4){
-    if(tmp_org_isite1 > tmp_org_isite3){
-      *org_isite1   = tmp_org_isite3;
-      *org_sigma1   = tmp_org_sigma3;
-      *org_isite2   = tmp_org_isite4;
-      *org_sigma2   = tmp_org_sigma4;
-      *org_isite3   = tmp_org_isite1;
-      *org_sigma3   = tmp_org_sigma1;
-      *org_isite4   = tmp_org_isite2;
-      *org_sigma4   = tmp_org_sigma2;
-    }
-    else{
-      *org_isite1   = tmp_org_isite1;
-      *org_sigma1   = tmp_org_sigma1;
-      *org_isite2   = tmp_org_isite2;
-      *org_sigma2   = tmp_org_sigma2;
-      *org_isite3   = tmp_org_isite3;
-      *org_sigma3   = tmp_org_sigma3;
-      *org_isite4   = tmp_org_isite4;
-      *org_sigma4   = tmp_org_sigma4;
-    }
-    *tmp_V = 1.0;
-
-  }
-  else if(tmp_org_isite1==tmp_org_isite4 && tmp_org_isite3==tmp_org_isite2){
-    if(tmp_org_isite1 > tmp_org_isite3){
-      *org_isite1   = tmp_org_isite3;
-      *org_sigma1   = tmp_org_sigma3;
-      *org_isite2   = tmp_org_isite2;
-      *org_sigma2   = tmp_org_sigma2;
-      *org_isite3   = tmp_org_isite1;
-      *org_sigma3   = tmp_org_sigma1;
-      *org_isite4   = tmp_org_isite4;
-      *org_sigma4   = tmp_org_sigma4;
-    }
-    else{
-      *org_isite1   = tmp_org_isite1;
-      *org_sigma1   = tmp_org_sigma1;
-      *org_isite2   = tmp_org_isite4;
-      *org_sigma2   = tmp_org_sigma4;
-      *org_isite3   = tmp_org_isite3;
-      *org_sigma3   = tmp_org_sigma3;
-      *org_isite4   = tmp_org_isite2;
-      *org_sigma4   = tmp_org_sigma2;
-    }
-    *tmp_V =-1.0;
-  }
-  else{
-    return -1;
-  }
-  return 0;
-}
+/* Rearray_Interactions() was moved verbatim to src/rearray_interactions.c
+   (phase 3b Task 2) so the trace-map unit test links the real definition;
+   the declaration now lives in src/include/rearray_interactions.h. */
 
 /**
  * @brief Child function to calculate two-body green's functions for Hubbard GC model
@@ -801,7 +773,7 @@ int expec_cisajscktalt_HubbardGC(struct BindStruct *X,double complex *vec, FILE 
         }
         dam_pr = SumMPI_dc(dam_pr);
         GreenOutputWriteIndexPrefix(*_fp, X);
-        fprintf(*_fp," %4ld %4ld %4ld %4ld %4ld %4ld %4ld %4ld %.10lf %.10lf\n",org_isite1-1,org_sigma1, org_isite2-1,org_sigma2, org_isite3-1, org_sigma3, org_isite4-1,org_sigma4, creal(dam_pr), cimag(dam_pr));
+        fprintf(*_fp,GREEN_TWOBODY_ROW_FORMAT,org_isite1-1,org_sigma1, org_isite2-1,org_sigma2, org_isite3-1, org_sigma3, org_isite4-1,org_sigma4, creal(dam_pr), cimag(dam_pr));
 
     }//Intra PE
     return 0;
@@ -845,7 +817,7 @@ int expec_cisajscktalt_Hubbard(struct BindStruct *X,double complex *vec, FILE **
             if(org_sigma1+org_sigma3 != org_sigma2+org_sigma4){
                 dam_pr=SumMPI_dc(dam_pr);
                 GreenOutputWriteIndexPrefix(*_fp, X);
-                fprintf(*_fp," %4ld %4ld %4ld %4ld %4ld %4ld %4ld %4ld %.10lf %.10lf \n",org_isite1-1, org_sigma1, org_isite2-1, org_sigma2, org_isite3-1, org_sigma3, org_isite4-1, org_sigma4, creal(dam_pr), cimag(dam_pr));
+                fprintf(*_fp,GREEN_TWOBODY_ROW_FORMAT_SP,org_isite1-1, org_sigma1, org_isite2-1, org_sigma2, org_isite3-1, org_sigma3, org_isite4-1, org_sigma4, creal(dam_pr), cimag(dam_pr));
                 continue;
             }
         }
@@ -924,7 +896,7 @@ int expec_cisajscktalt_Hubbard(struct BindStruct *X,double complex *vec, FILE **
         }
         dam_pr = SumMPI_dc(dam_pr);
         GreenOutputWriteIndexPrefix(*_fp, X);
-        fprintf(*_fp," %4ld %4ld %4ld %4ld %4ld %4ld %4ld %4ld %.10lf %.10lf\n",org_isite1-1,org_sigma1, org_isite2-1,org_sigma2, org_isite3-1, org_sigma3, org_isite4-1,org_sigma4, creal(dam_pr), cimag(dam_pr));
+        fprintf(*_fp,GREEN_TWOBODY_ROW_FORMAT,org_isite1-1,org_sigma1, org_isite2-1,org_sigma2, org_isite3-1, org_sigma3, org_isite4-1,org_sigma4, creal(dam_pr), cimag(dam_pr));
     }
 
     return 0;
@@ -991,7 +963,7 @@ int expec_cisajscktalt_SpinHalf(struct BindStruct *X,double complex *vec, FILE *
         if(Rearray_Interactions(i, &org_isite1, &org_isite2, &org_isite3, &org_isite4, &org_sigma1, &org_sigma2, &org_sigma3, &org_sigma4, &tmp_V, X,2)!=0){
             //error message will be added
             GreenOutputWriteIndexPrefix(*_fp, X);
-            fprintf(*_fp," %4ld %4ld %4ld %4ld %4ld %4ld %4ld %4ld %.10lf %.10lf \n",tmp_org_isite1-1, tmp_org_sigma1, tmp_org_isite2-1, tmp_org_sigma2, tmp_org_isite3-1,tmp_org_sigma3, tmp_org_isite4-1, tmp_org_sigma4,0.0,0.0);
+            fprintf(*_fp,GREEN_TWOBODY_ROW_FORMAT_SP,tmp_org_isite1-1, tmp_org_sigma1, tmp_org_isite2-1, tmp_org_sigma2, tmp_org_isite3-1,tmp_org_sigma3, tmp_org_isite4-1, tmp_org_sigma4,0.0,0.0);
             continue;
         }
 
@@ -1077,7 +1049,7 @@ int expec_cisajscktalt_SpinHalf(struct BindStruct *X,double complex *vec, FILE *
         }
         dam_pr = SumMPI_dc(dam_pr);
         GreenOutputWriteIndexPrefix(*_fp, X);
-        fprintf(*_fp," %4ld %4ld %4ld %4ld %4ld %4ld %4ld %4ld %.10lf %.10lf \n",tmp_org_isite1-1, tmp_org_sigma1, tmp_org_isite2-1, tmp_org_sigma2, tmp_org_isite3-1, tmp_org_sigma3, tmp_org_isite4-1, tmp_org_sigma4,creal(dam_pr),cimag(dam_pr));
+        fprintf(*_fp,GREEN_TWOBODY_ROW_FORMAT_SP,tmp_org_isite1-1, tmp_org_sigma1, tmp_org_isite2-1, tmp_org_sigma2, tmp_org_isite3-1, tmp_org_sigma3, tmp_org_isite4-1, tmp_org_sigma4,creal(dam_pr),cimag(dam_pr));
 
     }
 
@@ -1936,7 +1908,7 @@ int expec_cisajscktalt_SpinGCHalf(struct BindStruct *X,double complex *vec, FILE
         if(Rearray_Interactions(i, &org_isite1, &org_isite2, &org_isite3, &org_isite4, &org_sigma1, &org_sigma2, &org_sigma3, &org_sigma4, &tmp_V, X,2)!=0){
             //error message will be added
             GreenOutputWriteIndexPrefix(*_fp, X);
-            fprintf(*_fp," %4ld %4ld %4ld %4ld %4ld %4ld %4ld %4ld %.10lf %.10lf \n",tmp_org_isite1-1, tmp_org_sigma1, tmp_org_isite2-1, tmp_org_sigma2, tmp_org_isite3-1,tmp_org_sigma3, tmp_org_isite4-1,tmp_org_sigma4,0.0,0.0);
+            fprintf(*_fp,GREEN_TWOBODY_ROW_FORMAT_SP,tmp_org_isite1-1, tmp_org_sigma1, tmp_org_isite2-1, tmp_org_sigma2, tmp_org_isite3-1,tmp_org_sigma3, tmp_org_isite4-1,tmp_org_sigma4,0.0,0.0);
             continue;
         }
 
@@ -2008,7 +1980,7 @@ int expec_cisajscktalt_SpinGCHalf(struct BindStruct *X,double complex *vec, FILE
         }
         dam_pr = SumMPI_dc(dam_pr);
         GreenOutputWriteIndexPrefix(*_fp, X);
-        fprintf(*_fp," %4ld %4ld %4ld %4ld %4ld %4ld %4ld %4ld %.10lf %.10lf \n",tmp_org_isite1-1, tmp_org_sigma1, tmp_org_isite2-1, tmp_org_sigma2, tmp_org_isite3-1, tmp_org_sigma3, tmp_org_isite4-1, tmp_org_sigma4,creal(dam_pr),cimag(dam_pr));
+        fprintf(*_fp,GREEN_TWOBODY_ROW_FORMAT_SP,tmp_org_isite1-1, tmp_org_sigma1, tmp_org_isite2-1, tmp_org_sigma2, tmp_org_isite3-1, tmp_org_sigma3, tmp_org_isite4-1, tmp_org_sigma4,creal(dam_pr),cimag(dam_pr));
     }
     return 0;
 }

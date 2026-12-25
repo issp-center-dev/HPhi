@@ -61,6 +61,9 @@
 #define KWNBodyG 28
 #define KWAnomalousTerm 29
 #define KWAnomalousG 30
+#define KWTransSym 31
+
+int ReadDefFileError(const char *defname);
 
 int CheckSite(
           const int iListToSite,
@@ -153,7 +156,11 @@ int ArrangeInterAllOffDiagonal
  const int NInterAllOffDiagonal,
  int **InterAllOffDiagonal,
  complex double *ParaInterAllOffDiagonal,
- const int iCalcModel
+ const int iCalcModel,
+ unsigned int *NTransfer,
+ const unsigned int transfer_capacity,
+ int **Transfer,
+ double complex *ParaTransfer
 );
 
 int JudgeDefType
@@ -233,6 +240,14 @@ int ReadDefFileNInt(
                     struct DefineList *X,
                     struct BoostList *xBoost
                     );
+
+int ValidateRestartKeys(
+                        const struct DefineList *X
+                        );
+
+int ValidateTEKrylovKeys(
+                         const struct DefineList *X
+                         );
 
 int ReadDefFileIdxPara(
                        struct DefineList *X,

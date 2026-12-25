@@ -27,11 +27,19 @@
 #include <check.h>
 #include "CalcByCanonicalTPQ.h"
 #include "CalcByTEM.h"
+#include "mltply_csr.h"
 #include "readdef.h"
 #include "StdFace_main.h"
 #include "wrapperMPI.h"
 #include "splash.h"
 #include "CalcTime.h"
+#include "symmetry_basis.h"
+#ifdef HPHI_TEST_SYMMETRY_PROBE
+#include "symmetry_sector_probe.h"
+#endif
+#include "symmetry_sector.h"
+#include "symmetry_basis_io.h"
+#include "symmetry_matvec_plan.h"
 
 /*!
   @mainpage
@@ -644,9 +652,123 @@ For Hubbard model: \f$D = \binom{N_s}{N_\uparrow}\binom{N_s}{N_\downarrow}\f$
  * @retval -1 fail the calculation.
  * @retval 0 succeed the calculation.
  */
+static int parse_symmetry_basis_layout(const struct BindStruct *X)
+{
+  const char *value = getenv("HPHI_SYMMETRY_BASIS_LAYOUT");
+  const char *staged = getenv("HPHI_SYMMETRY_STAGED_DISTRIBUTED");
+  const char *matvec = getenv("HPHI_SYMMETRY_MATVEC");
+  const char *exchange = getenv("HPHI_SYMMETRY_VECTOR_EXCHANGE");
+  const char *reference = getenv("HPHI_SYMMETRY_HALO_REFERENCE");
+  int layout;
+
+  if (staged != NULL) {
+    fprintf(stdoutMPI,
+            "Error: HPHI_SYMMETRY_STAGED_DISTRIBUTED is retired; "
+            "use HPHI_SYMMETRY_BASIS_LAYOUT=distributed.\n");
+    return -1;
+  }
+  if (value == NULL) {
+    layout = X->Def.iFlgSymmetryBasis == TRUE &&
+                 (X->Def.iCalcType == Lanczos ||
+                  X->Def.iCalcType == CG ||
+                  X->Def.iCalcType == TPQCalc ||
+                  X->Def.iCalcType == cTPQ ||
+                  X->Def.iCalcType == TimeEvolution)
+                 ? SYMMETRY_BASIS_DISTRIBUTED
+                 : SYMMETRY_BASIS_REPLICATED;
+  } else if (strcmp(value, "replicated") == 0) {
+    layout = SYMMETRY_BASIS_REPLICATED;
+  } else if (strcmp(value, "distributed") == 0) {
+    layout = SYMMETRY_BASIS_DISTRIBUTED;
+  } else {
+    fprintf(stdoutMPI,
+            "Error: HPHI_SYMMETRY_BASIS_LAYOUT must be "
+            "'replicated' or 'distributed', got '%s'.\n",
+            value);
+    return -1;
+  }
+  if (layout == SYMMETRY_BASIS_REPLICATED) {
+    return layout;
+  }
+  if (matvec != NULL && strcmp(matvec, "plan") != 0) {
+    fprintf(stdoutMPI,
+            "Error: distributed symmetry basis requires "
+            "HPHI_SYMMETRY_MATVEC=plan. "
+            "Set HPHI_SYMMETRY_BASIS_LAYOUT=replicated for "
+            "developer rollback.\n");
+    return -1;
+  }
+  if (exchange != NULL && strcmp(exchange, "halo") != 0) {
+    fprintf(stdoutMPI,
+            "Error: distributed symmetry basis requires "
+            "HPHI_SYMMETRY_VECTOR_EXCHANGE=halo. "
+            "Set HPHI_SYMMETRY_BASIS_LAYOUT=replicated for "
+            "developer rollback.\n");
+    return -1;
+  }
+  if (reference != NULL && strcmp(reference, "0") != 0 &&
+      strcmp(reference, "off") != 0) {
+    fprintf(stdoutMPI,
+            "Error: distributed symmetry basis does not support "
+            "HPHI_SYMMETRY_HALO_REFERENCE. "
+            "Set HPHI_SYMMETRY_BASIS_LAYOUT=replicated for "
+            "developer rollback.\n");
+    return -1;
+  }
+  return layout;
+}
+
+static int select_symmetry_basis_layout(const struct BindStruct *X)
+{
+  int layout = SYMMETRY_BASIS_REPLICATED;
+  if (myrank == 0) layout = parse_symmetry_basis_layout(X);
+  return BcastMPI_i(0, layout);
+}
+
+static void report_symmetry_basis_layout_selection(
+    const struct BindStruct *X,
+    enum SymmetryBasisLayout layout)
+{
+  const char *value;
+  const char *reason;
+  if (myrank != 0 || X->Def.iFlgSymmetryBasis != TRUE) return;
+  value = getenv("HPHI_SYMMETRY_BASIS_LAYOUT");
+  if (value == NULL) {
+    reason = X->Def.iCalcType == Lanczos
+                 ? "default for TransSym Lanczos"
+                 : X->Def.iCalcType == CG
+                 ? "default for TransSym CG"
+                 : X->Def.iCalcType == TPQCalc ? "default for TransSym TPQ"
+                 : X->Def.iCalcType == cTPQ ? "default for TransSym cTPQ"
+                 : X->Def.iCalcType == TimeEvolution ? "default for TransSym TimeEvolution"
+                 : X->Def.iCalcType == FullDiag ? "default for TransSym FullDiag"
+                 : "default outside TransSym";
+  } else if (layout == SYMMETRY_BASIS_REPLICATED &&
+             X->Def.iCalcType == Lanczos) {
+    reason = "explicit rollback for TransSym Lanczos";
+  } else if (layout == SYMMETRY_BASIS_REPLICATED &&
+             X->Def.iCalcType == CG) {
+    reason = "explicit rollback for TransSym CG";
+  } else if (layout == SYMMETRY_BASIS_REPLICATED &&
+             X->Def.iCalcType == TPQCalc) {
+    reason = "explicit rollback for TransSym TPQ";
+  } else if (layout == SYMMETRY_BASIS_REPLICATED && X->Def.iCalcType == cTPQ) {
+    reason = "explicit rollback for TransSym cTPQ";
+  } else {
+    reason = "explicit environment";
+  }
+  fprintf(stdoutMPI,
+          "Symmetry basis layout: %s (%s).\n",
+          layout == SYMMETRY_BASIS_DISTRIBUTED
+              ? "distributed"
+              : "replicated",
+          reason);
+}
+
 int main(int argc, char* argv[]){
 
   int mode=0;
+  int symmetry_basis_layout = SYMMETRY_BASIS_REPLICATED;
   char cFileListName[D_FileNameMax];
 
   stdoutMPI = stdout;
@@ -717,9 +839,37 @@ int main(int argc, char* argv[]){
   /*Set convergence Factor*/
   SetConvergenceFactor(&(X.Bind.Def));
 
+  if (ValidateSymmetryRuntimeOptions(&(X.Bind)) != 0) {
+    exitMPI(-1);
+  }
+  symmetry_basis_layout = select_symmetry_basis_layout(&(X.Bind));
+  if (symmetry_basis_layout < 0) {
+    exitMPI(-1);
+  }
+  if (ValidateSymmetryBasisLayoutOptions(
+          &(X.Bind),
+          (enum SymmetryBasisLayout)symmetry_basis_layout) != 0) {
+    exitMPI(-1);
+  }
+  report_symmetry_basis_layout_selection(
+      &(X.Bind), (enum SymmetryBasisLayout)symmetry_basis_layout);
+
+#ifdef HPHI_TEST_SYMMETRY_PROBE
+  const char *symmetry_probe_action = getenv("HPHI_TEST_SYMMETRY_ACTION");
+  int symmetry_checkpoint_probe = symmetry_probe_action != NULL &&
+      strncmp(symmetry_probe_action, "fulldiag-checkpoint", 19) == 0;
+#endif
   if (X.Bind.Def.iCalcType == FullDiag
       && X.Bind.Def.iFlgScaLAPACK ==0
-      && nproc != 1) {
+      && nproc != 1
+#ifdef HPHI_TEST_SYMMETRY_PROBE
+      /* The checkpoint probe returns before entering LAPACK.  Let it build a
+       * multi-rank sector basis so old-rank checkpoint files can be tested on
+       * builds without ScaLAPACK or ELPA; production HPhi never has this
+       * compile definition. */
+      && !symmetry_checkpoint_probe
+#endif
+      ) {
     fprintf(stdoutMPI, "Error: Full Diagonalization by LAPACK is only allowed for one process.\n");
     FinalizeMPI();
     return(-1);
@@ -729,6 +879,12 @@ int main(int argc, char* argv[]){
   if(HPhiTrans(&(X.Bind))!=0) {
     exitMPI(-1);
   }
+  if (ValidateSymmetryHamiltonian(&(X.Bind)) != 0) {
+    exitMPI(-1);
+  }
+  /* MatvecMode 1 is built only on the plain (no symmetry, no spectrum) path
+     below; decide eligibility here so every other path reports the revert. */
+  MltplyCsrCheckEligible(&(X.Bind));
 
   //Start Calculation
   if(X.Bind.Def.iFlgCalcSpec == CALCSPEC_NOT) {
@@ -736,27 +892,102 @@ int main(int argc, char* argv[]){
     if(check(&(X.Bind))==MPIFALSE){
      exitMPI(-1);
     }
-    
-    /*LARGE VECTORS ARE ALLOCATED*/
+
+    if (X.Bind.Def.iFlgSymmetryBasis == TRUE) {
+      StartTimer(1100);
+      if ((symmetry_basis_layout == SYMMETRY_BASIS_DISTRIBUTED
+               ? BuildSymmetryBasisForLayout(
+                     &(X.Bind), SYMMETRY_BASIS_DISTRIBUTED)
+               : BuildSymmetryBasis(&(X.Bind))) != 0) {
+        StopTimer(1100);
+        exitMPI(-1);
+      }
+      if (X.Bind.Sym == NULL ||
+          X.Bind.Sym->basis_layout !=
+              (symmetry_basis_layout == SYMMETRY_BASIS_DISTRIBUTED
+                   ? SYMMETRY_BASIS_DISTRIBUTED
+                   : SYMMETRY_BASIS_REPLICATED)) {
+        fprintf(stdoutMPI,
+                "Error: symmetry basis layout does not match the "
+                "selected production layout.\n");
+        StopTimer(1100);
+        exitMPI(-1);
+      }
+      StartTimer(1114);
+      if ((X.Bind.Def.iCalcType == FullDiag
+               ? ActivateSymmetryFullDiagDimension(&(X.Bind))
+               : ActivateSymmetryBasisDimension(&(X.Bind))) != 0) {
+        StopTimer(1114);
+        StopTimer(1100);
+        exitMPI(-1);
+      }
+      if (ValidateSymmetrySectorOptions(&(X.Bind)) != 0) {
+        StopTimer(1114);
+        StopTimer(1100);
+        exitMPI(-1);
+      }
+      if (WriteSymmetrySectorManifest(&(X.Bind)) != 0) {
+        exitMPI(-1);
+      }
+      StopTimer(1114);
+      StopTimer(1100);
+      StartTimer(1113);
+    }
+
+    /* LARGE VECTORS ARE ALLOCATED AFTER THE ACTIVE BASIS DIMENSION IS KNOWN. */
     if (setmem_large(&X.Bind) != 0) {
+      if (X.Bind.Def.iFlgSymmetryBasis == TRUE) StopTimer(1113);
       fprintf(stdoutMPI, cErrLargeMem, iErrCodeMem);
       exitMPI(-1);
     }
-    
-    StartTimer(1000);
-    if(sz(&(X.Bind), list_1, list_2_1, list_2_2)!=0){
-      exitMPI(-1);
-    }
+    if (X.Bind.Def.iFlgSymmetryBasis == TRUE) {
+      StopTimer(1113);
+      if (X.Bind.Def.iCalcType != FullDiag) {
+        StartTimer(1101);
+        if ((symmetry_basis_layout == SYMMETRY_BASIS_DISTRIBUTED
+                 ? BuildSymmetryDistributedMatvecPlan(&(X.Bind))
+                 : BuildSymmetryMatvecPlan(&(X.Bind))) != 0) {
+          StopTimer(1101);
+          exitMPI(-1);
+        }
+        StopTimer(1101);
+      }
+    } else {
+      StartTimer(1000);
+      if(sz(&(X.Bind), list_1, list_2_1, list_2_2)!=0){
+        exitMPI(-1);
+      }
 
-    StopTimer(1000);
-    if(X.Bind.Def.WRITE==1){
-      output_list(&(X.Bind));
-      exitMPI(-2);
+      StopTimer(1000);
+      if(X.Bind.Def.WRITE==1){
+        output_list(&(X.Bind));
+        exitMPI(-2);
+      }
+      StartTimer(2000);
+      if (diagonalcalc(&X.Bind) != 0) {
+        exitMPI(-1);
+      }
+      StopTimer(2000);
+      if (MltplyCsrSetup(&(X.Bind)) != 0) {
+        exitMPI(-1);
+      }
     }
-    StartTimer(2000);
-    diagonalcalc(&(X.Bind));
-    StopTimer(2000);
       
+#ifdef HPHI_TEST_SYMMETRY_PROBE
+    {
+      int probe_status = SymmetryProbeBeforeSolver(&X.Bind);
+      if (probe_status < 0) exitMPI(-1);
+      if (probe_status > 0) {
+        StopTimer(0);
+        OutputTimer(&X.Bind);
+        FreeSymmetryBasis(X.Bind.Sym);
+        X.Bind.Sym = NULL;
+        FinalizeMPI();
+        return 0;
+      }
+    }
+#endif
+
     switch (X.Bind.Def.iCalcType) {
     case Lanczos:
       StartTimer(4000);
@@ -776,7 +1007,8 @@ int main(int argc, char* argv[]){
       case FullDiag:
         StartTimer(5000);
         if (CalcByFullDiag(&X) != TRUE) {
-            FinalizeMPI();
+          StopTimer(5000);
+          exitMPI(-3);
         }
         StopTimer(5000);
       break;
@@ -822,6 +1054,9 @@ int main(int argc, char* argv[]){
   
   StopTimer(0);
   OutputTimer(&(X.Bind));
+  MltplyCsrFree();
+  FreeSymmetryBasis(X.Bind.Sym);
+  X.Bind.Sym = NULL;
   FinalizeMPI();
   return 0;
 }

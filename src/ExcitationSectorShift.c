@@ -23,7 +23,7 @@
  * branches inside it are dead code. Supported off-diagonal behavior is:
  *   - single: Hubbard -> dNe/dNup/dNdown shift; HubbardGC -> no shift;
  *             HubbardNConserved -> dNe-only shift; Spin/SpinGC -> N/A.
- *   - pair:   Hubbard/Spin -> off-diagonal-spin shift; SpinGC -> no shift.
+ *   - pair:   Hubbard/Spin -> off-diagonal-spin shift; SpinGC, HubbardGC -> no shift.
  *
  * Models outside these supported paths return valid=FALSE here; their exact
  * shift should be encoded with a dedicated test when a model is promoted into
@@ -91,6 +91,10 @@ SectorShift GetExcitationSectorShift(int iCalcModel, int isGeneralSpin, int isPa
       break;
     case SpinGC: /* v1 allow-list: full grand-canonical space, no shift */
       break;
+    case HubbardGC:
+      /* Grand canonical: c^dag c (or c c^dag) keeps the state in the full Fock space -- no
+         sector shift, as for single excitations. */
+      break;
     case Spin: /* v1 allow-list; NOTE: spin convention is opposite to Hubbard (CalcSpectrum.c:591-606) */
       if (spin1 != spin2) {
         if (isGeneralSpin == FALSE) {
@@ -105,7 +109,6 @@ SectorShift GetExcitationSectorShift(int iCalcModel, int isGeneralSpin, int isPa
     case KondoGC:
     case tJ:
     case tJGC:
-    case HubbardGC:
     case HubbardNConserved:
     case tJNConserved:
     case KondoNConserved:

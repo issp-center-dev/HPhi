@@ -87,6 +87,9 @@ int main(void) {
   /* --- SpinGC pair: full GC space, never shifts --- */
   check_pair("SpinGC pair (diag)",  SpinGC, 0, 0, 0, 0, 0, 1, TRUE, 0, 0, 0, 0);
   check_pair("SpinGC pair (flip)",  SpinGC, 0, 0, 0, 0, 1, 1, TRUE, 0, 0, 0, 0);
+  /* --- HubbardGC pair: full GC space, never shifts --- */
+  check_pair("HubbardGC pair (diag)", HubbardGC, 0, 0, 0, 0, 0, 1, TRUE, 0, 0, 0, 0);
+  check_pair("HubbardGC pair (flip)", HubbardGC, 0, 0, 0, 0, 1, 1, TRUE, 0, 0, 0, 0);
 
   /* --- canonical Spin (half): spin convention opposite to Hubbard --- */
   check_pair("Spin half pair flip(0->1)", Spin, 0, 0, 0, 0, 1, 1, TRUE, 0, -1, +1, 0);
@@ -107,7 +110,6 @@ int main(void) {
     check_reason("KondoGC pair  -> MODEL_NOT_ALLOWED",   KondoGC, 0, TRUE, OFFDIAG_SHIFT_MODEL_NOT_ALLOWED, op, 1);
     check_reason("tJ pair       -> MODEL_NOT_ALLOWED",   tJ,      0, TRUE, OFFDIAG_SHIFT_MODEL_NOT_ALLOWED, op, 1);
     check_reason("tJGC pair     -> MODEL_NOT_ALLOWED",   tJGC,    0, TRUE, OFFDIAG_SHIFT_MODEL_NOT_ALLOWED, op, 1);
-    check_reason("HubbardGC pair-> MODEL_NOT_ALLOWED",   HubbardGC,0, TRUE, OFFDIAG_SHIFT_MODEL_NOT_ALLOWED, op, 1);
   }
 
   /* --- operator-set internal consistency --- */

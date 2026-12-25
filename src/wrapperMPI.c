@@ -46,6 +46,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include <errno.h>
 #include <time.h>
 #endif
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -59,8 +60,71 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "global.h"
 
 /**
+@brief ExpecLocal mode flag (phase 3a). ON/OFF only via ExpecLocalEnter()/
+ExpecLocalLeave(); every other function in this file must use the
+ExpecLocal*() accessors below, never this variable directly, so the
+invariant (no nesting, no stray writes) stays enforceable in one place.
+*/
+static int iExpecLocal = 0;
+/**
+@brief Sticky ExpecLocal error flag (phase 3a). Set by ExpecLocalSetError()
+when a defensive guard fires during the local per-rank evaluation loop;
+read back by the Mode 1 driver (ExpecLocalError()) to fail that state
+without ever calling exitMPI() from inside the loop. Cleared on
+ExpecLocalEnter().
+*/
+static int iExpecLocalError = 0;
+
+/**
+@brief Enter ExpecLocal mode. Nesting is a programming error and aborts
+(assert). Also clears the sticky error flag for the new local-evaluation
+session.
+@author Kazuyoshi Yoshimi (The University of Tokyo)
+*/
+void ExpecLocalEnter(void) {
+  assert(!iExpecLocal);
+  iExpecLocal = 1;
+  iExpecLocalError = 0;
+}/*void ExpecLocalEnter*/
+/**
+@brief Leave ExpecLocal mode. Asserts the mode was actually active (leaving
+without entering is a programming error).
+@author Kazuyoshi Yoshimi (The University of Tokyo)
+*/
+void ExpecLocalLeave(void) {
+  assert(iExpecLocal);
+  iExpecLocal = 0;
+}/*void ExpecLocalLeave*/
+/**
+@brief Read whether ExpecLocal mode is currently active.
+@return Non-zero iff ExpecLocal mode is active.
+@author Kazuyoshi Yoshimi (The University of Tokyo)
+*/
+int ExpecLocalActive(void) {
+  return iExpecLocal;
+}/*int ExpecLocalActive*/
+/**
+@brief Record a deferred ExpecLocal error (e.g. a defensive raw-MPI guard
+fired). Always defined regardless of ExpecLocalActive(), so guard call
+sites never need to special-case it.
+@author Kazuyoshi Yoshimi (The University of Tokyo)
+*/
+void ExpecLocalSetError(void) {
+  iExpecLocalError = 1;
+}/*void ExpecLocalSetError*/
+/**
+@brief Read the sticky ExpecLocal error flag accumulated since the last
+ExpecLocalEnter(). Always defined regardless of ExpecLocalActive().
+@return Non-zero iff ExpecLocalSetError() was called since ExpecLocalEnter().
+@author Kazuyoshi Yoshimi (The University of Tokyo)
+*/
+int ExpecLocalError(void) {
+  return iExpecLocalError;
+}/*int ExpecLocalError*/
+
+/**
 @brief MPI initialization wrapper
-Process ID (::myrank), Number of processes (::nproc), 
+Process ID (::myrank), Number of processes (::nproc),
 Number of threads (::nthreads), and pointer to the standard output
 (::stdoutMPI) are specified here.
 @author Mitsuaki Kawamura (The University of Tokyo)
@@ -78,8 +142,11 @@ void InitializeMPI(int argc, char *argv[]){
   if (myrank == 0) {
     const char *e = getenv("HPHI_MPI_NOBATCH");
     iFlgMPIBatch = (e != NULL && atoi(e) != 0) ? 0 : 1;
+    e = getenv("HPHI_MPI_NOBASISCACHE");
+    iFlgMPIBasisCache = (e != NULL && atoi(e) != 0) ? 0 : 1;
   }
   MPI_Bcast(&iFlgMPIBatch, 1, MPI_INT, 0, MPI_COMM_WORLD);
+  MPI_Bcast(&iFlgMPIBasisCache, 1, MPI_INT, 0, MPI_COMM_WORLD);
 #else
   nproc = 1;
   myrank = 0;
@@ -120,21 +187,33 @@ void FinalizeMPI(){
 /**
 Grace period, in milliseconds, that MPI ranks other than 0 wait in exitMPI()
 before calling MPI_Abort(). See exitMPI() for the reason. The default can be
-overridden at compile time with -DHPHI_MPI_ABORT_GRACE_MS=<ms>.
+overridden at compile time with `-DHPHI_MPI_ABORT_GRACE_MS=N` (N in milliseconds).
 */
 #ifndef HPHI_MPI_ABORT_GRACE_MS
 #define HPHI_MPI_ABORT_GRACE_MS 2000
 #endif
 /**
-@brief Sleep for ::HPHI_MPI_ABORT_GRACE_MS milliseconds. The sleep is resumed
-if a signal interrupts it; the launcher's kill signal terminates the process
-anyway.
+Time, in milliseconds, that rank 0 waits in exitMPI() between flushing its
+output and calling MPI_Abort(). See exitMPI() for the reason. It must stay
+well below ::HPHI_MPI_ABORT_GRACE_MS (a build with a drain time that is not
+shorter than the grace period is refused). The default can be overridden at
+compile time with `-DHPHI_MPI_ABORT_DRAIN_MS=N` (N in milliseconds).
 */
-static void WaitAbortGrace(void)
+#ifndef HPHI_MPI_ABORT_DRAIN_MS
+#define HPHI_MPI_ABORT_DRAIN_MS 200
+#endif
+#if HPHI_MPI_ABORT_DRAIN_MS < 0 || HPHI_MPI_ABORT_DRAIN_MS >= HPHI_MPI_ABORT_GRACE_MS
+#error "HPHI_MPI_ABORT_DRAIN_MS must be non-negative and smaller than HPHI_MPI_ABORT_GRACE_MS"
+#endif
+/**
+@brief Sleep for @c ms milliseconds. The sleep is resumed if a signal
+interrupts it; the launcher's kill signal terminates the process anyway.
+*/
+static void WaitAbortGrace(long ms)
 {
   struct timespec req, rem;
-  req.tv_sec = HPHI_MPI_ABORT_GRACE_MS / 1000;
-  req.tv_nsec = (long)(HPHI_MPI_ABORT_GRACE_MS % 1000) * 1000000L;
+  req.tv_sec = ms / 1000;
+  req.tv_nsec = (ms % 1000) * 1000000L;
   while (nanosleep(&req, &rem) != 0 && errno == EINTR) req = rem;
 }
 #endif
@@ -152,6 +231,16 @@ milliseconds before aborting so that rank 0 goes first. When rank 0 aborts,
 the launcher terminates the waiting ranks at once, so the full grace period
 is spent only when rank 0 is not aborting (an error local to another rank),
 which merely delays the end of the job by that period.
+
+Flushing is not enough for rank 0 itself: its output reaches the terminal or
+the log file through the launcher, while MPI_Abort() tells the launcher to
+stop through another channel. The launcher may act on the abort request and
+exit before it has forwarded the text which rank 0 wrote just before
+(observed with MPICH's Hydra: mpiexec exited without reading the diagnostic
+which its proxy had already passed on, so the message and the reason of the
+abort were missing in a few percent of the runs). Rank 0 therefore waits
+::HPHI_MPI_ABORT_DRAIN_MS milliseconds after the flush, which leaves the
+launcher time to forward the output, and only then aborts.
 @author Mitsuaki Kawamura (The University of Tokyo)
 */
 void exitMPI(
@@ -161,9 +250,11 @@ void exitMPI(
   int ierr;
   fflush(stdout);
 #ifdef MPI
-  if (myrank != 0) WaitAbortGrace();
+  if (myrank != 0) WaitAbortGrace(HPHI_MPI_ABORT_GRACE_MS);
   fprintf(stdout,"\n\n #######  [HPhi] You DO NOT have to WORRY about the following MPI-ERROR MESSAGE.  #######\n\n");
   fflush(stdout);
+  fflush(stderr);
+  if (myrank == 0) WaitAbortGrace(HPHI_MPI_ABORT_DRAIN_MS);
   ierr = MPI_Abort(MPI_COMM_WORLD, errorcode);
   ierr = MPI_Finalize();
   if (ierr != 0) fprintf(stderr, "\n  MPI_Finalize() = %d\n\n", ierr);
@@ -181,25 +272,37 @@ FILE* fopenMPI(
 ){
   FILE* fp;
 
+  if (iExpecLocal) {
+    /* ExpecLocal mode: every rank evaluates its own eigenstates
+       independently, so every rank opens the file itself at the calling
+       rank (no rank-0 gate, no /dev/null fallback for non-zero ranks).
+       Callers that need distinct per-rank paths (e.g. green_output partial
+       channels) are responsible for making FileName rank-unique; fopenMPI
+       itself just stops assuming rank 0 is the only writer/reader. */
+    fp = fopen(FileName, mode);
+    return fp;
+  }
+
   if (myrank == 0) fp = fopen(FileName, mode);
   else fp = fopen("/dev/null", "w");
 
   return fp;
 }/*FILE* fopenMPI*/
-/**
-@brief MPI file I/O (get a line, fgets) wrapper.
-Only the root node (::myrank = 0) reads and broadcast string.
-@return The same as that of fgets
-@author Mitsuaki Kawamura (The University of Tokyo)
-*/
-char* fgetsMPI(
+static char* fgetsMPIImpl(
   char* InputString,//!<[out] read line.
   int maxcount,//!<[in] Length of string
-  FILE* fp//!<[in] file pointer
+  FILE* fp,//!<[in] file pointer
+  int skip_comments//!<[in] Skip blank and comment lines when nonzero.
 ){
   int inull;
   char *ctmp;
 
+  /* Not reachable from the FullDiag expec_* evaluation layer (see
+     docs/superpowers/specs/2026-07-11-expec-call-inventory.md §1); a debug
+     assert catches an accidental future call during ExpecLocal mode
+     instead of inventing untested no-communication semantics for it (same
+     style as the other assert-forbidden wrappers below, e.g. BarrierMPI). */
+  assert(!iExpecLocal);
   ctmp = InputString;
   inull = 0;
   if (myrank == 0) {
@@ -208,7 +311,8 @@ char* fgetsMPI(
       inull = 1;
     }
     
-    while(*InputString == '\n' || strncmp(InputString, "#", 1)==0){
+    while(skip_comments &&
+          (*InputString == '\n' || strncmp(InputString, "#", 1)==0)){
       ctmp = fgets(InputString, maxcount, fp);
       if (ctmp == NULL){
         inull=1;
@@ -225,12 +329,42 @@ char* fgetsMPI(
   }
 
   return ctmp;
+}/*char* fgetsMPIImpl*/
+/**
+@brief MPI file I/O (get a non-comment line, fgets) wrapper.
+Only the root node (::myrank = 0) reads and broadcasts the string.
+@return The same as that of fgets
+@author Mitsuaki Kawamura (The University of Tokyo)
+*/
+char* fgetsMPI(
+  char* InputString,//!<[out] read line.
+  int maxcount,//!<[in] Length of string
+  FILE* fp//!<[in] file pointer
+){
+  return fgetsMPIImpl(InputString, maxcount, fp, 1);
 }/*char* fgetsMPI*/
+/**
+@brief MPI file I/O wrapper that preserves blank and comment lines.
+Only the root node (::myrank = 0) reads and broadcasts the string.
+@return The same as that of fgets
+*/
+char* fgetsMPIAllowComments(
+  char* InputString,//!<[out] read line.
+  int maxcount,//!<[in] Length of string
+  FILE* fp//!<[in] file pointer
+){
+  return fgetsMPIImpl(InputString, maxcount, fp, 0);
+}/*char* fgetsMPIAllowComments*/
 /**
 @brief MPI barrier wrapper.
 @author Mitsuaki Kawamura (The University of Tokyo)
 */
 void BarrierMPI(){
+  /* Not reachable from the FullDiag expec_* evaluation layer (see
+     docs/superpowers/specs/2026-07-11-expec-call-inventory.md §1); a debug
+     assert catches an accidental future call during ExpecLocal mode
+     instead of inventing untested no-communication semantics for it. */
+  assert(!iExpecLocal);
 #ifdef MPI
   MPI_Barrier(MPI_COMM_WORLD);
 #endif
@@ -244,6 +378,11 @@ long integer across processes.
 unsigned long int MaxMPI_li(
   unsigned long int idim//!<[in] Value to be maximized
 ){
+  /* Not reachable from the FullDiag expec_* evaluation layer (see
+     docs/superpowers/specs/2026-07-11-expec-call-inventory.md §1); a debug
+     assert catches an accidental future call during ExpecLocal mode
+     instead of inventing untested no-communication semantics for it. */
+  assert(!iExpecLocal);
 #ifdef MPI
   int ierr;
   ierr = MPI_Allreduce(MPI_IN_PLACE, &idim, 1,
@@ -261,6 +400,11 @@ across processes.
 double MaxMPI_d(
   double dvalue//!<[in] Value to be maximized
 ){
+  /* Not reachable from the FullDiag expec_* evaluation layer (see
+     docs/superpowers/specs/2026-07-11-expec-call-inventory.md §1); a debug
+     assert catches an accidental future call during ExpecLocal mode
+     instead of inventing untested no-communication semantics for it. */
+  assert(!iExpecLocal);
 #ifdef MPI
   int ierr;
   ierr = MPI_Allreduce(MPI_IN_PLACE, &dvalue, 1,
@@ -278,6 +422,12 @@ complex across processes.
 double complex SumMPI_dc(
   double complex norm//!<[in] Value to be summed
 ){
+  /* ExpecLocal mode: each rank evaluates its own eigenstate independently,
+     so this reduction must not touch other ranks -- return the local
+     value unchanged (per docs/superpowers/specs/
+     2026-07-11-expec-call-inventory.md §1, the expec_* layer's dominant
+     call). */
+  if (iExpecLocal) return norm;
 #ifdef MPI
   int ierr;
   ierr = MPI_Allreduce(MPI_IN_PLACE, &norm, 1,
@@ -295,6 +445,8 @@ across processes.
 double SumMPI_d(
   double norm//!<[in] Value to be summed
 ){
+  /* ExpecLocal mode: no-communication pass-through (see SumMPI_dc above). */
+  if (iExpecLocal) return norm;
 #ifdef MPI
   int ierr;
   ierr = MPI_Allreduce(MPI_IN_PLACE, &norm, 1,
@@ -312,6 +464,10 @@ long integer across processes.
 unsigned long int SumMPI_li(
   unsigned long int idim//!<[in] Value to be summed
 ){
+  /* ExpecLocal mode: no-communication pass-through (see SumMPI_dc above).
+     Not currently called from the expec_* layer, but kept on the frozen
+     ExpecLocal allow-list as harmless headroom. */
+  if (iExpecLocal) return idim;
 #ifdef MPI
   int ierr;
   ierr = MPI_Allreduce(MPI_IN_PLACE, &idim, 1,
@@ -329,6 +485,10 @@ integer across processes.
 int SumMPI_i(
   int idim//!<[in] Value to be summed
 ) {
+  /* ExpecLocal mode: no-communication pass-through (see SumMPI_dc above).
+     Observable output agreement uses this locally; the FullDiag driver
+     aggregates failures only after leaving the uneven owned-state loop. */
+  if (iExpecLocal) return idim;
 #ifdef MPI
   int ierr;
   ierr = MPI_Allreduce(MPI_IN_PLACE, &idim, 1,
@@ -337,6 +497,24 @@ int SumMPI_i(
 #endif
   return(idim);
 }/*int SumMPI_i*/
+/**
+@brief MPI wrapper function to broadcast an integer across processes.
+@return Broadcasted value across processes.
+@author Mitsuaki Kawamura (The University of Tokyo)
+*/
+int BcastMPI_i(
+  int root,//!<[in] The source process of the broadcast
+  int idim//!<[in] Value to be broadcasted
+) {
+  int idim0;
+  idim0 = idim;
+#ifdef MPI
+  if (MPI_Bcast(&idim0, 1, MPI_INT, root, MPI_COMM_WORLD) != MPI_SUCCESS) {
+    exitMPI(-1);
+  }
+#endif
+  return(idim0);
+}/*int BcastMPI_i*/
 /**
 @brief MPI wrapper function to broadcast unsigned long
 integer across processes.
@@ -348,6 +526,11 @@ unsigned long int BcastMPI_li(
   unsigned long int idim//!<[in] Value to be broadcasted
 ) {
   unsigned long int idim0;
+  /* Not reachable from the FullDiag expec_* evaluation layer (see
+     docs/superpowers/specs/2026-07-11-expec-call-inventory.md §1); a debug
+     assert catches an accidental future call during ExpecLocal mode
+     instead of inventing untested no-communication semantics for it. */
+  assert(!iExpecLocal);
   idim0 = idim;
 #ifdef MPI
     MPI_Bcast(&idim0, 1, MPI_UNSIGNED_LONG, root, MPI_COMM_WORLD);
@@ -366,6 +549,14 @@ double NormMPI_dc(
   double complex cdnorm=0;
   double dnorm =0;
   unsigned long int i;
+  /* Not reachable from the FullDiag expec_* evaluation layer (see
+     docs/superpowers/specs/2026-07-11-expec-call-inventory.md §1); a debug
+     assert catches an accidental future call during ExpecLocal mode
+     instead of inventing untested no-communication semantics for it.
+     (The inner SumMPI_dc call below is already a no-op under
+     ExpecLocal, so if this guard is ever relaxed, the reduction itself
+     needs no further change.) */
+  assert(!iExpecLocal);
   //DEBUG
 #pragma omp parallel for default(none) private(i) firstprivate(myrank) shared(_v1, idim) reduction(+: cdnorm)
   for(i=1;i<=idim;i++){
@@ -392,6 +583,14 @@ double complex VecProdMPI(
   long unsigned int idim;
   double complex prod;
 
+  /* Not reachable from the FullDiag expec_* evaluation layer (see
+     docs/superpowers/specs/2026-07-11-expec-call-inventory.md §1); a debug
+     assert catches an accidental future call during ExpecLocal mode
+     instead of inventing untested no-communication semantics for it.
+     (The inner SumMPI_dc call below is already a no-op under
+     ExpecLocal, so if this guard is ever relaxed, the reduction itself
+     needs no further change.) */
+  assert(!iExpecLocal);
   prod = 0.0;
 #pragma omp parallel for default(none) shared(v1,v2,ndim) private(idim) reduction(+: prod)
   for (idim = 1; idim <= ndim; idim++) prod += conj(v1[idim]) * v2[idim];
@@ -399,3 +598,16 @@ double complex VecProdMPI(
 
   return(prod);
 }/*double complex VecProdMPI*/
+
+unsigned long int ExscanMPI_li(unsigned long int value)
+{
+#ifdef MPI
+  unsigned long int result = 0;
+  int ierr = MPI_Exscan(&value, &result, 1, MPI_UNSIGNED_LONG, MPI_SUM, MPI_COMM_WORLD);
+  if (ierr != 0) exitMPI(-1);
+  return myrank == 0 ? 0 : result;
+#else
+  (void)value;
+  return 0;
+#endif
+}

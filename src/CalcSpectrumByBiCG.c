@@ -25,6 +25,7 @@
 #include "common/setmemory.h"
 #include "komega/komega.h"
 #include "mltply.h"
+#include <limits.h>
 #include <math.h>
 #ifdef MPI
 #include <mpi.h>
@@ -36,6 +37,10 @@
 
 typedef struct {
   double sum2;
+  double sum_real;
+  double sum_imag;
+  double weighted_sum_real;
+  double weighted_sum_imag;
   unsigned long nbad;
   int nsample;
   unsigned long sample_index[BICG_DIAG_SAMPLES];
@@ -50,13 +55,22 @@ static int IsFiniteComplex(double complex z) {
 static void AnalyzeBiCGVector(const double complex *v, unsigned long n, BiCGVectorDiag *diag) {
   unsigned long i;
   diag->sum2 = 0.0;
+  diag->sum_real = 0.0;
+  diag->sum_imag = 0.0;
+  diag->weighted_sum_real = 0.0;
+  diag->weighted_sum_imag = 0.0;
   diag->nbad = 0;
   diag->nsample = 0;
   for (i = 0; i < n; i++) {
     const double real = creal(v[i]);
     const double imag = cimag(v[i]);
     if (IsFiniteComplex(v[i])) {
+      const double weight = (double)(i + 1);
       diag->sum2 += real * real + imag * imag;
+      diag->sum_real += real;
+      diag->sum_imag += imag;
+      diag->weighted_sum_real += weight * real;
+      diag->weighted_sum_imag += weight * imag;
     } else {
       if (diag->nsample < BICG_DIAG_SAMPLES) {
         diag->sample_index[diag->nsample] = i + 1;
@@ -66,15 +80,6 @@ static void AnalyzeBiCGVector(const double complex *v, unsigned long n, BiCGVect
       }
       diag->nbad++;
     }
-  }
-}
-
-static void PrintBiCGVectorDiag(const char *name, const BiCGVectorDiag *diag) {
-  int i;
-  fprintf(stderr, "%s_sum2=%25.17e %s_nbad=%lu", name, diag->sum2, name, diag->nbad);
-  for (i = 0; i < diag->nsample; i++) {
-    fprintf(stderr, " %s_bad[%d]=(idx=%lu,value=%25.17e,%25.17e)",
-            name, i, diag->sample_index[i], diag->sample_real[i], diag->sample_imag[i]);
   }
 }
 
@@ -90,6 +95,56 @@ static const char *BiCGStatusReason(int status) {
   }
 }
 
+static const char *BiCGStageName(int stage) {
+  switch (stage) {
+    case 1: return "entered update";
+    case 2: return "rho reduced";
+    case 3: return "beta ready";
+    case 4: return "seed matvecs ready";
+    case 5: return "alpha denominator reduced";
+    case 6: return "alpha ready";
+    case 7: return "shifted-equation checks";
+    case 8: return "shifted-equation checks passed";
+    case 9: return "shifted equation updated";
+    case 10: return "residual vectors updated";
+    case 11: return "seed switch";
+    case 12: return "seed switch complete";
+    case 13: return "residual norm reduced";
+    case 14: return "residual norm valid";
+    case 15: return "update complete";
+    default: return "not recorded";
+  }
+}
+
+static void PrintBiCGScalarStageDiag(const int status[3]) {
+  int stage, iter, seed;
+  double complex value[KOMEGA_BICG_DIAG_VALUE_COUNT];
+  komega_bicg_getdiag(&stage, &iter, &seed, value);
+  fprintf(stderr,
+          "BiCG scalar-stage diagnostic: rank=%d trigger_status=(%d,%d,%d) "
+          "stage=%d [%s] iter=%d seed=%d "
+          "rho_local=(%25.17e,%25.17e) rho_global=(%25.17e,%25.17e) "
+          "beta=(%25.17e,%25.17e) "
+          "alpha_inner_local=(%25.17e,%25.17e) "
+          "alpha_inner_global=(%25.17e,%25.17e) "
+          "alpha_denom=(%25.17e,%25.17e) "
+          "alpha_old=(%25.17e,%25.17e) alpha=(%25.17e,%25.17e) "
+          "residual_first=(%25.17e,%25.17e) "
+          "shadow_residual_first=(%25.17e,%25.17e) "
+          "resdot_local=(%25.17e,%25.17e) "
+          "resdot_global=(%25.17e,%25.17e) "
+          "z_seed=(%25.17e,%25.17e) pi_seed=(%25.17e,%25.17e)\n",
+          myrank, status[0], status[1], status[2], stage, BiCGStageName(stage), iter, seed,
+          creal(value[0]), cimag(value[0]), creal(value[1]), cimag(value[1]),
+          creal(value[2]), cimag(value[2]), creal(value[3]), cimag(value[3]),
+          creal(value[4]), cimag(value[4]), creal(value[5]), cimag(value[5]),
+          creal(value[6]), cimag(value[6]), creal(value[7]), cimag(value[7]),
+          creal(value[8]), cimag(value[8]), creal(value[9]), cimag(value[9]),
+          creal(value[10]), cimag(value[10]), creal(value[11]), cimag(value[11]),
+          creal(value[12]), cimag(value[12]), creal(value[13]), cimag(value[13]));
+  fflush(stderr);
+}
+
 static void PrintBiCGIteration1Diag(
   const BiCGVectorDiag *v2_diag,
   const BiCGVectorDiag *v12_diag,
@@ -98,13 +153,33 @@ static void PrintBiCGIteration1Diag(
   int status2,
   double residual
 ) {
+  int i;
   fprintf(stderr,
-          "BiCG iteration-1 diagnostic: rank=%d status=(%d,%d,%d) residual=%25.17e ",
-          myrank, status0, status1, status2, residual);
-  PrintBiCGVectorDiag("v2", v2_diag);
-  fprintf(stderr, " ");
-  PrintBiCGVectorDiag("Hv2", v12_diag);
-  fprintf(stderr, "\n");
+          "BiCG iteration-1 diagnostic: rank=%d trigger_status=(%d,%d,%d) "
+          "iter1_residual=%25.17e "
+          "v2_sum2=%25.17e v2_sum=(%25.17e,%25.17e) "
+          "v2_weighted_sum=(%25.17e,%25.17e) v2_nbad=%lu "
+          "Hv2_sum2=%25.17e Hv2_sum=(%25.17e,%25.17e) "
+          "Hv2_weighted_sum=(%25.17e,%25.17e) Hv2_nbad=%lu\n",
+          myrank, status0, status1, status2, residual,
+          v2_diag->sum2, v2_diag->sum_real, v2_diag->sum_imag,
+          v2_diag->weighted_sum_real, v2_diag->weighted_sum_imag, v2_diag->nbad,
+          v12_diag->sum2, v12_diag->sum_real, v12_diag->sum_imag,
+          v12_diag->weighted_sum_real, v12_diag->weighted_sum_imag, v12_diag->nbad);
+  for (i = 0; i < v2_diag->nsample; i++) {
+    fprintf(stderr,
+            "BiCG iteration-1 non-finite sample: rank=%d vector=v2 sample=%d "
+            "index=%lu value=(%25.17e,%25.17e)\n",
+            myrank, i, v2_diag->sample_index[i],
+            v2_diag->sample_real[i], v2_diag->sample_imag[i]);
+  }
+  for (i = 0; i < v12_diag->nsample; i++) {
+    fprintf(stderr,
+            "BiCG iteration-1 non-finite sample: rank=%d vector=Hv2 sample=%d "
+            "index=%lu value=(%25.17e,%25.17e)\n",
+            myrank, i, v12_diag->sample_index[i],
+            v12_diag->sample_real[i], v12_diag->sample_imag[i]);
+  }
   fflush(stderr);
 }
 
@@ -190,91 +265,176 @@ static void PrintBiCGResidualSummary(
           initial_residual, max_unshifted_residual, ratio, first_spike_iter,
           BICG_SPIKE_RATIO_WARN);
 }
-/**@brief
-Read @f$\alpha, \beta@f$, projected residual for restart
-*/
-void ReadTMComponents_BiCG(
-  struct EDMainCalStruct *X,//!<[inout]
-  double complex *v2,//!<[inout] [CheckList::idim_max] Residual vector
-  double complex *v4,//!<[inout] [CheckList::idim_max] Shadow esidual vector
-  double complex *v12,//!<[inout] [CheckList::idim_max] Old residual vector
-  double complex *v14,//!<[inout] [CheckList::idim_max] Old shadow residual vector
-  int nBra,//!<[in] Number of left (bra) vectors (Komega nl). Restart paths only ever run with nBra==1.
-  int Nomega,//!<[in] Number of frequencies
-  double complex *dcSpectrum,//!<[inout] [nBra*Nomega] Projected result vector, spectrum
-  double complex *dcomega//!<[in] [Nomega] Frequency
-) {
-  char sdt[D_FileNameMax];
-  char ctmp[256];
+/* LAPACK tridiagonal solve with partial pivoting. */
+extern void zgtsv_(const int *n, const int *nrhs, double complex *lower,
+                   double complex *diag, double complex *upper,
+                   double complex *rhs, const int *ldb, int *info);
 
-  int status[3], idim_max2int, max_step, iter_old;
-  unsigned long int idx;
-  double complex *alphaCG, *betaCG, *res_save, z_seed;
-  double z_seed_r, z_seed_i, alpha_r, alpha_i, beta_r, beta_i, res_r, res_i;
-  FILE *fp;
-  int comm;
-
-#if defined(MPI)
-  comm = MPI_Comm_c2f(MPI_COMM_WORLD);
-#else
-  comm = 0;
-#endif
-  idim_max2int = (int)X->Bind.Check.idim_max;
-
-  if (X->Bind.Def.iFlgCalcSpec == RECALC_FROM_TMComponents ||
-      X->Bind.Def.iFlgCalcSpec == RECALC_FROM_TMComponents_VEC ||
-      X->Bind.Def.iFlgCalcSpec == RECALC_INOUT_TMComponents_VEC)  {
-    sprintf(sdt, cFileNameTridiagonalMatrixComponents, X->Bind.Def.CDataFileHead);
-    if (childfopenALL(sdt, "rb", &fp) != 0) {
-      fprintf(stdoutMPI, "INFO: File for the restart is not found.\n");
-      fprintf(stdoutMPI, "      Start from SCRATCH.\n");
-      max_step = (int)X->Bind.Def.Lanczos_max;
-      komega_bicg_init(&idim_max2int, &nBra, &Nomega, dcSpectrum, dcomega, &max_step, &eps_Lanczos, &comm);
+/* In the residual basis R, (seed-H) R = R L diag(1/alpha) U up to the
+ * last Krylov residual. L has subdiagonal -1, U has superdiagonal -beta,
+ * and both have unit diagonal. For the coordinates c at a new z solve
+ *   (z-seed) c + L y = e_1,   U c - diag(alpha) y = 0.
+ * Interleaving c[j], y[j] makes this system tridiagonal without dividing
+ * by intermediate shifted residual polynomials. */
+static int ReplayBiCGSpectrum(int steps, const double complex *alpha,
+    const double complex *beta, const double complex *projected, double complex seed,
+    int Nomega, const double complex *omega, double complex *spectrum) {
+  if (steps > INT_MAX / 2) {
+    fprintf(stderr, "Error: too many saved BiCG steps for LAPACK.\n");
+    return FALSE;
+  }
+  const int n = 2 * steps;
+  const int nrhs = 1;
+  double complex *work = calloc((size_t)n, 4 * sizeof(*work));
+  if (work == NULL) {
+    fprintf(stderr, "Error: could not allocate BiCG replay workspace for %d steps.\n", steps);
+    return FALSE;
+  }
+  double complex *lower = work;
+  double complex *diag = lower + n;
+  double complex *upper = diag + n;
+  double complex *rhs = upper + n;
+  int ok = TRUE;
+  for (int i = 0; i < Nomega; ++i) {
+    const double complex shift = omega[i] - seed;
+    if (!IsFiniteComplex(shift)) {
+      fprintf(stderr, "Error: nonfinite BiCG replay shift at frequency %d.\n", i + 1);
+      ok = FALSE;
+      break;
     }
-    else {
-      fgetsMPI(ctmp, sizeof(ctmp) / sizeof(char), fp);
-      sscanf(ctmp, "%d", &iter_old);
-      if (X->Bind.Def.iFlgCalcSpec > RECALC_FROM_TMComponents) {
-        alphaCG = (double complex*)malloc((iter_old + X->Bind.Def.Lanczos_max) * sizeof(double complex));
-        betaCG = (double complex*)malloc((iter_old + X->Bind.Def.Lanczos_max) * sizeof(double complex));
-        res_save = (double complex*)malloc((iter_old + X->Bind.Def.Lanczos_max) * sizeof(double complex));
+    for (int j = 0; j < steps; ++j) {
+      const int k = 2 * j;
+      diag[k] = shift;
+      diag[k+1] = -alpha[j];
+      upper[k] = lower[k] = 1.0;
+      if (j > 0) {
+        lower[k-1] = -1.0;
+        upper[k-1] = -beta[j];
       }
-      else {
-        alphaCG = (double complex*)malloc(iter_old * sizeof(double complex));
-        betaCG = (double complex*)malloc(iter_old * sizeof(double complex));
-        res_save = (double complex*)malloc(iter_old * sizeof(double complex));
-      }
-      fgetsMPI(ctmp, sizeof(ctmp) / sizeof(char), fp);
-      sscanf(ctmp, "%lf %lf\n", &z_seed_r, &z_seed_i);
-      z_seed = z_seed_r + I * z_seed_i;
+      rhs[k] = rhs[k+1] = 0.0;
+    }
+    rhs[0] = 1.0;
+    int info;
+    zgtsv_(&n, &nrhs, lower, diag, upper, rhs, &n, &info);
+    double complex value = 0.0;
+    if (info == 0) {
+      for (int j = 0; j < steps; ++j) value += projected[j] * rhs[2*j];
+    }
+    if (info != 0 || !IsFiniteComplex(value)) {
+      fprintf(stderr, "Error: BiCG coefficient replay failed at frequency %d "
+              "(%.17g %+.17gi, LAPACK info=%d).\n", i + 1, creal(omega[i]), cimag(omega[i]), info);
+      ok = FALSE;
+      break;
+    }
+    spectrum[i] = value;
+  }
+  free(work);
+  return ok;
+}
 
-      idx = 0;
-      while (fgetsMPI(ctmp, sizeof(ctmp) / sizeof(char), fp) != NULL) {
-        sscanf(ctmp, "%lf %lf %lf %lf %lf %lf\n",
-          &alpha_r, &alpha_i, &beta_r, &beta_i, &res_r, &res_i);
-        alphaCG[idx] = alpha_r + I * alpha_i;
-        betaCG[idx] = beta_r + I * beta_i;
-        res_save[idx] = res_r + I * res_i;
-        idx += 1;
-      }
-      fclose(fp);
+enum BiCGStart { BICG_INPUT_ERROR, BICG_ITERATE, BICG_REPLAYED };
 
-      if (X->Bind.Def.iFlgCalcSpec == RECALC_FROM_TMComponents) X->Bind.Def.Lanczos_max = 0;
-      max_step = (int)(iter_old + X->Bind.Def.Lanczos_max);
-
-      komega_bicg_restart(&idim_max2int, &nBra, &Nomega, dcSpectrum, dcomega, &max_step, &eps_Lanczos, status,
-        &iter_old, &v2[1], &v12[1], &v4[1], &v14[1], alphaCG, betaCG, &z_seed, res_save, &comm);
-      free(alphaCG);
-      free(betaCG);
-      free(res_save);
-    }/*if (childfopenALL(sdt, "rb", &fp) == 0)*/
-  }/*if (X->Bind.Def.iFlgCalcSpec > RECALC_NOT)*/
-  else {
-    max_step = (int)X->Bind.Def.Lanczos_max;
+/** Read saved BiCG coefficients for replay or continuation, or initialize a fresh solve. */
+static enum BiCGStart ReadTMComponents_BiCG(
+  struct EDMainCalStruct *X, double complex *v2, double complex *v4,
+  double complex *v12, double complex *v14, int nBra, int Nomega,
+  double complex *dcSpectrum, double complex *dcomega
+) {
+  int comm = 0;
+#ifdef MPI
+  comm = MPI_Comm_c2f(MPI_COMM_WORLD);
+#endif
+  int idim_max2int = (int)X->Bind.Check.idim_max;
+  int max_step = (int)X->Bind.Def.Lanczos_max;
+  const int mode = X->Bind.Def.iFlgCalcSpec;
+  FILE *fp = NULL;
+  if (mode == RECALC_FROM_TMComponents || mode == RECALC_FROM_TMComponents_VEC ||
+      mode == RECALC_INOUT_TMComponents_VEC) {
+    char name[D_FileNameMax];
+    sprintf(name, cFileNameTridiagonalMatrixComponents, X->Bind.Def.CDataFileHead);
+    int missing = childfopenMPI(name, "r", &fp);
+    if (SumMPI_i(missing != 0)) {
+      if (fp != NULL) fclose(fp);
+      fp = NULL;
+      fprintf(stdoutMPI, "INFO: File for the restart is not found.\n      Start from SCRATCH.\n");
+    }
+  }
+  if (fp == NULL) {
     komega_bicg_init(&idim_max2int, &nBra, &Nomega, dcSpectrum, dcomega, &max_step, &eps_Lanczos, &comm);
+    return BICG_ITERATE;
   }
 
-}/*int ReadTMComponents_BiCG*/
+  char line[256];
+  int steps;
+  double sr, si;
+  if (!fgetsMPI(line, sizeof(line), fp) || sscanf(line, "%d", &steps) != 1 || steps < 1 ||
+      !fgetsMPI(line, sizeof(line), fp) || sscanf(line, "%lf %lf", &sr, &si) != 2 ||
+      !isfinite(sr) || !isfinite(si)) {
+    fprintf(stdoutMPI, "Error: invalid BiCG coefficient header.\n");
+    fclose(fp);
+    return BICG_INPUT_ERROR;
+  }
+  double complex seed = sr + I * si;
+  double complex *alpha = malloc((size_t)steps * sizeof(*alpha));
+  double complex *beta = malloc((size_t)steps * sizeof(*beta));
+  double complex *projected = malloc((size_t)steps * sizeof(*projected));
+  enum BiCGStart result = BICG_INPUT_ERROR;
+  if (SumMPI_i(alpha == NULL || beta == NULL || projected == NULL)) {
+    fprintf(stdoutMPI, "Error: could not allocate %d saved BiCG steps.\n", steps);
+    goto cleanup;
+  }
+  for (int j = 0; j < steps; ++j) {
+    double ar, ai, br, bi, rr, ri;
+    if (!fgetsMPI(line, sizeof(line), fp) ||
+        sscanf(line, "%lf %lf %lf %lf %lf %lf", &ar, &ai, &br, &bi, &rr, &ri) != 6 ||
+        !isfinite(ar) || !isfinite(ai) || !isfinite(br) || !isfinite(bi) ||
+        !isfinite(rr) || !isfinite(ri)) {
+      fprintf(stdoutMPI, "Error: invalid saved BiCG coefficients at step %d.\n", j + 1);
+      goto cleanup;
+    }
+    alpha[j] = ar + I * ai;
+    beta[j] = br + I * bi;
+    projected[j] = rr + I * ri;
+  }
+
+  if (mode == RECALC_FROM_TMComponents) {
+    int ok = TRUE;
+    if (myrank == 0) ok = ReplayBiCGSpectrum(steps, alpha, beta, projected, seed, Nomega, dcomega, dcSpectrum);
+    if (BcastMPI_i(0, ok)) {
+#ifdef MPI
+      if (MPI_Bcast(dcSpectrum, Nomega, MPI_C_DOUBLE_COMPLEX, 0, MPI_COMM_WORLD) != MPI_SUCCESS)
+        exitMPI(-1);
+#endif
+      result = BICG_REPLAYED;
+    }
+  } else {
+    int status[3];
+    if (steps > INT_MAX - max_step) {
+      fprintf(stdoutMPI, "Error: BiCG restart exceeds the maximum iteration count.\n");
+      goto cleanup;
+    }
+    max_step += steps;
+    komega_bicg_restart(&idim_max2int, &nBra, &Nomega, dcSpectrum, dcomega, &max_step, &eps_Lanczos, status,
+                        &steps, &v2[1], &v12[1], &v4[1], &v14[1], alpha, beta, &seed, projected, &comm);
+    if (status[1] >= 2) {
+      /* Breakdown or non-finite restart data (the status is the same on all processes):
+         do not iterate on a state the solver has rejected. */
+      fprintf(stdoutMPI, "Error: BiCG restart data were rejected by the solver after %d saved steps "
+                         "(status=%d: %s, seed=%d).\n",
+              steps, status[1], BiCGStatusReason(status[1]), status[2]);
+      komega_bicg_finalize();
+      goto cleanup;
+    }
+    result = BICG_ITERATE;
+  }
+
+cleanup:
+  fclose(fp);
+  free(alpha);
+  free(beta);
+  free(projected);
+  return result;
+}
 /**@brief
 write @f$\alpha, \beta@f$, projected residual for restart
 */
@@ -297,7 +457,7 @@ int OutputTMComponents_BiCG(
   sprintf(sdt, cFileNameTridiagonalMatrixComponents, X->Bind.Def.CDataFileHead);
   childfopenMPI(sdt, "w", &fp);
   fprintf(fp, "%d \n", liLanczosStp);
-  fprintf(fp, "%.10lf %.10lf\n", creal(z_seed), cimag(z_seed));
+  fprintf(fp, "%.17g %.17g\n", creal(z_seed), cimag(z_seed));
   for (stp = 0; stp < liLanczosStp; stp++) {
     fprintf(fp, "%25.16le %25.16le %25.16le %25.16le %25.16le %25.16le\n",
       creal(alphaCG[stp]), cimag(alphaCG[stp]),
@@ -396,13 +556,21 @@ int CalcSpectrumByBiCG(
   double initial_residual = 0.0;
   double max_unshifted_residual = 0.0;
   int first_spike_iter = 0;
+  int force_iter1_diag = FALSE;
   BiCGVectorDiag iter1_v2_diag, iter1_v12_diag;
   int have_iter1_diag = FALSE;
+  int iter1_diag_printed = FALSE;
+  int scalar_stage_diag_printed = FALSE;
+  double iter1_residual = NAN;
 
   fprintf(stdoutMPI, "#####  Spectrum calculation with BiCG  #####\n\n");
   status[0] = 0;
   status[1] = 0;
   status[2] = 0;
+  {
+    const char *diag_env = getenv("HPHI_BICG_DIAG_ITER1");
+    force_iter1_diag = (diag_env != NULL && atoi(diag_env) != 0);
+  }
   /* Defense in depth (independent of the top-level SpectrumNumBra validation): the
      tridiagonal-component restart format stores ONE projected residual stream per BiCG step,
      so multi-bra (nBra>1) is only valid for CalcSpec=Normal. Fail hard before touching any
@@ -410,6 +578,15 @@ int CalcSpectrumByBiCG(
   if (nBra > 1 && X->Bind.Def.iFlgCalcSpec != RECALC_NOT) {
     fprintf(stderr, "Error: multi-bra BiCG (SpectrumNumBra>1) supports only CalcSpec=\"Normal\" "
                     "(no restart/recalc); the restart format carries one residual stream per step.\n");
+    return FALSE;
+  }
+  /* Komega takes the local dimension as a C int. Refuse a dimension beyond its range
+     instead of passing a truncated value; the decision is reduced over the processes
+     so that all of them return together. */
+  if (SumMPI_i(X->Bind.Check.idim_max > (unsigned long int)INT_MAX) != 0) {
+    fprintf(stdoutMPI, "Error: the dimension per process (%lu on this process) exceeds INT_MAX=%d, "
+                       "the limit of the shifted BiCG solver. Use more MPI processes.\n",
+            X->Bind.Check.idim_max, INT_MAX);
     return FALSE;
   }
   /**
@@ -476,7 +653,14 @@ int CalcSpectrumByBiCG(
   /**
   <li>Input @f$\alpha, \beta@f$, projected residual, or start from scratch</li>
   */
-  ReadTMComponents_BiCG(X, v2, v4, v12, v14, nBra, Nomega, dcSpectrum, dcomega);
+  enum BiCGStart start = ReadTMComponents_BiCG(X, v2, v4, v12, v14, nBra, Nomega, dcSpectrum, dcomega);
+  if (start != BICG_ITERATE) {
+    free(resz);
+    free(res_proj);
+    free(v12);
+    free(v14);
+    return start == BICG_REPLAYED;
+  }
   initial_residual_sq = creal(VecProdMPI(X->Bind.Check.idim_max, v2, v2));
   if (isfinite(initial_residual_sq) == TRUE && initial_residual_sq >= 0.0) {
     initial_residual = sqrt(initial_residual_sq);
@@ -500,6 +684,11 @@ int CalcSpectrumByBiCG(
     ran_bicg_loop = TRUE;
     const int has_local_residual = X->Bind.Check.idim_max > 0;
     double unshifted_residual = NAN;
+    if (stp == 1) {
+      /* Capture the input before the first matvec so a later finite-valued
+         breakdown can distinguish a bad excitation vector from a bad H|r>. */
+      AnalyzeBiCGVector(&v2[1], X->Bind.Check.idim_max, &iter1_v2_diag);
+    }
     /**
     <li>@f${\bf v}_{2}={\hat H}{\bf v}_{12}, {\bf v}_{4}={\hat H}{\bf v}_{14}@f$,
     where @f${\bf v}_{12}, {\bf v}_{14}@f$ are old (shadow) residual vector.</li>
@@ -517,7 +706,6 @@ int CalcSpectrumByBiCG(
     if (iret == -1) return FALSE;
 
     if (stp == 1) {
-      AnalyzeBiCGVector(&v2[1], X->Bind.Check.idim_max, &iter1_v2_diag);
       AnalyzeBiCGVector(&v12[1], X->Bind.Check.idim_max, &iter1_v12_diag);
       have_iter1_diag = TRUE;
     }
@@ -529,15 +717,27 @@ int CalcSpectrumByBiCG(
     */
 
     komega_bicg_update(&v12[1], &v2[1], &v14[1], &v4[1], dcSpectrum, res_proj, status);
-    if (has_local_residual) unshifted_residual = creal(v12[1]);
+    if (status[1] >= 2) {
+      PrintBiCGScalarStageDiag(status);
+      scalar_stage_diag_printed = TRUE;
+    }
+    /* Komega writes the norm into v12 only after a completed update. */
+    if (has_local_residual && status[1] < 2) unshifted_residual = creal(v12[1]);
+    if (stp == 1) iter1_residual = unshifted_residual;
 
-    if (stp == 1 && have_iter1_diag == TRUE &&
-        (status[1] == BICG_STATUS_NONFINITE ||
-         (has_local_residual && IsFiniteComplex(v12[1]) == FALSE))) {
-      if (status[0] >= 0) status[0] = -stp;
-      if (status[1] == 0) status[1] = BICG_STATUS_NONFINITE;
-      PrintBiCGIteration1Diag(&iter1_v2_diag, &iter1_v12_diag,
-        status[0], status[1], status[2], unshifted_residual);
+    if (stp == 1 && have_iter1_diag == TRUE) {
+      const int iter1_nonfinite =
+        status[1] == BICG_STATUS_NONFINITE ||
+        (has_local_residual && IsFiniteComplex(v12[1]) == FALSE);
+      if (iter1_nonfinite) {
+        if (status[0] >= 0) status[0] = -stp;
+        if (status[1] == 0) status[1] = BICG_STATUS_NONFINITE;
+      }
+      if (iter1_nonfinite || force_iter1_diag) {
+        PrintBiCGIteration1Diag(&iter1_v2_diag, &iter1_v12_diag,
+          status[0], status[1], status[2], unshifted_residual);
+        iter1_diag_printed = TRUE;
+      }
     }
 
     if (status[1] < 2) {
@@ -612,6 +812,16 @@ int CalcSpectrumByBiCG(
         if (resz[iomega] > final_shifted_max_residual) final_shifted_max_residual = resz[iomega];
       }
     }
+  }
+  /* A finite but incorrect first matvec can fail only on a later BiCG step.
+     Preserve the iteration-1 per-rank fingerprints for every failed solve,
+     not only for failures that are already non-finite at iteration 1. */
+  if (bicg_failed == TRUE && have_iter1_diag == TRUE && iter1_diag_printed == FALSE) {
+    PrintBiCGIteration1Diag(&iter1_v2_diag, &iter1_v12_diag,
+      status[0], status[1], status[2], iter1_residual);
+  }
+  if (bicg_failed == TRUE && status[1] >= 2 && scalar_stage_diag_printed == FALSE) {
+    PrintBiCGScalarStageDiag(status);
   }
   /**
   </ul>

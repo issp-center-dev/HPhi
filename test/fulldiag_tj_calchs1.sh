@@ -142,11 +142,11 @@ run_case tjn_odd_hs1 80
 diff -u tj_even_hs0/output/Eigenvalue.dat tj_even_hs1/output/Eigenvalue.dat
 diff -u tj_even_hs0/output/zvo_phys_Nup1_Ndown1.dat tj_even_hs1/output/zvo_phys_Nup1_Ndown1.dat
 diff -u tjn_even_hs0/output/Eigenvalue.dat tjn_even_hs1/output/Eigenvalue.dat
-diff -u tjn_even_hs0/output/zvo_phys_Nup0_Ndown0.dat tjn_even_hs1/output/zvo_phys_Nup0_Ndown0.dat
+diff -u tjn_even_hs0/output/zvo_phys_Ncond2.dat tjn_even_hs1/output/zvo_phys_Ncond2.dat
 diff -u tj_odd_hs0/output/Eigenvalue.dat tj_odd_hs1/output/Eigenvalue.dat
 diff -u tj_odd_hs0/output/zvo_phys_Nup2_Ndown1.dat tj_odd_hs1/output/zvo_phys_Nup2_Ndown1.dat
 diff -u tjn_odd_hs0/output/Eigenvalue.dat tjn_odd_hs1/output/Eigenvalue.dat
-diff -u tjn_odd_hs0/output/zvo_phys_Nup0_Ndown0.dat tjn_odd_hs1/output/zvo_phys_Nup0_Ndown0.dat
+diff -u tjn_odd_hs0/output/zvo_phys_Ncond3.dat tjn_odd_hs1/output/zvo_phys_Ncond3.dat
 
 echo "PASSED (${testname})"
 exit 0

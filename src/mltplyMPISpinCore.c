@@ -1390,17 +1390,19 @@ double complex child_CisAit_GeneralSpin_MPIdouble(
   if (ierr != 0) exitMPI(-1);
   
   ierr = MPI_Sendrecv(tmp_v1,    idim_max + 1, MPI_DOUBLE_COMPLEX, origin, 0,
-                      v1buf, idim_max_buf + 1, MPI_DOUBLE_COMPLEX, origin, 0,
+                      tmp_v1buf, idim_max_buf + 1, MPI_DOUBLE_COMPLEX, origin, 0,
                       MPI_COMM_WORLD, &statusMPI);
   if (ierr != 0) exitMPI(-1);
 
   if (X->Large.mode == M_MLTPLY || X->Large.mode ==M_CALCSPEC) {
+    /* Both partners exchange the source sector; only the allowed direction contributes. */
+    if (tmp_V == 0.0 || X->Check.idim_max == 0) return 1;
 #pragma omp parallel for default(none)\
 firstprivate(X, tmp_V, idim_max_buf, list_1buf_org) private(j, dmv, tmp_off) \
-shared (tmp_v0, tmp_v1, v1buf)
+shared (tmp_v0, tmp_v1buf)
     for (j = 1; j <= idim_max_buf; j++) {
-      ConvertToList1GeneralSpin(list_1buf_org[j], X->Large.ihfbit, &tmp_off);
-      dmv = v1buf[j] * tmp_V;
+      if (!ConvertToList1GeneralSpin(list_1buf_org[j], X->Large.ihfbit, &tmp_off)) continue;
+      dmv = tmp_v1buf[j] * tmp_V;
       tmp_v0[tmp_off] += dmv;
     }/*for (j = 1; j <= idim_max_buf; j++)*/
   }
@@ -2155,17 +2157,19 @@ double complex child_CisAit_spin_MPIdouble(
   if (ierr != 0) exitMPI(-1);
 
   ierr = MPI_Sendrecv(tmp_v1,    idim_max + 1, MPI_DOUBLE_COMPLEX, origin, 0,
-                      v1buf, idim_max_buf + 1, MPI_DOUBLE_COMPLEX, origin, 0,
+                      tmp_v1buf, idim_max_buf + 1, MPI_DOUBLE_COMPLEX, origin, 0,
                       MPI_COMM_WORLD, &statusMPI);
   if (ierr != 0) exitMPI(-1);
     
   if (X->Large.mode == M_MLTPLY || X->Large.mode == M_CALCSPEC) {
+    if (trans == 0.0 || X->Check.idim_max == 0) return 1;
 #pragma omp parallel for default(none) private(j, dmv, tmp_off) \
 firstprivate(idim_max_buf, trans, X, list_1buf_org, list_2_1_target, list_2_2_target) \
-shared(v1buf, tmp_v0)
+shared(tmp_v1buf, tmp_v0)
     for (j = 1; j <= idim_max_buf; j++) {
-      GetOffComp(list_2_1_target, list_2_2_target, list_1buf_org[j], X->Large.irght, X->Large.ilft, X->Large.ihfbit, &tmp_off);
-      dmv = trans * v1buf[j];
+      if (!GetOffComp(list_2_1_target, list_2_2_target, list_1buf_org[j],
+                      X->Large.irght, X->Large.ilft, X->Large.ihfbit, &tmp_off)) continue;
+      dmv = trans * tmp_v1buf[j];
       tmp_v0[tmp_off] += dmv;
     }
   }

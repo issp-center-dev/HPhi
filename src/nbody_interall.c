@@ -19,6 +19,7 @@
 #include "nbody_interall.h"
 #include "mltplyCommon.h"
 #include "wrapperMPI.h"
+#include "hamstore.h"
 
 static int parse_unsigned_token(const char **pp, unsigned int *value)
 {
@@ -228,10 +229,6 @@ int ValidateNBodyInterAllScope(const struct DefineList *D)
   }
   if (D->iCalcModel == tJNConserved && D->iFlgCalcSpec != CALCSPEC_NOT) {
     fprintf(stdoutMPI, "Error: NBodyInterAll does not support tJNConserved with CalcSpec.\n");
-    return -1;
-  }
-  if (nbody_is_spinless_model(D) == TRUE && D->iCalcType == FullDiag) {
-    fprintf(stdoutMPI, "Error: NBodyInterAll is not yet supported in FullDiag for SpinlessFermion / SpinlessFermionGC.\n");
     return -1;
   }
   if (nbody_is_kondo_model(D) == TRUE) {
@@ -1827,12 +1824,20 @@ int AddNBodyInterAllToHamHubbard(struct BindStruct *X)
 {
   unsigned int p;
   unsigned long int j;
+  int bad_rank = 0;
+  /* This function is only invoked from makeHam() (M_Ham / FullDiag path),
+     never from the Lanczos/TPQ matvec (Multiply*) entry points above, so
+     restricting the loop to the owned-column range is safe unconditionally
+     on iHamPanelActive. */
+  long int hs_jb = (iHamPanelActive && iHamSinkMode != HAM_SINK_TRACE_COLLECT) ? HamColBegin : 1;
+  long int hs_je = (iHamPanelActive && iHamSinkMode != HAM_SINK_TRACE_COLLECT) ? HamColEnd : (long int)X->Check.idim_max;
   if (X->Def.NNBodyInterAll_OffDiagonal == 0) return 0;
   if (nbody_uses_hubbard_list_path(&X->Def) == FALSE) return -1;
 
   for (p = 0; p < X->Def.NNBodyInterAll_OffDiagonal; p++) {
     const unsigned int term = X->Def.NBodyInterAll_OffDiagonalIndex[p];
-    for (j = 1; j <= X->Check.idim_max; j++) {
+#pragma omp parallel for default(shared) private(j) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
+    for (j = hs_jb; j <= hs_je; j++) {
       unsigned long int local_out = 0;
       unsigned long int j_out = 0;
       int rank_out = 0;
@@ -1842,15 +1847,20 @@ int AddNBodyInterAllToHamHubbard(struct BindStruct *X)
       if (ret == 1) {
         int in_sector;
         if (rank_out != myrank) {
-          fprintf(stdoutMPI, "Error: FullDiag NBodyInterAll cannot handle inter-process output.\n");
-          return -1;
+#pragma omp atomic write
+          bad_rank = 1;
+          continue;
         }
         in_sector = GetOffComp(list_2_1, list_2_2, local_out,
                                X->Large.irght, X->Large.ilft, X->Large.ihfbit, &j_out);
         if (in_sector == TRUE) {
-          Ham[j_out][j] += X->Def.ParaNBodyInterAll[term] * sign;
+          AddHamElem(j_out, j, X->Def.ParaNBodyInterAll[term] * sign);
         }
       }
+    }
+    if (bad_rank) {
+      fprintf(stdoutMPI, "Error: FullDiag NBodyInterAll cannot handle inter-process output.\n");
+      return -1;
     }
   }
   return 0;
@@ -1860,12 +1870,16 @@ int AddNBodyInterAllToHamHubbardGC(struct BindStruct *X)
 {
   unsigned int p;
   unsigned long int j;
+  int bad_rank = 0;
+  long int hs_jb = (iHamPanelActive && iHamSinkMode != HAM_SINK_TRACE_COLLECT) ? HamColBegin : 1;
+  long int hs_je = (iHamPanelActive && iHamSinkMode != HAM_SINK_TRACE_COLLECT) ? HamColEnd : (long int)X->Check.idim_max;
   if (X->Def.NNBodyInterAll_OffDiagonal == 0) return 0;
   if (X->Def.iCalcModel != HubbardGC) return -1;
 
   for (p = 0; p < X->Def.NNBodyInterAll_OffDiagonal; p++) {
     const unsigned int term = X->Def.NBodyInterAll_OffDiagonalIndex[p];
-    for (j = 1; j <= X->Check.idim_max; j++) {
+#pragma omp parallel for default(shared) private(j) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
+    for (j = hs_jb; j <= hs_je; j++) {
       unsigned long int local_out = 0;
       int rank_out = 0;
       int sign = 1;
@@ -1873,11 +1887,92 @@ int AddNBodyInterAllToHamHubbardGC(struct BindStruct *X)
         X, term, j - 1, myrank, &local_out, &rank_out, &sign);
       if (ret == 1) {
         if (rank_out != myrank) {
-          fprintf(stdoutMPI, "Error: FullDiag NBodyInterAll cannot handle inter-process output.\n");
-          return -1;
+#pragma omp atomic write
+          bad_rank = 1;
+          continue;
         }
-        Ham[local_out + 1][j] += X->Def.ParaNBodyInterAll[term] * sign;
+        AddHamElem(local_out + 1, j, X->Def.ParaNBodyInterAll[term] * sign);
       }
+    }
+    if (bad_rank) {
+      fprintf(stdoutMPI, "Error: FullDiag NBodyInterAll cannot handle inter-process output.\n");
+      return -1;
+    }
+  }
+  return 0;
+}
+
+int AddNBodyInterAllToHamSpinless(struct BindStruct *X)
+{
+  unsigned int p;
+  unsigned long int j;
+  int bad_rank = 0;
+  long int hs_jb = (iHamPanelActive && iHamSinkMode != HAM_SINK_TRACE_COLLECT) ? HamColBegin : 1;
+  long int hs_je = (iHamPanelActive && iHamSinkMode != HAM_SINK_TRACE_COLLECT) ? HamColEnd : (long int)X->Check.idim_max;
+  if (X->Def.NNBodyInterAll_OffDiagonal == 0) return 0;
+  if (X->Def.iCalcModel != SpinlessFermion) return -1;
+
+  for (p = 0; p < X->Def.NNBodyInterAll_OffDiagonal; p++) {
+    const unsigned int term = X->Def.NBodyInterAll_OffDiagonalIndex[p];
+#pragma omp parallel for default(shared) private(j) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
+    for (j = hs_jb; j <= hs_je; j++) {
+      unsigned long int local_out = 0;
+      unsigned long int j_out = 0;
+      int rank_out = 0;
+      int sign = 1;
+      int ret = apply_nbody_interall_spinless_full(
+        X, term, list_1[j], myrank, &local_out, &rank_out, &sign);
+      if (ret == 1) {
+        if (rank_out != myrank) {
+#pragma omp atomic write
+          bad_rank = 1;
+          continue;
+        }
+        if (GetOffComp(list_2_1, list_2_2, local_out,
+                       X->Large.irght, X->Large.ilft, X->Large.ihfbit, &j_out) == TRUE) {
+          AddHamElem(j_out, j, X->Def.ParaNBodyInterAll[term] * sign);
+        }
+      }
+    }
+    if (bad_rank) {
+      fprintf(stdoutMPI, "Error: FullDiag NBodyInterAll cannot handle inter-process output.\n");
+      return -1;
+    }
+  }
+  return 0;
+}
+
+int AddNBodyInterAllToHamSpinlessGC(struct BindStruct *X)
+{
+  unsigned int p;
+  unsigned long int j;
+  int bad_rank = 0;
+  long int hs_jb = (iHamPanelActive && iHamSinkMode != HAM_SINK_TRACE_COLLECT) ? HamColBegin : 1;
+  long int hs_je = (iHamPanelActive && iHamSinkMode != HAM_SINK_TRACE_COLLECT) ? HamColEnd : (long int)X->Check.idim_max;
+  if (X->Def.NNBodyInterAll_OffDiagonal == 0) return 0;
+  if (X->Def.iCalcModel != SpinlessFermionGC) return -1;
+
+  for (p = 0; p < X->Def.NNBodyInterAll_OffDiagonal; p++) {
+    const unsigned int term = X->Def.NBodyInterAll_OffDiagonalIndex[p];
+#pragma omp parallel for default(shared) private(j) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
+    for (j = hs_jb; j <= hs_je; j++) {
+      unsigned long int local_out = 0;
+      int rank_out = 0;
+      int sign = 1;
+      int ret = apply_nbody_interall_spinless_full(
+        X, term, j - 1, myrank, &local_out, &rank_out, &sign);
+      if (ret == 1) {
+        if (rank_out != myrank) {
+#pragma omp atomic write
+          bad_rank = 1;
+          continue;
+        }
+        AddHamElem(local_out + 1, j, X->Def.ParaNBodyInterAll[term] * sign);
+      }
+    }
+    if (bad_rank) {
+      fprintf(stdoutMPI, "Error: FullDiag NBodyInterAll cannot handle inter-process output.\n");
+      return -1;
     }
   }
   return 0;
@@ -1887,13 +1982,17 @@ int AddNBodyInterAllToHamSpinGC(struct BindStruct *X)
 {
   unsigned int p;
   unsigned long int j;
+  int bad_rank = 0;
+  long int hs_jb = (iHamPanelActive && iHamSinkMode != HAM_SINK_TRACE_COLLECT) ? HamColBegin : 1;
+  long int hs_je = (iHamPanelActive && iHamSinkMode != HAM_SINK_TRACE_COLLECT) ? HamColEnd : (long int)X->Check.idim_max;
   if (X->Def.NNBodyInterAll_OffDiagonal == 0) return 0;
   if (nbody_is_supported_spin_model(&X->Def) == FALSE) return -1;
   if (nbody_is_hubbard_model(&X->Def) == TRUE) return -1;
 
   for (p = 0; p < X->Def.NNBodyInterAll_OffDiagonal; p++) {
     const unsigned int term = X->Def.NBodyInterAll_OffDiagonalIndex[p];
-    for (j = 1; j <= X->Check.idim_max; j++) {
+#pragma omp parallel for default(shared) private(j) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
+    for (j = hs_jb; j <= hs_je; j++) {
       unsigned long int local_out = 0;
       int rank_out = 0;
       double complex me = 0.0;
@@ -1901,8 +2000,9 @@ int AddNBodyInterAllToHamSpinGC(struct BindStruct *X)
       int ret = ApplyNBodyInterAllSpinGC(X, term, local_in, myrank, &local_out, &rank_out, &me);
       if (ret == 1) {
         if (rank_out != myrank) {
-          fprintf(stdoutMPI, "Error: FullDiag NBodyInterAll cannot handle inter-process output.\n");
-          return -1;
+#pragma omp atomic write
+          bad_rank = 1;
+          continue;
         }
         if (X->Def.iCalcModel == Spin) {
           unsigned long int j_out = 0;
@@ -1911,13 +2011,17 @@ int AddNBodyInterAllToHamSpinGC(struct BindStruct *X)
             GetOffComp(list_2_1, list_2_2, local_out,
                        X->Large.irght, X->Large.ilft, X->Large.ihfbit, &j_out);
           if (in_sector == TRUE) {
-            Ham[j_out][j] += me;
+            AddHamElem(j_out, j, me);
           }
         }
         else {
-          Ham[local_out + 1][j] += me;
+          AddHamElem(local_out + 1, j, me);
         }
       }
+    }
+    if (bad_rank) {
+      fprintf(stdoutMPI, "Error: FullDiag NBodyInterAll cannot handle inter-process output.\n");
+      return -1;
     }
   }
   return 0;

@@ -17,13 +17,19 @@
 // complex version
 #include <bitcalc.h>
 #include "mltply.h"
+#include "symmetry_kondo.h"
 #include "mltplySpin.h"
+#include "mltplySpinSym.h"
 #include "mltplyHubbard.h"
 #include "mltplySpinless.h"
 #include "wrapperMPI.h"
 #include "CalcTime.h"
 #include "mltplyCommon.h"
 #include "diagonalcalc.h"
+#include "symmetry_basis.h"
+#include "symmetry_matvec_plan.h"
+#include "symmetry_terms.h"
+#include "mltply_csr.h"
 
 /**
  * @file   mltply.c
@@ -76,7 +82,9 @@
  * @param tmp_v0 Output vector: updated as v0 += H*v1 [in,out]
  * @param tmp_v1 Input vector [in]
  *
- * @return 0 on success, -1 on error
+ * @return 0 on success, -1 on a local error. A failed distributed product
+ * aborts the MPI run because other ranks may still be exchanging vectors.
+ * On failure neither the output vector nor the inner product is usable.
  *
  * @author Takahiro Misawa (The University of Tokyo)
  * @author Kazuyoshi Yoshimi (The University of Tokyo)
@@ -90,6 +98,7 @@ int mltply(struct BindStruct *X, double complex *tmp_v0,double complex *tmp_v1) 
   double complex dam_pr;
 
   long unsigned int i_max;
+  int status;
 
   StartTimer(1);
   i_max = X->Check.idim_max;
@@ -98,12 +107,12 @@ int mltply(struct BindStruct *X, double complex *tmp_v0,double complex *tmp_v1) 
 
   if (X->Def.iFlgGeneralSpin == FALSE) {
     if (GetSplitBitByModel(X->Def.Nsite, X->Def.iCalcModel, &irght, &ilft, &ihfbit) != 0) {
-      return -1;
+      goto failed;
     }
   }
   else if (i_max != 0 && X->Def.iCalcModel == Spin) {
     if (GetSplitBitForGeneralSpin(X->Def.Nsite, &ihfbit, X->Def.SiteToBit) != 0) {
-      return -1;
+      goto failed;
     }
   }
   X->Large.i_max = i_max;
@@ -111,6 +120,43 @@ int mltply(struct BindStruct *X, double complex *tmp_v0,double complex *tmp_v1) 
   X->Large.ilft = ilft;
   X->Large.ihfbit = ihfbit;
   X->Large.mode = M_MLTPLY;
+
+  if (MltplyCsrActive(i_max)) {
+    /* MatvecMode 1: the whole H (diagonal included) is the stored matrix.
+       With several processes every process takes this branch (the choice is
+       agreed at setup), since the product exchanges with the partners. */
+    StartTimer(1520);
+    X->Large.prdct = MltplyCsrApply(tmp_v0, tmp_v1);
+    X->Large.prdct = SumMPI_dc(X->Large.prdct);
+    StopTimer(1520);
+    StopTimer(1);
+    return 0;
+  }
+
+  if (X->Def.iFlgSymmetryBasis == TRUE) {
+    if (X->Sym == NULL || X->Sym->enabled != TRUE) {
+      fprintf(stdoutMPI, "Error: symmetry basis is requested but not built.\n");
+      goto failed;
+    }
+    if (X->Def.iCalcModel != Spin && X->Def.iCalcModel != SpinGC &&
+        !IsSymmetrySpinlessFermionModel(X->Def.iCalcModel) &&
+        !IsSymmetrySpinfulFermionModel(X->Def.iCalcModel) &&
+        !IsSymmetryKondoModel(X->Def.iCalcModel)) {
+      fprintf(stdoutMPI, "Error: symmetry basis mltply supports only Spin, SpinGC, SpinlessFermion, SpinlessFermionGC, Hubbard, HubbardGC, tJ, Kondo, and KondoGC in this version.\n");
+      goto failed;
+    }
+    if (mltplySpinSym(X, tmp_v0, tmp_v1) != 0) {
+      goto failed;
+    }
+    StartTimer(1513);
+    X->Large.prdct = SumMPI_dc(X->Large.prdct);
+    StopTimer(1513);
+    if (X->Sym->matvec_plan != NULL) {
+      X->Sym->matvec_plan->prdct_allreduce_calls++;
+    }
+    StopTimer(1);
+    return 0;
+  }
 
   StartTimer(100);
 #pragma omp parallel for default(none) reduction(+:dam_pr) firstprivate(i_max) shared(tmp_v0, tmp_v1, list_Diagonal)
@@ -120,11 +166,14 @@ int mltply(struct BindStruct *X, double complex *tmp_v0,double complex *tmp_v1) 
   }
   X->Large.prdct += dam_pr;
   StopTimer(100);
-  if (X->Def.iCalcType == TimeEvolution) diagonalcalcForTE(step_i, X, tmp_v0, tmp_v1);
+  if (X->Def.iCalcType == TimeEvolution &&
+      diagonalcalcForTE(step_i, X, tmp_v0, tmp_v1) != 0) {
+    goto failed;
+  }
   
   switch (X->Def.iCalcModel) {
   case HubbardGC:
-    mltplyHubbardGC(X, tmp_v0, tmp_v1);
+    status = mltplyHubbardGC(X, tmp_v0, tmp_v1);
     break;
       
   case Hubbard:
@@ -132,27 +181,37 @@ int mltply(struct BindStruct *X, double complex *tmp_v0,double complex *tmp_v1) 
   case tJGC:
   case Kondo:
   case KondoGC:
-    mltplyHubbard(X, tmp_v0, tmp_v1);
+    status = mltplyHubbard(X, tmp_v0, tmp_v1);
     break;
       
   case Spin:
-    mltplySpin(X, tmp_v0, tmp_v1);
+    status = mltplySpin(X, tmp_v0, tmp_v1);
     break;
       
   case SpinGC:
-    mltplySpinGC(X, tmp_v0, tmp_v1);
+    status = mltplySpinGC(X, tmp_v0, tmp_v1);
     break;
 
   case SpinlessFermion:
   case SpinlessFermionGC:
-    mltplySpinlessFermion(X, tmp_v0, tmp_v1);
+    status = mltplySpinlessFermion(X, tmp_v0, tmp_v1);
     break;
 
   default:
-    return -1;
+    goto failed;
   }
-  
-  X->Large.prdct = SumMPI_dc(X->Large.prdct);  
+  if (status != 0) goto failed;
+
+  X->Large.prdct = SumMPI_dc(X->Large.prdct);
   StopTimer(1);
   return 0;
+
+failed:
+  StopTimer(1);
+  fprintf(stderr, "Error: Hamiltonian-vector product failed (CalcModel=%d, rank=%d).\n",
+          X->Def.iCalcModel, myrank);
+  /* A peer may be waiting inside a model's point-to-point exchange.
+     FullDiag's per-rank observable evaluation has no such exchanges. */
+  if (nproc > 1 && !ExpecLocalActive()) exitMPI(-1);
+  return -1;
 }

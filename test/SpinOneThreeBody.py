@@ -176,10 +176,12 @@ def func_generate(size, mag_J, mag_h):
     with open(file_name, 'w') as file:
         file.write(content)
 
+    # Converge the CG state tightly enough for the three-body correlation check.
     stan = f"""\
         L={size}
         model = "SpinGC"
         method = "CG"
+        LanczosEps = 20
         lattice = "chain"
         J = {mag_J}
         2S  = 2

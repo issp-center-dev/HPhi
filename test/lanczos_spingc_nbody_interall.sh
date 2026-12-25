@@ -68,7 +68,7 @@ awk 'NR>2 && $1 != $2 {found=1} END{exit found ? 0 : 1}' output/zvo_Ham.dat || {
   cat output/zvo_Ham.dat
   exit 1
 }
-awk 'NR>2 && $1 == $2 && $3 == "0.200000" {found=1} END{exit found ? 0 : 1}' output/zvo_Ham.dat || {
+awk 'NR>2 && $1 == $2 && $3 == 0.2 && $4 == 0 {found=1} END{exit found ? 0 : 1}' output/zvo_Ham.dat || {
   echo "Net-diagonal same-site NBodyInterAll term was not folded into the diagonal"
   cat output/zvo_Ham.dat
   exit 1

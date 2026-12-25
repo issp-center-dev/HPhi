@@ -137,11 +137,13 @@ The grey belt shows the standard deviation :math:`\sqrt{\sigma^2}`,
 and the cyan belt shows the standard error :math:`\sigma_E = \sqrt{\sigma^2/N_{\rm sample}}`,
 where :math:`N_{\rm sample}` is the sample size (:math:`N_{\rm sample}=64`).
 Although the systematic errors in the estimation of temperatures exist in the mTPQ formalism,
-the exact hat capacity (the red curve in the above figure) is within
+the exact heat capacity (the red curve in the above figure) is within
 the random sample distribution (estimated by :math:`\sqrt{\sigma^2}` and shown by the grey belt).
 
-For obtaining the results by the full diagonalization, 
-please use the following input file ((``samples/tutorial_2.2/stan2b.in``)) :: 
+For full diagonalization, use ``samples/tutorial_2.2/stan2b.in``.
+
+::
+
  W=2
  L=3
  model = "SpinGC" 
@@ -158,7 +160,7 @@ please use the following input file ((``samples/tutorial_2.2/stan2b.in``)) ::
  J2z = -1.0
  2S=1
  
-Note that it takes several minute because the dimension of matrix is large (dimension is 4900 ).
+The twelve spin-1/2 sites give a Hamiltonian of dimension :math:`2^{12}=4096`.
 As in the Heisenberg chain,
 by using the python script **((``samples/tutorial_2.2/Finite.py``))**,
 you can obtain the temperature dependence of the energy and the specific heat.

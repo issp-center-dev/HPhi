@@ -631,7 +631,6 @@ void child_GC_general_hopp_SpinlessFermion_MPIsingle_per_site(
 #endif
 }
 
-#ifdef MPI
 /**
  * Apply c^\dagger_i c_j on a global bit-state.
  * Returns TRUE if the operation is valid and outputs fermion sign/off-state.
@@ -669,194 +668,82 @@ static int ApplyCisAjtGlobalSpinless(
   return TRUE;
 }
 
-/**
- * @brief Compute canonical SpinlessFermion one-body Green's function with MPI.
- *
- * This function evaluates <psi|c^\dagger_i c_j|psi> for SpinlessFermion
- * when inter-process sites are present.
- */
+/* Apply one ordered c^dagger_i c_j. Hamiltonian hops include the adjoint
+ * automatically, but both spectra and one-body expectations need just this term. */
+double complex ApplySpinlessOneBody(
+    int create_site, int annihilate_site, struct BindStruct *X,
+    double complex coefficient, double complex *output, const double complex *vec)
+{
+  const int fixed_n = X->Def.iCalcModel == SpinlessFermion;
+  const unsigned int nlocal = X->Def.Nsite;
+  const unsigned long create_bit = 1UL << create_site;
+  const unsigned long annihilate_bit = 1UL << annihilate_site;
+  const unsigned long target_rank_bits = myrank ? (unsigned long)myrank << nlocal : 0;
+  const unsigned long local_dim = X->Check.idim_max;
+  unsigned long source_dim = local_dim;
+  const unsigned long *source_basis = list_1;
+  const double complex *source_vec = vec;
+  int origin = myrank;
+
+#ifdef MPI
+  if ((unsigned int)create_site >= nlocal) origin ^= (int)X->Def.Tpow[create_site];
+  if ((unsigned int)annihilate_site >= nlocal) origin ^= (int)X->Def.Tpow[annihilate_site];
+  if (origin != myrank) {
+    /* The sending rank must participate even if this direction has no
+     * occupied source states there. GC indices are already bit strings. */
+    if (MPI_Sendrecv(&local_dim, 1, MPI_UNSIGNED_LONG, origin, 0,
+                     &source_dim, 1, MPI_UNSIGNED_LONG, origin, 0,
+                     MPI_COMM_WORLD, MPI_STATUS_IGNORE) != MPI_SUCCESS) exitMPI(-1);
+    if (fixed_n) {
+      if (MPI_Sendrecv(list_1 + 1, local_dim, MPI_UNSIGNED_LONG, origin, 0,
+                       list_1buf + 1, source_dim, MPI_UNSIGNED_LONG, origin, 0,
+                       MPI_COMM_WORLD, MPI_STATUS_IGNORE) != MPI_SUCCESS) exitMPI(-1);
+      source_basis = list_1buf;
+    }
+    if (MPI_Sendrecv(vec + 1, local_dim, MPI_DOUBLE_COMPLEX, origin, 0,
+                     v1buf + 1, source_dim, MPI_DOUBLE_COMPLEX, origin, 0,
+                     MPI_COMM_WORLD, MPI_STATUS_IGNORE) != MPI_SUCCESS) exitMPI(-1);
+    source_vec = v1buf;
+  }
+#endif
+
+  const unsigned long source_rank_bits = origin ? (unsigned long)origin << nlocal : 0;
+  double complex overlap = 0;
+  /* Each nonzero transition has a unique target, including within a rank. */
+#pragma omp parallel for if(output != NULL) reduction(+:overlap)
+  for (unsigned long j = 1; j <= source_dim; ++j) {
+    const unsigned long local_bits = fixed_n ? source_basis[j] : j - 1;
+    unsigned long target_bits, target;
+    int sign;
+    if (!ApplyCisAjtGlobalSpinless(source_rank_bits | local_bits, create_bit,
+                                   annihilate_bit, &sign, &target_bits)) continue;
+    target_bits ^= target_rank_bits;
+    if (fixed_n) {
+      if (!GetOffComp(list_2_1, list_2_2, target_bits, X->Large.irght,
+                      X->Large.ilft, X->Large.ihfbit, &target)) continue;
+    } else {
+      target = target_bits + 1;
+    }
+    const double complex value = coefficient * (double)sign * source_vec[j];
+    if (output != NULL) output[target] += value;
+    else overlap += conj(vec[target]) * value;
+  }
+  return overlap;
+}
+
 double complex X_CisAjt_SpinlessFermion_MPI(
-    int org_isite1,
-    int org_isite2,
-    struct BindStruct *X,
-    double complex *vec) {
-#ifdef MPI
-  double complex dam_pr;
-  unsigned long int i_max;
-  unsigned long int idim_max_buf;
-  unsigned long int rank_flip_mask;
-  unsigned long int global_is1, global_is2;
-  unsigned long int j, src_local_bit, src_global_bit, off_global_bit, off_local_bit, ioff;
-  int origin, off_rank, ierr, sgn;
-  MPI_Status statusMPI;
-
-  dam_pr = 0.0;
-  i_max = X->Check.idim_max;
-  idim_max_buf = 0;
-
-  rank_flip_mask = 0;
-  if (org_isite1 >= X->Def.Nsite) rank_flip_mask ^= X->Def.Tpow[org_isite1];
-  if (org_isite2 >= X->Def.Nsite) rank_flip_mask ^= X->Def.Tpow[org_isite2];
-  origin = myrank ^ (int)rank_flip_mask;
-
-  global_is1 = (1UL << org_isite1);
-  global_is2 = (1UL << org_isite2);
-
-  if (origin != myrank) {
-    // ALL ranks in the pair must participate in communication.
-    ierr = MPI_Sendrecv(&X->Check.idim_max, 1, MPI_UNSIGNED_LONG, origin, 0,
-                        &idim_max_buf, 1, MPI_UNSIGNED_LONG, origin, 0,
-                        MPI_COMM_WORLD, &statusMPI);
-    if (ierr != 0) exitMPI(-1);
-    ierr = MPI_Sendrecv(list_1, X->Check.idim_max + 1, MPI_UNSIGNED_LONG, origin, 0,
-                        list_1buf, idim_max_buf + 1, MPI_UNSIGNED_LONG, origin, 0,
-                        MPI_COMM_WORLD, &statusMPI);
-    if (ierr != 0) exitMPI(-1);
-    ierr = MPI_Sendrecv(vec, X->Check.idim_max + 1, MPI_DOUBLE_COMPLEX, origin, 0,
-                        v1buf, idim_max_buf + 1, MPI_DOUBLE_COMPLEX, origin, 0,
-                        MPI_COMM_WORLD, &statusMPI);
-    if (ierr != 0) exitMPI(-1);
-
-    for (j = 1; j <= idim_max_buf; j++) {
-      src_local_bit = list_1buf[j];
-      src_global_bit = src_local_bit + (((unsigned long int)origin) << X->Def.Nsite);
-
-      if (ApplyCisAjtGlobalSpinless(
-              src_global_bit, global_is1, global_is2,
-              &sgn, &off_global_bit) != TRUE) {
-        continue;
-      }
-
-      off_rank = (int)(off_global_bit >> X->Def.Nsite);
-      if (off_rank != myrank) continue;
-      off_local_bit = off_global_bit - (((unsigned long int)off_rank) << X->Def.Nsite);
-
-      if (GetOffComp(list_2_1, list_2_2, off_local_bit,
-                     X->Large.irght, X->Large.ilft, X->Large.ihfbit, &ioff) != TRUE) {
-        continue;
-      }
-
-      dam_pr += (double)sgn * conj(vec[ioff]) * v1buf[j];
-    }
-  } else {
-    for (j = 1; j <= i_max; j++) {
-      src_local_bit = list_1[j];
-      src_global_bit = src_local_bit + (((unsigned long int)myrank) << X->Def.Nsite);
-
-      if (ApplyCisAjtGlobalSpinless(
-              src_global_bit, global_is1, global_is2,
-              &sgn, &off_global_bit) != TRUE) {
-        continue;
-      }
-
-      off_rank = (int)(off_global_bit >> X->Def.Nsite);
-      if (off_rank != myrank) continue;
-      off_local_bit = off_global_bit - (((unsigned long int)off_rank) << X->Def.Nsite);
-
-      if (GetOffComp(list_2_1, list_2_2, off_local_bit,
-                     X->Large.irght, X->Large.ilft, X->Large.ihfbit, &ioff) != TRUE) {
-        continue;
-      }
-
-      dam_pr += (double)sgn * conj(vec[ioff]) * vec[j];
-    }
-  }
-
-  return dam_pr;
-#else
-  return 0.0;
-#endif
+    int create_site, int annihilate_site, struct BindStruct *X, double complex *vec)
+{
+  return ApplySpinlessOneBody(create_site, annihilate_site, X, 1.0, NULL, vec);
 }
 
-/**
- * @brief Compute grand-canonical SpinlessFermion one-body Green's function with MPI.
- *
- * This function evaluates <psi|c^\dagger_i c_j|psi> for SpinlessFermionGC
- * when inter-process sites are present.
- */
 double complex X_GC_CisAjt_SpinlessFermion_MPI(
-    int org_isite1,
-    int org_isite2,
-    struct BindStruct *X,
-    double complex *vec) {
-#ifdef MPI
-  double complex dam_pr;
-  unsigned long int i_max;
-  unsigned long int idim_max_buf;
-  unsigned long int rank_flip_mask;
-  unsigned long int global_is1, global_is2;
-  unsigned long int j, src_local_bit, src_global_bit, off_global_bit, off_local_bit, off_idx;
-  int origin, off_rank, ierr, sgn;
-  MPI_Status statusMPI;
-
-  dam_pr = 0.0;
-  i_max = X->Check.idim_max;
-  idim_max_buf = 0;
-
-  rank_flip_mask = 0;
-  if (org_isite1 >= X->Def.Nsite) rank_flip_mask ^= X->Def.Tpow[org_isite1];
-  if (org_isite2 >= X->Def.Nsite) rank_flip_mask ^= X->Def.Tpow[org_isite2];
-  origin = myrank ^ (int)rank_flip_mask;
-
-  global_is1 = (1UL << org_isite1);
-  global_is2 = (1UL << org_isite2);
-
-  if (origin != myrank) {
-    // ALL ranks in the pair must participate in communication.
-    ierr = MPI_Sendrecv(&X->Check.idim_max, 1, MPI_UNSIGNED_LONG, origin, 0,
-                        &idim_max_buf, 1, MPI_UNSIGNED_LONG, origin, 0,
-                        MPI_COMM_WORLD, &statusMPI);
-    if (ierr != 0) exitMPI(-1);
-    ierr = MPI_Sendrecv(vec, X->Check.idim_max + 1, MPI_DOUBLE_COMPLEX, origin, 0,
-                        v1buf, idim_max_buf + 1, MPI_DOUBLE_COMPLEX, origin, 0,
-                        MPI_COMM_WORLD, &statusMPI);
-    if (ierr != 0) exitMPI(-1);
-
-    for (j = 1; j <= idim_max_buf; j++) {
-      src_local_bit = j - 1;
-      src_global_bit = src_local_bit + (((unsigned long int)origin) << X->Def.Nsite);
-
-      if (ApplyCisAjtGlobalSpinless(
-              src_global_bit, global_is1, global_is2,
-              &sgn, &off_global_bit) != TRUE) {
-        continue;
-      }
-
-      off_rank = (int)(off_global_bit >> X->Def.Nsite);
-      if (off_rank != myrank) continue;
-      off_local_bit = off_global_bit - (((unsigned long int)off_rank) << X->Def.Nsite);
-      off_idx = off_local_bit + 1;
-      if (off_idx > i_max) continue;
-
-      dam_pr += (double)sgn * conj(vec[off_idx]) * v1buf[j];
-    }
-  } else {
-    for (j = 1; j <= i_max; j++) {
-      src_local_bit = j - 1;
-      src_global_bit = src_local_bit + (((unsigned long int)myrank) << X->Def.Nsite);
-
-      if (ApplyCisAjtGlobalSpinless(
-              src_global_bit, global_is1, global_is2,
-              &sgn, &off_global_bit) != TRUE) {
-        continue;
-      }
-
-      off_rank = (int)(off_global_bit >> X->Def.Nsite);
-      if (off_rank != myrank) continue;
-      off_local_bit = off_global_bit - (((unsigned long int)off_rank) << X->Def.Nsite);
-      off_idx = off_local_bit + 1;
-      if (off_idx > i_max) continue;
-
-      dam_pr += (double)sgn * conj(vec[off_idx]) * vec[j];
-    }
-  }
-
-  return dam_pr;
-#else
-  return 0.0;
-#endif
+    int create_site, int annihilate_site, struct BindStruct *X, double complex *vec)
+{
+  return ApplySpinlessOneBody(create_site, annihilate_site, X, 1.0, NULL, vec);
 }
 
+#ifdef MPI
 /**
  * Apply c^\dagger_i c_j c^\dagger_k c_l on a global bit-state.
  * Returns TRUE if the operation is valid and outputs fermion sign/off-state.

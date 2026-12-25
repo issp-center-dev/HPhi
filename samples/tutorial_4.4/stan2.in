@@ -1,0 +1,10 @@
+model = "Spin"
+method = "CG"
+lattice = "chain"
+L = 12
+J = 1.0
+2Sz = 0
+LanczosEPS = 14
+CalcSpec = "Normal"
+SpectrumType = "SzSz"
+SpectrumQL = 0.5

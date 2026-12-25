@@ -14,10 +14,13 @@
 #include <limits.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 #include "bitcalc.h"
 #include "nbody_correlation.h"
 #include "FileIO.h"
 #include "green_output.h"
+#include "symmetry_correlation.h"
+#include "symmetry_mpi_exchange.h"
 #include "wrapperMPI.h"
 
 static int parse_unsigned_token(const char **pp, unsigned int *value)
@@ -170,6 +173,36 @@ static int nbodyg_is_general_spin(const struct DefineList *D)
 {
   return D->iFlgGeneralSpin == TRUE &&
          (D->iCalcModel == Spin || D->iCalcModel == SpinGC);
+}
+
+int ParseFixedBodyGLine(const struct DefineList *D, const char *keyword,
+                        const char *line, unsigned int body_order, int *indices)
+{
+  for (unsigned int op = 0; op < 2 * body_order; ++op) {
+    int site, spin;
+    if (parse_int_token(&line, &site) != 0 || !isspace((unsigned char)*line) ||
+        parse_int_token(&line, &spin) != 0 ||
+        (*line != '\0' && *line != '#' && !isspace((unsigned char)*line))) {
+      fprintf(stdoutMPI, "Error: %s operator %u requires integer site and spin indices.\n",
+              keyword, op + 1);
+      return -1;
+    }
+    if (site < 0 || (unsigned int)site >= D->Nsite) {
+      fprintf(stdoutMPI, "Error: %s operator %u has site index %d outside [0, %u).\n",
+              keyword, op + 1, site, D->Nsite);
+      return -1;
+    }
+    int max_spin = D->LocSpn[site] == ITINERANT ? 1 : D->LocSpn[site];
+    if (nbodyg_is_spinless_model(D)) max_spin = 0;
+    if (spin < 0 || spin > max_spin) {
+      fprintf(stdoutMPI, "Error: %s operator %u has spin index %d outside [0, %d] at site %d.\n",
+              keyword, op + 1, spin, max_spin, site);
+      return -1;
+    }
+    indices[2 * op] = site;
+    indices[2 * op + 1] = spin;
+  }
+  return 0;
 }
 
 int ValidateNBodyGScope(const struct DefineList *D)
@@ -1119,6 +1152,16 @@ static double complex calc_nbodyg_term_hubbardgc(struct BindStruct *X, unsigned 
     return SumMPI_dc(dam_pr);
   }
 
+  /* EXPEC_LOCAL_GUARDED_BEGIN */
+  if (ExpecLocalActive()) {
+    /* Cross-rank exchange is unreachable in the replicated FullDiag basis
+       (see docs/superpowers/specs/2026-07-11-expec-call-inventory.md §3);
+       if we ever get here in local mode, fail this state instead of
+       touching raw MPI, which would deadlock the state-parallel loop. */
+    ExpecLocalSetError();
+    fprintf(stdout, "  Error: cross-rank term reached in ExpecMode local loop.\n");
+    return 0.0;
+  }
 #ifdef MPI
   {
     MPI_Status statusMPI;
@@ -1138,6 +1181,7 @@ static double complex calc_nbodyg_term_hubbardgc(struct BindStruct *X, unsigned 
   fprintf(stdoutMPI, "Error: NBodyG reached an MPI-only rank flip path without MPI.\n");
   return 0.0;
 #endif
+  /* EXPEC_LOCAL_GUARDED_END */
   return SumMPI_dc(dam_pr);
 }
 
@@ -1159,6 +1203,16 @@ static double complex calc_nbodyg_term_hubbard(struct BindStruct *X, unsigned in
     return SumMPI_dc(dam_pr);
   }
 
+  /* EXPEC_LOCAL_GUARDED_BEGIN */
+  if (ExpecLocalActive()) {
+    /* Cross-rank exchange is unreachable in the replicated FullDiag basis
+       (see docs/superpowers/specs/2026-07-11-expec-call-inventory.md §3);
+       if we ever get here in local mode, fail this state instead of
+       touching raw MPI, which would deadlock the state-parallel loop. */
+    ExpecLocalSetError();
+    fprintf(stdout, "  Error: cross-rank term reached in ExpecMode local loop.\n");
+    return 0.0;
+  }
 #ifdef MPI
   {
     MPI_Status statusMPI;
@@ -1182,6 +1236,7 @@ static double complex calc_nbodyg_term_hubbard(struct BindStruct *X, unsigned in
   fprintf(stdoutMPI, "Error: NBodyG reached an MPI-only rank flip path without MPI.\n");
   return 0.0;
 #endif
+  /* EXPEC_LOCAL_GUARDED_END */
   return SumMPI_dc(dam_pr);
 }
 
@@ -1203,6 +1258,16 @@ static double complex calc_nbodyg_term_spinlessgc(struct BindStruct *X, unsigned
     return SumMPI_dc(dam_pr);
   }
 
+  /* EXPEC_LOCAL_GUARDED_BEGIN */
+  if (ExpecLocalActive()) {
+    /* Cross-rank exchange is unreachable in the replicated FullDiag basis
+       (see docs/superpowers/specs/2026-07-11-expec-call-inventory.md §3);
+       if we ever get here in local mode, fail this state instead of
+       touching raw MPI, which would deadlock the state-parallel loop. */
+    ExpecLocalSetError();
+    fprintf(stdout, "  Error: cross-rank term reached in ExpecMode local loop.\n");
+    return 0.0;
+  }
 #ifdef MPI
   {
     MPI_Status statusMPI;
@@ -1222,6 +1287,7 @@ static double complex calc_nbodyg_term_spinlessgc(struct BindStruct *X, unsigned
   fprintf(stdoutMPI, "Error: NBodyG reached an MPI-only rank flip path without MPI.\n");
   return 0.0;
 #endif
+  /* EXPEC_LOCAL_GUARDED_END */
   return SumMPI_dc(dam_pr);
 }
 
@@ -1243,6 +1309,16 @@ static double complex calc_nbodyg_term_spinless(struct BindStruct *X, unsigned i
     return SumMPI_dc(dam_pr);
   }
 
+  /* EXPEC_LOCAL_GUARDED_BEGIN */
+  if (ExpecLocalActive()) {
+    /* Cross-rank exchange is unreachable in the replicated FullDiag basis
+       (see docs/superpowers/specs/2026-07-11-expec-call-inventory.md §3);
+       if we ever get here in local mode, fail this state instead of
+       touching raw MPI, which would deadlock the state-parallel loop. */
+    ExpecLocalSetError();
+    fprintf(stdout, "  Error: cross-rank term reached in ExpecMode local loop.\n");
+    return 0.0;
+  }
 #ifdef MPI
   {
     MPI_Status statusMPI;
@@ -1266,6 +1342,7 @@ static double complex calc_nbodyg_term_spinless(struct BindStruct *X, unsigned i
   fprintf(stdoutMPI, "Error: NBodyG reached an MPI-only rank flip path without MPI.\n");
   return 0.0;
 #endif
+  /* EXPEC_LOCAL_GUARDED_END */
   return SumMPI_dc(dam_pr);
 }
 
@@ -1286,6 +1363,16 @@ static double complex calc_nbodyg_term_general_spin_gc(struct BindStruct *X, uns
     return SumMPI_dc(dam_pr);
   }
 
+  /* EXPEC_LOCAL_GUARDED_BEGIN */
+  if (ExpecLocalActive()) {
+    /* Cross-rank exchange is unreachable in the replicated FullDiag basis
+       (see docs/superpowers/specs/2026-07-11-expec-call-inventory.md §3);
+       if we ever get here in local mode, fail this state instead of
+       touching raw MPI, which would deadlock the state-parallel loop. */
+    ExpecLocalSetError();
+    fprintf(stdout, "  Error: cross-rank term reached in ExpecMode local loop.\n");
+    return 0.0;
+  }
 #ifdef MPI
   {
     MPI_Status statusMPI;
@@ -1299,6 +1386,7 @@ static double complex calc_nbodyg_term_general_spin_gc(struct BindStruct *X, uns
   fprintf(stdoutMPI, "Error: NBodyG reached an MPI-only rank flip path without MPI.\n");
   return 0.0;
 #endif
+  /* EXPEC_LOCAL_GUARDED_END */
   return SumMPI_dc(dam_pr);
 }
 
@@ -1315,6 +1403,16 @@ static double complex calc_nbodyg_term(struct BindStruct *X, unsigned int term, 
     return SumMPI_dc(dam_pr);
   }
 
+  /* EXPEC_LOCAL_GUARDED_BEGIN */
+  if (ExpecLocalActive()) {
+    /* Cross-rank exchange is unreachable in the replicated FullDiag basis
+       (see docs/superpowers/specs/2026-07-11-expec-call-inventory.md §3);
+       if we ever get here in local mode, fail this state instead of
+       touching raw MPI, which would deadlock the state-parallel loop. */
+    ExpecLocalSetError();
+    fprintf(stdout, "  Error: cross-rank term reached in ExpecMode local loop.\n");
+    return 0.0;
+  }
 #ifdef MPI
   {
     MPI_Status statusMPI;
@@ -1328,6 +1426,7 @@ static double complex calc_nbodyg_term(struct BindStruct *X, unsigned int term, 
   fprintf(stdoutMPI, "Error: NBodyG reached an MPI-only rank flip path without MPI.\n");
   return 0.0;
 #endif
+  /* EXPEC_LOCAL_GUARDED_END */
   return SumMPI_dc(dam_pr);
 }
 
@@ -1351,6 +1450,17 @@ static double complex calc_nbodyg_term_spin(struct BindStruct *X, unsigned int t
       return SumMPI_dc(dam_pr);
     }
 
+    /* EXPEC_LOCAL_GUARDED_BEGIN */
+    if (ExpecLocalActive()) {
+      /* Cross-rank exchange is unreachable in the replicated FullDiag
+         basis (see docs/superpowers/specs/2026-07-11-expec-call-inventory.md
+         §3); if we ever get here in local mode, fail this state instead
+         of touching raw MPI, which would deadlock the state-parallel
+         loop. */
+      ExpecLocalSetError();
+      fprintf(stdout, "  Error: cross-rank term reached in ExpecMode local loop.\n");
+      return 0.0;
+    }
 #ifdef MPI
     {
       MPI_Status statusMPI;
@@ -1374,6 +1484,7 @@ static double complex calc_nbodyg_term_spin(struct BindStruct *X, unsigned int t
     fprintf(stdoutMPI, "Error: NBodyG reached an MPI-only rank flip path without MPI.\n");
     return 0.0;
 #endif
+    /* EXPEC_LOCAL_GUARDED_END */
     return SumMPI_dc(dam_pr);
   }
 
@@ -1385,6 +1496,16 @@ static double complex calc_nbodyg_term_spin(struct BindStruct *X, unsigned int t
     return SumMPI_dc(dam_pr);
   }
 
+  /* EXPEC_LOCAL_GUARDED_BEGIN */
+  if (ExpecLocalActive()) {
+    /* Cross-rank exchange is unreachable in the replicated FullDiag basis
+       (see docs/superpowers/specs/2026-07-11-expec-call-inventory.md §3);
+       if we ever get here in local mode, fail this state instead of
+       touching raw MPI, which would deadlock the state-parallel loop. */
+    ExpecLocalSetError();
+    fprintf(stdout, "  Error: cross-rank term reached in ExpecMode local loop.\n");
+    return 0.0;
+  }
 #ifdef MPI
   {
     MPI_Status statusMPI;
@@ -1408,6 +1529,7 @@ static double complex calc_nbodyg_term_spin(struct BindStruct *X, unsigned int t
   fprintf(stdoutMPI, "Error: NBodyG reached an MPI-only rank flip path without MPI.\n");
   return 0.0;
 #endif
+  /* EXPEC_LOCAL_GUARDED_END */
   return SumMPI_dc(dam_pr);
 }
 
@@ -1423,6 +1545,59 @@ static int write_nbodyg_line(FILE *fp, const struct DefineList *D, unsigned int 
   }
   fprintf(fp, " %.10lf %.10lf\n", creal(value), cimag(value));
   return 0;
+}
+
+static int expec_nbodyg_symmetry(struct BindStruct *X, double complex *vec,
+                                 FILE *fp)
+{
+  unsigned int t, k;
+  size_t ints = 0, n = 0, off = 0;
+  int *index = NULL;
+  long *map = NULL;
+  struct SymmetryCorrelationOperator *ops = NULL;
+  double complex *values = NULL;
+  int status = -1, local_error;
+  for (t = 0; t < X->Def.NNBodyG; ++t)
+    ints += 4U * (size_t)X->Def.NBodyG_CanonicalN[t];
+  index = (int *)malloc((ints + 4U) * sizeof(*index));
+  map = (long *)malloc(((size_t)X->Def.NNBodyG + 1U) * sizeof(*map));
+  ops = (struct SymmetryCorrelationOperator *)calloc(
+      (size_t)X->Def.NNBodyG + 1U, sizeof(*ops));
+  values = (double complex *)calloc(
+      (size_t)X->Def.NNBodyG + 1U, sizeof(*values));
+  local_error = index == NULL || map == NULL || ops == NULL || values == NULL;
+  if (SymmetryMpiAgreeError(SymmetryMpiCollectivesActive(), local_error) != 0)
+    goto done;
+  for (t = 0; t < X->Def.NNBodyG; ++t) {
+    unsigned int count = X->Def.NBodyG_CanonicalN[t];
+    if (X->Def.NBodyG_IsZero[t] != FALSE || count == 0U) {
+      map[t] = -1L;
+      continue;
+    }
+    for (k = 0; k < count; ++k)
+      memcpy(index + off + 4U * k,
+             X->Def.NBodyG_CanonicalFactors[
+                 X->Def.NBodyG_CanonicalOffset[t] + k],
+             4U * sizeof(*index));
+    ops[n].factors = count;
+    ops[n].index = index + off;
+    map[t] = (long)n++;
+    off += 4U * count;
+  }
+  if (n > 0U && SymmetryCorrelationExpectation(X, vec, ops, n, values) != 0)
+    goto done;
+  for (t = 0; t < X->Def.NNBodyG; ++t) {
+    GreenOutputWriteIndexPrefix(fp, X);
+    write_nbodyg_line(fp, &X->Def, t,
+                      map[t] >= 0L ? values[map[t]] : 0.0);
+  }
+  status = 0;
+done:
+  free(index);
+  free(map);
+  free(ops);
+  free(values);
+  return status;
 }
 
 static int get_nbodyg_filename(struct BindStruct *X, char *sdt)
@@ -1451,9 +1626,10 @@ static int get_nbodyg_filename(struct BindStruct *X, char *sdt)
 
 int expec_nbodyg(struct BindStruct *X, double complex *vec)
 {
-  FILE *fp;
+  FILE *fp = NULL;
   char sdt[D_FileNameMax];
   unsigned int t;
+  int sector_status = 0;
 
   if (X->Def.NNBodyG < 1) return 0;
   if (nbodyg_is_supported_model(&X->Def) == FALSE) {
@@ -1464,11 +1640,21 @@ int expec_nbodyg(struct BindStruct *X, double complex *vec)
     return -1;
   }
   if (get_nbodyg_filename(X, sdt) != 0) return -1;
-  if (GreenOutputKindUsesAggregate(X, GreenOutputNBody) &&
-      GreenOutputFileName(X, GreenOutputNBody, sdt) != 0) return -1;
-  if (childfopenMPI(sdt, GreenOutputOpenMode(X), &fp) != 0) return -1;
+  {
+    int open_failed = GreenOutputKindUsesAggregate(X, GreenOutputNBody)
+        ? GreenOutputOpenAggregate(X, GreenOutputNBody, &fp) != 0
+        : childfopenMPI(sdt, "w", &fp) != 0;
+    /* Only rank 0 opens the real file; agree before any numerical collective. */
+    if (GreenOutputAgreeError(X, open_failed) != 0) {
+      if (fp != NULL) fclose(fp);
+      GreenOutputReportFailure(X, GreenOutputNBody, sdt, "open");
+      return -1;
+    }
+  }
 
-  for (t = 0; t < X->Def.NNBodyG; t++) {
+  if (X->Def.iFlgSymmetryBasis == TRUE) {
+    sector_status = expec_nbodyg_symmetry(X, vec, fp);
+  } else for (t = 0; t < X->Def.NNBodyG; t++) {
     double complex value = 0.0;
     if (X->Def.NBodyG_IsZero[t] == FALSE) {
       if (X->Def.iCalcModel == Spin) value = calc_nbodyg_term_spin(X, t, vec);
@@ -1485,6 +1671,15 @@ int expec_nbodyg(struct BindStruct *X, double complex *vec)
     write_nbodyg_line(fp, &X->Def, t, value);
   }
 
-  fclose(fp);
+  {
+    int close_failed = GreenOutputKindUsesAggregate(X, GreenOutputNBody)
+        ? GreenOutputCloseAggregate(GreenOutputNBody, fp) != 0
+        : GreenOutputCloseChecked(fp) != 0;
+    if (GreenOutputAgreeError(X, sector_status != 0 || close_failed) != 0) {
+      if (close_failed) GreenOutputReportFailure(X, GreenOutputNBody, sdt, "close");
+      return -1;
+    }
+  }
+  if (sector_status != 0) return -1;
   return 0;
 }

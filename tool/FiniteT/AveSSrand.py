@@ -1,53 +1,57 @@
-import sys
-import os.path
-import numpy as np
+#!/usr/bin/env python3
 import argparse
+from pathlib import Path
 
-parser = argparse.ArgumentParser(
-    prog='AveSSrand.py',
-    description='Tool for TPQ calculations.',
-    epilog='end',
-    add_help=True,
-)
-
-parser.add_argument('-n', action='store', dest='nsamples',
-                    nargs='?', default=5, type=int, choices=None,
-                    help=('Total number of samples.'),
-                    metavar=None)
-
-parser.add_argument('-o', action='store', dest='output',
-                    nargs='?', default="ave_TPQ.dat", type=str, choices=None,
-                    help=('Name of output file.'),
-                    metavar=None)
+import numpy as np
 
 
-args = parser.parse_args()
-set_num=args.nsamples
-np.zeros(set_num)
+def read_sample(path):
+    try:
+        data = np.loadtxt(path, ndmin=2)
+    except ValueError as exc:
+        raise ValueError(f"{path}: {exc}") from exc
+    if data.shape[1] != 6 or not len(data):
+        raise ValueError(f"{path}: expected six columns of TPQ data")
+    steps = data[:, 5]
+    if steps[0] not in (0, 1) or not np.all(np.diff(steps) == 1):
+        raise ValueError(f"{path}: expected consecutive TPQ step numbers")
+    # Split TPQ output normally starts with the infinite-temperature state.
+    measured = data[steps != 0]
+    if not len(measured):
+        raise ValueError(f"{path}: no finite-temperature steps")
+    beta, energy, energy_squared = measured[:, :3].T
+    if not np.isfinite(measured[:, :3]).all() or np.any(beta == 0):
+        raise ValueError(f"{path}: invalid finite-temperature data")
+    heat_capacity = beta**2 * (energy_squared - energy**2)
+    return steps, np.column_stack((1 / beta, energy, heat_capacity))
 
-#Get sample size
-str_ = "./output/SS_rand0.dat"
-with open(str_, "r") as f:
-    lines = f.readlines()
-DataTmp = np.zeros( (len(lines)-2, set_num) )
-DataEne = np.zeros( (len(lines)-2, set_num) )
-DataC = np.zeros( (len(lines)-2, set_num) )
 
-for num in range(set_num):
-    str_ = "./output/SS_rand"+str(num)+".dat"
-    if os.path.isfile(str_) is not True:
-        print('The file {} does not exist.'.format(str_))
-        sys.exit()
-    with open(str_, "r") as f:
-        lines = f.readlines()        
-        for count, line in enumerate(lines[2:]):
-            data = line.split()
-            DataTmp[count][num]=1.0/float(data[0])
-            DataEne[count][num]=float(data[1])
-            DataC[count][num]=pow(float(data[0]),2)*( float(data[2])-pow(float(data[1]),2) )
+def main():
+    parser = argparse.ArgumentParser(description="Average split TPQ samples at matching steps.")
+    parser.add_argument("-n", dest="samples", type=int, default=5, help="Number of samples.")
+    parser.add_argument("-o", dest="output", default="ave_TPQ.dat", help="Output filename.")
+    args = parser.parse_args()
+    if args.samples < 1:
+        parser.error("the number of samples must be positive")
 
-with open(args.output, "w") as f:
-    for count, datatmp in enumerate(DataTmp):
-        f.write("{} {} {} {} {} {}\n".format(datatmp.mean(), datatmp.std(), \
-                                           DataEne[count].mean(), DataEne[count].std(),\
-                                           DataC[count].mean(), DataC[count].std()))
+    samples = []
+    try:
+        for n in range(args.samples):
+            path = Path("output") / f"SS_rand{n}.dat"
+            steps, values = read_sample(path)
+            if n == 0:
+                reference = steps
+            elif not np.array_equal(steps, reference):
+                raise ValueError(f"{path}: TPQ steps differ from output/SS_rand0.dat")
+            samples.append(values)
+        means = np.mean(samples, axis=0)
+        deviations = np.std(samples, axis=0)
+        with open(args.output, "w") as out:
+            for mean, deviation in zip(means, deviations):
+                print(mean[0], deviation[0], mean[1], deviation[1], mean[2], deviation[2], file=out)
+    except (OSError, ValueError) as exc:
+        parser.exit(1, f"{parser.prog}: {exc}\n")
+
+
+if __name__ == "__main__":
+    main()

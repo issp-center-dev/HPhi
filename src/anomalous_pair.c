@@ -19,7 +19,10 @@
 #include "FileIO.h"
 #include "green_output.h"
 #include "mltplyCommon.h"
+#include "symmetry_correlation.h"
+#include "symmetry_mpi_exchange.h"
 #include "wrapperMPI.h"
+#include "hamstore.h"
 
 static int parse_int_token(const char **pp, int *value)
 {
@@ -108,6 +111,7 @@ static int validate_anomalous_pair(const struct DefineList *D, const int term[5]
   const int spin1 = term[2];
   const int site2 = term[3];
   const int spin2 = term[4];
+  const int spin_max = D->iCalcModel == SpinlessFermionGC ? 0 : 1;
 
   if (type != 0 && type != 1) {
     fprintf(stdoutMPI, "Error: %s type must be 0 or 1.\n", name);
@@ -118,7 +122,7 @@ static int validate_anomalous_pair(const struct DefineList *D, const int term[5]
     fprintf(stdoutMPI, "Error: Site index of %s is incorrect.\n", name);
     return -1;
   }
-  if (spin1 < 0 || spin1 > 1 || spin2 < 0 || spin2 > 1) {
+  if (spin1 < 0 || spin1 > spin_max || spin2 < 0 || spin2 > spin_max) {
     fprintf(stdoutMPI, "Error: Spin index of %s is incorrect.\n", name);
     return -1;
   }
@@ -134,7 +138,13 @@ static int validate_anomalous_scope_common(const struct DefineList *D, unsigned 
   unsigned int t;
   int **terms = (strcmp(name, "AnomalousTerm") == 0) ? D->AnomalousTerm : D->AnomalousG;
   if (n == 0) return 0;
-  if (D->iCalcModel != HubbardGC) {
+  if (D->iFlgSymmetryBasis == TRUE) {
+    /* Sectors build pairs on the common term path, including dense FullDiag. */
+    if (D->iCalcModel != HubbardGC && D->iCalcModel != SpinlessFermionGC) {
+      fprintf(stdoutMPI, "Error: TransSym %s is supported only for HubbardGC and SpinlessFermionGC.\n", name);
+      return -1;
+    }
+  } else if (D->iCalcModel != HubbardGC) {
     fprintf(stdoutMPI, "Error: %s is currently supported only for HubbardGC.\n", name);
     return -1;
   }
@@ -142,7 +152,7 @@ static int validate_anomalous_scope_common(const struct DefineList *D, unsigned 
     fprintf(stdoutMPI, "Error: %s does not support CalcSpec.\n", name);
     return -1;
   }
-  if (nproc > 1 && D->iCalcType == FullDiag) {
+  if (D->iFlgSymmetryBasis != TRUE && nproc > 1 && D->iCalcType == FullDiag) {
     fprintf(stdoutMPI, "Error: %s does not support MPI FullDiag.\n", name);
     return -1;
   }
@@ -155,7 +165,8 @@ static int validate_anomalous_scope_common(const struct DefineList *D, unsigned 
 int ValidateAnomalousTermScope(const struct DefineList *D)
 {
   if (D->NAnomalousTerm == 0) return 0;
-  if (D->iCalcType == TimeEvolution) {
+  /* A sector keeps the static pairs while TE rebuilds the other terms. */
+  if (D->iCalcType == TimeEvolution && D->iFlgSymmetryBasis != TRUE) {
     fprintf(stdoutMPI, "Error: AnomalousTerm is not supported in TimeEvolution.\n");
     return -1;
   }
@@ -386,6 +397,16 @@ static double complex multiply_anomalous_term(
       X, term, tmp_v0, tmp_v1, tmp_v1, X->Check.idim_max, myrank);
   }
 
+  /* EXPEC_LOCAL_GUARDED_BEGIN */
+  if (ExpecLocalActive()) {
+    /* Cross-rank exchange is unreachable in the replicated FullDiag basis
+       (see docs/superpowers/specs/2026-07-11-expec-call-inventory.md §3);
+       if we ever get here in local mode, fail this state instead of
+       touching raw MPI, which would deadlock the state-parallel loop. */
+    ExpecLocalSetError();
+    fprintf(stdout, "  Error: cross-rank term reached in ExpecMode local loop.\n");
+    return 0.0;
+  }
 #ifdef MPI
   {
     MPI_Status statusMPI;
@@ -405,6 +426,7 @@ static double complex multiply_anomalous_term(
   fprintf(stdoutMPI, "Error: AnomalousTerm reached an MPI-only rank flip path without MPI.\n");
   return 0.0;
 #endif
+  /* EXPEC_LOCAL_GUARDED_END */
   return dam_pr;
 }
 
@@ -427,11 +449,18 @@ int AddAnomalousTermToHamHubbardGC(struct BindStruct *X)
 {
   unsigned int t;
   unsigned long int j;
+  int bad_rank = 0;
+  /* Only invoked from makeHam() (M_Ham / FullDiag path); MultiplyAnomalousTermHubbardGC
+     above is the separate Lanczos/TPQ matvec entry point, so the owned-column
+     restriction here is safe unconditionally on iHamPanelActive. */
+  long int hs_jb = (iHamPanelActive && iHamSinkMode != HAM_SINK_TRACE_COLLECT) ? HamColBegin : 1;
+  long int hs_je = (iHamPanelActive && iHamSinkMode != HAM_SINK_TRACE_COLLECT) ? HamColEnd : (long int)X->Check.idim_max;
   if (X->Def.NAnomalousTerm == 0) return 0;
   if (X->Def.iCalcModel != HubbardGC) return -1;
 
   for (t = 0; t < X->Def.NAnomalousTerm; t++) {
-    for (j = 1; j <= X->Check.idim_max; j++) {
+#pragma omp parallel for default(shared) private(j) if(iHamSinkMode == HAM_SINK_TRACE_COLLECT)
+    for (j = hs_jb; j <= hs_je; j++) {
       unsigned long int local_out = 0;
       int rank_out = 0;
       int sign = 1;
@@ -439,11 +468,16 @@ int AddAnomalousTermToHamHubbardGC(struct BindStruct *X)
         &X->Def, X->Def.AnomalousTerm[t], j - 1, myrank, &local_out, &rank_out, &sign);
       if (ret == 1) {
         if (rank_out != myrank) {
-          fprintf(stdoutMPI, "Error: FullDiag AnomalousTerm cannot handle inter-process output.\n");
-          return -1;
+#pragma omp atomic write
+          bad_rank = 1;
+          continue;
         }
-        Ham[local_out + 1][j] += X->Def.ParaAnomalousTerm[t] * sign;
+        AddHamElem(local_out + 1, j, X->Def.ParaAnomalousTerm[t] * sign);
       }
+    }
+    if (bad_rank) {
+      fprintf(stdoutMPI, "Error: FullDiag AnomalousTerm cannot handle inter-process output.\n");
+      return -1;
     }
   }
   return 0;
@@ -497,6 +531,16 @@ static double complex calc_anomalousg_term_hubbardgc(
     return SumMPI_dc(value);
   }
 
+  /* EXPEC_LOCAL_GUARDED_BEGIN */
+  if (ExpecLocalActive()) {
+    /* Cross-rank exchange is unreachable in the replicated FullDiag basis
+       (see docs/superpowers/specs/2026-07-11-expec-call-inventory.md §3);
+       if we ever get here in local mode, fail this state instead of
+       touching raw MPI, which would deadlock the state-parallel loop. */
+    ExpecLocalSetError();
+    fprintf(stdout, "  Error: cross-rank term reached in ExpecMode local loop.\n");
+    return 0.0;
+  }
 #ifdef MPI
   {
     MPI_Status statusMPI;
@@ -516,6 +560,7 @@ static double complex calc_anomalousg_term_hubbardgc(
   fprintf(stdoutMPI, "Error: AnomalousG reached an MPI-only rank flip path without MPI.\n");
   return SumMPI_dc(0.0);
 #endif
+  /* EXPEC_LOCAL_GUARDED_END */
   return SumMPI_dc(value);
 }
 
@@ -551,30 +596,72 @@ static int get_anomalousg_filename(struct BindStruct *X, char *sdt)
   return 0;
 }
 
+/* Sector states: every row in one collective orbit evaluation. The rows
+ * keep their operator order, so F_ij = -F_ji follows from the group action. */
+static int anomalousg_symmetry_values(struct BindStruct *X, double complex *vec,
+                                      double complex *values)
+{
+  unsigned int t;
+  struct SymmetryCorrelationOperator *ops =
+      calloc((size_t)X->Def.NAnomalousG, sizeof(*ops));
+  int status = -1;
+  if (SymmetryMpiAgreeError(SymmetryMpiCollectivesActive(), ops == NULL) != 0) goto done;
+  for (t = 0; t < X->Def.NAnomalousG; t++) {
+    const int *row = X->Def.AnomalousG[t];
+    ops[t].factors = 1U;
+    ops[t].index = row + 1;
+    ops[t].kind = row[0] ? SYMMETRY_TERM_CREATE_PAIR : SYMMETRY_TERM_ANNIHILATE_PAIR;
+  }
+  status = SymmetryCorrelationExpectation(X, vec, ops, X->Def.NAnomalousG, values);
+done:
+  free(ops);
+  return status;
+}
+
 int expec_anomalousg(struct BindStruct *X, double complex *vec)
 {
-  FILE *fp;
+  FILE *fp = NULL;
   char sdt[D_FileNameMax];
   unsigned int t;
   int use_aggregate;
+  int sector = X->Def.iFlgSymmetryBasis == TRUE;
+  double complex *values = NULL;
 
   if (X->Def.NAnomalousG < 1) return 0;
-  if (X->Def.iCalcModel != HubbardGC) {
+  if (!sector && X->Def.iCalcModel != HubbardGC) {
     fprintf(stdoutMPI, "Error: AnomalousG is currently supported only for HubbardGC.\n");
     return -1;
   }
   if (get_anomalousg_filename(X, sdt) != 0) return -1;
   use_aggregate = GreenOutputKindUsesAggregate(X, GreenOutputAnomalous);
-  if (use_aggregate &&
-      GreenOutputFileName(X, GreenOutputAnomalous, sdt) != 0) return -1;
-  if (childfopenMPI(sdt, use_aggregate ? "a" : "w", &fp) != 0) return -1;
+  int failed = use_aggregate
+      ? GreenOutputOpenAggregate(X, GreenOutputAnomalous, &fp) != 0
+      : childfopenMPI(sdt, "w", &fp) != 0;
+  if (GreenOutputAgreeError(X, failed) != 0) {
+    if (fp != NULL) fclose(fp);
+    return GreenOutputReportFailure(X, GreenOutputAnomalous, sdt, "open");
+  }
 
+  if (sector) {
+    values = calloc((size_t)X->Def.NAnomalousG, sizeof(*values));
+    if (SymmetryMpiAgreeError(SymmetryMpiCollectivesActive(), values == NULL) != 0 ||
+        anomalousg_symmetry_values(X, vec, values) != 0) {
+      free(values);
+      if (fp != NULL) fclose(fp);
+      return -1;
+    }
+  }
   for (t = 0; t < X->Def.NAnomalousG; t++) {
-    const double complex value = calc_anomalousg_term_hubbardgc(X, t, vec);
+    const double complex value = sector ? values[t] : calc_anomalousg_term_hubbardgc(X, t, vec);
     if (use_aggregate) GreenOutputWriteIndexPrefix(fp, X);
     write_anomalousg_line(fp, &X->Def, t, value);
   }
+  free(values);
 
-  fclose(fp);
+  failed = use_aggregate
+      ? GreenOutputCloseAggregate(GreenOutputAnomalous, fp) != 0
+      : GreenOutputCloseChecked(fp) != 0;
+  if (GreenOutputAgreeError(X, failed) != 0)
+    return GreenOutputReportFailure(X, GreenOutputAnomalous, sdt, "close");
   return 0;
 }

@@ -1,2 +1,3 @@
 #!/bin/sh
-sh ./All.sh $1
+set -e
+sh ./All.sh "$1"

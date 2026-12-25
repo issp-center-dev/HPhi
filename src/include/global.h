@@ -72,6 +72,23 @@ extern int step_spin;/**< output step for TE calculation.*/
 /*[s] For All Diagonalization*/
 extern double complex**Ham; /**> Hamiltonian for full diagonalization. */
 extern double complex **L_vec;/**> eigen vectors*/
+extern double complex *Ham_local; /* 1D column panel (distributed mode) */
+extern long int HamColBegin;      /* first owned column, 1-based; panel activity is
+                                      signaled by iHamPanelActive, not by this value
+                                      (a zero-column active rank holds jb=1, je=0) */
+extern long int HamColEnd;        /* last owned column, 1-based inclusive */
+extern long int HamPanelLd;       /* leading dimension = idim_max */
+extern int iHamPanelActive;       /* 1: distributed panel mode */
+extern int iHamSinkMode;          /* enum HamSinkMode (hamstore.h): 0 = dense
+                                     replicated, 1 = dense panel, 2 = trace
+                                     collect. Dense modes are derived from
+                                     iHamPanelActive at makeHam entry; only the
+                                     phase-3c trace collector sets TRACE_COLLECT. */
+/* Installed by the phase-3c trace collector; called by AddHamElem in collect
+   mode. Declared with the plain expanded type because global.h is included
+   before hamstore.h defines the HamCollectSinkFn typedef -- the two types are
+   compatible. Keeps global.h self-contained. */
+extern void (*hamCollectSink)(long int irow, long int jcol, double complex val);
 #ifdef _SCALAPACK
 extern double complex *Z_vec; /**> distributed matrix of eigen vector*/
 extern int descZ_vec[9]; /*descriptor for Z_vec*/
@@ -115,6 +132,8 @@ extern const char* cFileNameListModel;/**> Name of the file to output list.*/
 extern const char* cFileNameOutputEigen;/**> Name of the file to output eigen vector.*/
 extern const char* cFileNameInputEigen;/**> Name of the file to input eigen vector.*/
 extern const char* cFileNameCalcDynamicalGreen;/**> Name of the file to output dynamical Green's function.*/
+extern const char* cFileNameSSEigen;/**> Name of the file to output the eigenvalues found by the Sakurai-Sugiura method.*/
+extern const char* cFileNameKPMMoments;/**> Name of the file of the Chebyshev moments of the kernel polynomial method.*/
 extern const char* cFileNameTridiagonalMatrixComponents;/**> Name of the file to output tridiagonal matrix components.*/
 
 //For TPQ
@@ -156,15 +175,20 @@ extern const char* cFileNameAnomalousG_TE_Aggregate;/**> Name of the aggregate f
 extern const char* cFileNameOutputVector;/**> Name of the file to output TPQ vector.*/
 extern const char* cFileNameTPQVector;/**> Name of the file to output cTPQ vector.*/
 extern const char* cFileNameInputVector;/**> Name of the file to input TPQ vector.*/
+extern const char* cFileNameRestartVector;/**> Name of a v3 restart vector file.*/
+extern const char* cFileNameRestartManifest;/**> Name of the v3 restart manifest file.*/
 
 //For Time evolution
 extern const char* cFileNameTEStep; /**> Name of the Time_TE_Step file.*/
 extern const char* cFileNameSS;/**> Name of the SS file.*/
 extern const char* cFileNameNorm;/**> Name of the Norm file.*/
+extern const char* cFileNameTEKrylov;/**> Name of the file of the cost of the time steps of the Krylov subspace method.*/
 extern const char* cFileNameFlct;/**> Name of the Flct file.*/
 
 //For FullDiag
 extern const char* cFileNamePhys_FullDiag;/**> Name of the file to output physical values for canonical ensemble.*/
+extern const char* cFileNamePhys_FullDiag_GeneralSpin; /**< FullDiag physical values for a fixed general-spin magnetization. */
+extern const char* cFileNamePhys_FullDiag_NCond; /**< FullDiag physical values at fixed itinerant particle number. */
 extern const char* cFileNamePhys_FullDiag_GC;/**> Name of the file to output physical values for grand canonical ensemble.*/
 extern const char* cFileName1BGreen_FullDiag;/**> Name of the file to output one-body Green's functions for Full diagonalization.*/
 extern const char* cFileName2BGreen_FullDiag;/**> Name of the file to output two-body Green's functions for Full diagonalization.*/
@@ -214,6 +238,8 @@ extern long unsigned int g_tj_odd_split_down_mask;
 extern int nproc;//!< Number of processors, defined in InitializeMPI()
 extern int myrank;//!< Process ID, defined in InitializeMPI()
 extern int nthreads;//!< Number of Threads, defined in InitializeMPI()
+extern int iFlgMPIBasisCache;//!< 1: keep basis lists of partner processes (canonical Spin, default), 0: send them with every H|v> (HPHI_MPI_NOBASISCACHE=1), set in InitializeMPI()
+extern long unsigned int iBasisGeneration;//!< incremented by every call of sz(); invalidates data derived from list_1
 extern int iFlgMPIBatch;//!< 1: MPI communication batching ON (default), 0: OFF (HPHI_MPI_NOBATCH=1), set in InitializeMPI()
 extern FILE *stdoutMPI;/**<@brief File pointer to the standard output
                 defined in InitializeMPI()*/

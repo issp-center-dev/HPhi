@@ -24,7 +24,7 @@ if __name__ == "__main__":
     HPhi = sys.argv[1] if len(sys.argv) > 1 else "HPhi"
     create_input()
     cmd = [HPhi, "-s", "std.in"]
-    subprocess.call(cmd)
+    subprocess.check_call(cmd)
     print()
 
     gs = read_gs.read_gs()

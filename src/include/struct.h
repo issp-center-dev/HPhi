@@ -27,6 +27,8 @@
 
 #include "Common.h"
 
+struct SymmetryBasisRuntime;
+
 /*=================================================================================================*/
 //For TEM
 struct ParamList {
@@ -36,6 +38,7 @@ struct ParamList {
     int OutputInterval;
     int ExpandCoef;
     int ExpecInterval;
+    int CheckpointInterval;   /**< v3 continuation checkpoint period for CG/TPQ/cTPQ (0: end only) */
 };
 /**
 @brief Definision of system (Hamiltonian) etc.
@@ -109,6 +112,7 @@ struct DefineList {
 
     //[s] Transfer
   unsigned int NTransfer;/**<@brief Number of transfer integrals obtained by a def file.*/
+  unsigned int NTransferCapacity;/**<@brief Storage including one-body contractions from InterAll.*/
   unsigned int EDNTransfer;/**<@brief Number of transfer integrals for calculation. */
   int **GeneralTransfer;/**<@brief Index of transfer integrals obtained by a def file. 
                         malloc in setmem_def().\n
@@ -212,6 +216,18 @@ struct DefineList {
   unsigned int NAnomalousG;/**<@brief Number of HubbardGC anomalous pair correlation terms*/
   int **AnomalousG;/**<@brief [DefineList::NAnomalousG][5]: type, site1, spin1, site2, spin2*/
 
+  int iFlgSymmetryBasis;
+  unsigned int NSymTrans;          /**< group order in use; 2*NSymTransInput after the Px extension */
+  unsigned int NSymTransInput;     /**< operations read from the TransSym file */
+  unsigned int NSymTransCapacity;  /**< rows allocated for SymTrans/SymTransAnti/SymTransChar/SymTransFlip */
+  int **SymTrans;                  /**< [NSymTrans][Nsite], site permutation */
+  int **SymTransAnti;              /**< [NSymTrans][Nsite], v1 accepts only 1 */
+  double complex *SymTransChar;    /**< [NSymTrans], scalar 1D character */
+  int *SymTransFlip;               /**< [NSymTrans], 1 when the op applies Px after the site permutation */
+  int iSymMomentumIndex;           /**< "# MomentumIndex m" metadata of the TransSym file, -1 if absent */
+  int iParticleParity;             /**< TransSym HubbardGC/SpinlessFermionGC: 0 all N, 1 even N, -1 odd N */
+  int iSpinFlipParity;             /**< TransSym Spin-1/2 Spin(Sz=0)/SpinGC: 0 off, +1/-1 eigenvalue of Px = prod_i sigma^x_i */
+
   int **CisAjt;/**<@brief [DefineList::NCisAjt][4] Indices of one-body correlation function. malloc in setmem_def().*/
   unsigned int NCisAjt;/**<@brief Number of indices of two-body correlation function.*/
 
@@ -260,6 +276,8 @@ struct DefineList {
   int iInitialVecType;/**<@brief Switch for type of inital vectors. 
                       0:complex type, 1: real type. default value is set as 0 in readdef.c*/
   int iFlgFiniteTemperature;/**<@brief ???*/
+  int iCalcModelInput; /**< Model before sz() changes NConserved models. */
+  int iRestartFixedFlags; /**< bit0: fixed Ne; bit1: fixed Sz. */
   int iCalcModel;/**<@brief Switch for model. 0:Hubbard, 1:Spin, 2:Kondo, 
                  3:HubbardGC, 4:SpinGC, 5:KondoGC, 6:HubbardNConserved*/
   int iOutputMode;/**<@brief Switch for output mode. 0: OneBodyG and TwoBodyG. 
@@ -297,6 +315,44 @@ struct DefineList {
                        SingleExcitation, sets 1.. from single_ex_<op>.def), writing
                        DynamicalGreen_<idx>_<op>.dat. All sets must map to the same Hilbert sector.
                        Default 0/1 keeps the single-operator behavior.*/
+  int iSSNumQuad;/**<@brief Sakurai-Sugiura method: number of the quadrature points on the circle.
+                       When > 0, the spectrum is computed at these points instead of the grid of
+                       OmegaMin/OmegaMax/NOmega, and the eigenvalues inside the circle and their
+                       weights are written to SSEigen.dat. Default 0: off.*/
+  int iSSNumMoment;/**<@brief Sakurai-Sugiura method: number of the moments (2 iSSNumMoment <= iSSNumQuad).
+                       Default 0: iSSNumQuad / 4.*/
+  double complex dcSSCenter;/**<@brief Sakurai-Sugiura method: center of the circle, as a frequency
+                       (the real part of OmegaOrg is added, like to OmegaMin and OmegaMax).*/
+  double dSSRadius;/**<@brief Sakurai-Sugiura method: radius of the circle.*/
+  double dSSTol;/**<@brief Sakurai-Sugiura method: relative cut-off of the singular values of the
+                       Hankel matrix. Default 1e-12.*/
+  int iKPMNumMoment;/**<@brief Kernel polynomial method: number of the Chebyshev moments. When > 0,
+                       the spectrum (method CG) is computed from these moments instead of by the
+                       shifted BiCG method, and they are written to KPMMoments.dat. Default 0: off.*/
+  int iKPMKernel;/**<@brief Kernel polynomial method: 0 no kernel, 1 Jackson (default), 2 Lorentz.*/
+  double dKPMLambda;/**<@brief Kernel polynomial method: parameter of the Lorentz kernel. Default 4.*/
+  double dKPMEmin;/**<@brief Kernel polynomial method: lower bound of the eigenvalues of the Hamiltonian
+                       in the sector of the excited state (an energy, not a frequency).*/
+  double dKPMEmax;/**<@brief Kernel polynomial method: upper bound of the eigenvalues.*/
+  int iFlgKPMEmin;/**<@brief TRUE when KPMEmin is given in ModPara (otherwise the bounds are estimated).*/
+  int iFlgKPMEmax;/**<@brief TRUE when KPMEmax is given in ModPara.*/
+  double dKPMMargin;/**<@brief Kernel polynomial method: the interval [KPMEmin, KPMEmax] is scaled to
+                       [-1/(1+KPMMargin), 1/(1+KPMMargin)]. Default 0.01.*/
+  int iTEKrylovDim;/**<@brief Time evolution: largest dimension of the Krylov subspace. When > 0, each
+                       time step exp(-i H dt) is applied by the Krylov subspace method instead of
+                       by the Taylor expansion of order ExpandCoef. Default 0: off.*/
+  double dTEKrylovTol;/**<@brief Time evolution by the Krylov subspace method: tolerance for the estimated
+                       error of one time step, relative to the norm of the state. Default 1e-12.*/
+  int iTEKrylovMaxIter;/**<@brief Time evolution by the Krylov subspace method: largest number of products
+                       with the Hamiltonian in one time step. Default 0: 100 * iTEKrylovDim.*/
+  int iFlgTEKrylovTol;/**<@brief TRUE when TEKrylovTol is given in ModPara.*/
+  int iFlgTEKrylovMaxIter;/**<@brief TRUE when TEKrylovMaxIter is given in ModPara.*/
+  double dSpectrumProjectWindow;/**<@brief Energy window for the projected finite-T spectrum.
+                       When > 0 (with iSpectrumLoopExct > 0 and iSpectrumNumBra > 1, no excited-list
+                       change), for eigenstate idx the components along the computed eigenstates m with
+                       |E_m - E_idx| < window are removed from the ket A|idx> before the BiCG solve, and
+                       the weights <m|B_b|idx>^* <m|A|idx> are written to ProjectedWeight_<idx>_<op>_<b>.dat.
+                       This makes z = E_idx (e.g. a zero bosonic frequency) regular. Default 0: off.*/
   int iSpectrumNumBra;/**<@brief Number of left (bra) single-excitation operator sets projected from
                         ONE BiCG solve (Komega nl). When > 1 (together with iSpectrumLoopExct > 0),
                         each (eigenstate, ket-op) solve is projected onto every bra set b=0..nBra-1
@@ -314,6 +370,7 @@ struct DefineList {
      - 0: not restart
      - 1:restart (output restart vector),
      - 2: restart (input and output restart vector) */
+  int RestartSourceRanks;   /**< MPI rank count of the files to read (0: same as this run) */
   int iFlgMPI;/**<@brief MPI mode
     - 0: butterfly
     - 1: Parallel Interaction [to be supported]
@@ -329,6 +386,31 @@ struct DefineList {
     - 1: Use ScaLAPACK
     */
 
+    int iSolver;/**<@brief FullDiag solver backend (CalcMod keyword "Solver")
+    - 0: LAPACK zheev (serial)
+    - 1: ScaLAPACK pzheev
+    - 2: MAGMA (single node multi-GPU)
+    - 3: ELPA (multi-node CPU/GPU)
+    Resolved from legacy keywords when not explicitly given. */
+
+    int iFlgSolverSpec;/**<@brief 1 if the Solver keyword was explicitly given */
+
+    int iFlgNGPUSpec;/**<@brief 1 if the NGPU keyword was explicitly given */
+
+    int iExpecMode;/**<@brief FullDiag observable evaluation mode (CalcMod keyword "ExpecMode")
+    - 0: serial (replicated, existing behavior)
+    - 1: state-parallel
+    - 2: trace kernels
+    Requires CalcType=FullDiag with Solver 1 (ScaLAPACK) or 3 (ELPA) when non-zero.
+    readdef.c demotes 1/2 to 0 for a single MPI process (nproc==1). The 2->1
+    demotion (trace kernels not yet available) happens at the phys dispatch
+    level instead, so introducing real trace kernels later does not require
+    touching readdef again. */
+
+    int iMatvecMode;/**<@brief Hamiltonian-vector multiplication (CalcMod keyword "MatvecMode")
+    - 0: on the fly (existing behavior)
+    - 1: the Hamiltonian is stored once as a sparse matrix (mltply_csr.c);
+         reverts to 0 when the run is not eligible or the matrix does not fit */
 
     struct ParamList Param;
 
@@ -345,6 +427,7 @@ struct DefineList {
 
     //Information of Transfer integrals
     unsigned int NTETransferMax;
+    unsigned int NTETransferCapacity;/**<@brief Includes TETwoBody contractions; not an input-mode flag. */
     unsigned int *NTETransfer;        /**< Number of time-dependent transfer integrals for Time Evolution.\n
                Data Format [NTE]*/
     unsigned int *NTETransferDiagonal;        /**< Number of time-dependent transfer integrals for Time Evolution.\n
@@ -505,6 +588,7 @@ struct BindStruct {
   struct LargeList Large;/**<@brief Variables for Matrix-Vector product*/
   struct PhysList Phys;/**<@brief Physical quantities*/
   struct BoostList Boost;/**<@brief For Boost*/
+  struct SymmetryBasisRuntime *Sym;
 };/*struct BindStruct*/
 /**
 @brief Bind

@@ -34,9 +34,12 @@
 
 #include "Common.h"
 #include "readdef.h"
+#include "version.h"
 #include "nbody_interall.h"
 #include "nbody_correlation.h"
 #include "anomalous_pair.h"
+#include "symmetry_basis_io.h"
+#include "symmetry_kondo.h"
 #ifdef MPI
 #include <mpi.h>
 #endif
@@ -81,7 +84,8 @@ static char cKWListOfFileNameList[][D_CharTmpReadDef]={
   "NBodyInterAll",
   "NBodyG",
   "AnomalousTerm",
-  "AnomalousG"
+  "AnomalousG",
+  "TransSym"
 };
 
 int D_iKWNumDef = sizeof(cKWListOfFileNameList)/sizeof(cKWListOfFileNameList[0]);
@@ -90,6 +94,59 @@ int D_iKWNumDef = sizeof(cKWListOfFileNameList)/sizeof(cKWListOfFileNameList[0])
  * File Name List in NameListFile.
  **/
 static char (*cFileNameListFile)[D_CharTmpReadDef];
+
+/* Aggregate in the input convention H_1 = -sum(t_ij c_i^dagger c_j).
+ * The caller reserves declared transfers + one row per InterAll row. */
+static int AppendTransfer(unsigned int *count, unsigned int capacity,
+                          int **indices, double complex *values,
+                          int i, int s, int j, int t, double complex value)
+{
+  for (unsigned int p = 0; p < *count; ++p) {
+    if (indices[p][0] == i && indices[p][1] == s &&
+        indices[p][2] == j && indices[p][3] == t) {
+      values[p] += value;
+      return 0;
+    }
+  }
+  if (*count >= capacity) {
+    fprintf(stdoutMPI, "Error: insufficient transfer capacity during InterAll normalization.\n");
+    return -1;
+  }
+  unsigned int p = (*count)++;
+  indices[p][0] = i; indices[p][1] = s;
+  indices[p][2] = j; indices[p][3] = t;
+  values[p] = value;
+  return 0;
+}
+
+/* Each factor is (site, spin_out, site, spin_in). Identical rows have
+ * already been summed. Remove cancelled off-sector terms before the matvec. */
+static int FilterFixedSzTerms(const char *keyword, int factors, unsigned int *count,
+                              int **indices, double complex *values)
+{
+  unsigned int kept = 0;
+  for (unsigned int i = 0; i < *count; ++i) {
+    const int *row = indices[i];
+    long long spin_change = 0;
+    for (int f = 0; f < factors; ++f) {
+      spin_change += (long long)row[4 * f + 1] - row[4 * f + 3];
+    }
+    if (spin_change != 0) {
+      if (values[i] == 0.0) continue;
+      fprintf(stdoutMPI, "Error: %s term does not conserve total Sz:", keyword);
+      for (int j = 0; j < 4 * factors; ++j) fprintf(stdoutMPI, " %d", row[j]);
+      fprintf(stdoutMPI, "\n");
+      return -1;
+    }
+    if (kept != i) {
+      memcpy(indices[kept], row, 4 * factors * sizeof(*row));
+      values[kept] = values[i];
+    }
+    ++kept;
+  }
+  *count = kept;
+  return 0;
+}
 
 int CheckTETransferHermite(struct DefineList *X,
                            const int NTETrans,
@@ -100,12 +157,23 @@ int CheckInterAllCondition(
         int iCalcModel,
         int Nsite,
         int iFlgGeneralSpin,
+        int iFlgSymmetryBasis,
         int *iLocSpin,
         int isite1, int isigma1,
         int isite2, int isigma2,
         int isite3, int isigma3,
         int isite4, int isigma4
 );
+
+/* Hash table from the eight indices of an InterAll row to the row number,
+ * so that InputInterAllInfo finds a repeated row without scanning all rows. */
+struct InterAllRowIndex {
+  unsigned int *slot; /* row number + 1; 0 marks an empty slot */
+  unsigned long mask;
+};
+
+static int InterAllRowIndexInit(struct InterAllRowIndex *index, int capacity);
+static void InterAllRowIndexFree(struct InterAllRowIndex *index);
 
 int InputInterAllInfo(
         int *icnt_interall,
@@ -115,7 +183,8 @@ int InputInterAllInfo(
         int isite2, int isigma2,
         int isite3, int isigma3,
         int isite4, int isigma4,
-        double re_value, double im_value
+        double re_value, double im_value,
+        struct InterAllRowIndex *index
 );
 
 
@@ -235,6 +304,114 @@ int GetKWWithIdx(
 }
 
 /**
+ * @brief Resolve the FullDiag solver backend from the Solver keyword and
+ * legacy keywords (ScaLAPACK, NGPU), following the precedence table in
+ * docs/superpowers/specs/2026-07-10-elpa-fulldiag-design.md section 2.
+ * On return X->iSolver is one of SOLVER_*, and X->iNGPU has its
+ * solver-dependent default applied when NGPU was not explicitly given.
+ */
+static int ResolveSolver(struct DefineList *X, const char *defname) {
+  if (X->iFlgSolverSpec == 0) {
+    /* Legacy resolution preserves the established FullDiag precedence.
+       Compile-time NGPU default (2 on _MAGMA builds) applies here. For a
+       non-FullDiag calculation, the deprecated ScaLAPACK flag is ignored
+       below so it cannot disable MPI site decomposition. */
+    if (X->iNGPU > 0) {
+#ifdef _MAGMA
+      X->iSolver = SOLVER_MAGMA;
+#else
+      fprintf(stdoutMPI, "Warning: MAGMA is not used in this calculation.");
+      X->iSolver = SOLVER_LAPACK;
+#endif
+    }
+    else if (X->iFlgScaLAPACK == 1) {
+      X->iSolver = SOLVER_SCALAPACK;
+    }
+    else {
+      X->iSolver = SOLVER_LAPACK;
+    }
+    /* Unlike an explicit Solver value, keep legacy inputs runnable: outside
+       FullDiag, warn and ignore ScaLAPACK instead of turning an input that
+       previously ran into a hard error. Clearing the internal flag restores
+       the normal MPI site decomposition for Lanczos/LOBPCG/TPQ. */
+    if (X->iCalcType != FullDiag && X->iFlgScaLAPACK == 1) {
+      fprintf(stdoutMPI, cWarnScaLAPACKCalcType, defname, X->iCalcType);
+      X->iFlgScaLAPACK = 0;
+      if (X->iSolver == SOLVER_SCALAPACK) X->iSolver = SOLVER_LAPACK;
+    }
+    return 0;
+  }
+
+  /* Explicit Solver always wins; warn about conflicting legacy keywords. */
+  if (ValidateValue(X->iSolver, 0, NUM_SOLVER - 1)) {
+    fprintf(stdoutMPI, cErrSolver, defname);
+    return -1;
+  }
+  /* Solver is an explicit FullDiag backend selector. Without this guard,
+     Solver 1/3 on Lanczos/LOBPCG/TPQ never invokes that backend but still
+     sets iFlgScaLAPACK below, silently disabling MPI site decomposition and
+     replicating the Hilbert space on every rank. Solver 0 remains accepted
+     for compatibility because it is also the default/no-op value. */
+  if (X->iCalcType != FullDiag && X->iSolver != SOLVER_LAPACK) {
+    fprintf(stdoutMPI, cErrSolverCalcType, defname, X->iSolver);
+    return -1;
+  }
+  if (X->iFlgScaLAPACK == 1 && X->iSolver != SOLVER_SCALAPACK) {
+    fprintf(stdoutMPI, cWarnSolverConflict, defname, "ScaLAPACK");
+    X->iFlgScaLAPACK = 0;
+  }
+  if (X->iFlgNGPUSpec == 0) {
+    X->iNGPU = (X->iSolver == SOLVER_MAGMA) ? 2 : 0;
+  }
+#ifndef _SCALAPACK
+  if (X->iSolver == SOLVER_SCALAPACK) {
+    fprintf(stdoutMPI, cErrSolverBuild, defname, X->iSolver, "ScaLAPACK");
+    return -1;
+  }
+#endif
+#ifndef _MAGMA
+  if (X->iSolver == SOLVER_MAGMA) {
+    fprintf(stdoutMPI, cErrSolverBuild, defname, X->iSolver, "MAGMA");
+    return -1;
+  }
+#endif
+#ifndef _ELPA
+  if (X->iSolver == SOLVER_ELPA) {
+    fprintf(stdoutMPI, cErrSolverBuild, defname, X->iSolver, "ELPA (USE_ELPA=ON)");
+    return -1;
+  }
+#endif
+#ifndef _ELPA_GPU
+  if (X->iSolver == SOLVER_ELPA && X->iNGPU >= 1) {
+    fprintf(stdoutMPI, cErrElpaGPUBuild, defname);
+    return -1;
+  }
+#endif
+  /* Explicit Solver 2 (MAGMA) with explicit NGPU 0 passes the generic
+     X->iNGPU < 0 check further below (0 is not negative) but would then
+     fail later inside diag_magma_cmp() at runtime. Reject it here instead.
+     Only reachable on _MAGMA builds: on non-MAGMA builds the #ifndef _MAGMA
+     block above already returns -1 for SOLVER_MAGMA. */
+  if (X->iSolver == SOLVER_MAGMA && X->iNGPU == 0) {
+    fprintf(stdoutMPI, cErrCUDA, defname);
+    return -1;
+  }
+  /* iFlgScaLAPACK now doubles as the internal "distributed-eigenvector
+     FullDiag" flag consumed by the multi-process gates in HPhiMain.c
+     (iCalcType==FullDiag && iFlgScaLAPACK==0 && nproc!=1 -> error),
+     check.c, and CheckMPI.c (iFlgScaLAPACK==1 -> replicated Hilbert-space
+     treatment, NsiteMPI=Nsite, no site separation). The user-facing
+     ScaLAPACK keyword is deprecated in favor of Solver, but this flag must
+     still be derived from the resolved solver so Solver 1 (ScaLAPACK) and
+     Solver 3 (ELPA) reach those gates the same way the legacy ScaLAPACK
+     keyword did. This assignment runs after the conflict-normalization
+     branch above, so an explicit conflicting legacy ScaLAPACK keyword does
+     not survive into the final value. */
+  X->iFlgScaLAPACK = (X->iSolver == SOLVER_SCALAPACK || X->iSolver == SOLVER_ELPA) ? 1 : 0;
+  return 0;
+}
+
+/**
  * @brief Function of Reading calcmod file.
  * @param[in] defname file name to read.
  * @param[out] X Define List for getting flags of calc-mode.
@@ -276,6 +453,11 @@ int ReadcalcmodFile(
 #else
   X->iNGPU=0;
 #endif
+  X->iSolver = -1;      /* unresolved; fixed up by ResolveSolver() below */
+  X->iFlgSolverSpec = 0;
+  X->iFlgNGPUSpec = 0;
+  X->iExpecMode = EXPECMODE_SERIAL;
+  X->iMatvecMode = MATVECMODE_ONTHEFLY;
   /*=======================================================================*/
   fp = fopenMPI(defname, "r");
   if(fp==NULL) return ReadDefFileError(defname);
@@ -332,8 +514,20 @@ int ReadcalcmodFile(
     }
     else if(CheckWords(ctmp, "NGPU")==0){
         X->iNGPU=itmp;
+        X->iFlgNGPUSpec=1;
+    }
+    else if(CheckWords(ctmp, "Solver")==0){
+        X->iSolver=itmp;
+        X->iFlgSolverSpec=1;
+    }
+    else if(CheckWords(ctmp, "ExpecMode")==0){
+        X->iExpecMode=itmp;
+    }
+    else if(CheckWords(ctmp, "MatvecMode")==0){
+        X->iMatvecMode=itmp;
     }
     else if(CheckWords(ctmp, "ScaLAPACK")==0){
+      fprintf(stdoutMPI, cWarnScaLAPACKDep, defname);
 #ifdef _SCALAPACK
       X->iFlgScaLAPACK=itmp;
 #endif
@@ -398,6 +592,9 @@ int ReadcalcmodFile(
     fprintf(stdoutMPI, cErrRestart, defname);
     return (-1);
   }
+  if (ResolveSolver(X, defname) != 0) {
+    return (-1);
+  }
   if(X->iNGPU < 0){
     fprintf(stdoutMPI, cErrCUDA, defname);
     return (-1);
@@ -416,6 +613,61 @@ int ReadcalcmodFile(
   if(X->iCalcType !=2 && X->iOutputHam ==TRUE) {
     fprintf(stdoutMPI, cErrOutputHamForFullDiag, defname);
     return (-1);
+  }
+
+  /* CalcSpectrumByFullDiag() (src/CalcSpectrumByFullDiag.c) reads eigenvectors
+     out of L_vec after calling lapack_diag(). SOLVER_ELPA never fills L_vec
+     (eigenvectors stay distributed in Z_vec; see lapack_diag_elpa()), and
+     SOLVER_SCALAPACK with nproc>1 takes the same distributed-Z_vec path
+     (diag_scalapack_cmp() in lapack_diag()), so both would silently read
+     stale/garbage L_vec. Reject at startup rather than compute wrong spectra.
+     SOLVER_SCALAPACK with nproc==1 is fine: lapack_diag() falls back to the
+     replicated ZHEEVall()/L_vec path in that case. */
+  if (X->iCalcType == FullDiag && X->iFlgCalcSpec != CALCSPEC_NOT) {
+    /* The Lehmann solver reads an excited vector and diagonalizes the
+       Hamiltonian directly. It has no Krylov restart data to read or save. */
+    if (X->iFlgCalcSpec != RECALC_NOT) {
+      fprintf(stdoutMPI, "Error: FullDiag spectra require CalcSpec=1 and an input eigenvector. "
+              "CalcSpec=%d requests Krylov restart data.\n", X->iFlgCalcSpec);
+      return -1;
+    }
+    if (X->iSolver == SOLVER_ELPA ||
+        (X->iSolver == SOLVER_SCALAPACK && nproc > 1)) {
+      fprintf(stdoutMPI, cErrSpectrumFullDiagSolver, defname, X->iSolver);
+      return (-1);
+    }
+  }
+
+  /* ExpecMode selects the observable-evaluation kernel for FullDiag
+     (distributed-eigenvector solvers only). readdef checks range and
+     CalcType/Solver eligibility, and demotes nproc==1 runs to serial here
+     (single-process results are identical either way). The 3a "trace
+     kernels not available -> demote 2 to 1" downgrade is NOT done here: it
+     happens at the phys dispatch level (Task 6) so that 3b's introduction of
+     real trace kernels does not require touching readdef again. */
+  /* MatvecMode: only the range is checked here; eligibility (single process,
+     CalcType, ...) and the memory limit are decided in MltplyCsrSetup(),
+     which reverts to 0 with an INFO line. */
+  if (ValidateValue(X->iMatvecMode, 0, NUM_MATVECMODE - 1)) {
+    fprintf(stdoutMPI, cErrMatvecMode, defname);
+    return (-1);
+  }
+
+  if (ValidateValue(X->iExpecMode, 0, NUM_EXPECMODE - 1)) {
+    fprintf(stdoutMPI, cErrExpecMode, defname);
+    return (-1);
+  }
+  if (X->iExpecMode != EXPECMODE_SERIAL) {
+    if (X->iCalcType != FullDiag ||
+        (X->iSolver != SOLVER_SCALAPACK && X->iSolver != SOLVER_ELPA)) {
+      fprintf(stdoutMPI, cErrExpecMode, defname);
+      return (-1);
+    }
+    if (nproc == 1) {
+      fprintf(stdoutMPI,
+        "  INFO: ExpecMode reverts to 0 for a single process (results are identical).\n");
+      X->iExpecMode = EXPECMODE_SERIAL;
+    }
   }
 
   return 0;
@@ -438,8 +690,10 @@ int GetFileName(
 {
   FILE *fplist;
   int itmpKWidx=-1;
-  char ctmpFileName[D_FileNameMaxReadDef];
-  char ctmpKW[D_CharTmpReadDef], ctmp2[256];
+  const char *whitespace = " \t\r\n\v\f";
+  char *ctmpKW, *ctmpFileName;
+  /* Room for 255 bytes of content, CRLF, and the terminating NUL. */
+  char ctmp2[258] = {0};
   int i;
   for(i=0; i< D_iKWNumDef; i++){
     strcpy(cFileNameList[i],"");
@@ -448,16 +702,35 @@ int GetFileName(
   fplist = fopenMPI(cFileListNameFile, "r");
   if(fplist==NULL) return ReadDefFileError(cFileListNameFile);
 
-  while(fgetsMPI(ctmp2, 256, fplist) != NULL){
-    memset(ctmpKW, '\0', strlen(ctmpKW));
-    memset(ctmpFileName, '\0', strlen(ctmpFileName));
-    sscanf(ctmp2,"%s %s\n", ctmpKW, ctmpFileName);
-
-    if(strncmp(ctmpKW, "#", 1)==0 || *ctmp2=='\n' || (strcmp(ctmpKW, "")&&strcmp(ctmpFileName,""))==0){
+  while(fgetsMPIAllowComments(ctmp2, sizeof(ctmp2), fplist) != NULL){
+    size_t line_len = strlen(ctmp2);
+    if(line_len > 0 && ctmp2[line_len - 1] == '\n') line_len--;
+    if(line_len > 0 && ctmp2[line_len - 1] == '\r') line_len--;
+    /* Never interpret a truncated line as a complete keyword/file pair. */
+    if(line_len > 255){
+      fprintf(stdoutMPI, "Error: namelist line exceeds 255 bytes in %s.\n",
+              cFileListNameFile);
+      fclose(fplist);
+      return(-1);
+    }
+    ctmpKW = ctmp2 + strspn(ctmp2, whitespace);
+    if(*ctmpKW == '#' || *ctmpKW == '\0'){
       continue;
     }
-    else if(strcmp(ctmpKW, "")*strcmp(ctmpFileName, "")==0){
+    /* Split the first two whitespace-delimited words in the initialized line.
+       As before, trailing words (including inline comments) are ignored. */
+    ctmpFileName = ctmpKW + strcspn(ctmpKW, whitespace);
+    if(*ctmpFileName != '\0') *ctmpFileName++ = '\0';
+    ctmpFileName += strspn(ctmpFileName, whitespace);
+    if(*ctmpFileName == '\0'){
       fprintf(stdoutMPI, cErrKW_InCorPair, cFileListNameFile);
+      fclose(fplist);
+      return(-1);
+    }
+    ctmpFileName[strcspn(ctmpFileName, whitespace)] = '\0';
+    if(strlen(ctmpFileName) >= sizeof(cFileNameList[0])){
+      fprintf(stdoutMPI, "Error: namelist filename exceeds %zu bytes in %s.\n",
+              sizeof(cFileNameList[0]) - 1, cFileListNameFile);
       fclose(fplist);
       return(-1);
     }
@@ -565,6 +838,133 @@ static char *ReadNBodyLineMPI(FILE *fp, size_t *len)
   return line;
 }
 
+static int ReadFixedBodyG(FILE *fp, const struct DefineList *X, const char *keyword,
+                          unsigned int body_order, unsigned int count, int **rows)
+{
+  unsigned int idx = 0;
+  char *line;
+  while ((line = ReadNBodyLineMPI(fp, NULL)) != NULL) {
+    if (idx == count) {
+      free(line);
+      fprintf(stdoutMPI, "Error: %s has more than %u rows.\n", keyword, count);
+      return -1;
+    }
+    int *row = rows[idx];
+    int status = ParseFixedBodyGLine(X, keyword, line, body_order, row);
+    free(line);
+    if (status != 0) return -1;
+
+    if (body_order == 3 && (X->iCalcModel == Spin || X->iCalcModel == SpinGC)) {
+      if (CheckFormatForSpinInt(row[0], row[2], row[4], row[6]) != 0) return -1;
+      if (row[8] != row[10]) {
+        fprintf(stdoutMPI,
+                "Error: ThreeBodyG for Spin/SpinGC requires the 5th and 6th operators to be on the same site.\n");
+        return -1;
+      }
+    }
+    ++idx;
+  }
+  if (idx != count) {
+    fprintf(stdoutMPI, "Error: %s declares %u rows but contains %u.\n", keyword, count, idx);
+    return -1;
+  }
+  return 0;
+}
+
+/* Restart identity words are normalized here, after every definition file was interpreted and
+   before CheckMPI reduces the quantum numbers or sz() rewrites NConserved models. */
+void SetRestartIdentity(struct DefineList *X)
+{
+  int model = X->iCalcModel, flags = 0;
+  int ne_fixed = model == Hubbard || model == HubbardNConserved || model == Kondo || model == KondoNConserved ||
+                 model == tJ || model == tJNConserved || model == SpinlessFermion;
+  int nconserved = model == HubbardNConserved || model == KondoNConserved || model == tJNConserved;
+  if (ne_fixed) flags |= 1;
+  if (model == Spin || (ne_fixed && !nconserved && model != SpinlessFermion)) flags |= 2;   /* Spin covers general spin (iFlgGeneralSpin) */
+  X->iCalcModelInput = model;
+  X->iRestartFixedFlags = flags;
+}
+
+/// \brief Validate the TEKrylov* parameters of ModPara.
+///
+/// Called on every process with the same input. A keyword that would have no
+/// effect is refused, so that a run cannot silently use another propagator
+/// than the one the input asks for.
+/// \retval 0 valid
+/// \retval -1 invalid (already reported)
+int ValidateTEKrylovKeys(const struct DefineList *X)
+{
+  if (X->iTEKrylovDim == 0) {
+    if (X->iFlgTEKrylovTol == TRUE || X->iFlgTEKrylovMaxIter == TRUE) {
+      fprintf(stdoutMPI, "Error: TEKrylovTol and TEKrylovMaxIter are used only with TEKrylovDim > 0.\n");
+      return -1;
+    }
+    return 0;
+  }
+  if (X->iCalcType != TimeEvolution) {
+    fprintf(stdoutMPI, "Error: TEKrylovDim is used only by the real-time evolution (CalcType 4).\n");
+    return -1;
+  }
+  /* (2 * TEKrylovDim + 16 must fit in an int: the work array of the library) */
+  if (X->iTEKrylovDim < 2 || X->iTEKrylovDim > (INT_MAX - 16) / 2) {
+    fprintf(stdoutMPI, "Error: TEKrylovDim must be 0 (off) or an integer from 2 to %d (got %d).\n",
+            (INT_MAX - 16) / 2, X->iTEKrylovDim);
+    return -1;
+  }
+  if (!(X->dTEKrylovTol > 0.0) || !isfinite(X->dTEKrylovTol)) {
+    fprintf(stdoutMPI, "Error: TEKrylovTol must be a positive number (got %g).\n", X->dTEKrylovTol);
+    return -1;
+  }
+  /* (0: the default, 100 * TEKrylovDim) */
+  if (X->iFlgTEKrylovMaxIter == TRUE && X->iTEKrylovMaxIter < 1) {
+    fprintf(stdoutMPI, "Error: TEKrylovMaxIter must be a positive integer less than INT_MAX (got %d).\n", X->iTEKrylovMaxIter);
+    return -1;
+  }
+  return 0;
+}
+
+int ValidateRestartKeys(const struct DefineList *X)
+{
+  if (X->Param.CheckpointInterval > 0 && X->iCalcType == TimeEvolution) {
+    fprintf(stdoutMPI, "Error: CheckpointInterval is not used by TimeEvolution; use OutputInterval.\n");
+    return -1;
+  }
+  if (X->Param.CheckpointInterval > 0 &&
+      X->iReStart != RESTART_OUT && X->iReStart != RESTART_INOUT) {
+    fprintf(stdoutMPI, "Error: CheckpointInterval requires ReStart=1 or 2.\n");
+    return -1;
+  }
+  return 0;
+}
+
+/* TransSym Hubbard/tJ with Ncond and no 2Sz. Consistent Nup/Ndown (given
+ * together, checked earlier) keep the fixed-Sz canonical model; Ncond alone
+ * fixes only N. Raw input is unchanged. */
+static int normalize_symmetry_fixed_n(struct DefineList *X, int has_spin_numbers)
+{
+  const char *model = X->iCalcModel == tJ ? "tJ" : "Hubbard";
+  unsigned int maximum = X->iCalcModel == tJ ? X->Nsite : 2U * X->Nsite;
+  if (has_spin_numbers) {
+    if (X->Nup + X->Ndown != X->NCond) {
+      fprintf(stdoutMPI, "Error: TransSym %s Ncond=%u conflicts with Nup+Ndown=%u.\n",
+              model, X->NCond, X->Nup + X->Ndown);
+      return -1;
+    }
+    X->Ne = X->NCond;
+    return 0;
+  }
+  /* Nsite<=0 is diagnosed after all ModPara keys. */
+  if (X->NCond < 1U || (X->Nsite > 0U && X->NCond > maximum)) {
+    fprintf(stdoutMPI, "Error: TransSym %sNConserved requires 1 <= Ncond <= %u.\n",
+            model, maximum);
+    return -1;
+  }
+  X->Ne = X->NCond;
+  X->Nup = X->Ndown = 0U;
+  X->iCalcModel = X->iCalcModel == tJ ? tJNConserved : HubbardNConserved;
+  return 0;
+}
+
 /** 
  * @brief  Function of reading information about "ModPara" file and total number of parameters from other def files.
  *
@@ -599,15 +999,46 @@ int ReadDefFileNInt(
   X->iSpectrumLoopExct=0;
   X->iSpectrumNumOp=1;
   X->iSpectrumNumBra=1;
+  X->dSpectrumProjectWindow=0.0;
+  X->iSSNumQuad=0;
+  X->iSSNumMoment=0;
+  X->dcSSCenter=0.0;
+  X->dSSRadius=0.0;
+  X->dSSTol=1e-12;
+  X->iKPMNumMoment=0;
+  X->iKPMKernel=1;
+  X->dKPMLambda=4.0;
+  X->dKPMEmin=0.0;
+  X->dKPMEmax=0.0;
+  X->iFlgKPMEmin=FALSE;
+  X->iFlgKPMEmax=FALSE;
+  X->dKPMMargin=0.01;
+  X->iTEKrylovDim=0;
+  X->dTEKrylovTol=1e-12;
+  X->iTEKrylovMaxIter=0;
+  X->iFlgTEKrylovTol=FALSE;
+  X->iFlgTEKrylovMaxIter=FALSE;
   X->iNOmega=1000;
+  double n_omega = X->iNOmega;
   X->NCond=0;
   X->iFlgSzConserved=FALSE;
+  X->iFlgSymmetryBasis=FALSE;
+  X->NSymTrans=0;
+  X->NSymTransInput=0;
+  X->NSymTransCapacity=0;
+  X->iSymMomentumIndex=-1;
+  X->iParticleParity=0;
+  X->iSpinFlipParity=0;
   X->dcOmegaOrg=0;
   int iReadNCond=FALSE;
+  int iReadNup=FALSE;
+  int iReadNdown=FALSE;
   xBoost->flgBoost=FALSE;
   InitializeInteractionNum(X);
   NumAve=1;
   X->Param.ExpecInterval=1;
+  X->Param.CheckpointInterval=0;
+  X->RestartSourceRanks=0;
   cFileNameListFile = malloc(sizeof(char)*D_CharTmpReadDef*D_iKWNumDef);
   X->PreCG = 0;
 
@@ -695,11 +1126,20 @@ int ReadDefFileNInt(
                 X->Nsite = (int) dtmp;
               }
               else if (CheckWords(ctmp, "Nup") == 0) {
+                if (dtmp < 0.0) {
+                  fprintf(stdoutMPI, "Error in %s\n Nup must be non-negative.\n", defname);
+                  return (-1);
+                }
                 X->Nup = (int) dtmp;
+                iReadNup = TRUE;
               }
               else if (CheckWords(ctmp, "Ndown") == 0) {
+                if (dtmp < 0.0) {
+                  fprintf(stdoutMPI, "Error in %s\n Ndown must be non-negative.\n", defname);
+                  return (-1);
+                }
                 X->Ndown = (int) dtmp;
-                X->Total2Sz = X->Nup - X->Ndown;
+                iReadNdown = TRUE;
               }
               else if (CheckWords(ctmp, "2Sz") == 0) {
                 X->Total2Sz = (int) dtmp;
@@ -713,7 +1153,28 @@ int ReadDefFileNInt(
                 X->NCond = (int) dtmp;
                 iReadNCond = TRUE;
               }
+              else if (CheckWords(ctmp, "ParticleParity") == 0) {
+                if (dtmp != 0.0 && dtmp != 1.0 && dtmp != -1.0) {
+                  fprintf(stdoutMPI, "Error: ParticleParity must be 0 (all N), 1 (even N) or -1 (odd N).\n");
+                  fclose(fp);
+                  return -1;
+                }
+                X->iParticleParity = (int) dtmp;
+              }
+              else if (CheckWords(ctmp, "SpinFlipParity") == 0) {
+                if (dtmp != 0.0 && dtmp != 1.0 && dtmp != -1.0) {
+                  fprintf(stdoutMPI, "Error: SpinFlipParity must be 0 (no Px sector), 1 (Px=+1) or -1 (Px=-1).\n");
+                  fclose(fp);
+                  return -1;
+                }
+                X->iSpinFlipParity = (int) dtmp;
+              }
               else if (CheckWords(ctmp, "Lanczos_max") == 0) {
+                if (!isfinite(dtmp) || dtmp < 1 || dtmp >= INT_MAX || floor(dtmp) != dtmp) {
+                  fprintf(stdoutMPI, "Error: Lanczos_max must be a positive integer less than INT_MAX.\n");
+                  fclose(fp);
+                  return -1;
+                }
                 X->Lanczos_max = (int) dtmp;
               }
               else if (CheckWords(ctmp, "initial_iv") == 0) {
@@ -741,10 +1202,36 @@ int ReadDefFileNInt(
                 X->Param.TimeSlice=dtmp;
               }
               else if(strcmp(ctmp, "ExpandCoef")==0){
+                if (!isfinite(dtmp) || dtmp < 1 || dtmp >= INT_MAX || floor(dtmp) != dtmp) {
+                  fprintf(stdoutMPI, "Error: ExpandCoef must be a positive integer less than INT_MAX.\n");
+                  fclose(fp);
+                  return -1;
+                }
                 X->Param.ExpandCoef=(int)dtmp;
               }
               else if(strcmp(ctmp, "OutputInterval")==0){
+                if (!isfinite(dtmp) || dtmp < 1 || dtmp >= INT_MAX || floor(dtmp) != dtmp) {
+                  fprintf(stdoutMPI, "Error: OutputInterval must be a positive integer less than INT_MAX.\n");
+                  fclose(fp);
+                  return -1;
+                }
                 X->Param.OutputInterval=(int)dtmp;
+              }
+              else if(strcmp(ctmp, "CheckpointInterval")==0){
+                if (!isfinite(dtmp) || dtmp < 0 || dtmp >= INT_MAX || floor(dtmp) != dtmp) {
+                  fprintf(stdoutMPI, "Error: CheckpointInterval must be a non-negative integer less than INT_MAX.\n");
+                  fclose(fp);
+                  return -1;
+                }
+                X->Param.CheckpointInterval=(int)dtmp;
+              }
+              else if(strcmp(ctmp, "RestartSourceRanks")==0){
+                if (!isfinite(dtmp) || dtmp < 0 || dtmp >= INT_MAX || floor(dtmp) != dtmp) {
+                  fprintf(stdoutMPI, "Error: RestartSourceRanks must be a non-negative integer less than INT_MAX.\n");
+                  fclose(fp);
+                  return -1;
+                }
+                X->RestartSourceRanks=(int)dtmp;
               }
               else if (CheckWords(ctmp, "ExpecInterval") == 0) {
                 X->Param.ExpecInterval = (int) dtmp;
@@ -772,7 +1259,7 @@ int ReadDefFileNInt(
                 X->iFlgSpecOmegaOrg=TRUE;
               }
               else if(CheckWords(ctmp, "NOmega")==0){
-                X->iNOmega=(int)dtmp;
+                n_omega=dtmp;
               }
               else if(CheckWords(ctmp, "SpectrumLoopExct")==0){
                 X->iSpectrumLoopExct=(int)dtmp;
@@ -782,6 +1269,85 @@ int ReadDefFileNInt(
               }
               else if(CheckWords(ctmp, "SpectrumNumBra")==0){
                 X->iSpectrumNumBra=(int)dtmp;
+              }
+              else if(CheckWords(ctmp, "SpectrumProjectWindow")==0){
+                X->dSpectrumProjectWindow=dtmp;
+              }
+              else if(CheckWords(ctmp, "SSNumQuad")==0){
+                if (!isfinite(dtmp) || dtmp < 0 || dtmp >= INT_MAX || floor(dtmp) != dtmp) {
+                  fprintf(stdoutMPI, "Error: SSNumQuad must be a non-negative integer less than INT_MAX.\n");
+                  fclose(fp);
+                  return -1;
+                }
+                X->iSSNumQuad=(int)dtmp;
+              }
+              else if(CheckWords(ctmp, "SSNumMoment")==0){
+                if (!isfinite(dtmp) || dtmp < 0 || dtmp >= INT_MAX || floor(dtmp) != dtmp) {
+                  fprintf(stdoutMPI, "Error: SSNumMoment must be a non-negative integer less than INT_MAX.\n");
+                  fclose(fp);
+                  return -1;
+                }
+                X->iSSNumMoment=(int)dtmp;
+              }
+              else if(CheckWords(ctmp, "SSCenter")==0){
+                X->dcSSCenter=dtmp+dtmp2*I;
+              }
+              else if(CheckWords(ctmp, "SSRadius")==0){
+                X->dSSRadius=dtmp;
+              }
+              else if(CheckWords(ctmp, "SSTol")==0){
+                X->dSSTol=dtmp;
+              }
+              else if(CheckWords(ctmp, "KPMNumMoment")==0){
+                if (!isfinite(dtmp) || dtmp < 0 || dtmp >= INT_MAX || floor(dtmp) != dtmp) {
+                  fprintf(stdoutMPI, "Error: KPMNumMoment must be a non-negative integer less than INT_MAX.\n");
+                  fclose(fp);
+                  return -1;
+                }
+                X->iKPMNumMoment=(int)dtmp;
+              }
+              else if(CheckWords(ctmp, "KPMKernel")==0){
+                if (!(dtmp == 0 || dtmp == 1 || dtmp == 2)) {
+                  fprintf(stdoutMPI, "Error: KPMKernel must be 0 (none), 1 (Jackson) or 2 (Lorentz).\n");
+                  fclose(fp);
+                  return -1;
+                }
+                X->iKPMKernel=(int)dtmp;
+              }
+              else if(CheckWords(ctmp, "KPMLambda")==0){
+                X->dKPMLambda=dtmp;
+              }
+              else if(CheckWords(ctmp, "KPMEmin")==0){
+                X->dKPMEmin=dtmp;
+                X->iFlgKPMEmin=TRUE;
+              }
+              else if(CheckWords(ctmp, "KPMEmax")==0){
+                X->dKPMEmax=dtmp;
+                X->iFlgKPMEmax=TRUE;
+              }
+              else if(CheckWords(ctmp, "KPMMargin")==0){
+                X->dKPMMargin=dtmp;
+              }
+              else if(CheckWords(ctmp, "TEKrylovDim")==0){
+                if (!isfinite(dtmp) || dtmp < 0 || dtmp >= INT_MAX || floor(dtmp) != dtmp) {
+                  fprintf(stdoutMPI, "Error: TEKrylovDim must be 0 (off) or an integer from 2 to %d.\n", (INT_MAX - 16) / 2);
+                  fclose(fp);
+                  return -1;
+                }
+                X->iTEKrylovDim=(int)dtmp;
+              }
+              else if(CheckWords(ctmp, "TEKrylovTol")==0){
+                X->dTEKrylovTol=dtmp;
+                X->iFlgTEKrylovTol=TRUE;
+              }
+              else if(CheckWords(ctmp, "TEKrylovMaxIter")==0){
+                if (!isfinite(dtmp) || dtmp < 1 || dtmp >= INT_MAX || floor(dtmp) != dtmp) {
+                  fprintf(stdoutMPI, "Error: TEKrylovMaxIter must be a positive integer less than INT_MAX.\n");
+                  fclose(fp);
+                  return -1;
+                }
+                X->iTEKrylovMaxIter=(int)dtmp;
+                X->iFlgTEKrylovMaxIter=TRUE;
               }
               else if(CheckWords(ctmp, "TargetTPQRand")==0) {
                 X->irand=(int)dtmp;
@@ -949,6 +1515,12 @@ int ReadDefFileNInt(
         fgetsMPI(ctmp2, 256, fp);
         sscanf(ctmp2, "%s %u\n", ctmp, &(X->NAnomalousG));
         break;
+      case KWTransSym:
+        if (ReadTransSymNInt(defname, X) != 0) {
+          fclose(fp);
+          return ReadDefFileError(defname);
+        }
+        break;
       case KWOneBodyG:
         /* Read cisajs.def----------------------------------------*/
         fgetsMPI(ctmp, sizeof(ctmp) / sizeof(char), fp);
@@ -1069,24 +1641,25 @@ int ReadDefFileNInt(
       break;
 
     case KWPairExcitation:
-      /* Read pairexcitation.def----------------------------------------*/
-      fgetsMPI(ctmp, sizeof(ctmp)/sizeof(char), fp);
-      fgetsMPI(ctmp2, 256, fp);
-      sscanf(ctmp2,"%s %d\n", ctmp, &(X->NPairExcitationOperator));
+    case KWPairExcitationBra: {
+      long count;
+      if (fgetsMPI(ctmp, sizeof(ctmp), fp) == NULL ||
+          fgetsMPI(ctmp2, sizeof(ctmp2), fp) == NULL ||
+          sscanf(ctmp2, "%*s %ld", &count) != 1 || count < 0 || count > INT_MAX) {
+        fprintf(stdoutMPI, "Error: invalid pair operator count in %s.\n", defname);
+        fclose(fp);
+        return ReadDefFileError(defname);
+      }
+      if (iKWidx == KWPairExcitation) X->NPairExcitationOperator = (unsigned int)count;
+      else X->NPairExcitationOperatorBra = (unsigned int)count;
       break;
+    }
 
     case KWSingleExcitationBra:
       /* Read singleexcitationbra.def-----------------------------------*/
       fgetsMPI(ctmp, sizeof(ctmp)/sizeof(char), fp);
       fgetsMPI(ctmp2, 256, fp);
       sscanf(ctmp2,"%s %d\n", ctmp, &(X->NSingleExcitationOperatorBra));
-      break;
-
-    case KWPairExcitationBra:
-      /* Read pairexcitationbra.def-------------------------------------*/
-      fgetsMPI(ctmp, sizeof(ctmp)/sizeof(char), fp);
-      fgetsMPI(ctmp2, 256, fp);
-      sscanf(ctmp2,"%s %d\n", ctmp, &(X->NPairExcitationOperatorBra));
       break;
 
     default:
@@ -1098,12 +1671,65 @@ int ReadDefFileNInt(
     fclose(fp);
   }
 
+  /* SSNumQuad may follow NOmega and replaces the frequency grid. Validate
+     the original value before converting it or computing a grid spacing. */
+  if (X->iFlgCalcSpec != CALCSPEC_NOT && X->iSSNumQuad == 0) {
+    if (!isfinite(n_omega) || n_omega < 1 || n_omega >= INT_MAX || floor(n_omega) != n_omega) {
+      fprintf(stdoutMPI, "Error: NOmega must be a positive integer less than INT_MAX.\n");
+      return -1;
+    }
+    X->iNOmega = (int)n_omega;
+  }
+
+  /* Solver 3 (ELPA) with more than one MPI process generates the Hamiltonian
+     as a distributed column panel rather than the full replicated matrix.
+     The raw OutputHam/InputHam need the full replicated matrix, so that
+     combination is rejected at startup; the TransSym sector reader/writer
+     works on the panel. Checked after TransSym is known. Serial (nproc==1)
+     runs are unaffected, and other calc types keep their previous (ignored)
+     behavior. */
+  if (X->iCalcType == FullDiag && X->iSolver == SOLVER_ELPA && nproc > 1 &&
+      X->iFlgSymmetryBasis == FALSE &&
+      (X->iOutputHam == TRUE || X->iInputHam == TRUE)) {
+    fprintf(stdoutMPI, cErrElpaHamIO, cFileNameListFile[KWCalcMod]);
+    return (-1);
+  }
+
+  if (iReadNup != iReadNdown) {
+    fprintf(stdoutMPI, "Error in %s\n Nup and Ndown must be specified together.\n",
+            cFileNameListFile[KWModPara]);
+    return (-1);
+  }
+  if (iReadNup == TRUE && iReadNdown == TRUE) {
+    int total2SzFromNupNdown = (int)X->Nup - (int)X->Ndown;
+    if (X->Nup > X->Nsite || X->Ndown > X->Nsite) {
+      fprintf(stdoutMPI, "Error in %s\n Nup and Ndown must not exceed Nsite.\n",
+              cFileNameListFile[KWModPara]);
+      return (-1);
+    }
+    if (X->iFlgSzConserved == TRUE && X->Total2Sz != total2SzFromNupNdown) {
+      fprintf(stdoutMPI,
+              "Error in %s\n 2Sz=%d conflicts with Nup-Ndown=%d.\n",
+              cFileNameListFile[KWModPara], X->Total2Sz, total2SzFromNupNdown);
+      return (-1);
+    }
+    X->Total2Sz = total2SzFromNupNdown;
+  }
+
   //Sz, Ncond
   switch(X->iCalcModel){
+  case Kondo:
+    if (X->iFlgSymmetryBasis == TRUE) {
+      if (NormalizeSymmetryKondoQuantumNumbers(
+              X, iReadNCond, X->iFlgSzConserved, iReadNup, iReadNdown) != 0)
+        return -1;
+      break;
+    }
+    /* Preserve the raw Kondo normalization below. */
+    /* fall through */
   case Spin:
   case Hubbard:
   case tJ:
-  case Kondo: 
   case SpinlessFermion:
    
     if(iReadNCond==TRUE){
@@ -1125,7 +1751,11 @@ int ReadDefFileNInt(
           X->Nup/=2;
           X->Ndown/=2;
         }else{
-          if(X->iCalcModel == Hubbard ){
+          if (X->iFlgSymmetryBasis == TRUE &&
+              (X->iCalcModel == Hubbard || X->iCalcModel == tJ)) {
+            if (normalize_symmetry_fixed_n(X, iReadNup && iReadNdown) != 0)
+              return -1;
+          }else if(X->iCalcModel == Hubbard ){
             X->Ne=X->NCond;
             if(X->Ne <1){
               fprintf(stdoutMPI, "Ncond is incorrect.\n");
@@ -1195,11 +1825,28 @@ int ReadDefFileNInt(
       }
     }
     break;
-  case SpinGC:
   case KondoGC:
+    if (X->iFlgSymmetryBasis == TRUE) {
+      if (NormalizeSymmetryKondoQuantumNumbers(
+              X, iReadNCond, X->iFlgSzConserved, iReadNup, iReadNdown) != 0)
+        return -1;
+      break;
+    }
+    /* Preserve the raw GC warning below. */
+    /* fall through */
+  case SpinGC:
   case HubbardGC:
+  case SpinlessFermionGC:
+    if (X->iFlgSymmetryBasis &&
+        (iReadNup || iReadNdown || iReadNCond || X->iFlgSzConserved)) {
+      fprintf(stdoutMPI, "Error: %s TransSym does not accept explicit 2Sz/Nup/Ndown/Ncond.\n",
+              X->iCalcModel == SpinGC ? "SpinGC" :
+              X->iCalcModel == HubbardGC ? "HubbardGC" : "SpinlessFermionGC");
+      return -1;
+    }
+    /* Preserve the raw GC warning below. */
+    /* fall through */
   case tJGC:
-  case SpinlessFermionGC:  
     if(iReadNCond == TRUE || X->iFlgSzConserved ==TRUE){
       fprintf(stdoutMPI, "\n  Warning: For GC, both Ncond and 2Sz should not be defined.\n");
       //return(-1);
@@ -1207,6 +1854,31 @@ int ReadDefFileNInt(
     break;
   default:
     break;
+  }
+
+  /* Raw and other models keep their Hilbert space; 0 is the full GC space. */
+  if (X->iParticleParity != 0 &&
+      (X->iFlgSymmetryBasis != TRUE ||
+       (X->iCalcModel != HubbardGC && X->iCalcModel != SpinlessFermionGC))) {
+    fprintf(stdoutMPI, "Error: ParticleParity requires TransSym with HubbardGC or SpinlessFermionGC.\n");
+    return -1;
+  }
+  /* Px = prod_i sigma^x_i maps Sz to -Sz, so a fixed-Sz Spin sector is
+   * invariant only at Sz=0. Pass an identity TransSym for Px alone. */
+  if (X->iSpinFlipParity != 0) {
+    if (X->iFlgSymmetryBasis != TRUE ||
+        (X->iCalcModel != Spin && X->iCalcModel != SpinGC)) {
+      fprintf(stdoutMPI, "Error: SpinFlipParity requires TransSym with Spin or SpinGC.\n");
+      return -1;
+    }
+    if (X->iCalcModel == Spin && X->Nup != X->Ndown) {
+      fprintf(stdoutMPI, "Error: SpinFlipParity with Spin requires 2Sz=0.\n");
+      return -1;
+    }
+    if (X->NSymTrans > UINT_MAX / 2U) {
+      fprintf(stdoutMPI, "Error: TransSym NQPTrans is too large for SpinFlipParity.\n");
+      return -1;
+    }
   }
 
     /* Check values (Positive)*/
@@ -1237,6 +1909,11 @@ int ReadDefFileNInt(
     if(X->nvec < X->k_exct){
         X->nvec=X->k_exct;
     }
+    if (X->LanczosTarget < 0) {
+      fprintf(stdoutMPI, "Error in %s\n LanczosTarget=%d must be non-negative.\n",
+              defname, X->LanczosTarget);
+      return (-1);
+    }
     if (X->LanczosTarget < X->k_exct) X->LanczosTarget = X->k_exct;
 
     if(ValidateValue(X->k_exct, 1, X->nvec)) {
@@ -1256,7 +1933,20 @@ int ReadDefFileNInt(
   X->NdownMPI=X->Ndown;
   X->NupOrg=X->Nup;
   X->NdownOrg=X->Ndown;
+  SetRestartIdentity(X);
+  if (ValidateRestartKeys(X) != 0) return -1;
+  if (ValidateTEKrylovKeys(X) != 0) return -1;
   return 0;
+}
+
+static int ValidPairIndex(const struct DefineList *X, int site, int spin)
+{
+  if (site < 0 || (unsigned int)site >= X->Nsite || spin < 0) return FALSE;
+  /* StdFace also emits spin labels 0 and 1 in the default spinless
+     pair file. The spinless kernel uses only the two site indices. */
+  if (X->iFlgGeneralSpin && X->LocSpn[site] != ITINERANT)
+    return spin <= X->LocSpn[site];
+  return spin <= 1;
 }
 
 /** 
@@ -1284,8 +1974,8 @@ int ReadDefFileIdxPara(
   int xitmp[8];
   int iKWidx=0;
   int iboolLoc=0;
-  int isite1, isite2, isite3, isite4,isite5,isite6,isite7,isite8,isite9,isite10,isite11,isite12;
-  int isigma1, isigma2, isigma3, isigma4,isigma5,isigma6,isigma7,isigma8,isigma9,isigma10,isigma11,isigma12;
+  int isite1, isite2, isite3, isite4;
+  int isigma1, isigma2, isigma3, isigma4;
   double dvalue_re, dvalue_im;
   double dArrayValue_re[3]; 
   int icnt_diagonal=0;
@@ -1295,8 +1985,7 @@ int ReadDefFileIdxPara(
   int ilineIn=0;
   int ilineIn2=0;
   int itmp=0;
-  int icnt_trans=0;
-  int iflg_trans=0;
+  unsigned int icnt_trans=0;
   int icnt_interall=0;
   char *nbody_line=NULL;
   int *nbody_factors=NULL;
@@ -1306,6 +1995,11 @@ int ReadDefFileIdxPara(
   double nbody_re=0.0, nbody_im=0.0;
   int anomalous_pair[5];
 
+  /* The model has already been normalized for Ncond and Nup/Ndown.
+   * TransSym checks conservation on the combined Hamiltonian. */
+  const int raw_fixed_sz = !X->iFlgSymmetryBasis &&
+      (X->iCalcModel == Spin || X->iCalcModel == Hubbard ||
+       X->iCalcModel == Kondo || X->iCalcModel == tJ);
   unsigned int iloop=0;
 
   for(iKWidx=KWLocSpin; iKWidx< D_iKWNumDef; iKWidx++){
@@ -1402,24 +2096,12 @@ int ReadDefFileIdxPara(
               }
             }
             
-            iflg_trans=0;
-            for( i=0; i < icnt_trans; i++){
-              if(isite1 ==X->GeneralTransfer[i][0] && isite2 == X->GeneralTransfer[i][2]
-                 && isigma1 == X->GeneralTransfer[i][1] && isigma2 == X->GeneralTransfer[i][3])
-                {
-                  X->ParaGeneralTransfer[i] += dvalue_re+dvalue_im*I;
-                  iflg_trans=1;
-                  continue;
-                }
-            }
-            
-            if(iflg_trans == 0){
-              X->GeneralTransfer[icnt_trans][0]=isite1;
-              X->GeneralTransfer[icnt_trans][1]=isigma1;
-              X->GeneralTransfer[icnt_trans][2]=isite2;
-              X->GeneralTransfer[icnt_trans][3]=isigma2;
-              X->ParaGeneralTransfer[icnt_trans] = dvalue_re+dvalue_im*I;
-              icnt_trans++;
+            if (AppendTransfer(&icnt_trans, X->NTransferCapacity,
+                               X->GeneralTransfer, X->ParaGeneralTransfer,
+                               isite1, isigma1, isite2, isigma2,
+                               dvalue_re + dvalue_im*I) != 0) {
+              fclose(fp);
+              return -1;
             }
             idx++;
           }
@@ -1432,16 +2114,7 @@ int ReadDefFileIdxPara(
       
       X->NTransfer = icnt_trans;
       
-      if(CheckSpinIndexForTrans(X)==FALSE){
-        fclose(fp);
-        return(-1);
-      }
-      
-      if(CheckTransferHermite(X) !=0){
-        fprintf(stdoutMPI, "%s", cErrNonHermiteTransForAll);
-        fclose(fp);
-        return(-1);
-      }
+      /* Finalize after InterAll has contributed its one-body contractions. */
       break;
       
     case KWCoulombIntra:
@@ -1595,6 +2268,11 @@ int ReadDefFileIdxPara(
 
     case KWIsing:
       /*ising.def--------------------------------------*/
+      if (X->iCalcModel == SpinlessFermion || X->iCalcModel == SpinlessFermionGC) {
+        fprintf(stdoutMPI, "Ising is not active in SpinlessFermion/SpinlessFermionGC.\n");
+        fclose(fp);
+        return -1;
+      }
       if(X->NIsingCoupling>0){
         while(fgetsMPI(ctmp2,256,fp) != NULL){
           if(idx==X->NIsingCoupling){
@@ -1661,10 +2339,16 @@ int ReadDefFileIdxPara(
       X->NInterAll_Diagonal=0;
       X->NInterAll_OffDiagonal=0;
       if(X->NInterAll>0) {
+        struct InterAllRowIndex interall_index;
         icnt_interall =0;
         icnt_diagonal=0;
+        if (InterAllRowIndexInit(&interall_index, X->NInterAll) != 0) {
+          fclose(fp);
+          return ReadDefFileError(defname);
+        }
         while (fgetsMPI(ctmp2, 256, fp) != NULL) {
           if (idx == X->NInterAll) {
+            InterAllRowIndexFree(&interall_index);
             fclose(fp);
             return ReadDefFileError(defname);
           }
@@ -1681,9 +2365,11 @@ int ReadDefFileIdxPara(
                  &dvalue_im
           );
 
-          if (CheckInterAllCondition(X->iCalcModel, X->Nsite, X->iFlgGeneralSpin, X->LocSpn,
+          if (CheckInterAllCondition(X->iCalcModel, X->Nsite, X->iFlgGeneralSpin,
+                                     X->iFlgSymmetryBasis, X->LocSpn,
                                      isite1, isigma1, isite2, isigma2,
                                      isite3, isigma3, isite4, isigma4) != 0) {
+            InterAllRowIndexFree(&interall_index);
             fclose(fp);
             return ReadDefFileError(defname);
           }
@@ -1695,15 +2381,36 @@ int ReadDefFileIdxPara(
                                 isite2, isigma2,
                                 isite3, isigma3,
                                 isite4, isigma4,
-                                dvalue_re, dvalue_im
+                                dvalue_re, dvalue_im,
+                                &interall_index
           ) != 0) {
             icnt_diagonal += 1;
           }
+          if (icnt_interall > icnt_diagonal && !X->iFlgSymmetryBasis &&
+              (X->iCalcModel == SpinlessFermion || X->iCalcModel == SpinlessFermionGC)) {
+            fprintf(stdoutMPI,
+                    "Error: %s, InterAll data row %u: off-diagonal InterAll is unsupported "
+                    "for %s without TransSym.\n"
+                    "  Use NBodyInterAll with N=2 for this term (except in TimeEvolution).\n"
+                    "  Input: %s",
+                    defname, idx + 1,
+                    X->iCalcModel == SpinlessFermion ? "SpinlessFermion" : "SpinlessFermionGC",
+                    ctmp2);
+            InterAllRowIndexFree(&interall_index);
+            fclose(fp);
+            return -1;
+          }
           idx++;
         }
+        InterAllRowIndexFree(&interall_index);
       }
 
       X->NInterAll = icnt_interall;
+      if (raw_fixed_sz && X->iCalcModel == Spin &&
+          FilterFixedSzTerms("InterAll", 2, &X->NInterAll, X->InterAll, X->ParaInterAll) != 0) {
+        fclose(fp);
+        return ReadDefFileError(defname);
+      }
       X->NInterAll_Diagonal=icnt_diagonal;
       X->NInterAll_OffDiagonal = X->NInterAll-X->NInterAll_Diagonal;
 
@@ -1755,10 +2462,16 @@ int ReadDefFileIdxPara(
                 return (-1);
             }
 
-            if(ArrangeInterAllOffDiagonal(
+            /* The symmetry term iterator applies spinless products directly.
+             * The legacy raw spinless matvec has no InterAll off-diagonal
+             * path, so retain its existing rejection outside TransSym. */
+            if (!((X->iCalcModel == SpinlessFermion || X->iCalcModel == SpinlessFermionGC) &&
+                  X->iFlgSymmetryBasis) &&
+                ArrangeInterAllOffDiagonal(
                     X->NInterAll_OffDiagonal,
                     X->InterAll_OffDiagonal, X->ParaInterAll_OffDiagonal,
-                    X->iCalcModel
+                    X->iCalcModel, &X->NTransfer, X->NTransferCapacity,
+                    X->GeneralTransfer, X->ParaGeneralTransfer
             )!=0){
                 fclose(fp);
                 return(-1);
@@ -1947,6 +2660,13 @@ int ReadDefFileIdxPara(
       }
       break;
 
+    case KWTransSym:
+      if (ReadTransSymFile(defname, X) != 0) {
+        fclose(fp);
+        return ReadDefFileError(defname);
+      }
+      break;
+
     case KWOneBodyG:
       /*cisajs.def----------------------------------------*/
       if(X->NCisAjt>0){
@@ -2038,210 +2758,21 @@ int ReadDefFileIdxPara(
       break;
 
     case KWThreeBodyG:
-      /*cisajscktaltdc.def--------------------------------*/
-      if(X->NTBody>0){
-        while(fgetsMPI(ctmp2, 256, fp) != NULL){
-          if(idx==X->NTBody){
-            fclose(fp);
-            return ReadDefFileError(defname);
-          }
-
-          sscanf(ctmp2, "%d %d %d %d %d %d %d %d %d %d %d %d\n",
-                 &isite1,
-                 &isigma1,
-                 &isite2,
-                 &isigma2,
-                 &isite3,
-                 &isigma3,
-                 &isite4,
-                 &isigma4,
-                 &isite5,
-                 &isigma5,
-                 &isite6,
-                 &isigma6
-                 );
-          if(CheckQuadSite(isite1, isite2, isite3, isite4, X->Nsite) !=0 ||
-             CheckPairSite(isite5, isite6, X->Nsite) !=0){
-            fclose(fp);
-            return ReadDefFileError(defname);
-          }
-
-          if(X->iCalcModel == Spin || X->iCalcModel == SpinGC){
-            if(CheckFormatForSpinInt(isite1, isite2, isite3, isite4)!=0){
-              fclose(fp);
-              return ReadDefFileError(defname);
-            }
-            if(isite5 != isite6){
-              fprintf(stdoutMPI,
-                      "Error: ThreeBodyG for Spin/SpinGC requires the 5th and 6th operators to be on the same site.\n");
-              fclose(fp);
-              return ReadDefFileError(defname);
-            }
-          }
-
-          X->TBody[idx][0]  = isite1;
-          X->TBody[idx][1]  = isigma1;
-          X->TBody[idx][2]  = isite2;
-          X->TBody[idx][3]  = isigma2;
-          X->TBody[idx][4]  = isite3;
-          X->TBody[idx][5]  = isigma3;
-          X->TBody[idx][6]  = isite4;
-          X->TBody[idx][7]  = isigma4;
-          X->TBody[idx][8]  = isite5;
-          X->TBody[idx][9]  = isigma5;
-          X->TBody[idx][10] = isite6;
-          X->TBody[idx][11] = isigma6;
-
-          idx++;
-        }
+      if (ReadFixedBodyG(fp, X, "ThreeBodyG", 3, X->NTBody, X->TBody) != 0) {
+        fclose(fp);
+        return ReadDefFileError(defname);
       }
       break;
-
-      case KWFourBodyG:
-      /*cisajscktaltdc.def--------------------------------*/
-      if(X->NFBody>0){
-        while(fgetsMPI(ctmp2, 256, fp) != NULL){
-          if(idx==X->NFBody){
-            fclose(fp);
-            return ReadDefFileError(defname);
-          }
-
-          sscanf(ctmp2, "%d %d %d %d %d %d %d %d %d %d %d %d  %d %d %d %d\n",
-                 &isite1,
-                 &isigma1,
-                 &isite2,
-                 &isigma2,
-                 &isite3,
-                 &isigma3,
-                 &isite4,
-                 &isigma4,
-                 &isite5,
-                 &isigma5,
-                 &isite6,
-                 &isigma6,
-                 &isite7,
-                 &isigma7,
-                 &isite8,
-                 &isigma8
-                 );
-          /*
-          if(X->iCalcModel == Spin || X->iCalcModel == SpinGC){
-            if(CheckFormatForSpinInt(isite1, isite2, isite3, isite4)!=0){
-                exitMPI(-1);
-              //X->NCisAjtCkuAlvDC--;
-              //continue;
-            }
-          }
-          */
-
-          X->FBody[idx][0]  = isite1;
-          X->FBody[idx][1]  = isigma1;
-          X->FBody[idx][2]  = isite2;
-          X->FBody[idx][3]  = isigma2;
-          X->FBody[idx][4]  = isite3;
-          X->FBody[idx][5]  = isigma3;
-          X->FBody[idx][6]  = isite4;
-          X->FBody[idx][7]  = isigma4;
-          X->FBody[idx][8]  = isite5;
-          X->FBody[idx][9]  = isigma5;
-          X->FBody[idx][10] = isite6;
-          X->FBody[idx][11] = isigma6;
-          X->FBody[idx][12] = isite7;
-          X->FBody[idx][13] = isigma7;
-          X->FBody[idx][14] = isite8;
-          X->FBody[idx][15] = isigma8;
-          //printf("%d \n",isite8);
-
-          /*
-          if(CheckQuadSite(isite1, isite2, isite3, isite4,X->Nsite) !=0){
-            fclose(fp);
-            return ReadDefFileError(defname);
-          }
-          */
-          idx++;
-        }
+    case KWFourBodyG:
+      if (ReadFixedBodyG(fp, X, "FourBodyG", 4, X->NFBody, X->FBody) != 0) {
+        fclose(fp);
+        return ReadDefFileError(defname);
       }
       break;
-
-      case KWSixBodyG:
-      /*cisajscktaltdc.def--------------------------------*/
-      if(X->NSBody>0){
-        while(fgetsMPI(ctmp2, 256, fp) != NULL){
-          if(idx==X->NSBody){
-            fclose(fp);
-            return ReadDefFileError(defname);
-          }
-
-          sscanf(ctmp2, "%d %d %d %d %d %d %d %d %d %d %d %d  %d %d %d %d  %d %d %d %d %d %d %d %d\n",
-                 &isite1,
-                 &isigma1,
-                 &isite2,
-                 &isigma2,
-                 &isite3,
-                 &isigma3,
-                 &isite4,
-                 &isigma4,
-                 &isite5,
-                 &isigma5,
-                 &isite6,
-                 &isigma6,
-                 &isite7,
-                 &isigma7,
-                 &isite8,
-                 &isigma8,
-                 &isite9,
-                 &isigma9,
-                 &isite10,
-                 &isigma10,
-                 &isite11,
-                 &isigma11,
-                 &isite12,
-                 &isigma12
-                 );
-          /*
-          if(X->iCalcModel == Spin || X->iCalcModel == SpinGC){
-            if(CheckFormatForSpinInt(isite1, isite2, isite3, isite4)!=0){
-                exitMPI(-1);
-              //X->NCisAjtCkuAlvDC--;
-              //continue;
-            }
-          }
-          */
-
-          X->SBody[idx][0]  = isite1;
-          X->SBody[idx][1]  = isigma1;
-          X->SBody[idx][2]  = isite2;
-          X->SBody[idx][3]  = isigma2;
-          X->SBody[idx][4]  = isite3;
-          X->SBody[idx][5]  = isigma3;
-          X->SBody[idx][6]  = isite4;
-          X->SBody[idx][7]  = isigma4;
-          X->SBody[idx][8]  = isite5;
-          X->SBody[idx][9]  = isigma5;
-          X->SBody[idx][10] = isite6;
-          X->SBody[idx][11] = isigma6;
-          X->SBody[idx][12] = isite7;
-          X->SBody[idx][13] = isigma7;
-          X->SBody[idx][14] = isite8;
-          X->SBody[idx][15] = isigma8;
-          X->SBody[idx][16] = isite9;
-          X->SBody[idx][17] = isigma9;
-          X->SBody[idx][18] = isite10;
-          X->SBody[idx][19] = isigma10;
-          X->SBody[idx][20] = isite11;
-          X->SBody[idx][21] = isigma11;
-          X->SBody[idx][22] = isite12;
-          X->SBody[idx][23] = isigma12;
-          //printf("%d \n",isite8);
-
-          /*
-          if(CheckQuadSite(isite1, isite2, isite3, isite4,X->Nsite) !=0){
-            fclose(fp);
-            return ReadDefFileError(defname);
-          }
-          */
-          idx++;
-        }
+    case KWSixBodyG:
+      if (ReadFixedBodyG(fp, X, "SixBodyG", 6, X->NSBody, X->SBody) != 0) {
+        fclose(fp);
+        return ReadDefFileError(defname);
       }
       break;
 
@@ -2267,6 +2798,7 @@ int ReadDefFileIdxPara(
           idx=0;
           while(fgetsMPI(ctmp2, 256, fp) != NULL){
             sscanf(ctmp2, "%lf %d\n", &(X->TETime[idx]), &(X->NTETransfer[idx]));
+            icnt_trans = 0;
             for(i=0; i<X->NTETransfer[idx]; ++i ){
               fgetsMPI(ctmp2, 256, fp);
               sscanf(ctmp2, "%d %d %d %d %lf %lf\n",
@@ -2277,17 +2809,15 @@ int ReadDefFileIdxPara(
                      &dvalue_re,
                      &dvalue_im
                     );
-              X->TETransfer[idx][i][0]= isite1;
-              X->TETransfer[idx][i][1]= isigma1;
-              X->TETransfer[idx][i][2]= isite2;
-              X->TETransfer[idx][i][3] = isigma2;
-              X->ParaTETransfer[idx][i]=dvalue_re+dvalue_im*I;
+              if (AppendTransfer(&icnt_trans, X->NTETransferCapacity,
+                                 X->TETransfer[idx], X->ParaTETransfer[idx],
+                                 isite1, isigma1, isite2, isigma2,
+                                 dvalue_re + dvalue_im*I) != 0) {
+                fclose(fp);
+                return -1;
+              }
             }
-            //check Transfer Hermite
-            if(CheckTETransferHermite(X, X->NTETransfer[idx], idx)!=0){
-              fclose(fp);
-              return ReadDefFileError(defname);
-            }
+            X->NTETransfer[idx] = icnt_trans;
             idx++;
           }
           if(idx!=X->NTETimeSteps){
@@ -2302,8 +2832,13 @@ int ReadDefFileIdxPara(
           idx=0;
           while(fgetsMPI(ctmp2, 256, fp) != NULL) {
             sscanf(ctmp2, "%lf %d\n", &(X->TETime[idx]), &(X->NTEInterAll[idx]));
+            struct InterAllRowIndex te_interall_index;
             icnt_interall =0;
             icnt_diagonal=0;
+            if (InterAllRowIndexInit(&te_interall_index, X->NTEInterAll[idx]) != 0) {
+              fclose(fp);
+              return ReadDefFileError(defname);
+            }
             for (i = 0; i < X->NTEInterAll[idx]; ++i) {
               fgetsMPI(ctmp2, 256, fp);
               sscanf(ctmp2, "%d %d %d %d %d %d %d %d %lf %lf\n",
@@ -2318,9 +2853,11 @@ int ReadDefFileIdxPara(
                      &dvalue_re,
                      &dvalue_im
               );
-              if (CheckInterAllCondition(X->iCalcModel, X->Nsite, X->iFlgGeneralSpin, X->LocSpn,
+              if (CheckInterAllCondition(X->iCalcModel, X->Nsite, X->iFlgGeneralSpin,
+                                     X->iFlgSymmetryBasis, X->LocSpn,
                                          isite1, isigma1, isite2, isigma2,
                                          isite3, isigma3, isite4, isigma4) != 0) {
+                InterAllRowIndexFree(&te_interall_index);
                 fclose(fp);
                 return ReadDefFileError(defname);
               }
@@ -2331,11 +2868,13 @@ int ReadDefFileIdxPara(
                                     isite2, isigma2,
                                     isite3, isigma3,
                                     isite4, isigma4,
-                                    dvalue_re, dvalue_im
+                                    dvalue_re, dvalue_im,
+                                    &te_interall_index
               ) != 0) {
                 icnt_diagonal += 1;
               }
             }
+            InterAllRowIndexFree(&te_interall_index);
 
             X->NTEInterAll[idx] = icnt_interall;
             X->NTEInterAllDiagonal[idx] = icnt_diagonal;
@@ -2378,10 +2917,13 @@ int ReadDefFileIdxPara(
                   return (-1);
               }
 
-                if(ArrangeInterAllOffDiagonal(
+                if (!(X->iFlgSymmetryBasis &&
+                      (X->iCalcModel == SpinlessFermion || X->iCalcModel == SpinlessFermionGC)) &&
+                   ArrangeInterAllOffDiagonal(
                         X->NTEInterAllOffDiagonal[idx],
                         X->TEInterAllOffDiagonal[idx], X->ParaTEInterAllOffDiagonal[idx],
-                        X->iCalcModel
+                        X->iCalcModel, &X->NTETransfer[idx], X->NTETransferCapacity,
+                        X->TETransfer[idx], X->ParaTETransfer[idx]
                 )!=0){
                     fclose(fp);
                     return(-1);
@@ -2518,48 +3060,40 @@ int ReadDefFileIdxPara(
       break;
 
     case KWPairExcitation:
-      /*pairexcitation.def----------------------------------------*/
-      if(X->NPairExcitationOperator>0) {
-        while (fgetsMPI(ctmp2, 256, fp) != NULL) {
-          sscanf(ctmp2, "%d %d %d %d %d %lf %lf\n",
-                 &isite1,
-                 &isigma1,
-                 &isite2,
-                 &isigma2,
-                 &itype,
-                 &dvalue_re,
-                 &dvalue_im
-                 );
-          if (CheckPairSite(isite1, isite2, X->Nsite) != 0) {
-            fclose(fp);
-            return ReadDefFileError(defname);
-          }
-
-          if(itype==1){
-            X->PairExcitationOperator[idx][0] = isite1;
-            X->PairExcitationOperator[idx][1] = isigma1;
-            X->PairExcitationOperator[idx][2] = isite2;
-            X->PairExcitationOperator[idx][3] = isigma2;
-            X->PairExcitationOperator[idx][4] = itype;
-            X->ParaPairExcitationOperator[idx] = dvalue_re + I * dvalue_im;
-          }
-          else{
-            X->PairExcitationOperator[idx][0] = isite2;
-            X->PairExcitationOperator[idx][1] = isigma2;
-            X->PairExcitationOperator[idx][2] = isite1;
-            X->PairExcitationOperator[idx][3] = isigma1;
-            X->PairExcitationOperator[idx][4] = itype;
-            X->ParaPairExcitationOperator[idx] = -(dvalue_re + I * dvalue_im);
-          }
-
-          idx++;
-        }
-        if (idx != X->NPairExcitationOperator) {
+    case KWPairExcitationBra: {
+      const int bra = iKWidx == KWPairExcitationBra;
+      const unsigned int count = bra ? X->NPairExcitationOperatorBra : X->NPairExcitationOperator;
+      int **ops = bra ? X->PairExcitationOperatorBra : X->PairExcitationOperator;
+      double complex *para = bra ? X->ParaPairExcitationOperatorBra : X->ParaPairExcitationOperator;
+      while (fgetsMPI(ctmp2, sizeof(ctmp2), fp) != NULL) {
+        int type;
+        if (idx >= count ||
+            sscanf(ctmp2, "%d %d %d %d %d %lf %lf", &isite1, &isigma1, &isite2, &isigma2,
+                   &type, &dvalue_re, &dvalue_im) != 7 ||
+            !ValidPairIndex(X, isite1, isigma1) || !ValidPairIndex(X, isite2, isigma2) ||
+            (type != 0 && type != 1) || !isfinite(dvalue_re) || !isfinite(dvalue_im)) {
+          fprintf(stdoutMPI, "Error: invalid pair operator %u in %s (declared %u).\n",
+                  idx + 1, defname, count);
           fclose(fp);
           return ReadDefFileError(defname);
         }
+        /* For c_i c_j^dagger keep the original reversed order and minus sign. */
+        ops[idx][0] = type ? isite1 : isite2;
+        ops[idx][1] = type ? isigma1 : isigma2;
+        ops[idx][2] = type ? isite2 : isite1;
+        ops[idx][3] = type ? isigma2 : isigma1;
+        ops[idx][4] = type;
+        para[idx] = (type ? 1.0 : -1.0) * (dvalue_re + I * dvalue_im);
+        idx++;
+      }
+      if (idx != count) {
+        fprintf(stdoutMPI, "Error: missing pair operator %u in %s (declared %u).\n",
+                idx + 1, defname, count);
+        fclose(fp);
+        return ReadDefFileError(defname);
       }
       break;
+    }
 
     case KWSingleExcitationBra:
       /*singleexcitationbra.def-------------------------------------*/
@@ -2596,50 +3130,6 @@ int ReadDefFileIdxPara(
       }
       break;
 
-    case KWPairExcitationBra:
-      /*pairexcitationbra.def-------------------------------------*/
-      if(X->NPairExcitationOperatorBra>0) {
-        while (fgetsMPI(ctmp2, 256, fp) != NULL) {
-          sscanf(ctmp2, "%d %d %d %d %d %lf %lf\n",
-                 &isite1,
-                 &isigma1,
-                 &isite2,
-                 &isigma2,
-                 &itype,
-                 &dvalue_re,
-                 &dvalue_im
-                 );
-          if (CheckPairSite(isite1, isite2, X->Nsite) != 0) {
-            fclose(fp);
-            return ReadDefFileError(defname);
-          }
-
-          if(itype==1){
-            X->PairExcitationOperatorBra[idx][0] = isite1;
-            X->PairExcitationOperatorBra[idx][1] = isigma1;
-            X->PairExcitationOperatorBra[idx][2] = isite2;
-            X->PairExcitationOperatorBra[idx][3] = isigma2;
-            X->PairExcitationOperatorBra[idx][4] = itype;
-            X->ParaPairExcitationOperatorBra[idx] = dvalue_re + I * dvalue_im;
-          }
-          else{
-            X->PairExcitationOperatorBra[idx][0] = isite2;
-            X->PairExcitationOperatorBra[idx][1] = isigma2;
-            X->PairExcitationOperatorBra[idx][2] = isite1;
-            X->PairExcitationOperatorBra[idx][3] = isigma1;
-            X->PairExcitationOperatorBra[idx][4] = itype;
-            X->ParaPairExcitationOperatorBra[idx] = -(dvalue_re + I * dvalue_im);
-          }
-
-          idx++;
-        }
-        if (idx != X->NPairExcitationOperatorBra) {
-          fclose(fp);
-          return ReadDefFileError(defname);
-        }
-      }
-      break;
-
     default:
       break;
     }
@@ -2663,6 +3153,20 @@ int ReadDefFileIdxPara(
     }
   }
 
+  if (CheckSpinIndexForTrans(X) == FALSE) return -1;
+  if (raw_fixed_sz && FilterFixedSzTerms("Trans", 1, &X->NTransfer,
+                                         X->GeneralTransfer, X->ParaGeneralTransfer) != 0) {
+    return ReadDefFileError(cFileNameListFile[KWTrans]);
+  }
+  if (CheckTransferHermite(X) != 0) {
+    fprintf(stdoutMPI, "%s", cErrNonHermiteTransForAll);
+    return -1;
+  }
+  if (X->iCalcType == TimeEvolution) {
+    for (i = 0; i < X->NTETimeSteps; ++i) {
+      if (CheckTETransferHermite(X, X->NTETransfer[i], i) != 0) return -1;
+    }
+  }
   ResetInteractionNum(X);
   /*=======================================================================*/
   return 0;
@@ -2774,6 +3278,17 @@ int CheckTransferHermite
   unsigned int itmpIdx, icntHermite, icntchemi;
   icntHermite=0;
   icntchemi=0;
+  /* Keep the historical order: explicit transfer diagonals, then InterAll
+   * contractions. The latter were extracted before this final check, so park
+   * them beyond the transfer entries while building the diagonal prefix.
+   * Each InterAll row supplies either a diagonal or an off-site contraction;
+   * NTransfer + interall_chemi therefore fits the reserved input bound. */
+  unsigned int interall_chemi = X->EDNChemi;
+  if (interall_chemi) {
+    memmove(X->EDChemi + X->NTransfer, X->EDChemi, interall_chemi * sizeof(*X->EDChemi));
+    memmove(X->EDSpinChemi + X->NTransfer, X->EDSpinChemi, interall_chemi * sizeof(*X->EDSpinChemi));
+    memmove(X->EDParaChemi + X->NTransfer, X->EDParaChemi, interall_chemi * sizeof(*X->EDParaChemi));
+  }
   
   for(i=0; i<X->NTransfer; i++){
     isite1=X->GeneralTransfer[i][0];
@@ -2842,7 +3357,12 @@ int CheckTransferHermite
     return -1;
   }
   X->EDNTransfer=2*icntHermite;
-  X->EDNChemi=icntchemi;
+  if (interall_chemi) {
+    memmove(X->EDChemi + icntchemi, X->EDChemi + X->NTransfer, interall_chemi * sizeof(*X->EDChemi));
+    memmove(X->EDSpinChemi + icntchemi, X->EDSpinChemi + X->NTransfer, interall_chemi * sizeof(*X->EDSpinChemi));
+    memmove(X->EDParaChemi + icntchemi, X->EDParaChemi + X->NTransfer, interall_chemi * sizeof(*X->EDParaChemi));
+  }
+  X->EDNChemi=icntchemi + interall_chemi;
 
   //To realize ido-san's result
     for(i=0; i<X->EDNTransfer; i++){
@@ -3015,6 +3535,33 @@ int CheckInterAllHermite
   return 0;
 }
 
+/* Rows of InterAllOffDiagonal, ordered by CompareInterAllRowOrder for the
+ * Hermitian-partner lookup in CheckInterAllHermite_simple (qsort has no
+ * context argument). */
+static int **sInterAllRowsForSort = NULL;
+
+/* Lexicographic order of the eight indices of a row; ties by row number, so
+ * rows with equal indices stay in input order. */
+static int CompareInterAllRowOrder(const void *pa, const void *pb) {
+    unsigned int a = *(const unsigned int *) pa;
+    unsigned int b = *(const unsigned int *) pb;
+    int k;
+    for (k = 0; k < 8; k++) {
+        if (sInterAllRowsForSort[a][k] != sInterAllRowsForSort[b][k]) {
+            return sInterAllRowsForSort[a][k] < sInterAllRowsForSort[b][k] ? -1 : 1;
+        }
+    }
+    return (a > b) - (a < b);
+}
+
+static int CompareInterAllKey(const int *key, const int *row) {
+    int k;
+    for (k = 0; k < 8; k++) {
+        if (key[k] != row[k]) return key[k] < row[k] ? -1 : 1;
+    }
+    return 0;
+}
+
 int CheckInterAllHermite_simple
         (
                 int **InterAll,
@@ -3027,13 +3574,30 @@ int CheckInterAllHermite_simple
     unsigned int i, j, icntincorrect, itmpret;
     int isite1, isite2, isite3, isite4;
     int isigma1, isigma2, isigma3, isigma4;
-    int itmpsite1, itmpsite2, itmpsite3, itmpsite4;
-    int itmpsigma1, itmpsigma2, itmpsigma3, itmpsigma4;
+    int partner[8];
     unsigned int itmpIdx, icntHermite;
+    unsigned int ipos, ilo, ihi, imid;
+    unsigned int *order;
     int icheckHermiteCount = FALSE;
     double complex ddiff_intall;
     icntincorrect = 0;
     icntHermite = 0;
+
+    /* The partner of row i is looked up in the rows sorted by their indices,
+     * instead of by scanning every row: O(N log N) instead of O(N^2).
+     * Candidates with the partner's indices are visited in increasing row
+     * number, as in a plain scan, so the pairs and their order are unchanged:
+     * row i is paired with the first matching row j >= i. */
+    order = (unsigned int *) calloc(NInterAllOffDiagonal > 0 ? NInterAllOffDiagonal : 1,
+                                    sizeof(unsigned int));
+    if (order == NULL) {
+        fprintf(stdoutMPI, "Elements of InterAll are incorrect.\n");
+        return (-1);
+    }
+    for (i = 0; i < NInterAllOffDiagonal; i++) order[i] = i;
+    sInterAllRowsForSort = InterAllOffDiagonal;
+    qsort(order, NInterAllOffDiagonal, sizeof(unsigned int), CompareInterAllRowOrder);
+    sInterAllRowsForSort = NULL;
 
     for (i = 0; i < NInterAllOffDiagonal; i++) {
         itmpret = 0;
@@ -3046,37 +3610,43 @@ int CheckInterAllHermite_simple
         isite4 = InterAllOffDiagonal[i][6];
         isigma4 = InterAllOffDiagonal[i][7];
         icheckHermiteCount = FALSE;
-        for (j = 0; j < NInterAllOffDiagonal; j++) {
-            itmpsite1 = InterAllOffDiagonal[j][0];
-            itmpsigma1 = InterAllOffDiagonal[j][1];
-            itmpsite2 = InterAllOffDiagonal[j][2];
-            itmpsigma2 = InterAllOffDiagonal[j][3];
-            itmpsite3 = InterAllOffDiagonal[j][4];
-            itmpsigma3 = InterAllOffDiagonal[j][5];
-            itmpsite4 = InterAllOffDiagonal[j][6];
-            itmpsigma4 = InterAllOffDiagonal[j][7];
-            if (isite1 == itmpsite4 && isite2 == itmpsite3 && isite3 == itmpsite2 && isite4 == itmpsite1) {
-                if (isigma1 == itmpsigma4 && isigma2 == itmpsigma3 && isigma3 == itmpsigma2 && isigma4 == itmpsigma1) {
-                    ddiff_intall = cabs(ParaInterAllOffDiagonal[i] - conj(ParaInterAllOffDiagonal[j]));
-                    if (cabs(ddiff_intall) < eps_CheckImag0) {
-                        itmpret = 1;
-                        if (icheckHermiteCount == FALSE) {
-                            if (i <= j) {
-                                icheckHermiteCount = TRUE; //for not double counting
-                                if (2 * icntHermite >= NInterAllOffDiagonal) {
-                                    fprintf(stdoutMPI, "Elements of InterAll are incorrect.\n");
-                                    return (-1);
-                                }
-                                for (itmpIdx = 0; itmpIdx < 8; itmpIdx++) {
-                                    InterAll[2 * icntHermite][itmpIdx] = InterAllOffDiagonal[i][itmpIdx];
-                                    InterAll[2 * icntHermite + 1][itmpIdx] = InterAllOffDiagonal[j][itmpIdx];
-                                }
-                                ParaInterAll[2 * icntHermite] = ParaInterAllOffDiagonal[i];
-                                ParaInterAll[2 * icntHermite + 1] = ParaInterAllOffDiagonal[j];
-                                icntHermite++;
-                                break;
-                            }
+        /* Hermitian partner of (i1 s1 i2 s2 i3 s3 i4 s4) is (i4 s4 i3 s3 i2 s2 i1 s1). */
+        partner[0] = isite4; partner[1] = isigma4;
+        partner[2] = isite3; partner[3] = isigma3;
+        partner[4] = isite2; partner[5] = isigma2;
+        partner[6] = isite1; partner[7] = isigma1;
+        ilo = 0;
+        ihi = NInterAllOffDiagonal;
+        while (ilo < ihi) {
+            imid = ilo + (ihi - ilo) / 2;
+            if (CompareInterAllKey(partner, InterAllOffDiagonal[order[imid]]) > 0) {
+                ilo = imid + 1;
+            } else {
+                ihi = imid;
+            }
+        }
+        for (ipos = ilo; ipos < NInterAllOffDiagonal &&
+                         CompareInterAllKey(partner, InterAllOffDiagonal[order[ipos]]) == 0; ipos++) {
+            j = order[ipos];
+            ddiff_intall = cabs(ParaInterAllOffDiagonal[i] - conj(ParaInterAllOffDiagonal[j]));
+            if (cabs(ddiff_intall) < eps_CheckImag0) {
+                itmpret = 1;
+                if (icheckHermiteCount == FALSE) {
+                    if (i <= j) {
+                        icheckHermiteCount = TRUE; //for not double counting
+                        if (2 * icntHermite >= NInterAllOffDiagonal) {
+                            fprintf(stdoutMPI, "Elements of InterAll are incorrect.\n");
+                            free(order);
+                            return (-1);
                         }
+                        for (itmpIdx = 0; itmpIdx < 8; itmpIdx++) {
+                            InterAll[2 * icntHermite][itmpIdx] = InterAllOffDiagonal[i][itmpIdx];
+                            InterAll[2 * icntHermite + 1][itmpIdx] = InterAllOffDiagonal[j][itmpIdx];
+                        }
+                        ParaInterAll[2 * icntHermite] = ParaInterAllOffDiagonal[i];
+                        ParaInterAll[2 * icntHermite + 1] = ParaInterAllOffDiagonal[j];
+                        icntHermite++;
+                        break;
                     }
                 }
             }
@@ -3088,6 +3658,7 @@ int CheckInterAllHermite_simple
             icntincorrect++;
         }
     }
+    free(order);
 
     //if (icntincorrect != 0) {
     if (icntincorrect != 0 || NInterAllOffDiagonal != 2*icntHermite) {
@@ -3262,6 +3833,76 @@ int GetDiagonalInterAll
   return 0;
 }
 
+/* A diagonal operator n(i1 s1) n(i2 s2), with (i1 s1) <= (i2 s2); n(a) n(a)
+ * stands for n(a). im is the imaginary part of one contribution to its
+ * coefficient. */
+struct InterAllDiagonalImag {
+    int idx[4];
+    double im;
+};
+
+static int CompareInterAllDiagonalImag(const void *pa, const void *pb) {
+    const int *a = ((const struct InterAllDiagonalImag *) pa)->idx;
+    const int *b = ((const struct InterAllDiagonalImag *) pb)->idx;
+    int k;
+    for (k = 0; k < 4; k++) {
+        if (a[k] != b[k]) return a[k] < b[k] ? -1 : 1;
+    }
+    return 0;
+}
+
+static void SetInterAllDiagonalImag(struct InterAllDiagonalImag *e,
+                                    int isite1, int isigma1, int isite2, int isigma2, double im) {
+    if (isite1 > isite2 || (isite1 == isite2 && isigma1 > isigma2)) {
+        int itmp = isite1; isite1 = isite2; isite2 = itmp;
+        itmp = isigma1; isigma1 = isigma2; isigma2 = itmp;
+    }
+    e->idx[0] = isite1; e->idx[1] = isigma1;
+    e->idx[2] = isite2; e->idx[3] = isigma2;
+    e->im = im;
+}
+
+/* The diagonal rows keep only their real parts, so the imaginary parts must
+ * cancel for each operator: c+_a c_a c+_b c_b gives n(a) n(b), and
+ * c+_a c_b c+_b c_a gives n(a) - n(a) n(b). Rows whose imaginary parts cancel,
+ * such as (a a b b) and (b b a a) with conjugate values, are Hermitian. */
+static int CheckInterAllDiagonalReal(int **InterAll, complex double *ParaInterAll, const int NInterAll) {
+    struct InterAllDiagonalImag *terms;
+    int i, k, n = 0, icntincorrect = 0;
+    double im;
+
+    terms = (struct InterAllDiagonalImag *) calloc(NInterAll > 0 ? 2 * (size_t) NInterAll : 1,
+                                                  sizeof(*terms));
+    if (terms == NULL) {
+        fprintf(stdoutMPI, "Error: memory allocation failed while checking InterAll.\n");
+        return (-1);
+    }
+    for (i = 0; i < NInterAll; i++) {
+        const int *r = InterAll[i];
+        im = cimag(ParaInterAll[i]);
+        if (r[0] == r[2] && r[4] == r[6] && r[1] == r[3] && r[5] == r[7]) {
+            SetInterAllDiagonalImag(&terms[n++], r[0], r[1], r[4], r[5], im);
+        } else if (r[0] == r[6] && r[2] == r[4] && r[1] == r[7] && r[3] == r[5]) {
+            SetInterAllDiagonalImag(&terms[n++], r[0], r[1], r[0], r[1], im);
+            SetInterAllDiagonalImag(&terms[n++], r[0], r[1], r[2], r[3], -im);
+        }
+    }
+    qsort(terms, n, sizeof(*terms), CompareInterAllDiagonalImag);
+    for (i = 0; i < n; i = k) {
+        im = 0.0;
+        for (k = i; k < n && CompareInterAllDiagonalImag(&terms[i], &terms[k]) == 0; k++) {
+            im += terms[k].im;
+        }
+        if (fabs(im) >= eps_CheckImag0) {
+            fprintf(stdoutMPI, cErrNonHermiteInterAllDiagonal, terms[i].idx[0], terms[i].idx[1],
+                    terms[i].idx[2], terms[i].idx[3], im);
+            icntincorrect++;
+        }
+    }
+    free(terms);
+    return icntincorrect == 0 ? 0 : -1;
+}
+
 int GetDiagonalInterAll_simple
         (
                 int **InterAll,
@@ -3283,6 +3924,10 @@ int GetDiagonalInterAll_simple
     int isigma1, isigma2, isigma3, isigma4;
     icnt_diagonal=0;
     icnt_offdiagonal=0;
+
+    if (CheckInterAllDiagonalReal(InterAll, ParaInterAll, NInterAll) != 0) {
+        return (-1);
+    }
 
     for(i=0; i<NInterAll; i++){
         isite1=InterAll[i][0];
@@ -3339,7 +3984,11 @@ int ArrangeInterAllOffDiagonal
                 const int NInterAllOffDiagonal,
                 int **InterAllOffDiagonal,
                 complex double *ParaInterAllOffDiagonal,
-                const int iCalcModel
+                const int iCalcModel,
+                unsigned int *NTransfer,
+                const unsigned int transfer_capacity,
+                int **Transfer,
+                double complex *ParaTransfer
         ) {
     unsigned int i, tmp_i;
     int isite1, isite2, isite3, isite4;
@@ -3368,6 +4017,19 @@ int ArrangeInterAllOffDiagonal
                 if (isigma1 == isigma2 && isigma3 == isigma4) {
                     continue;
                 } else if (isigma1 == isigma4 && isigma2 == isigma3) {
+                    /* c_i^dag c_j c_k^dag c_l =
+                     * delta(j,k) c_i^dag c_l - c_i^dag c_l c_k^dag c_j.
+                     * Fully diagonal contractions were handled earlier.
+                     * These rows are Hermitian pairs; emit both transfers
+                     * before replacing the original quartet and its partner. */
+                    if (isite2 == isite3 && isite1 != isite4) {
+                        double complex value = -ParaInterAllOffDiagonal[2 * i];
+                        if (AppendTransfer(NTransfer, transfer_capacity, Transfer, ParaTransfer,
+                                           isite1, isigma1, isite4, isigma1, value) != 0 ||
+                            AppendTransfer(NTransfer, transfer_capacity, Transfer, ParaTransfer,
+                                           isite4, isigma1, isite1, isigma1, conj(value)) != 0)
+                            return -1;
+                    }
                     InterAllOffDiagonal[2 * i][0] = isite1;
                     InterAllOffDiagonal[2 * i][1] = isigma1;
                     InterAllOffDiagonal[2 * i][2] = isite4;
@@ -3432,16 +4094,6 @@ int JudgeDefType
  int *mode
  )
 {
-   int ver_maj =
-#include "version_major.h"
-;
-   int ver_min =
-#include "version_minor.h"
-;
-   int ver_pat =
-#include "version_patch.h"
-;
-
   if(argc == 3 && 
      (CheckWords(argv[1], "-e") == 0 ||
       CheckWords(argv[1], "--Expert") == 0)){
@@ -3462,8 +4114,13 @@ int JudgeDefType
            (CheckWords(argv[1], "-v") == 0
             || CheckWords(argv[1], "--version") == 0)
            ) {
-    fprintf(stdoutMPI, "\nHPhi version %d.%d.%d \n\n", ver_maj, ver_min, ver_pat);
-    exit(-1);
+    fprintf(stdoutMPI, "\nHPhi version %d.%d.%d",
+            HPHI_VERSION_MAJOR, HPHI_VERSION_MINOR, HPHI_VERSION_PATCH);
+    if(strlen(GetGitHash()) > 0){
+      fprintf(stdoutMPI, " (%s)", GetGitHash());
+    }
+    fprintf(stdoutMPI, "\n\n");
+    exit(0);
   }
   else{
     /*fprintf(stdoutMPI, cErrArgv, argv[1]);*/
@@ -3672,6 +4329,7 @@ void InitializeInteractionNum
  )
 {
   X->NTransfer=0;
+  X->NTransferCapacity=0;
   X->NCoulombIntra=0;
   X->NCoulombInter=0;
   X->NIsingCoupling=0;
@@ -3701,6 +4359,7 @@ void InitializeInteractionNum
   X->NPairExcitationOperatorBra=0;
   //[s] Time Evolution
   X->NTETimeSteps=0;
+  X->NTETransferCapacity=0;
   X->NLaser=0;
   X->NTEInterAll=0;
   X->NTETransfer=0;
@@ -3861,6 +4520,7 @@ int GetFileNameByKW(
  * @param[in] iCalcModel Target Model defined in CalcMod file (ex. Spin, SpinGC etc.).
  * @param[in] Nsite  A total number of site.
  * @param[in] iFlgGeneralSpin  Flag for general spin (TRUE: General Spin, FALSE: Spin-1/2).
+ * @param[in] iFlgSymmetryBasis Whether original rows target a TransSym sector.
  * @param[in] iLocInfo An array with the value of S at each site
  * @param[in] isite1 a site number on the site A.
  * @param[in] isigma1 a spin index on the site A.
@@ -3879,6 +4539,7 @@ int CheckInterAllCondition(
         int iCalcModel,
         int Nsite,
         int iFlgGeneralSpin,
+        int iFlgSymmetryBasis,
         int *iLocInfo,
         int isite1, int isigma1,
         int isite2, int isigma2,
@@ -3902,8 +4563,10 @@ int CheckInterAllCondition(
       return -1;
     }
   }
-  //else if(iCalcModel == Kondo){
-  else if(iCalcModel == Kondo || iCalcModel == KondoNConserved){
+  /* Check original GC sector rows before diagonal extraction and Hermitian
+   * pairing reuse InterAll as scratch storage. Raw GC keeps its old scope. */
+  else if(iCalcModel == Kondo || iCalcModel == KondoNConserved ||
+          (iCalcModel == KondoGC && iFlgSymmetryBasis == TRUE)){
     if(CheckFormatForKondoInt(isite1, isite2, isite3, isite4, iLocInfo)!=0){
       return -1;
     }
@@ -3915,6 +4578,34 @@ int CheckInterAllCondition(
     }
   }
   return 0;
+}
+
+static unsigned long InterAllRowHash(const int *key) {
+  unsigned long long h = 1469598103934665603ULL; /* FNV-1a */
+  int k;
+  for (k = 0; k < 8; k++) {
+    h ^= (unsigned int) key[k];
+    h *= 1099511628211ULL;
+  }
+  return (unsigned long) (h ^ (h >> 32));
+}
+
+/// \brief Allocate an empty row index for up to \p capacity InterAll rows.
+/// The table has at least twice as many slots as rows, so probing stays short.
+static int InterAllRowIndexInit(struct InterAllRowIndex *index, int capacity) {
+  unsigned long size = 16;
+  index->slot = NULL;
+  /* 2 * capacity must fit, and so must the next power of two above it. */
+  if (capacity > 0 && (unsigned long) capacity > (ULONG_MAX >> 2)) return -1;
+  while (size < 2UL * (unsigned long) (capacity > 0 ? capacity : 1)) size <<= 1;
+  index->slot = (unsigned int *) calloc(size, sizeof(unsigned int));
+  index->mask = size - 1;
+  return index->slot == NULL ? -1 : 0;
+}
+
+static void InterAllRowIndexFree(struct InterAllRowIndex *index) {
+  free(index->slot);
+  index->slot = NULL;
 }
 
 ///
@@ -3932,6 +4623,8 @@ int CheckInterAllCondition(
 /// \param[in] isigma4 a spin index on the site 4.
 /// \param dvalue_re
 /// \param dvalue_im
+/// \param index hash table of the rows read so far (see InterAllRowIndexInit);
+///   NULL falls back to scanning every row.
 /// \return 0 Interaction is off-diagonal
 /// \return 1 Interaction is diagonal
 int InputInterAllInfo(
@@ -3942,19 +4635,36 @@ int InputInterAllInfo(
         int isite2, int isigma2,
         int isite3, int isigma3,
         int isite4, int isigma4,
-        double dvalue_re, double dvalue_im
+        double dvalue_re, double dvalue_im,
+        struct InterAllRowIndex *index
 ) {
   int i = 0;
   int iflg_interall = 0;
+  int key[8];
+  unsigned long pos = 0;
+  key[0] = isite1; key[1] = isigma1; key[2] = isite2; key[3] = isigma2;
+  key[4] = isite3; key[5] = isigma3; key[6] = isite4; key[7] = isigma4;
   //Collect and sum same components of InterAll interactions
-  for (i = 0; i < *icnt_interall; i++) {
-    if (isite1 == iInterAllInfo[i][0] && isite2 == iInterAllInfo[i][2] &&
-        isite3 == iInterAllInfo[i][4] && isite4 == iInterAllInfo[i][6] &&
-        isigma1 == iInterAllInfo[i][1] && isigma2 == iInterAllInfo[i][3] &&
-        isigma3 == iInterAllInfo[i][5] && isigma4 == iInterAllInfo[i][7]) {
-      cInterAllValue[i] += dvalue_re + dvalue_im * I;
-      iflg_interall = 1;
-      return 0;
+  if (index != NULL) {
+    pos = InterAllRowHash(key) & index->mask;
+    while (index->slot[pos] != 0) {
+      i = (int) index->slot[pos] - 1;
+      if (memcmp(iInterAllInfo[i], key, sizeof(key)) == 0) {
+        cInterAllValue[i] += dvalue_re + dvalue_im * I;
+        return 0;
+      }
+      pos = (pos + 1) & index->mask;
+    }
+  } else {
+    for (i = 0; i < *icnt_interall; i++) {
+      if (isite1 == iInterAllInfo[i][0] && isite2 == iInterAllInfo[i][2] &&
+          isite3 == iInterAllInfo[i][4] && isite4 == iInterAllInfo[i][6] &&
+          isigma1 == iInterAllInfo[i][1] && isigma2 == iInterAllInfo[i][3] &&
+          isigma3 == iInterAllInfo[i][5] && isigma4 == iInterAllInfo[i][7]) {
+        cInterAllValue[i] += dvalue_re + dvalue_im * I;
+        iflg_interall = 1;
+        return 0;
+      }
     }
   }
 
@@ -3969,6 +4679,7 @@ int InputInterAllInfo(
     iInterAllInfo[*icnt_interall][6] = isite4;
     iInterAllInfo[*icnt_interall][7] = isigma4;
     cInterAllValue[*icnt_interall] = dvalue_re + I * dvalue_im;
+    if (index != NULL) index->slot[pos] = (unsigned int) (*icnt_interall + 1);
     *icnt_interall+=1;
     //Check Diagonal part or not
     if (isite1 == isite2 && isite3 == isite4 &&

@@ -54,6 +54,8 @@ const char* cFileNameListModel="ListForModel_Ns%d_Nup%dNdown%d.dat";
 const char* cFileNameOutputEigen="%s_eigenvec_%d_rank_%d.dat";
 const char* cFileNameInputEigen="%s_eigenvec_%d_rank_%d.dat";
 const char* cFileNameCalcDynamicalGreen="%s_DynamicalGreen.dat";
+const char* cFileNameSSEigen="%s_SSEigen.dat";
+const char* cFileNameKPMMoments="%s_KPMMoments.dat";
 const char* cFileNameTridiagonalMatrixComponents="%s_TMComponents.dat";
 
 
@@ -96,15 +98,20 @@ const char* cFileNameAnomalousG_TE_Aggregate="%s_AnomalousG_te.dat";
 const char* cFileNameOutputVector="tmpvec_set%d_rank_%d.dat";
 const char* cFileNameTPQVector="tpqvec_set%d_rank%d_step%d.dat";
 const char* cFileNameInputVector="tmpvec_set%d_rank_%d.dat";
+const char* cFileNameRestartVector="%s_restart_set%d_comp%d_gen%d_rank_%d.dat";
+const char* cFileNameRestartManifest="%s_restart_manifest.dat";
 
 //Fot Time evolution
 const char* cFileNameTEStep="%s_Time_TE_Step.dat";
 const char* cFileNameSS="SS.dat";
 const char* cFileNameNorm="Norm.dat";
+const char* cFileNameTEKrylov="TEKrylov.dat";
 const char* cFileNameFlct="Flct.dat";
 
 //For FullDiag
 const char* cFileNamePhys_FullDiag="%s_phys_Nup%d_Ndown%d.dat";
+const char* cFileNamePhys_FullDiag_GeneralSpin="%s_phys_2Sz%d.dat";
+const char* cFileNamePhys_FullDiag_NCond="%s_phys_Ncond%u.dat";
 const char* cFileNamePhys_FullDiag_GC="%s_phys.dat";
 const char* cFileName1BGreen_FullDiag="%s_cisajs_eigen%d.dat";
 const char* cFileName2BGreen_FullDiag="%s_cisajscktalt_eigen%d.dat";
@@ -164,6 +171,13 @@ int step_spin = 1;
 /* All Diagonalization */
 double complex **Ham = 0;
 double complex **L_vec = 0;
+double complex *Ham_local = NULL;
+long int HamColBegin = 0;
+long int HamColEnd = -1;
+long int HamPanelLd = 0;
+int iHamPanelActive = 0;
+int iHamSinkMode = 0; /* HAM_SINK_DENSE_REPLICATED; only the phase-3c collector sets TRACE_COLLECT */
+void (*hamCollectSink)(long int irow, long int jcol, double complex val) = NULL;
 #ifdef _SCALAPACK
 double complex *Z_vec=0;
 int descZ_vec[9] = {0};
@@ -190,4 +204,6 @@ int nproc = 1;
 int myrank = 0;
 int nthreads = 1;
 int iFlgMPIBatch = 1;
+int iFlgMPIBasisCache = 1;
+long unsigned int iBasisGeneration = 0;
 FILE *stdoutMPI = 0;

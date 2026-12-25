@@ -49,7 +49,7 @@
 !!      - \f${\boldsymbol q} = \left( 1 + \frac{\alpha \beta}{\alpha^{\rm old}} \right) {\boldsymbol r} -
 !!           \alpha {\boldsymbol q} - \frac{\alpha \beta}{\alpha^{\rm old}} {\boldsymbol r}^{\rm old},\;
 !!           {\boldsymbol r}^{\rm old} = {\boldsymbol r},\; {\boldsymbol r} = {\boldsymbol q}\f$
-!!      - \f${\boldsymbol q} = (z_{\rm seed}^* {\hat I} - {\hat H}) {\tilde {\boldsymbol r}},\;
+!!      - \f${\boldsymbol q} = (z_{\rm seed}^* {\hat I} - {\hat H}^\dagger) {\tilde {\boldsymbol r}},\;
 !!           {\boldsymbol q} = \left( 1 + \frac{\alpha^* \beta^*}{\alpha^{{\rm old}*}} \right)
 !!           {\tilde {\boldsymbol r}} - \alpha^* {\boldsymbol q} -
 !!           \frac{\alpha^* \beta^*}{\alpha^{{\rm old} *}} {\tilde {\boldsymbol r}}^{\rm old},\;
@@ -77,12 +77,22 @@ MODULE komega_bicg
   PRIVATE
   !
   PUBLIC komega_BICG_init, komega_BICG_restart, komega_BICG_update, komega_BICG_getcoef, &
-  &      komega_BICG_getvec, komega_BICG_finalize, komega_BICG_getresidual
+  &      komega_BICG_getvec, komega_BICG_finalize, komega_BICG_getresidual, &
+  &      komega_BICG_getdiag
+  !
+  INTEGER,PARAMETER :: BICG_DIAG_VALUE_COUNT = 14
+  INTEGER :: bicg_diag_stage = 0
+  INTEGER :: bicg_diag_iter = 0
+  INTEGER :: bicg_diag_seed = 0
+  COMPLEX(8) :: bicg_diag_values(BICG_DIAG_VALUE_COUNT) = CMPLX(0d0, 0d0, KIND(0d0))
+#if defined(__KOMEGA_THREAD)
+  !$OMP THREADPRIVATE(bicg_diag_stage, bicg_diag_iter, bicg_diag_seed, bicg_diag_values)
+#endif
   !
 CONTAINS
 !>
-!! Non-finite checks.  These avoid compiler-dependent IEEE module support and
-!! follow the existing ABS-based breakdown style in this bundled Komega source.
+!! Non-finite checks of the scalars of the recurrence. These avoid
+!! compiler-dependent IEEE module support.
 !!
 LOGICAL FUNCTION komega_BICG_isfinite_c(val)
   !
@@ -104,9 +114,15 @@ LOGICAL FUNCTION komega_BICG_isfinite_r(val)
   !
 END FUNCTION komega_BICG_isfinite_r
 !
+!>
+!! Stop the iteration with a breakdown (code 2, 3, 4) or because NaN or Inf
+!! appeared (code 5).
+!!
 SUBROUTINE komega_BICG_set_failure(status, code)
   !
-  USE komega_parameter, ONLY : iter, iz_seed
+  USE komega_parameter, ONLY : iter, itermax, nl, iz_seed
+  USE komega_vals_c, ONLY : alpha_save, beta_save
+  USE komega_vecs_c, ONLY : r_l_save
   !
   IMPLICIT NONE
   !
@@ -117,25 +133,33 @@ SUBROUTINE komega_BICG_set_failure(status, code)
   status(2) = code
   IF(status(3) == 0) status(3) = iz_seed
   !
+  ! Stopped before the restart data of this iteration were stored
+  ! (stage 8 of komega_BICG_update): leave defined values there.
+  !
+  IF(bicg_diag_stage >= 1 .AND. bicg_diag_stage < 8 .AND. &
+  &  itermax > 0 .AND. iter >= 1 .AND. iter <= itermax) THEN
+     alpha_save(iter) = CMPLX(0d0, 0d0, KIND(0d0))
+     beta_save(iter) = CMPLX(0d0, 0d0, KIND(0d0))
+     r_l_save(1:nl,iter) = CMPLX(0d0, 0d0, KIND(0d0))
+  END IF
+  !
 END SUBROUTINE komega_BICG_set_failure
 !
 SUBROUTINE komega_BICG_check_projection(r_l, status)
   !
   USE komega_parameter, ONLY : nl
+  USE komega_math, ONLY : komega_finite_c, komega_finite_all
   !
   IMPLICIT NONE
   !
   COMPLEX(8),INTENT(IN) :: r_l(nl)
   INTEGER,INTENT(INOUT) :: status(3)
   !
-  INTEGER :: il
+  ! r_l can differ between the processes when the projection is distributed:
+  ! the decision to stop is reduced over them.
   !
-  DO il = 1, nl
-     IF(.NOT. komega_BICG_isfinite_c(r_l(il))) THEN
-        CALL komega_BICG_set_failure(status, 5)
-        RETURN
-     END IF
-  END DO
+  IF(.NOT. komega_finite_all(komega_finite_c(nl, r_l))) &
+  &  CALL komega_BICG_set_failure(status, 5)
   !
 END SUBROUTINE komega_BICG_check_projection
 !
@@ -157,7 +181,11 @@ SUBROUTINE komega_BICG_check_shiftedeqn(status)
      CALL komega_BICG_set_failure(status, 5)
      RETURN
   END IF
-  IF(ABS(alpha_old) < almost0) THEN
+  !
+  ! alpha scales with 1/H, so a small alpha is not a breakdown by itself:
+  ! only an exact zero (a division by it follows) is.
+  !
+  IF(ABS(alpha_old) == 0d0) THEN
      CALL komega_BICG_set_failure(status, 2)
      RETURN
   END IF
@@ -369,7 +397,7 @@ SUBROUTINE komega_BICG_init(ndim0, nl0, nz0, x, z0, itermax0, threshold0, comm0)
   REAL(C_DOUBLE),INTENT(IN) :: threshold0
   COMPLEX(C_DOUBLE_COMPLEX),INTENT(IN) :: z0(nz0)
   COMPLEX(C_DOUBLE_COMPLEX),INTENT(OUT) :: x(nl0,nz0)
-  INTEGER(C_INT),INTENT(IN) :: comm0
+  INTEGER(C_INT),INTENT(IN),OPTIONAL :: comm0
   !
   ndim = ndim0
   nl = nl0
@@ -377,11 +405,11 @@ SUBROUTINE komega_BICG_init(ndim0, nl0, nz0, x, z0, itermax0, threshold0, comm0)
   itermax = itermax0
   threshold = threshold0
   !
-  comm = comm0
-#if defined(MPI)
-  lmpi = .TRUE.
-#else
+  comm = 0
+  IF(PRESENT(comm0)) comm = comm0
   lmpi = .FALSE.
+#if defined(__MPI)
+  IF(PRESENT(comm0)) lmpi = .TRUE.
 #endif
   !
   ALLOCATE(z(nz), v3(ndim), v5(ndim), pi(nz), pi_old(nz), p(nl,nz), lz_conv(nz))
@@ -399,6 +427,10 @@ SUBROUTINE komega_BICG_init(ndim0, nl0, nz0, x, z0, itermax0, threshold0, comm0)
   z_seed = z(iz_seed)
   iter = 0
   lz_conv(1:nz) = .FALSE.
+  bicg_diag_stage = 0
+  bicg_diag_iter = 0
+  bicg_diag_seed = iz_seed
+  bicg_diag_values(1:BICG_DIAG_VALUE_COUNT) = CMPLX(0d0, 0d0, KIND(0d0))
   !
   IF(itermax > 0) THEN
      ALLOCATE(alpha_save(itermax), beta_save(itermax), &
@@ -417,7 +449,7 @@ SUBROUTINE komega_BICG_restart(ndim0, nl0, nz0, x, z0, itermax0, threshold0, sta
   USE komega_parameter, ONLY : iter, itermax, ndim, nl, threshold, iz_seed, lz_conv, nz, resnorm
   USE komega_vals_c, ONLY : alpha, alpha_old, alpha_save, beta, beta_save, rho, z_seed, pi
   USE komega_vecs_c, ONLY : r_l_save, v3, v5
-  USE komega_math, ONLY : zcopy, zdotcMPI
+  USE komega_math, ONLY : zcopy, zdotcMPI, komega_finite_c, komega_finite_all
   !
   IMPLICIT NONE
   !
@@ -426,7 +458,7 @@ SUBROUTINE komega_BICG_restart(ndim0, nl0, nz0, x, z0, itermax0, threshold0, sta
   COMPLEX(C_DOUBLE_COMPLEX),INTENT(IN) :: z0(nz0)
   COMPLEX(C_DOUBLE_COMPLEX),INTENT(OUT) :: x(nl0,nz0)
   INTEGER(C_INT),INTENT(OUT) :: status(3)
-  INTEGER(C_INT),INTENT(IN) :: comm0
+  INTEGER(C_INT),INTENT(IN),OPTIONAL :: comm0
   !
   ! For Restarting
   !
@@ -434,12 +466,24 @@ SUBROUTINE komega_BICG_restart(ndim0, nl0, nz0, x, z0, itermax0, threshold0, sta
   COMPLEX(C_DOUBLE_COMPLEX),INTENT(IN) :: &
   & alpha_save0(iter_old), beta_save0(iter_old), z_seed0
   COMPLEX(C_DOUBLE_COMPLEX),INTENT(IN) :: r_l_save0(nl0,iter_old)
-  COMPLEX(C_DOUBLE_COMPLEX),INTENT(INOUT) :: v2(ndim), v12(ndim)
-  COMPLEX(C_DOUBLE_COMPLEX),INTENT(INOUT) :: v4(ndim), v14(ndim)
+  COMPLEX(C_DOUBLE_COMPLEX),INTENT(INOUT) :: v2(ndim0), v12(ndim0)
+  COMPLEX(C_DOUBLE_COMPLEX),INTENT(INOUT) :: v4(ndim0), v14(ndim0)
   !
   INTEGER :: iz
+  INTEGER(C_INT) :: itermax_alloc
+  LOGICAL :: lfinite
   !
-  CALL komega_BICG_init(ndim0, nl0, nz0, x, z0, itermax0, threshold0, comm0)
+  ! The arrays for the restart data must hold the iter_old replayed
+  ! iterations: a positive itermax0 below iter_old is regarded as iter_old.
+  !
+  itermax_alloc = itermax0
+  IF(itermax0 > 0 .AND. itermax0 < iter_old) itermax_alloc = iter_old
+  !
+  IF(PRESENT(comm0)) THEN
+     CALL komega_BICG_init(ndim0, nl0, nz0, x, z0, itermax_alloc, threshold0, comm0)
+  ELSE
+     CALL komega_BICG_init(ndim0, nl0, nz0, x, z0, itermax_alloc, threshold0)
+  END IF
   !
   z_seed = z_seed0
   iz_seed = 0
@@ -482,11 +526,39 @@ SUBROUTINE komega_BICG_restart(ndim0, nl0, nz0, x, z0, itermax0, threshold0, sta
   !
   resnorm = SQRT(DBLE(zdotcMPI(ndim,v2,v2)))
   !
+  ! The seed switch stopped (pi_seed = 0, or NaN/Inf): its scalars are the
+  ! same on all processes, so they all return here. The failure must not be
+  ! replaced by "converged" or "itermax reached" below.
+  !
+  IF(status(2) /= 0) THEN
+     status(1) = - iter
+     IF(ndim > 0) v12(1) = resnorm
+     RETURN
+  END IF
+  !
   DO iz = 1, nz
      IF(ABS(resnorm/pi(iz)) < threshold) lz_conv(iz) = .TRUE.
   END DO
   !
-  IF(resnorm < threshold) THEN
+  ! NaN or Inf in the saved data, or produced while they are replayed.
+  ! The vectors, r_l_save0 and x may differ between the processes, so the
+  ! decision is reduced over them; the scalars are the same everywhere.
+  ! (The shadow residual v4 enters none of the scalars.)
+  !
+  lfinite = komega_finite_all(komega_finite_c(nl*iter_old, r_l_save0) .AND. &
+  &                           komega_finite_c(nl*nz, x) .AND. &
+  &                           komega_finite_c(ndim, v4))
+  lfinite = lfinite .AND. komega_BICG_isfinite_r(resnorm) .AND. &
+  &         komega_BICG_isfinite_c(rho) .AND. komega_finite_c(nz, pi) .AND. &
+  &         komega_finite_c(iter_old, alpha_save0) .AND. &
+  &         komega_finite_c(iter_old, beta_save0)
+  !
+  IF(.NOT. lfinite) THEN
+     !
+     ! Non-finite data
+     !
+     CALL komega_BICG_set_failure(status, 5)
+  ELSE IF(resnorm < threshold) THEN
      !
      ! Converged
      !
@@ -523,9 +595,10 @@ SUBROUTINE komega_BICG_update(v12, v2, v14, v4, x, r_l, status) BIND(C)
   USE komega_parameter, ONLY : iter, itermax, ndim, nl, nz, iz_seed, &
   &                            threshold, almost0, lz_conv, resnorm
   USE komega_vals_c, ONLY : alpha, alpha_old, alpha_save, &
-  &                         beta, beta_save, rho, z_seed, pi
+  &                         beta, beta_save, rho, z, z_seed, pi
   USE komega_vecs_c, ONLY : r_l_save, v3, v5
-  USE komega_math, ONLY : zdotcMPI, zcopy
+  USE komega_math, ONLY : zdotcMPI, zcopy, &
+  &                       komega_finite_c, komega_finite_all
   !
   IMPLICIT NONE
   !
@@ -535,14 +608,24 @@ SUBROUTINE komega_BICG_update(v12, v2, v14, v4, x, r_l, status) BIND(C)
   !
   INTEGER :: iz
   REAL(8) :: res_shift
-  COMPLEX(8) :: rho_old, alpha_denom, resdot
+  COMPLEX(8) :: rho_old, alpha_inner, alpha_denom, resdot, rayleigh
+  LOGICAL :: centered_first_step
+  LOGICAL :: lfinite
   !
   iter = iter + 1
   status(1:3) = 0
   status(3) = iz_seed
+  bicg_diag_stage = 1
+  bicg_diag_iter = iter
+  bicg_diag_seed = iz_seed
+  bicg_diag_values(1:BICG_DIAG_VALUE_COUNT) = CMPLX(0d0, 0d0, KIND(0d0))
+  bicg_diag_values(13) = z_seed
+  IF(iz_seed >= 1 .AND. iz_seed <= nz) bicg_diag_values(14) = pi(iz_seed)
   !
   rho_old = rho
-  rho = zdotcMPI(ndim,v4,v2)
+  rho = zdotcMPI(ndim,v4,v2,bicg_diag_values(1))
+  bicg_diag_values(2) = rho
+  bicg_diag_stage = 2
   IF(.NOT. komega_BICG_isfinite_c(rho)) THEN
      CALL komega_BICG_set_failure(status, 5)
      RETURN
@@ -564,18 +647,47 @@ SUBROUTINE komega_BICG_update(v12, v2, v14, v4, x, r_l, status) BIND(C)
         RETURN
      END IF
   END IF
-  v12(1:ndim) = z_seed * v2(1:ndim) - v12(1:ndim)
-  v14(1:ndim) = CONJG(z_seed) * v4(1:ndim) - v14(1:ndim)
+  bicg_diag_values(3) = beta
+  bicg_diag_stage = 3
   alpha_old = alpha
+  bicg_diag_values(7) = alpha_old
+  bicg_diag_stage = 4
   IF(.NOT. komega_BICG_isfinite_c(alpha)) THEN
      CALL komega_BICG_set_failure(status, 5)
      RETURN
   END IF
-  IF(ABS(alpha) < almost0) THEN
+  ! (only an exact zero: alpha scales with 1/H and may be small)
+  IF(ABS(alpha) == 0d0) THEN
      CALL komega_BICG_set_failure(status, 2)
      RETURN
   END IF
-  alpha_denom = zdotcMPI(ndim,v4,v12) - beta * rho / alpha
+  centered_first_step = .FALSE.
+  IF(iter == 1 .AND. ABS(rho) >= almost0) THEN
+     alpha_inner = zdotcMPI(ndim,v4,v12,bicg_diag_values(4))
+     rayleigh = alpha_inner / rho
+     ! Near a pole the detuning can be lost in the quotient or the first
+     ! shift factor. Retain the direct shifted product for such grids.
+     IF(komega_BICG_isfinite_c(rayleigh)) THEN
+        centered_first_step = ALL(ABS(z - rayleigh) > SQRT(EPSILON(1d0)) * &
+        & MAX(ABS(z_seed), ABS(rayleigh), ABS(z_seed - rayleigh)))
+     END IF
+  END IF
+  IF(centered_first_step) THEN
+     ! beta_1 = 0. Form (H - rayleigh) r before the seed switch amplifies
+     ! roundoff in the subtraction r - alpha * (z_seed - H) r.
+     bicg_diag_values(4) = z_seed * bicg_diag_values(1) - bicg_diag_values(4)
+     alpha_inner = (z_seed - rayleigh) * rho
+     v12(1:ndim) = rayleigh * v2(1:ndim) - v12(1:ndim)
+     v14(1:ndim) = CONJG(rayleigh) * v4(1:ndim) - v14(1:ndim)
+  ELSE
+     v12(1:ndim) = z_seed * v2(1:ndim) - v12(1:ndim)
+     v14(1:ndim) = CONJG(z_seed) * v4(1:ndim) - v14(1:ndim)
+     alpha_inner = zdotcMPI(ndim,v4,v12,bicg_diag_values(4))
+  END IF
+  bicg_diag_values(5) = alpha_inner
+  alpha_denom = alpha_inner - beta * rho / alpha
+  bicg_diag_values(6) = alpha_denom
+  bicg_diag_stage = 5
   !
   IF(.NOT. komega_BICG_isfinite_c(alpha_denom)) THEN
      CALL komega_BICG_set_failure(status, 5)
@@ -589,15 +701,19 @@ SUBROUTINE komega_BICG_update(v12, v2, v14, v4, x, r_l, status) BIND(C)
      RETURN
   END IF
   alpha = rho / alpha_denom
+  bicg_diag_values(8) = alpha
+  bicg_diag_stage = 6
   IF(.NOT. komega_BICG_isfinite_c(alpha)) THEN
      CALL komega_BICG_set_failure(status, 5)
      RETURN
   END IF
   !
+  bicg_diag_stage = 7
   CALL komega_BICG_check_projection(r_l, status)
   IF(status(2) /= 0) RETURN
   CALL komega_BICG_check_shiftedeqn(status)
   IF(status(2) /= 0) RETURN
+  bicg_diag_stage = 8
   !
   ! For restarting
   !
@@ -610,28 +726,46 @@ SUBROUTINE komega_BICG_update(v12, v2, v14, v4, x, r_l, status) BIND(C)
   ! Shifted equation
   !
   CALL komega_BICG_shiftedeqn(r_l, x)
+  bicg_diag_stage = 9
   !
   ! Update residual
   !
-  v12(1:ndim) = (1d0 + alpha * beta / alpha_old) * v2(1:ndim) &
-  &           - alpha * v12(1:ndim) &
-  &           - alpha * beta / alpha_old * v3(1:ndim)
+  IF(centered_first_step) THEN
+     v12(1:ndim) = -alpha * v12(1:ndim)
+     v14(1:ndim) = -CONJG(alpha) * v14(1:ndim)
+  ELSE
+     v12(1:ndim) = (1d0 + alpha * beta / alpha_old) * v2(1:ndim) &
+     &           - alpha * v12(1:ndim) &
+     &           - alpha * beta / alpha_old * v3(1:ndim)
+     v14(1:ndim) = (1d0 + CONJG(alpha * beta / alpha_old)) * v4(1:ndim) &
+     &           - CONJG(alpha) * v14(1:ndim) &
+     &           - CONJG(alpha * beta / alpha_old) * v5(1:ndim)
+  END IF
   CALL zcopy(ndim,v2,1,v3,1)
   CALL zcopy(ndim,v12,1,v2,1)
-  v14(1:ndim) = (1d0 + CONJG(alpha * beta / alpha_old)) * v4(1:ndim) &
-  &           - CONJG(alpha) * v14(1:ndim) &
-  &           - CONJG(alpha * beta / alpha_old) * v5(1:ndim)
   CALL zcopy(ndim,v4,1,v5,1)
   CALL zcopy(ndim,v14,1,v4,1)
+  IF(ndim > 0) THEN
+     bicg_diag_values(9) = v2(1)
+     bicg_diag_values(10) = v4(1)
+  END IF
+  bicg_diag_stage = 10
   !
   ! Seed Switching
   !
+  bicg_diag_stage = 11
   CALL komega_BICG_seed_switch(v2,v4,status)
   IF(status(2) /= 0) RETURN
+  bicg_diag_seed = iz_seed
+  bicg_diag_values(13) = z_seed
+  IF(iz_seed >= 1 .AND. iz_seed <= nz) bicg_diag_values(14) = pi(iz_seed)
+  bicg_diag_stage = 12
   !
   ! Convergence check
   !
-  resdot = zdotcMPI(ndim,v2,v2)
+  resdot = zdotcMPI(ndim,v2,v2,bicg_diag_values(11))
+  bicg_diag_values(12) = resdot
+  bicg_diag_stage = 13
   IF(.NOT. komega_BICG_isfinite_c(resdot) .OR. DBLE(resdot) < 0d0) THEN
      CALL komega_BICG_set_failure(status, 5)
      RETURN
@@ -641,6 +775,7 @@ SUBROUTINE komega_BICG_update(v12, v2, v14, v4, x, r_l, status) BIND(C)
      CALL komega_BICG_set_failure(status, 5)
      RETURN
   END IF
+  bicg_diag_stage = 14
   !
   DO iz = 1, nz
      IF(.NOT. komega_BICG_isfinite_c(pi(iz))) THEN
@@ -661,6 +796,19 @@ SUBROUTINE komega_BICG_update(v12, v2, v14, v4, x, r_l, status) BIND(C)
      END IF
      IF(res_shift < threshold) lz_conv(iz) = .TRUE.
   END DO
+  !
+  ! The projected solution can overflow while every scalar above is finite,
+  ! and the shadow residual of the last iteration is not used again (NaN from
+  ! the H^dagger product would go unnoticed). Both are local data: the
+  ! decision is reduced over the processes.
+  !
+  lfinite = komega_finite_c(nl*nz, x)
+  IF(resnorm < threshold .OR. iter == itermax) &
+  &  lfinite = lfinite .AND. komega_finite_c(ndim, v4)
+  IF(.NOT. komega_finite_all(lfinite)) THEN
+     CALL komega_BICG_set_failure(status, 5)
+     RETURN
+  END IF
   !
   IF(resnorm < threshold) THEN
      !
@@ -698,6 +846,7 @@ SUBROUTINE komega_BICG_update(v12, v2, v14, v4, x, r_l, status) BIND(C)
   END IF
   !
   IF(ndim > 0) v12(1) = resnorm
+  bicg_diag_stage = 15
   !
 END SUBROUTINE komega_BICG_update
 !>
@@ -756,6 +905,24 @@ SUBROUTINE komega_BICG_getresidual(res) BIND(C)
   res(1:nz) = resnorm / ABS(pi(1:nz))
   !
 END SUBROUTINE komega_BICG_getresidual
+!>
+!! Return the most recent BiCG scalar-stage diagnostic without communication.
+!!
+SUBROUTINE komega_BICG_getdiag(stage0, iter0, seed0, values0) BIND(C)
+  !
+  USE ISO_C_BINDING
+  !
+  IMPLICIT NONE
+  !
+  INTEGER(C_INT),INTENT(OUT) :: stage0, iter0, seed0
+  COMPLEX(C_DOUBLE_COMPLEX),INTENT(OUT) :: values0(BICG_DIAG_VALUE_COUNT)
+  !
+  stage0 = bicg_diag_stage
+  iter0 = bicg_diag_iter
+  seed0 = bicg_diag_seed
+  values0(1:BICG_DIAG_VALUE_COUNT) = bicg_diag_values(1:BICG_DIAG_VALUE_COUNT)
+  !
+END SUBROUTINE komega_BICG_getdiag
 !>
 !! Deallocate private arrays
 !!

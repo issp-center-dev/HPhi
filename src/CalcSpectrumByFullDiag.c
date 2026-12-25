@@ -23,6 +23,8 @@ full-diagonalization method.
 #include "struct.h"
 #include "lapack_diag.h"
 #include "makeHam.h"
+#include "input.h"
+#include "wrapperMPI.h"
 #include "CalcTime.h"
 
 void zcopy_(int *n, double complex *x, int *incx, double complex *y, int *incy);
@@ -53,15 +55,17 @@ int CalcSpectrumByFullDiag(
   zcopy_(&idim_max_int, &v0[1], &incr, &vg[0], &incr);
 
   StartTimer(6301);
-  makeHam(&(X->Bind));
+  int status = X->Bind.Def.iInputHam ? inputHam(&X->Bind) : makeHam(&X->Bind);
   StopTimer(6301);
+  if (SumMPI_i(status != 0) != 0) return FALSE;
   /**
   <li>::v0 becomes eigenvalues in lapack_diag(), and
    ::L_vec becomes eigenvectors</li>
   */
   StartTimer(6302);
-  lapack_diag(&(X->Bind));
+  status = lapack_diag(&X->Bind);
   StopTimer(6302);
+  if (status != 0) return FALSE;
   /**
   <li>Compute @f$|\langle n|c|0\rangle|^2@f$ for all @f$n@f$ and store them into ::v1,
   where @f$c|0\rangle@f$ is ::vg.</li>

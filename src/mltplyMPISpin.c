@@ -53,6 +53,7 @@
 #include "wrapperMPI.h"
 #include "mltplyMPISpin.h"
 #include "mltplyMPISpinCore.h"
+#include "mpi_partner_basis.h"
 
 /**
  * @brief Apply exchange term when both sites are inter-process
@@ -119,6 +120,7 @@ double complex child_general_int_spin_MPIdouble(
   int mask1, mask2, state1, state2, ierr, origin, only_send = 0;
   unsigned long int idim_max_buf, j, ioff;
   MPI_Status statusMPI;
+  const long unsigned int *l1b;
   double complex Jint, dmv, dam_pr;
 
   mask1 = (int)X->Def.Tpow[org_isite1];
@@ -137,12 +139,16 @@ double complex child_general_int_spin_MPIdouble(
   }
   else return 0;
 
-  ierr = MPI_Sendrecv(&X->Check.idim_max, 1, MPI_UNSIGNED_LONG, origin, 0,
-                      &idim_max_buf,      1, MPI_UNSIGNED_LONG, origin, 0, MPI_COMM_WORLD, &statusMPI);
-  if (ierr != 0) exitMPI(-1);
-  ierr = MPI_Sendrecv(list_1, X->Check.idim_max + 1, MPI_UNSIGNED_LONG, origin, 0,
-                      list_1buf,   idim_max_buf + 1, MPI_UNSIGNED_LONG, origin, 0, MPI_COMM_WORLD, &statusMPI);
-  if (ierr != 0) exitMPI(-1);
+  l1b = PartnerBasisList(X, origin, &idim_max_buf);
+  if (l1b == NULL) {
+    ierr = MPI_Sendrecv(&X->Check.idim_max, 1, MPI_UNSIGNED_LONG, origin, 0,
+                        &idim_max_buf,      1, MPI_UNSIGNED_LONG, origin, 0, MPI_COMM_WORLD, &statusMPI);
+    if (ierr != 0) exitMPI(-1);
+    ierr = MPI_Sendrecv(list_1, X->Check.idim_max + 1, MPI_UNSIGNED_LONG, origin, 0,
+                        list_1buf,     idim_max_buf + 1, MPI_UNSIGNED_LONG, origin, 0, MPI_COMM_WORLD, &statusMPI);
+    if (ierr != 0) exitMPI(-1);
+    l1b = list_1buf;
+  }
   ierr = MPI_Sendrecv(tmp_v1, X->Check.idim_max + 1, MPI_DOUBLE_COMPLEX, origin, 0,
                        v1buf,      idim_max_buf + 1, MPI_DOUBLE_COMPLEX, origin, 0, MPI_COMM_WORLD, &statusMPI);
   if (ierr != 0) exitMPI(-1);
@@ -152,9 +158,9 @@ double complex child_general_int_spin_MPIdouble(
   dam_pr = 0.0;
   if (X->Large.mode == M_MLTPLY || X->Large.mode == M_CALCSPEC) {
 #pragma omp parallel for default(none) reduction(+:dam_pr) private(j, dmv, ioff) \
-  firstprivate(idim_max_buf, Jint, X) shared(list_2_1, list_2_2, list_1buf, v1buf, tmp_v1, tmp_v0)
+  firstprivate(idim_max_buf, Jint, X) shared(list_2_1, list_2_2, l1b, v1buf, tmp_v1, tmp_v0)
     for (j = 1; j <= idim_max_buf; j++) {
-      GetOffComp(list_2_1, list_2_2, list_1buf[j],
+      GetOffComp(list_2_1, list_2_2, l1b[j],
         X->Large.irght, X->Large.ilft, X->Large.ihfbit, &ioff);
       dmv = Jint * v1buf[j];
       tmp_v0[ioff] += dmv;
@@ -163,9 +169,9 @@ double complex child_general_int_spin_MPIdouble(
   }/*if (X->Large.mode == M_MLTPLY || X->Large.mode == M_CALCSPEC)*/
   else {
 #pragma omp parallel for default(none) reduction(+:dam_pr) private(j, dmv, ioff) \
-  firstprivate(idim_max_buf, Jint, X) shared(list_2_1, list_2_2, list_1buf, v1buf, tmp_v1, tmp_v0)
+  firstprivate(idim_max_buf, Jint, X) shared(list_2_1, list_2_2, l1b, v1buf, tmp_v1, tmp_v0)
     for (j = 1; j <= idim_max_buf; j++) {
-      GetOffComp(list_2_1, list_2_2, list_1buf[j],
+      GetOffComp(list_2_1, list_2_2, l1b[j],
         X->Large.irght, X->Large.ilft, X->Large.ihfbit, &ioff);
       dmv = Jint * v1buf[j];
       dam_pr += conj(tmp_v1[ioff]) * dmv;
@@ -193,6 +199,7 @@ double complex child_general_int_spin_TotalS_MPIdouble(
   int mask1, mask2, num1_up, num2_up, ierr, origin;
   unsigned long int idim_max_buf, j, ioff, ibit_tmp;
   MPI_Status statusMPI;
+  const long unsigned int *l1b;
   double complex dmv, dam_pr;
 
   mask1 = (int)X->Def.Tpow[org_isite1];
@@ -205,14 +212,18 @@ double complex child_general_int_spin_TotalS_MPIdouble(
   ibit_tmp = (num1_up) ^ (num2_up);
   if (ibit_tmp == 0) return 0;
 
-  ierr = MPI_Sendrecv(&X->Check.idim_max, 1, MPI_UNSIGNED_LONG, origin, 0,
-                      &idim_max_buf,      1, MPI_UNSIGNED_LONG, origin, 0,
-                      MPI_COMM_WORLD, &statusMPI);
-  if (ierr != 0) exitMPI(-1);
-  ierr = MPI_Sendrecv(list_1, X->Check.idim_max + 1, MPI_UNSIGNED_LONG, origin, 0,
-                      list_1buf,   idim_max_buf + 1, MPI_UNSIGNED_LONG, origin, 0,
-                      MPI_COMM_WORLD, &statusMPI);
-  if (ierr != 0) exitMPI(-1);
+  l1b = PartnerBasisList(X, origin, &idim_max_buf);
+  if (l1b == NULL) {
+    ierr = MPI_Sendrecv(&X->Check.idim_max, 1, MPI_UNSIGNED_LONG, origin, 0,
+                        &idim_max_buf,      1, MPI_UNSIGNED_LONG, origin, 0,
+                        MPI_COMM_WORLD, &statusMPI);
+    if (ierr != 0) exitMPI(-1);
+    ierr = MPI_Sendrecv(list_1, X->Check.idim_max + 1, MPI_UNSIGNED_LONG, origin, 0,
+                        list_1buf,     idim_max_buf + 1, MPI_UNSIGNED_LONG, origin, 0,
+                        MPI_COMM_WORLD, &statusMPI);
+    if (ierr != 0) exitMPI(-1);
+    l1b = list_1buf;
+  }
   ierr = MPI_Sendrecv(tmp_v1, X->Check.idim_max + 1, MPI_DOUBLE_COMPLEX, origin, 0,
                       v1buf,       idim_max_buf + 1, MPI_DOUBLE_COMPLEX, origin, 0,
                       MPI_COMM_WORLD, &statusMPI);
@@ -220,9 +231,9 @@ double complex child_general_int_spin_TotalS_MPIdouble(
 
   dam_pr = 0.0;
 #pragma omp parallel for default(none) reduction(+:dam_pr) private(j, dmv, ioff) \
-    firstprivate(idim_max_buf,  X) shared(list_2_1, list_2_2, list_1buf, v1buf, tmp_v1, tmp_v0)
+    firstprivate(idim_max_buf,  X) shared(list_2_1, list_2_2, l1b, v1buf, tmp_v1, tmp_v0)
   for (j = 1; j <= idim_max_buf; j++) {
-    GetOffComp(list_2_1, list_2_2, list_1buf[j],
+    GetOffComp(list_2_1, list_2_2, l1b[j],
       X->Large.irght, X->Large.ilft, X->Large.ihfbit, &ioff);
     dmv = 0.5 * v1buf[j];
     dam_pr += conj(tmp_v1[ioff]) * dmv;
@@ -280,6 +291,7 @@ double complex child_general_int_spin_MPIsingle(
   int mask2, state2, ierr, origin, only_send = 0;
   unsigned long int mask1, idim_max_buf, j, ioff, state1, jreal, state1check;
   MPI_Status statusMPI;
+  const long unsigned int *l1b;
   double complex Jint, dmv, dam_pr;
   /*
   Prepare index in the inter PE
@@ -299,14 +311,18 @@ double complex child_general_int_spin_MPIsingle(
   }
   else return 0;
 
-  ierr = MPI_Sendrecv(&X->Check.idim_max, 1, MPI_UNSIGNED_LONG, origin, 0,
-                      &idim_max_buf,      1, MPI_UNSIGNED_LONG, origin, 0,
-                      MPI_COMM_WORLD, &statusMPI);
-  if (ierr != 0) exitMPI(-1);
-  ierr = MPI_Sendrecv(list_1, X->Check.idim_max + 1, MPI_UNSIGNED_LONG, origin, 0,
-                      list_1buf,   idim_max_buf + 1, MPI_UNSIGNED_LONG, origin, 0,
-                      MPI_COMM_WORLD, &statusMPI);
-  if (ierr != 0) exitMPI(-1);
+  l1b = PartnerBasisList(X, origin, &idim_max_buf);
+  if (l1b == NULL) {
+    ierr = MPI_Sendrecv(&X->Check.idim_max, 1, MPI_UNSIGNED_LONG, origin, 0,
+                        &idim_max_buf,      1, MPI_UNSIGNED_LONG, origin, 0,
+                        MPI_COMM_WORLD, &statusMPI);
+    if (ierr != 0) exitMPI(-1);
+    ierr = MPI_Sendrecv(list_1, X->Check.idim_max + 1, MPI_UNSIGNED_LONG, origin, 0,
+                        list_1buf,     idim_max_buf + 1, MPI_UNSIGNED_LONG, origin, 0,
+                        MPI_COMM_WORLD, &statusMPI);
+    if (ierr != 0) exitMPI(-1);
+    l1b = list_1buf;
+  }
   ierr = MPI_Sendrecv(tmp_v1, X->Check.idim_max + 1, MPI_DOUBLE_COMPLEX, origin, 0,
                       v1buf,       idim_max_buf + 1, MPI_DOUBLE_COMPLEX, origin, 0,
                       MPI_COMM_WORLD, &statusMPI);
@@ -322,10 +338,10 @@ double complex child_general_int_spin_MPIsingle(
   if (X->Large.mode == M_MLTPLY || X->Large.mode == M_CALCSPEC) {
 #pragma omp parallel for default(none) reduction(+:dam_pr) private(j, dmv, ioff, jreal, state1) \
 firstprivate(idim_max_buf, Jint, X, mask1, state1check, org_isite1) \
-shared(list_2_1, list_2_2, list_1buf, v1buf, tmp_v1, tmp_v0)
+shared(list_2_1, list_2_2, l1b, v1buf, tmp_v1, tmp_v0)
     for (j = 1; j <= idim_max_buf; j++) {
 
-      jreal = list_1buf[j];
+      jreal = l1b[j];
 
       state1 = (jreal & mask1) / mask1;
       if (state1 == state1check) {
@@ -341,10 +357,10 @@ shared(list_2_1, list_2_2, list_1buf, v1buf, tmp_v1, tmp_v0)
   else if (X->Large.mode == M_TOTALS) {
 #pragma omp parallel for default(none) reduction(+:dam_pr) private(j, dmv, ioff, jreal, state1) \
 firstprivate(idim_max_buf, Jint, X, mask1, state1check, org_isite1) \
-shared(list_2_1, list_2_2, list_1buf, v1buf, tmp_v1, tmp_v0)
+shared(list_2_1, list_2_2, l1b, v1buf, tmp_v1, tmp_v0)
     for (j = 1; j <= idim_max_buf; j++) {
 
-      jreal = list_1buf[j];
+      jreal = l1b[j];
 
       state1 = (jreal & mask1) / mask1;
       if (state1 == state1check) {
@@ -360,10 +376,10 @@ shared(list_2_1, list_2_2, list_1buf, v1buf, tmp_v1, tmp_v0)
   else {
 #pragma omp parallel for default(none) reduction(+:dam_pr) private(j, dmv, ioff, jreal, state1) \
 firstprivate(idim_max_buf, Jint, X, mask1, state1check, org_isite1) \
-shared(list_2_1, list_2_2, list_1buf, v1buf, tmp_v1, tmp_v0)
+shared(list_2_1, list_2_2, l1b, v1buf, tmp_v1, tmp_v0)
     for (j = 1; j <= idim_max_buf; j++) {
 
-      jreal = list_1buf[j];
+      jreal = l1b[j];
 
       state1 = (jreal & mask1) / mask1;
       if (state1 == state1check) {

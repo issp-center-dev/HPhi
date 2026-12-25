@@ -3,9 +3,11 @@
 CalcTimer.dat
 -------------
 
+An MPI-enabled build writes this file, including runs with one process.
+
 | The name of the calculation process, the process number, and the
   calculation process time are outputted in order at each line in the
-  CalcTime.dat file. An example of the file format for the TPQ method is
+  CalcTimer.dat file. An example of the file format for the TPQ method is
   as follows.
 
 ::

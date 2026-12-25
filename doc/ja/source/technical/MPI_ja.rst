@@ -62,6 +62,53 @@ MPI通信パターン
   .. math::
      \text{origin} = \text{myrank} \oplus (T_{\rm pow}[\text{site}_1] + T_{\rm pow}[\text{site}_2])
 
+最近接スピン交換のサイト番号の選び方
+------------------------------------
+
+スピン1/2系を :math:`2^k` ランクで計算すると、番号が大きい方から :math:`k` 個の
+サイトのスピンはランク番号で決まります。このうち2サイトを結ぶハイゼンベルク交換の
+非対角項は、両端のスピンが逆向きのランクでだけ作用します。互いに交換結合を持たない
+サイトをこの :math:`k` 個に選ぶと、ランク間の負荷の偏りを減らせます。
+
+周期境界の :math:`4\times8` 正方格子で、最近接交換のみ、 :math:`2S^z=0` の場合を
+考えます。64ランクではサイト26〜31がプロセス間サイトです。スタンダードモードの
+番号では、64本の結合のうち7本がこれらのサイト同士を結びます。元のサイト
+0、2、9、11、16、18をこの順で26〜31に割り当て、残りのサイトには元の順のまま
+0〜25を割り当てます。これでプロセス間サイト同士の結合は0本になり、片端だけが
+プロセス間サイトの結合は10本から24本になります。
+
+:download:`stan.in <../../../../samples/mpi_site_numbering/stan.in>` と
+:download:`renumber_sites.py <../../../../samples/mpi_site_numbering/renumber_sites.py>`
+を同じディレクトリに保存します。この例では全 :math:`S^z` を固定したスピン1/2模型を
+使います。スタンダードモードで定義ファイルを生成し、
+番号を変換したディレクトリでエキスパートモードの計算を新しく始めます。
+
+.. code-block:: console
+
+   $ mkdir standard
+   $ (cd standard && HPhi -sdry ../stan.in)
+   $ python3 renumber_sites.py standard reordered --high-sites 0 2 9 11 16 18
+   $ (cd reordered && mpiexec -np 64 HPhi -e namelist.def)
+
+スクリプトは局在スピン、相互作用、励起演算子、観測量の各定義に同じ置換を適用します。
+たとえば元のサイト0と1はそれぞれ26と0に移ります。スピン添字と交換係数は元の値を使います。
+
+* ``exchange.def`` の ``0 1 0.5`` は ``26 0 0.5`` になります。
+* ``greentwo.def`` の ``0 0 0 1 1 1 1 0`` は ``26 0 26 1 0 1 0 0`` になります。
+
+``reordered/site-map.dat`` の第1列は元の番号、第2列は新しい番号です。
+相関関数を元の計算と比較したり元の格子に描いたりするときは、出力のサイト番号を
+第2列で引き、第1列の番号に戻します。二体相関出力のサイト番号は第1、3、5、7列です。
+固有ベクトル、TPQ状態、リスタートファイルも基底の順序に依存するため、
+読み込み先の計算と同じサイト番号で生成してください。
+
+小さい系で確かめるには ``L = 4`` とし、8ランクでサイト0、2、8を末尾に移します。
+標準の番号と変換後の番号でCG法の基底エネルギーと、元のサイト番号に戻した相関関数を
+比較できます。性能を調べるときは、使用するランク数で ``output/CalcTimer.dat`` の
+``All mltply`` を比較します。4×8格子のTPQ法20ステップでは、8ノード、各ノード
+8ランク、各ランク16スレッドの条件で40.3秒から28.9秒に短縮されたと報告されています。
+`issue #360の測定結果 <https://github.com/issp-center-dev/HPhi/issues/360>`_ を参照してください。
+
 バッチ処理MPI通信
 -----------------
 
@@ -121,6 +168,39 @@ MPIビルドでは、バッチ通信はデフォルトで有効です。入力�
 起動時に ``MPI batching : ON`` または ``MPI batching : OFF`` と表示されます。
 この値は rank 0 で読み込まれ全ランクにブロードキャストされるため、
 常に全プロセスで一致します。
+
+分散対称性経路の一時メモリーポリシー
+--------------------------------------
+
+分散対称性基底の経路では、基底のdistribution、代表状態directoryのbatch、
+行列ベクトル積plan構築について、rankごとの一時メモリーpeakを見積もります。
+既定では1 GiB/rankを超える見積もりに対してwarningを表示しますが、
+計算は停止しません。
+
+以下の環境変数には、byte単位の符号なし10進整数を指定します。
+
+* ``HPHI_SYMMETRY_MEMORY_WARN_BYTES`` はwarning thresholdを設定します。
+  既定値は ``1073741824`` (1 GiB) で、``0`` はwarningを無効にします。
+* ``HPHI_SYMMETRY_MEMORY_LIMIT_BYTES`` は任意のhard limitを設定します。
+  既定値は ``0`` （無制限）です。0以外を指定すると、追跡対象の一時メモリー
+  peakが上限を超える前に、全rankで計算を失敗させます。
+
+例えば、既定のwarning thresholdを維持したまま4 GiB/rankのhard limitを
+設定するには、次のように実行します::
+
+   export HPHI_SYMMETRY_MEMORY_LIMIT_BYTES=4294967296
+   mpirun -np 4 ./HPhi -e namelist.def
+
+両方の値はrank 0で読み込まれ、全rankへブロードキャストされます。
+distribution、directory、行列ベクトル積planの各phaseへ一貫して適用されます。
+これらの設定にかかわらず、メモリー確保失敗、整数overflow検査、MPI失敗は
+引き続きfatal errorです。
+
+分散sample sortでは、初期値としてnonempty MPI rankごとに64個のregular
+sampleを選びます。global sample数131,072はhard limitではなくwarning
+thresholdです。nonempty rankが2,048を超えるとrank当たりsample数を減らし、
+131,072を超えると1 sample/rankで続行してrank 0からwarningを出します。
+実allocationとruntime memory policyの検査は引き続き適用されます。
 
 SpinlessFermionのoff-diagonal two-body Green関数
 --------------------------------------------------------

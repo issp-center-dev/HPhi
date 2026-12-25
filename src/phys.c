@@ -49,9 +49,68 @@
 #include "anomalous_pair.h"
 #include "green_output.h"
 #include "wrapperMPI.h"
+#include "FileIO.h"
+#include "DefCommon.h"
+#include "phys_distributed.h"
+#include <assert.h>
+#include <limits.h>
+#ifdef MPI
+#include <mpi.h>
+#endif
 #ifdef _SCALAPACK
 #include "matrixscalapack.h"
 #endif
+
+/**
+ * @brief Write one global FullDiag eigenvector using the established binary
+ * eigenvector-file layout.
+ *
+ * Iterative solvers write one local-basis slice per MPI rank. FullDiag uses
+ * MPI to distribute dense-matrix columns or eigenstates instead, while each
+ * eigenvector itself still spans the complete Hilbert space. Consequently a
+ * FullDiag state has one file, with the decomposition suffix fixed to rank 0.
+ */
+int FullDiagOutputEigenvector(const struct BindStruct *X,
+                              unsigned long int state,
+                              const double complex *eigenvector) {
+  char sdt[D_FileNameMax];
+  FILE *fp = NULL;
+  int iteration = 0;
+  unsigned long int dimension;
+  double complex unused = 0.0;
+  int nfn;
+  int failed = 0;
+
+  if (X == NULL || eigenvector == NULL || state > (unsigned long int)INT_MAX) {
+    fprintf(stderr, "Error: invalid FullDiag eigenvector output request.\n");
+    return -1;
+  }
+  dimension = X->Check.idim_max;
+  nfn = snprintf(sdt, sizeof(sdt), cFileNameOutputEigen,
+                 X->Def.CDataFileHead, (int)state, 0);
+  if (nfn < 0 || nfn >= (int)sizeof(sdt)) {
+    fprintf(stderr,
+            "Error: FullDiag eigenvector file name is too long (state=%lu).\n",
+            state);
+    return -1;
+  }
+  if (childfopenALL(sdt, "wb", &fp) != 0) return -1;
+
+  if (fwrite(&iteration, sizeof(iteration), 1, fp) != 1 ||
+      fwrite(&dimension, sizeof(dimension), 1, fp) != 1 ||
+      fwrite(&unused, sizeof(unused), 1, fp) != 1 ||
+      fwrite(eigenvector, sizeof(*eigenvector), dimension, fp) != dimension) {
+    fprintf(stderr,
+            "Error: failed to write FullDiag eigenvector file (%s).\n", sdt);
+    failed = 1;
+  }
+  if (fclose(fp) != 0) {
+    fprintf(stderr,
+            "Error: failed to close FullDiag eigenvector file (%s).\n", sdt);
+    failed = 1;
+  }
+  return failed ? -1 : 0;
+}
 
 /**
  * @brief Compute physical quantities for all eigenstates from full diagonalization
@@ -80,12 +139,21 @@ void phys(struct BindStruct *X, //!<[inout]
 ) {
   long unsigned int i, j, i_max;
   double tmp_N;
+  int eigen_output_failed = 0;
   i_max = X->Check.idim_max;
 #ifdef _SCALAPACK
   double complex *vec_tmp;
-  int ictxt, ierr, rank;
+  int rank;
+  if (use_scalapack && X->Def.iExpecMode != EXPECMODE_SERIAL) {
+    int phys_rc = phys_stateparallel(X, neig);
+    FreeDistributedEigenvectors(&Z_vec, descZ_vec, &use_scalapack);
+    if (phys_rc != 0) exitMPI(-1);
+    assert(!ExpecLocalActive());
+    return;
+  }
   if(use_scalapack){
-  fprintf(stdoutMPI, "In scalapack fulldiag, total spin is not calculated !\n");
+  /* S2/Sz are now computed on rank 0 in the state loop below (ExpecLocal-
+     wrapped), so the former "total spin is not calculated" notice is gone. */
   vec_tmp = malloc(i_max*sizeof(double complex));
   }
 #endif
@@ -100,7 +168,15 @@ void phys(struct BindStruct *X, //!<[inout]
     }
     if(use_scalapack){
       MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+#ifdef _ELPA
+      if (X->Def.iSolver == SOLVER_ELPA) {
+        GetEigenVectorBlock(i, i_max, Z_vec, descZ_vec, vec_tmp);
+      } else {
+        GetEigenVector(i, i_max, Z_vec, descZ_vec, vec_tmp);
+      }
+#else
       GetEigenVector(i, i_max, Z_vec, descZ_vec, vec_tmp);
+#endif
       if(rank == 0) {
         for (j = 0; j < i_max; j++) {
           v0[j + 1] = vec_tmp[j];
@@ -131,6 +207,19 @@ void phys(struct BindStruct *X, //!<[inout]
     }    
 #endif
 
+    if (X->Def.iCalcType == FullDiag &&
+        X->Def.iOutputEigenVec == TRUE && myrank == 0 &&
+        !eigen_output_failed) {
+#ifdef _SCALAPACK
+      const double complex *eigenvector =
+          use_scalapack ? vec_tmp : L_vec[i];
+#else
+      const double complex *eigenvector = L_vec[i];
+#endif
+      if (FullDiagOutputEigenvector(X, i, eigenvector) != 0)
+        eigen_output_failed = 1;
+    }
+
     X->Phys.eigen_num = i;
     if (expec_energy_flct(X) != 0) {
       fprintf(stderr, "Error: calc expec_energy.\n");
@@ -156,8 +245,19 @@ void phys(struct BindStruct *X, //!<[inout]
 #ifdef _SCALAPACK
     if(use_scalapack){
       if (X->Def.iCalcType == FullDiag) {
-        X->Phys.s2=0.0;
-        X->Phys.Sz=0.0;
+        /* Mode 0 (distributed) S2/Sz unification: rank 0 holds the gathered
+           eigenvector in v1 (moved there from v0 by expec_energy_flct), so
+           compute totalspin locally under an ExpecLocal wrapper (reductions
+           become no-communication pass-throughs). Other ranks hold a zeroed
+           vector; their values are not used (display/all_* take rank 0's). */
+        ExpecLocalEnter();
+        if (myrank == 0) {
+          if (expec_totalspin(X, v1) != 0) { ExpecLocalLeave(); exitMPI(-1); }
+        } else {
+          X->Phys.s2 = 0.0;
+          X->Phys.Sz = 0.0;
+        }
+        ExpecLocalLeave();
       }
     }else{
       if (X->Def.iCalcType == FullDiag) {
@@ -178,25 +278,20 @@ void phys(struct BindStruct *X, //!<[inout]
     
     if (X->Def.iCalcModel == Spin || X->Def.iCalcModel == SpinGC) {
       tmp_N = X->Def.NsiteMPI;
+    } else if (X->Def.iCalcModel == SpinlessFermion ||
+               X->Def.iCalcModel == SpinlessFermionGC) {
+      /* Spinless GC sectors do not populate the spin-resolved counters. */
+      tmp_N = X->Phys.num;
     } else {
       tmp_N = X->Phys.num_up + X->Phys.num_down;
     }
 
     if (X->Def.iCalcType == FullDiag){
-#ifdef _SCALAPACK
-      if (use_scalapack){
-        fprintf(stdoutMPI, "i=%5ld Energy=%10lf N=%10lf Sz=%10lf Doublon=%10lf \n", i, X->Phys.energy, tmp_N,
-                X->Phys.Sz, X->Phys.doublon);
-      }
-      else{
-        fprintf(stdoutMPI, "i=%5ld Energy=%10lf N=%10lf Sz=%10lf S2=%10lf Doublon=%10lf \n", i, X->Phys.energy, tmp_N,
-                X->Phys.Sz, X->Phys.s2, X->Phys.doublon);
-      }
-#else
+      /* Unified serial format (S2 column) for both distributed and
+         non-distributed paths: distributed Mode 0 now computes S2/Sz on
+         rank 0 above rather than zero-filling. */
       fprintf(stdoutMPI, "i=%5ld Energy=%10lf N=%10lf Sz=%10lf S2=%10lf Doublon=%10lf \n", i, X->Phys.energy, tmp_N,
               X->Phys.Sz, X->Phys.s2, X->Phys.doublon);
-      
-#endif      
     }
     else if (X->Def.iCalcType == CG)
       fprintf(stdoutMPI, "i=%5ld Energy=%10lf N=%10lf Sz=%10lf Doublon=%10lf \n", i, X->Phys.energy, tmp_N,
@@ -208,7 +303,20 @@ void phys(struct BindStruct *X, //!<[inout]
     X->Phys.all_num_up[i] = X->Phys.num_up;
     X->Phys.all_num_down[i] = X->Phys.num_down;
   }
+#ifdef MPI
+  if (X->Def.iCalcType == FullDiag && X->Def.iOutputEigenVec == TRUE) {
+    int any_eigen_output_failed = 0;
+    MPI_Allreduce(&eigen_output_failed, &any_eigen_output_failed, 1, MPI_INT,
+                  MPI_MAX, MPI_COMM_WORLD);
+    eigen_output_failed = any_eigen_output_failed;
+  }
+#endif
 #ifdef _SCALAPACK
-  if(use_scalapack) free(vec_tmp);
-#endif  
+  if(use_scalapack) {
+    free(vec_tmp);
+    FreeDistributedEigenvectors(&Z_vec, descZ_vec, &use_scalapack);
+  }
+#endif
+  if (eigen_output_failed) exitMPI(-1);
+  assert(!ExpecLocalActive());
 }

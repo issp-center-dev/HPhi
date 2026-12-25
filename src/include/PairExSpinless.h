@@ -17,6 +17,6 @@
 #include "Common.h"
 
 int GetPairExcitedState_SpinlessFermion(
-    struct BindStruct *X,
-    double complex *tmp_v0,
-    double complex *tmp_v1);
+    struct BindStruct *X, unsigned int count, int **operators,
+    const double complex *coefficients, double complex *output,
+    const double complex *vec);

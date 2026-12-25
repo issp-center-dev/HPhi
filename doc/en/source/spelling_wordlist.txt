@@ -171,3 +171,17 @@ DynamicalGreen
 countings
 Frommer
 calcmod
+Chebyshev
+Lorentzian
+Lorentz
+Ritz
+KPM
+KPMMoments
+TEKrylov
+Hochbruck
+Lubich
+Saad
+orthonormal
+tridiagonal
+orthogonalization
+Numer

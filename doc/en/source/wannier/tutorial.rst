@@ -102,6 +102,11 @@ After finishing calculations, the files are outputted in ``dir-model`` folder.
 The format of these files is Wannier90 format and the data such as the hopping integrals are written.
 (If you use the old version of RESPACK (20190226), the folder name is  ``dir-mvmc`` .)
 
+To convert raw RESPACK output yourself, run the installed ``respack2wan90.py zvo``
+in the directory containing ``dir-wan``, ``dir-wfn``, ``dir-intW``, and ``dir-intJ``.
+The converter uses Python 3.9 or later with a compatible NumPy 1.26.x or 2.x.
+It writes ``zvo_hr.dat``, ``zvo_ur.dat``, ``zvo_jr.dat``, and ``zvo_geom.dat``.
+
    
 Quantum lattice mode for HPhi/mVMC
 ----------------------------------

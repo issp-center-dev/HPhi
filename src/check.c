@@ -21,6 +21,7 @@
 #include "check.h"
 #include "wrapperMPI.h"
 #include "CheckMPI.h"
+#include "symmetry_state_enumerator.h"
 
 /**
  * @file   check.c
@@ -97,7 +98,11 @@ int check(struct BindStruct *X){
 
   int iAllup=X->Def.Ne;
 
-  if(X->Def.iFlgScaLAPACK == 0) {
+  if (X->Def.iFlgSymmetryBasis == TRUE) {
+    X->Def.NsiteMPI = X->Def.Nsite;
+    X->Def.Total2SzMPI = X->Def.Total2Sz;
+  }
+  else if(X->Def.iFlgScaLAPACK == 0) {
     /*
       Set Site number per MPI process
     */
@@ -117,6 +122,12 @@ int check(struct BindStruct *X){
   //idim_max
   switch(X->Def.iCalcModel){
   case HubbardGC:
+    if (X->Def.iFlgSymmetryBasis == TRUE) {
+      unsigned long dimension;
+      if (ComputeSymmetryFermionGCDimension(&X->Def, &dimension)) return FALSE;
+      comb_sum = dimension;
+      break;
+    }
     //comb_sum = 2^(2*Ns)=4^Ns
     comb_sum = 1;
     for(i=0;i<2*X->Def.Nsite;i++){
@@ -125,6 +136,12 @@ int check(struct BindStruct *X){
     break;
   case SpinGC:
   case SpinlessFermionGC:
+    if (X->Def.iCalcModel == SpinlessFermionGC && X->Def.iFlgSymmetryBasis == TRUE) {
+      unsigned long dimension;
+      if (ComputeSymmetryFermionGCDimension(&X->Def, &dimension)) return FALSE;
+      comb_sum = dimension;
+      break;
+    }
     //comb_sum = 2^(Ns)
     comb_sum = 1;
     if(X->Def.iFlgGeneralSpin ==FALSE){
@@ -146,6 +163,12 @@ int check(struct BindStruct *X){
     break;
 
   case HubbardNConserved:
+    if (X->Def.iFlgSymmetryBasis == TRUE) {
+      unsigned long dimension;
+      if (ComputeSymmetryNConservedDimension(&X->Def, &dimension)) return FALSE;
+      comb_sum = dimension;
+      break;
+    }
     comb_sum=0;
     if(X->Def.Ne > X->Def.Nsite){
       iMinup = X->Def.Ne-X->Def.Nsite;
@@ -179,6 +202,12 @@ int check(struct BindStruct *X){
     break;
 
   case tJNConserved:
+    if (X->Def.iFlgSymmetryBasis == TRUE) {
+      unsigned long dimension;
+      if (ComputeSymmetryNConservedDimension(&X->Def, &dimension)) return FALSE;
+      comb_sum = dimension;
+      break;
+    }
     if (X->Def.iFlgInvalidProc == TRUE
         || X->Def.Ne > (int)Ns) {
       comb_sum = 0;
@@ -210,13 +239,25 @@ int check(struct BindStruct *X){
     break;
     
   case Kondo:
+    if (X->Def.iFlgSymmetryBasis == TRUE) {
+      unsigned long dimension;
+      if (ComputeSymmetryKondoDimension(&X->Def, &dimension)) return FALSE;
+      comb_sum = dimension;
+      break;
+    }
+    /* MPI subtraction can wrap an unsigned particle count on empty ranks.
+       Reject these counts before converting to int or using a loop bound. */
+    if (X->Def.Nup > Ns || X->Def.Ndown > Ns) {
+      comb_sum = 0;
+      break;
+    }
     //idim_max
     // calculation of dimension
     // Nup      = u_loc+u_cond
     // Ndown    = d_loc+d_cond
     // NLocSpn  = u_loc+d_loc
     // Ncond    = Nsite-NLocSpn
-    // idim_max = \sum_{u_loc=0}^{u_loc=Nup} 
+    // idim_max = \sum_{u_loc=0}^{min(Nup,NLocSpn)}
     //              Binomial(NLocSpn,u_loc)
     //             *Binomial(NCond,Nup-u_loc)
     //             *Binomial(NCond,Ndown+u_loc-NLocSpn)
@@ -228,7 +269,7 @@ int check(struct BindStruct *X){
     NCond   = X->Def.Nsite-X->Def.NLocSpn;
     NLocSpn = X->Def.NLocSpn;
     comb_sum = 0;
-    for(u_loc=0;u_loc<=X->Def.Nup;u_loc++){
+    for(u_loc=0;u_loc<=Nup && u_loc<=NLocSpn;u_loc++){
       comb_1     = Binomial(NLocSpn,u_loc,comb,Ns);
       comb_2     = Binomial(NCond,Nup-u_loc,comb,Ns);
       comb_3     = Binomial(NCond,Ndown+u_loc-NLocSpn,comb,Ns);
@@ -236,6 +277,12 @@ int check(struct BindStruct *X){
     }
     break;
   case KondoNConserved:
+    if (X->Def.iFlgSymmetryBasis == TRUE) {
+      unsigned long dimension;
+      if (ComputeSymmetryKondoDimension(&X->Def, &dimension)) return FALSE;
+      comb_sum = dimension;
+      break;
+    }
     //idim_max
     // calculation of dimension
     // Nup      = u_loc+u_cond
@@ -264,6 +311,12 @@ int check(struct BindStruct *X){
     break;
  
   case KondoGC:
+    if (X->Def.iFlgSymmetryBasis == TRUE) {
+      unsigned long dimension;
+      if (ComputeSymmetryKondoDimension(&X->Def, &dimension)) return FALSE;
+      comb_sum = dimension;
+      break;
+    }
     comb_sum = 1;
     NCond   = X->Def.Nsite-X->Def.NLocSpn;
     NLocSpn = X->Def.NLocSpn;
@@ -317,6 +370,9 @@ int check(struct BindStruct *X){
   //fprintf(stdoutMPI, "Debug: comb_sum= %ld \n",comb_sum);
 
   X->Check.idim_max = comb_sum;
+  if (X->Def.iFlgSymmetryBasis == TRUE) {
+    X->Check.idim_maxMPI = X->Check.idim_max;
+  }
   switch(X->Def.iCalcType) {
     case Lanczos:
       switch (X->Def.iCalcModel) {
@@ -398,7 +454,13 @@ int check(struct BindStruct *X){
       X->Check.max_mem = X->Check.idim_max * 8.0 * X->Check.idim_max * 8.0 / (pow(10, 9));
       break;
     case TimeEvolution:
+      /* (TEKrylovDim > 0: the basis vectors of the Krylov subspace in addition) */
+      /* (the number of the vectors as a double: (4 + 2 + 1) * idim_max, as
+         before without them, and no integer product which could overflow) */
       X->Check.max_mem = (4 + 2 + 1) * X->Check.idim_max * 16.0 / (pow(10, 9));
+      if (X->Def.iTEKrylovDim > 0)
+        X->Check.max_mem = (4.0 + 2.0 + 1.0 + (double)X->Def.iTEKrylovDim)
+                           * (double)X->Check.idim_max * 16.0 / (pow(10, 9));
       break;
     default:
       return FALSE;
@@ -566,7 +628,9 @@ int check(struct BindStruct *X){
     Print MPI-site information and Modify Tpow 
     in the inter process region.
   */
-  CheckMPI_Summary(X);
+  if (X->Def.iFlgSymmetryBasis != TRUE) {
+    CheckMPI_Summary(X);
+  }
   
   return TRUE;
 }    

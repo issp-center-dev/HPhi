@@ -168,6 +168,7 @@ General on-site term
 #include "mltplyMPISpinCore.h"
 #include "mltplyMPIBoost.h"
 #include "mltplyMPIBatched.h"
+#include "mpi_partner_basis.h"
 #include "nbody_interall.h"
 
 #ifdef MPI
@@ -217,6 +218,8 @@ int mltplyHalfSpin(
   int idx=0;
 
   StartTimer(400);
+  /* Collective: receive the basis lists of partner processes once per basis */
+  PartnerBasisPrepare(X);
   /**
   Transfer absorbed in Diagonal term.
   InterAll
@@ -978,7 +981,10 @@ shared(tmp_v0, tmp_v1)
       }
     }//isite1 = isite2
     else { // isite1 != isite2
-      // hopping is not allowed in localized spin system
+      fprintf(stdoutMPI, "Error: SpinGC Trans connects different sites (%lu and %lu).\n",
+              isite1 - 1, isite2 - 1);
+      StopTimer(510);
+      StopTimer(500);
       return -1;
     }
   }/*for (i = 0; i < X->Def.EDNTransfer; i += 2)*/
