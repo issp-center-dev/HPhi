@@ -245,6 +245,10 @@ int ValidateRestartKeys(
                         const struct DefineList *X
                         );
 
+int ValidateTEKrylovKeys(
+                         const struct DefineList *X
+                         );
+
 int ReadDefFileIdxPara(
                        struct DefineList *X,
                        struct BoostList *xBoost

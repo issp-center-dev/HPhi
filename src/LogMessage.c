@@ -157,4 +157,5 @@ const char* cOutputVecFinish="  set %d step %d:output vector finishes: %s\n";
 const char* cLogTEStep = "    step_i/total_step=%d/%d \n";
 const char* cLogSS =  " # time, energy, phys_var, phys_doublon, phys_num, step_i\n";
 const char* cLogNorm = " # time, norm, step_i \n";
+const char* cLogTEKrylov = " # time, products, sub-steps, error estimate, step_i \n";
 const char* cLogFlct = " # time, N, N^2, D, D^2, Sz, Sz^2, step_i \n";

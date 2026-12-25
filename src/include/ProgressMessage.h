@@ -45,4 +45,6 @@ extern const char* cLogFullDiag_ExpecValue_End;
 extern const char* cLogFinish;
 extern const char* cLogTEM_Start;
 extern const char* cLogTEM_End;
+extern const char* cLogTEMKrylov_Start;
+extern const char* cLogTEMKrylov_End;
 #endif /* HPHI_PROGRESS_MESSAGE_H */

@@ -338,6 +338,15 @@ struct DefineList {
   int iFlgKPMEmax;/**<@brief TRUE when KPMEmax is given in ModPara.*/
   double dKPMMargin;/**<@brief Kernel polynomial method: the interval [KPMEmin, KPMEmax] is scaled to
                        [-1/(1+KPMMargin), 1/(1+KPMMargin)]. Default 0.01.*/
+  int iTEKrylovDim;/**<@brief Time evolution: largest dimension of the Krylov subspace. When > 0, each
+                       time step exp(-i H dt) is applied by the Krylov subspace method instead of
+                       by the Taylor expansion of order ExpandCoef. Default 0: off.*/
+  double dTEKrylovTol;/**<@brief Time evolution by the Krylov subspace method: tolerance for the estimated
+                       error of one time step, relative to the norm of the state. Default 1e-12.*/
+  int iTEKrylovMaxIter;/**<@brief Time evolution by the Krylov subspace method: largest number of products
+                       with the Hamiltonian in one time step. Default 0: 100 * iTEKrylovDim.*/
+  int iFlgTEKrylovTol;/**<@brief TRUE when TEKrylovTol is given in ModPara.*/
+  int iFlgTEKrylovMaxIter;/**<@brief TRUE when TEKrylovMaxIter is given in ModPara.*/
   double dSpectrumProjectWindow;/**<@brief Energy window for the projected finite-T spectrum.
                        When > 0 (with iSpectrumLoopExct > 0 and iSpectrumNumBra > 1, no excited-list
                        change), for eigenstate idx the components along the computed eigenstates m with

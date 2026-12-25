@@ -66,7 +66,10 @@
 #include "symmetry_te.h"
 #include "restart_checkpoint.h"
 #include "restart_manifest.h"
+#include <errno.h>
+#include <sys/stat.h>
 #include "restart_output.h"
+#include "TEKrylov.h"
 #ifdef HPHI_TEST_SYMMETRY_PROBE
 #include "symmetry_sector_probe.h"
 #endif
@@ -160,6 +163,76 @@ static int te_recover_green(struct BindStruct *X, const struct RestartSeriesRule
   return 0;
 }
 
+/* Never remove an unrelated directory or wait for a pipe when maintaining
+ * the cost file. Recovery also writes a temporary file before renaming it. */
+static int te_krylov_path_ok(const char *path, int recover)
+{
+  char part[D_FileNameMax + sizeof(".part")];
+  struct stat st;
+  if (lstat(path, &st) != 0) return errno == ENOENT;
+  if (!S_ISREG(st.st_mode)) return 0;
+  if (!recover) return 1;
+  int n = snprintf(part, sizeof(part), "%s.part", path);
+  if (n < 0 || (size_t)n >= sizeof(part)) return 0;
+  if (lstat(part, &st) != 0) return errno == ENOENT;
+  return S_ISREG(st.st_mode);
+}
+
+/* State of TEKrylov.dat (called on the first process only).
+ * A new run (recover = 0) removes the file: 1 is returned, or -1 if it cannot
+ * be removed. On a restart, after the rows at and beyond the restart step
+ * have been dropped: 0 if the remaining rows have increasing steps, 1 if
+ * there is no file, 2 if the steps do not increase (such rows cannot be the
+ * history of the continued run; the file is then removed), -1 on an error. */
+static int te_krylov_file_state(const char *path, int recover)
+{
+  char line[1024];
+  FILE *fp_old;
+  long int previous = -1;
+  int state = 0;
+  if (recover) {
+    fp_old = fopen(path, "r");
+    if (fp_old == NULL) return errno == ENOENT ? 1 : -1;
+    while (state == 0 && fgets(line, sizeof(line), fp_old) != NULL) {
+      char *p = line, *last = NULL, *end = NULL;
+      long int step;
+      while (*p == ' ' || *p == '\t') ++p;
+      if (*p == '#' || *p == '\n' || *p == '\r' || *p == '\0') continue;
+      if (strchr(line, '\n') == NULL) { state = 2; break; }
+      for (p = strtok(line, " \t\r\n"); p != NULL; p = strtok(NULL, " \t\r\n")) last = p;
+      step = last != NULL ? strtol(last, &end, 10) : -1;
+      if (last == NULL || *end != '\0' || step <= previous) state = 2;
+      previous = step;
+    }
+    if (ferror(fp_old)) state = -1;
+    if (fclose(fp_old) != 0) state = -1;
+    if (state != 2) return state;
+  }
+  errno = 0;
+  if (remove(path) != 0 && errno != ENOENT) return -1;
+  return recover ? 2 : 1;
+}
+
+/* Taylor expansion: TEKrylov.dat is not used. The first process alone keeps
+ * it consistent with this run as far as it can (a new run removes the file
+ * of an earlier one; a restart keeps the rows before the restart step) and
+ * only warns when it cannot: the run must not depend on that file. No
+ * collective call: the other processes do nothing here. */
+static void te_krylov_file_unused(const char *path, int recover,
+                                  const struct RestartSeriesSpec *series)
+{
+  char message[256] = "";
+  if (recover && RestartRecoverTimeSeriesFile(path, series, message, sizeof(message)) != 0) {
+    fprintf(stdoutMPI, "Warning: %s of an earlier run could not be updated (%s); "
+                       "it is not a record of this run.\n", path, message);
+    return;
+  }
+  int state = te_krylov_file_state(path, recover);
+  if (state < 0)
+    fprintf(stdoutMPI, "Warning: %s of an earlier run could not be %s; "
+                       "it is not a record of this run.\n", path, recover ? "checked or removed" : "removed");
+}
+
 /* Record the TE schedule and, for continuation, its restored source clock. */
 static int record_sector_te(const struct BindStruct *X, const struct SymmetryCheckpointInfo *source,
                              const struct SymmetryTEHamiltonian *view, int continuation)
@@ -184,7 +257,10 @@ static int record_sector_te(const struct BindStruct *X, const struct SymmetryChe
         fprintf(fp, "te_time_%u=%.17g\n", i, SymmetryTETime(&X->Def, i));
         if (view) fprintf(fp, "te_hamiltonian_%u=%016" PRIx64 "\n", i, view->digests[i]);
       }
-      if (view) fprintf(fp, "te_integrator=right_endpoint_taylor\nte_plan_update=rebuild_with_fixed_basis\n");
+      if (X->Def.iTEKrylovDim > 0)
+        fprintf(fp, "te_krylov_dim=%d\nte_krylov_tol=%.17g\n", X->Def.iTEKrylovDim, X->Def.dTEKrylovTol);
+      if (view) fprintf(fp, "te_integrator=%s\nte_plan_update=rebuild_with_fixed_basis\n",
+                        X->Def.iTEKrylovDim > 0 ? "right_endpoint_krylov" : "right_endpoint_taylor");
       if (ferror(fp)) error = 1;
       if (fclose(fp) != 0) error = 1;
     }
@@ -267,6 +343,8 @@ static int calc_by_tem(
   char sdt_phys[D_FileNameMax];
   char sdt_norm[D_FileNameMax];
   char sdt_flct[D_FileNameMax];
+  char krylov_path[D_FileNameMax];
+  const int krylov = X->Bind.Def.iTEKrylovDim > 0;
   int rand_i=0;
   int step_initial = 0;
   FILE *fp = NULL;
@@ -305,7 +383,7 @@ static int calc_by_tem(
   if (view && ValidateSymmetryTESchedule(&(X->Bind), view) != 0) return -1;
   step_spin = ExpecInterval;
   X->Bind.Def.St = 0;
-  fprintf(stdoutMPI, "%s", cLogTEM_Start);
+  fprintf(stdoutMPI, "%s", krylov ? cLogTEMKrylov_Start : cLogTEM_Start);
   int is_v3 = 0, legacy_step = 0;
   double restored_time = 0;
   if (te_restore(&(X->Bind), view, dt, &step_initial, &restored_time, &is_v3, &legacy_step) != 0)
@@ -375,6 +453,20 @@ static int calc_by_tem(
   const struct RestartSeriesRule rule = {0, is_v3 ? step_initial : legacy_step};
   const struct RestartSeriesSpec series = {"#", -1, -1, 1, &rule, 0};
 
+  /* Check the cost log before truncating any of the observable histories.
+   * Only rank zero maintains this file. Taylor propagation can run without it. */
+  const int with_head = X->Bind.Def.iOutputDataHead == 1;
+  int cost_length = snprintf(krylov_path, sizeof(krylov_path), "%s%s%s%s",
+                             cParentOutputFolder, with_head ? X->Bind.Def.CDataFileHead : "",
+                             with_head ? "_" : "", cFileNameTEKrylov);
+  int cost_invalid = cost_length < 0 || (size_t)cost_length >= sizeof(krylov_path) ||
+                     (myrank == 0 && !te_krylov_path_ok(krylov_path, recover));
+  if (krylov && SumMPI_i(cost_invalid) != 0) {
+    fprintf(stdoutMPI, "Error: cannot safely update %s or its temporary file.\n", krylov_path);
+    return -1;
+  }
+  const char *sdt_krylov = krylov ? krylov_path + strlen(cParentOutputFolder) : NULL;
+
   if(X->Bind.Def.iOutputDataHead==1){
     sprintf(sdt_phys, "%s_%s", X->Bind.Def.CDataFileHead, cFileNameSS);
   }else{
@@ -412,6 +504,40 @@ static int calc_by_tem(
     if (te_open(sdt_flct, "w", &fp) != 0) return -1;
     fprintf(fp, "%s", cLogFlct);
     TE_AGREE_OR_RETURN(GreenOutputCloseChecked(fp));
+  }
+
+  /* TEKrylov.dat: what each time step of the Krylov subspace method cost.
+     The file belongs to one trajectory: a new run of either propagator
+     starts it anew (Krylov) or removes it (Taylor), so that on a restart its
+     rows can only be those of the run which is continued. */
+  if (!krylov) {
+    if (myrank == 0) {
+      if (cost_invalid)
+        fprintf(stdoutMPI, "Warning: cannot safely update %s of an earlier run; "
+                           "it is not a record of this run.\n", krylov_path);
+      else
+        te_krylov_file_unused(krylov_path, recover, &series);
+    }
+  } else {
+    /* 0: usable rows, 1: no file, 2: rows which are not a history, -1: error */
+    int state = 0;
+    if (recover && RestartRecoverTimeSeries(&(X->Bind), sdt_krylov, &series) != 0) return -1;
+    if (myrank == 0) state = te_krylov_file_state(krylov_path, recover);
+    if (SumMPI_i(state < 0) != 0) {
+      fprintf(stdoutMPI, "Error: cannot read or replace %s%s of an earlier run.\n", cParentOutputFolder, sdt_krylov);
+      return -1;
+    }
+    state = SumMPI_i(state);
+    if (!recover || state != 0) {
+      /* A continuation of a run with the Taylor expansion has no rows for
+         the steps of that run: the file starts at the first step of this one. */
+      if (state == 2)
+        fprintf(stdoutMPI, "Warning: the rows of %s are not those of the continued run "
+                           "(steps not increasing); the file is started anew.\n", sdt_krylov);
+      if (te_open(sdt_krylov, "w", &fp) != 0) return -1;
+      fprintf(fp, "%s", cLogTEKrylov);
+      TE_AGREE_OR_RETURN(GreenOutputCloseChecked(fp));
+    }
   }
 
   if (recover) {
@@ -493,7 +619,11 @@ static int calc_by_tem(
     else {
       TimeKeeperWithStep(&(X->Bind), cFileNameTEStep, cTEStep, "a", step_i);
     }
-    TE_AGREE_OR_RETURN(MultiplyForTEM(&(X->Bind)));
+    if (krylov) {
+      TE_AGREE_OR_RETURN(TEKrylovStep(&(X->Bind)));
+    } else {
+      TE_AGREE_OR_RETURN(MultiplyForTEM(&(X->Bind)));
+    }
     //Add Diagonal Parts
     //Multiply Diagonal
     TE_AGREE_OR_RETURN(expec_energy_flct(&(X->Bind)));
@@ -511,6 +641,18 @@ static int calc_by_tem(
     }
     fprintf(fp, "%.16lf %.16lf %d\n", Time, global_norm, step_i);
     TE_AGREE_OR_RETURN(GreenOutputCloseChecked(fp));
+
+    if (krylov) {  /* (a Taylor step writes no row) */
+      long int nprod;
+      int nsub;
+      double err;
+      TEKrylovLastStep(&nprod, &nsub, &err);
+      if (te_open(sdt_krylov, "a", &fp) != 0) {
+        return -1;
+      }
+      fprintf(fp, "%.16lf %ld %d %.6e %d\n", Time, nprod, nsub, err, step_i);
+      TE_AGREE_OR_RETURN(GreenOutputCloseChecked(fp));
+    }
 
     if (te_open(sdt_flct, "a", &fp) != 0) {
       return -1;
@@ -546,18 +688,27 @@ static int calc_by_tem(
     } else if (write_raw_te_vector(&(X->Bind), no_remaining ? step_initial : rand_i, step_i) != 0) return -1;
   }
 
-  fprintf(stdoutMPI, "%s",cLogTEM_End);
+  if (krylov) TEKrylovSummary();
+  fprintf(stdoutMPI, "%s", krylov ? cLogTEMKrylov_End : cLogTEM_End);
   return 0;
 }
 
 int CalcByTEM(const int ExpecInterval, struct EDMainCalStruct *X)
 {
-  if (!SymmetryTEIsDynamic(&X->Bind.Def)) return calc_by_tem(ExpecInterval, X, NULL);
+  int result;
+  /* Krylov subspace method (TEKrylovDim > 0): the work arrays live for the whole run. */
+  if (TEKrylovSetup(&(X->Bind)) != 0) return -1;
+  if (!SymmetryTEIsDynamic(&X->Bind.Def)) {
+    result = calc_by_tem(ExpecInterval, X, NULL);
+    TEKrylovFree();
+    return result;
+  }
   struct SymmetryTEHamiltonian view = {0};
   view.base = X->Bind.Def;
-  int result = calc_by_tem(ExpecInterval, X, &view);
+  result = calc_by_tem(ExpecInterval, X, &view);
   X->Bind.Def = view.base;
   FreeSymmetryTEHamiltonian(&view);
+  TEKrylovFree();
   return result;
 }
 

@@ -96,7 +96,8 @@ def check(path, model, length, momentum, states, raw, projector):
                 (path / 'calc.def').write_text(te_calc)
                 (path / 'mod.def').write_text(
                     mod.replace('Lanczos_max 400', 'Lanczos_max 5') +
-                    'ExpandCoef 8\nOutputInterval 1\nExpecInterval {}\n'.format(interval)
+                    'ExpandCoef 8\nOutputInterval 1\nExpecInterval {}\n'.format(interval) +
+                    os.environ.get('HPHI_TEST_TE_MODPARA', '')  # (te_krylov_sector.py)
                 )
                 (path / 'sym.def').write_text(
                     correlation_names + 'SpectrumVec seed_eigenvec_0\nTEOneBody times.def\n'
