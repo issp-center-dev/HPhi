@@ -218,7 +218,10 @@ Ground-state Lanczos and <code class="docutils literal notranslate"><span class=
 </div>
 <p>FullDiag spectra use <code class="docutils literal notranslate"><span class="pre">CalcSpec=1</span></code> with an input eigenvector. Modes 2
 through 5 request Krylov restart data. FullDiag rejects these modes for
-both generated and imported Hamiltonians.</p>
+both generated and imported Hamiltonians.
+In the kernel polynomial mode (<code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span> in ModPara, see
+<a class="reference internal" href="ModPara_file_en.html#subsec-modpara-kpm"><span class="std std-ref">Kernel polynomial method (spectrum from Chebyshev moments)</span></a>) mode 1 computes and saves the Chebyshev moments,
+mode 2 recomputes the spectrum from the saved moments, and modes 3 through 5 are rejected.</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">OutputHam</span></code></p>
 <p><strong>Type :</strong> Int (default value: 0)</p>

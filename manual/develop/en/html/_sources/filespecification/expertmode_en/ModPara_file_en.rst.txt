@@ -396,7 +396,8 @@ Calculating dynamical Green’s functions
 
 *  ``NOmega``
 
-   **Type :** Int
+   **Type :** Positive integer less than ``INT_MAX`` (default 1000).
+   The Sakurai-Sugiura method uses ``SSNumQuad`` and ignores ``NOmega``.
 
    **Description :** The integer for defining the step size of the
    frequency :math:`\Delta \omega = (` ``OmegaMax`` -
@@ -599,6 +600,139 @@ because the result cannot be more accurate than the Green's function.
 
    **Description :** The relative cut-off of the singular values of the Hankel matrix
    of the method (:math:`0 \le` ``SSTol`` :math:`< 1`).
+
+.. _Subsec:modpara_kpm:
+
+Kernel polynomial method (spectrum from Chebyshev moments)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+When ``KPMNumMoment`` :math:`>0`, the dynamical Green's function on the frequency grid of
+``OmegaMin``, ``OmegaMax`` and ``NOmega`` is computed by the kernel polynomial method (KPM)
+instead of the shifted BiCG method. The Chebyshev moments
+
+.. math::
+
+   \mu_n = \langle \Phi | \hat{B}^\dagger\, T_n(\tilde{\cal H})\, \hat{A} | \Phi \rangle
+   \quad (n = 0, \cdots, N-1), \qquad
+   \tilde{\cal H} = \frac{\hat{\cal H} - b}{a}, \quad
+   a = \frac{({\tt KPMEmax} - {\tt KPMEmin})(1 + {\tt KPMMargin})}{2}, \quad
+   b = \frac{{\tt KPMEmax} + {\tt KPMEmin}}{2}
+
+(:math:`T_n`: Chebyshev polynomial, :math:`N` = ``KPMNumMoment``) are computed with the recursion
+:math:`T_{n+1}(x) = 2 x T_n(x) - T_{n-1}(x)`, and the Green's function is the series
+
+.. math::
+
+   G(z) = \langle \Phi | \hat{B}^\dagger (z - \hat{\cal H})^{-1} \hat{A} | \Phi \rangle
+   \simeq \frac{1}{a s} \sum_{n=0}^{N-1} (2 - \delta_{n0})\, g_n\, \mu_n\, (\zeta - s)^n ,
+   \qquad \zeta = \frac{z - b}{a}, \quad s = \sqrt{\zeta - 1}\sqrt{\zeta + 1}
+
+at :math:`z = \omega +` ``OmegaOrg`` (the same :math:`z` as in the BiCG method, with the imaginary
+part ``OmegaIm``), where :math:`g_n` are the damping factors of the kernel ``KPMKernel``.
+The result is written to ``##_DynamicalGreen.dat`` in the usual format, and the moments to
+:ref:`##_KPMMoments.dat <Subsec:kpmmoments>`.
+
+**Cost.** One matrix-vector product gives two moments when there is no bra operator
+(:math:`N/2` products for an even :math:`N`, :math:`(N+1)/2` for an odd one), and one moment
+when bra operators are given (:math:`N-1` products). The number of the products is printed. The number of the products is fixed in advance: there is no
+convergence criterion and no breakdown, and all the frequencies share the products.
+Three vectors are used besides the excited state(s), also during the
+automatic estimate of the spectral bounds.
+
+**Resolution, and the meaning of** ``OmegaIm``. The series is a polynomial of degree :math:`N-1`
+in the energy, so that structures finer than about :math:`\pi a / N` cannot be represented.
+
+*  ``KPMKernel`` 1 (Jackson, the default): each delta function of the spectrum becomes a nearly
+   Gaussian peak of the width :math:`\sigma \simeq \pi a / N` at the center of the interval
+   (narrower towards its ends), **in addition to** the Lorentzian width ``OmegaIm``.
+   For a diagonal retarded response (:math:`B=A`), the Jackson kernel suppresses Gibbs
+   oscillations and preserves the nonnegativity of :math:`-\mathrm{Im}\,G/\pi`.
+   Off-diagonal responses can have either sign. Choose :math:`N` from the resolution needed, and ``OmegaIm`` smaller
+   than :math:`\pi a / N` (it may be 0) unless a Lorentzian width is wanted.
+*  ``KPMKernel`` 0 (no kernel): the truncated series. With ``OmegaIm`` :math:`= \eta > 0` it
+   converges to the exact Green's function, i.e. to the result of the BiCG method,
+   with an error which decreases like :math:`e^{-N \eta / a}`
+   (:math:`N \simeq 25\, a / \eta` for an error of :math:`10^{-10}` relative to the peak height).
+   With fewer moments it shows oscillations (Gibbs phenomenon), and with ``OmegaIm`` 0
+   it does not converge inside the interval (HPhi prints a warning).
+*  ``KPMKernel`` 2 (Lorentz): a nearly Lorentzian broadening of the width
+   :math:`\lambda a / N` (:math:`\lambda` = ``KPMLambda``), in addition to ``OmegaIm``.
+
+**Spectral bounds.** All the eigenvalues of the Hamiltonian in the sector of the excited state
+must lie in the interval [``KPMEmin``, ``KPMEmax``] (energies, not frequencies measured from ``OmegaOrg``).
+This holds also for the eigenvalues to which the excited state has no weight, because rounding
+errors bring them in, and the Chebyshev polynomials grow exponentially outside the interval.
+When the two keywords are absent, HPhi estimates the smallest and the largest eigenvalue
+by the Lanczos method started from a random vector (at most 300 products; it stops when
+both values have moved by less than :math:`10^{-3}` of their distance during ten steps)
+and widens the interval by 5 % of its width on each side. The interval used is printed and
+written to ``##_KPMMoments.dat``. The estimate is not a proof:
+
+*  if the vectors of the recursion grow, which is what an eigenvalue outside the interval causes,
+   HPhi stops with an error message and writes neither the spectrum nor the moments.
+   Give then a wider interval by hand;
+*  this test catches a divergence. An eigenvalue slightly outside the interval can spoil the
+   highest moments before the test reacts. If in doubt, repeat with a wider interval
+   (the spectrum must not change beyond the change of the resolution).
+
+A wider interval costs resolution (:math:`\propto a / N`), nothing else.
+The random vector depends on the number of the processes, so that the automatic interval
+and, within the resolution, the spectrum do as well: give ``KPMEmin`` and ``KPMEmax``
+for results which are reproducible to rounding errors.
+
+**What is supported.** ``CalcType`` CG only; a single spectrum with ``SingleExcitation`` or
+``PairExcitation``, optionally with bra operators (``SingleExcitationBra`` / ``PairExcitationBra``);
+``CalcSpec`` 1 (the moments are computed and saved) and 2 (the spectrum is recomputed from the
+saved moments without matrix-vector products: another frequency grid, ``OmegaIm``, kernel, or a
+smaller ``KPMNumMoment``; the interval, ``KPMMargin`` and the bra/ket operators are those of the saved run:
+``KPMEmin``, ``KPMEmax`` and ``KPMMargin`` of ModPara are not used, and a note is printed when they differ;
+they must nevertheless be valid if they are present).
+The file is validated as a whole (see :ref:`##_KPMMoments.dat <Subsec:kpmmoments>`).
+When the excited state vanishes, the spectrum is zero and moments which are all zero are saved.
+Not supported, and rejected with an error message: ``SpectrumLoopExct``,
+``SpectrumNumOp`` :math:`>1`, ``SpectrumNumBra`` :math:`>1`, the Sakurai-Sugiura mode,
+``CalcSpec`` 3-5 (a calculation of the moments cannot be continued), and ``CalcSpec`` 2
+together with bra operators in the namelist. To recompute a spectrum which was saved with bra operators
+(an off-diagonal Green's function), remove ``SingleExcitationBra`` / ``PairExcitationBra`` from the
+namelist of the ``CalcSpec`` 2 run: the saved moments already are those of the bra and the ket.
+
+*  ``KPMNumMoment``
+
+   **Type :** Int (default value: 0)
+
+   **Description :** The number :math:`N` of the Chebyshev moments (:math:`\ge 2`).
+   The default 0 disables this mode.
+
+*  ``KPMKernel``
+
+   **Type :** Int (default value: 1)
+
+   **Description :** The kernel: 0 none, 1 Jackson, 2 Lorentz.
+
+*  ``KPMLambda``
+
+   **Type :** Double (default value: 4.0)
+
+   **Description :** The parameter :math:`\lambda > 0` of the Lorentz kernel,
+   :math:`g_n = \sinh[\lambda (1 - n/N)] / \sinh \lambda`. It is used only with ``KPMKernel`` 2.
+
+*  ``KPMEmin``, ``KPMEmax``
+
+   **Type :** Double (no default value: estimated by the Lanczos method)
+
+   **Description :** A lower and an upper bound of the eigenvalues of the Hamiltonian in the
+   sector of the excited state. They must be given together, and the half-width :math:`a`
+   above and its inverse must be finite. With ``CalcSpec`` 2 they are not
+   used (those of the saved moments are taken).
+
+*  ``KPMMargin``
+
+   **Type :** Double (default value: 0.01)
+
+   **Description :** The interval is scaled to
+   :math:`[-1/(1 + {\tt KPMMargin}), 1/(1 + {\tt KPMMargin})]` instead of :math:`[-1, 1]`
+   (:math:`\ge 0`), which keeps eigenvalues at the bounds away from the ends, where the
+   expansion is singular. With ``CalcSpec`` 2 it is not used (that of the saved moments is taken).
 
 Real time evolution method
 ~~~~~~~~~~~~~~~~~~~~~~~~~~

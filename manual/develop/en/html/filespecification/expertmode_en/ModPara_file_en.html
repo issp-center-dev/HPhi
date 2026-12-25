@@ -352,7 +352,8 @@ of the frequency is only given.</p>
 and <code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code> must be present in ModPara.</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">NOmega</span></code></p>
-<p><strong>Type :</strong> Int</p>
+<p><strong>Type :</strong> Positive integer less than <code class="docutils literal notranslate"><span class="pre">INT_MAX</span></code> (default 1000).
+The Sakurai-Sugiura method uses <code class="docutils literal notranslate"><span class="pre">SSNumQuad</span></code> and ignores <code class="docutils literal notranslate"><span class="pre">NOmega</span></code>.</p>
 <p><strong>Description :</strong> The integer for defining the step size of the
 frequency <span class="math notranslate nohighlight">\(\Delta \omega = (\)</span> <code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code> -
 <code class="docutils literal notranslate"><span class="pre">OmegaMin</span></code> <span class="math notranslate nohighlight">\()/N_{\omega}\)</span>. The frequency is given by
@@ -530,6 +531,119 @@ of the method (<span class="math notranslate nohighlight">\(0 \le\)</span> <code
 </li>
 </ul>
 </section>
+<section id="kernel-polynomial-method-spectrum-from-chebyshev-moments">
+<span id="subsec-modpara-kpm"></span><h3>Kernel polynomial method (spectrum from Chebyshev moments)<a class="headerlink" href="#kernel-polynomial-method-spectrum-from-chebyshev-moments" title="Link to this heading">¶</a></h3>
+<p>When <code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span>, the dynamical Green’s function on the frequency grid of
+<code class="docutils literal notranslate"><span class="pre">OmegaMin</span></code>, <code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code> and <code class="docutils literal notranslate"><span class="pre">NOmega</span></code> is computed by the kernel polynomial method (KPM)
+instead of the shifted BiCG method. The Chebyshev moments</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-3">
+<span class="eqno">(4.9)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-3" title="Link to this equation">¶</a></span>\[\mu_n = \langle \Phi | \hat{B}^\dagger\, T_n(\tilde{\cal H})\, \hat{A} | \Phi \rangle
+\quad (n = 0, \cdots, N-1), \qquad
+\tilde{\cal H} = \frac{\hat{\cal H} - b}{a}, \quad
+a = \frac{({\tt KPMEmax} - {\tt KPMEmin})(1 + {\tt KPMMargin})}{2}, \quad
+b = \frac{{\tt KPMEmax} + {\tt KPMEmin}}{2}\]</div>
+<p>(<span class="math notranslate nohighlight">\(T_n\)</span>: Chebyshev polynomial, <span class="math notranslate nohighlight">\(N\)</span> = <code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code>) are computed with the recursion
+<span class="math notranslate nohighlight">\(T_{n+1}(x) = 2 x T_n(x) - T_{n-1}(x)\)</span>, and the Green’s function is the series</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-4">
+<span class="eqno">(4.10)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-4" title="Link to this equation">¶</a></span>\[G(z) = \langle \Phi | \hat{B}^\dagger (z - \hat{\cal H})^{-1} \hat{A} | \Phi \rangle
+\simeq \frac{1}{a s} \sum_{n=0}^{N-1} (2 - \delta_{n0})\, g_n\, \mu_n\, (\zeta - s)^n ,
+\qquad \zeta = \frac{z - b}{a}, \quad s = \sqrt{\zeta - 1}\sqrt{\zeta + 1}\]</div>
+<p>at <span class="math notranslate nohighlight">\(z = \omega +\)</span> <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code> (the same <span class="math notranslate nohighlight">\(z\)</span> as in the BiCG method, with the imaginary
+part <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code>), where <span class="math notranslate nohighlight">\(g_n\)</span> are the damping factors of the kernel <code class="docutils literal notranslate"><span class="pre">KPMKernel</span></code>.
+The result is written to <code class="docutils literal notranslate"><span class="pre">##_DynamicalGreen.dat</span></code> in the usual format, and the moments to
+<a class="reference internal" href="../outputfiles_en/KPMMoments_en.html#subsec-kpmmoments"><span class="std std-ref">##_KPMMoments.dat</span></a>.</p>
+<p><strong>Cost.</strong> One matrix-vector product gives two moments when there is no bra operator
+(<span class="math notranslate nohighlight">\(N/2\)</span> products for an even <span class="math notranslate nohighlight">\(N\)</span>, <span class="math notranslate nohighlight">\((N+1)/2\)</span> for an odd one), and one moment
+when bra operators are given (<span class="math notranslate nohighlight">\(N-1\)</span> products). The number of the products is printed. The number of the products is fixed in advance: there is no
+convergence criterion and no breakdown, and all the frequencies share the products.
+Three vectors are used besides the excited state(s), also during the
+automatic estimate of the spectral bounds.</p>
+<p><strong>Resolution, and the meaning of</strong> <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code>. The series is a polynomial of degree <span class="math notranslate nohighlight">\(N-1\)</span>
+in the energy, so that structures finer than about <span class="math notranslate nohighlight">\(\pi a / N\)</span> cannot be represented.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">KPMKernel</span></code> 1 (Jackson, the default): each delta function of the spectrum becomes a nearly
+Gaussian peak of the width <span class="math notranslate nohighlight">\(\sigma \simeq \pi a / N\)</span> at the center of the interval
+(narrower towards its ends), <strong>in addition to</strong> the Lorentzian width <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code>.
+For a diagonal retarded response (<span class="math notranslate nohighlight">\(B=A\)</span>), the Jackson kernel suppresses Gibbs
+oscillations and preserves the nonnegativity of <span class="math notranslate nohighlight">\(-\mathrm{Im}\,G/\pi\)</span>.
+Off-diagonal responses can have either sign. Choose <span class="math notranslate nohighlight">\(N\)</span> from the resolution needed, and <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code> smaller
+than <span class="math notranslate nohighlight">\(\pi a / N\)</span> (it may be 0) unless a Lorentzian width is wanted.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">KPMKernel</span></code> 0 (no kernel): the truncated series. With <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code> <span class="math notranslate nohighlight">\(= \eta &gt; 0\)</span> it
+converges to the exact Green’s function, i.e. to the result of the BiCG method,
+with an error which decreases like <span class="math notranslate nohighlight">\(e^{-N \eta / a}\)</span>
+(<span class="math notranslate nohighlight">\(N \simeq 25\, a / \eta\)</span> for an error of <span class="math notranslate nohighlight">\(10^{-10}\)</span> relative to the peak height).
+With fewer moments it shows oscillations (Gibbs phenomenon), and with <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code> 0
+it does not converge inside the interval (HPhi prints a warning).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">KPMKernel</span></code> 2 (Lorentz): a nearly Lorentzian broadening of the width
+<span class="math notranslate nohighlight">\(\lambda a / N\)</span> (<span class="math notranslate nohighlight">\(\lambda\)</span> = <code class="docutils literal notranslate"><span class="pre">KPMLambda</span></code>), in addition to <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code>.</p></li>
+</ul>
+<p><strong>Spectral bounds.</strong> All the eigenvalues of the Hamiltonian in the sector of the excited state
+must lie in the interval [<code class="docutils literal notranslate"><span class="pre">KPMEmin</span></code>, <code class="docutils literal notranslate"><span class="pre">KPMEmax</span></code>] (energies, not frequencies measured from <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code>).
+This holds also for the eigenvalues to which the excited state has no weight, because rounding
+errors bring them in, and the Chebyshev polynomials grow exponentially outside the interval.
+When the two keywords are absent, HPhi estimates the smallest and the largest eigenvalue
+by the Lanczos method started from a random vector (at most 300 products; it stops when
+both values have moved by less than <span class="math notranslate nohighlight">\(10^{-3}\)</span> of their distance during ten steps)
+and widens the interval by 5 % of its width on each side. The interval used is printed and
+written to <code class="docutils literal notranslate"><span class="pre">##_KPMMoments.dat</span></code>. The estimate is not a proof:</p>
+<ul class="simple">
+<li><p>if the vectors of the recursion grow, which is what an eigenvalue outside the interval causes,
+HPhi stops with an error message and writes neither the spectrum nor the moments.
+Give then a wider interval by hand;</p></li>
+<li><p>this test catches a divergence. An eigenvalue slightly outside the interval can spoil the
+highest moments before the test reacts. If in doubt, repeat with a wider interval
+(the spectrum must not change beyond the change of the resolution).</p></li>
+</ul>
+<p>A wider interval costs resolution (<span class="math notranslate nohighlight">\(\propto a / N\)</span>), nothing else.
+The random vector depends on the number of the processes, so that the automatic interval
+and, within the resolution, the spectrum do as well: give <code class="docutils literal notranslate"><span class="pre">KPMEmin</span></code> and <code class="docutils literal notranslate"><span class="pre">KPMEmax</span></code>
+for results which are reproducible to rounding errors.</p>
+<p><strong>What is supported.</strong> <code class="docutils literal notranslate"><span class="pre">CalcType</span></code> CG only; a single spectrum with <code class="docutils literal notranslate"><span class="pre">SingleExcitation</span></code> or
+<code class="docutils literal notranslate"><span class="pre">PairExcitation</span></code>, optionally with bra operators (<code class="docutils literal notranslate"><span class="pre">SingleExcitationBra</span></code> / <code class="docutils literal notranslate"><span class="pre">PairExcitationBra</span></code>);
+<code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> 1 (the moments are computed and saved) and 2 (the spectrum is recomputed from the
+saved moments without matrix-vector products: another frequency grid, <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code>, kernel, or a
+smaller <code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code>; the interval, <code class="docutils literal notranslate"><span class="pre">KPMMargin</span></code> and the bra/ket operators are those of the saved run:
+<code class="docutils literal notranslate"><span class="pre">KPMEmin</span></code>, <code class="docutils literal notranslate"><span class="pre">KPMEmax</span></code> and <code class="docutils literal notranslate"><span class="pre">KPMMargin</span></code> of ModPara are not used, and a note is printed when they differ;
+they must nevertheless be valid if they are present).
+The file is validated as a whole (see <a class="reference internal" href="../outputfiles_en/KPMMoments_en.html#subsec-kpmmoments"><span class="std std-ref">##_KPMMoments.dat</span></a>).
+When the excited state vanishes, the spectrum is zero and moments which are all zero are saved.
+Not supported, and rejected with an error message: <code class="docutils literal notranslate"><span class="pre">SpectrumLoopExct</span></code>,
+<code class="docutils literal notranslate"><span class="pre">SpectrumNumOp</span></code> <span class="math notranslate nohighlight">\(&gt;1\)</span>, <code class="docutils literal notranslate"><span class="pre">SpectrumNumBra</span></code> <span class="math notranslate nohighlight">\(&gt;1\)</span>, the Sakurai-Sugiura mode,
+<code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> 3-5 (a calculation of the moments cannot be continued), and <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> 2
+together with bra operators in the namelist. To recompute a spectrum which was saved with bra operators
+(an off-diagonal Green’s function), remove <code class="docutils literal notranslate"><span class="pre">SingleExcitationBra</span></code> / <code class="docutils literal notranslate"><span class="pre">PairExcitationBra</span></code> from the
+namelist of the <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> 2 run: the saved moments already are those of the bra and the ket.</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code></p>
+<p><strong>Type :</strong> Int (default value: 0)</p>
+<p><strong>Description :</strong> The number <span class="math notranslate nohighlight">\(N\)</span> of the Chebyshev moments (<span class="math notranslate nohighlight">\(\ge 2\)</span>).
+The default 0 disables this mode.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">KPMKernel</span></code></p>
+<p><strong>Type :</strong> Int (default value: 1)</p>
+<p><strong>Description :</strong> The kernel: 0 none, 1 Jackson, 2 Lorentz.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">KPMLambda</span></code></p>
+<p><strong>Type :</strong> Double (default value: 4.0)</p>
+<p><strong>Description :</strong> The parameter <span class="math notranslate nohighlight">\(\lambda &gt; 0\)</span> of the Lorentz kernel,
+<span class="math notranslate nohighlight">\(g_n = \sinh[\lambda (1 - n/N)] / \sinh \lambda\)</span>. It is used only with <code class="docutils literal notranslate"><span class="pre">KPMKernel</span></code> 2.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">KPMEmin</span></code>, <code class="docutils literal notranslate"><span class="pre">KPMEmax</span></code></p>
+<p><strong>Type :</strong> Double (no default value: estimated by the Lanczos method)</p>
+<p><strong>Description :</strong> A lower and an upper bound of the eigenvalues of the Hamiltonian in the
+sector of the excited state. They must be given together, and the half-width <span class="math notranslate nohighlight">\(a\)</span>
+above and its inverse must be finite. With <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> 2 they are not
+used (those of the saved moments are taken).</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">KPMMargin</span></code></p>
+<p><strong>Type :</strong> Double (default value: 0.01)</p>
+<p><strong>Description :</strong> The interval is scaled to
+<span class="math notranslate nohighlight">\([-1/(1 + {\tt KPMMargin}), 1/(1 + {\tt KPMMargin})]\)</span> instead of <span class="math notranslate nohighlight">\([-1, 1]\)</span>
+(<span class="math notranslate nohighlight">\(\ge 0\)</span>), which keeps eigenvalues at the bounds away from the ends, where the
+expansion is singular. With <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> 2 it is not used (that of the saved moments is taken).</p>
+</li>
+</ul>
+</section>
 </section>
 <section id="real-time-evolution-method">
 <h2>Real time evolution method<a class="headerlink" href="#real-time-evolution-method" title="Link to this heading">¶</a></h2>
@@ -550,8 +664,8 @@ first-order Taylor propagation. Such inputs now fail validation; set
 <code class="docutils literal notranslate"><span class="pre">ExpandCoef=1</span></code> explicitly to retain that order, or select a higher order
 after checking convergence. Standard-mode inputs are unaffected because
 StdFace always writes this parameter.</p>
-<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-3">
-<span class="eqno">(4.9)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-3" title="Link to this equation">¶</a></span>\[\exp\left(-i \mathcal{H} \Delta t \right) = \sum_{i=0}^{N}\frac{1}{n!}\left(-i \mathcal{H} \Delta t \right)^n.\]</div>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-5">
+<span class="eqno">(4.11)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-5" title="Link to this equation">¶</a></span>\[\exp\left(-i \mathcal{H} \Delta t \right) = \sum_{i=0}^{N}\frac{1}{n!}\left(-i \mathcal{H} \Delta t \right)^n.\]</div>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">ExpecInterval</span></code></p>
 <p><strong>Type :</strong> Int (positive integer)</p>

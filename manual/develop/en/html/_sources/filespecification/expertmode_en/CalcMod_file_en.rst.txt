@@ -210,6 +210,9 @@ The parameters correlated with the keywords are as follows.
    FullDiag spectra use ``CalcSpec=1`` with an input eigenvector. Modes 2
    through 5 request Krylov restart data. FullDiag rejects these modes for
    both generated and imported Hamiltonians.
+   In the kernel polynomial mode (``KPMNumMoment`` :math:`>0` in ModPara, see
+   :ref:`Subsec:modpara_kpm`) mode 1 computes and saves the Chebyshev moments,
+   mode 2 recomputes the spectrum from the saved moments, and modes 3 through 5 are rejected.
 
 *  ``OutputHam``
 

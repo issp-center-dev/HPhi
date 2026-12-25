@@ -1,0 +1,26 @@
+var CalcSpectrumByKPM_8c =
+[
+    [ "KPM_BOUND_LAG", "CalcSpectrumByKPM_8c.html#ae380b1f58253362a9147a8c471380f2d", null ],
+    [ "KPM_BOUND_MAXSTEP", "CalcSpectrumByKPM_8c.html#a08393b11c08fd94669b90aaa85bef0a7", null ],
+    [ "KPM_BOUND_MINSTEP", "CalcSpectrumByKPM_8c.html#a5e3cf9eb19b65753fcbbff22ecbe860f", null ],
+    [ "KPM_BOUND_PAD", "CalcSpectrumByKPM_8c.html#a48863c7f38b4bb2bc188f725f71bcdca", null ],
+    [ "KPM_BOUND_PAD_UNCONVERGED", "CalcSpectrumByKPM_8c.html#ad9a8ae10f31d1d8fbcb31422f6b7633c", null ],
+    [ "KPM_BOUND_TOL", "CalcSpectrumByKPM_8c.html#a54479046b761d379935eb9b9d9e5fba8", null ],
+    [ "KPM_FILE_MAXBYTES", "CalcSpectrumByKPM_8c.html#a2d752d8406e10da664c3edb3f1f8ec07", null ],
+    [ "BcastRoot_d", "CalcSpectrumByKPM_8c.html#ae5bfb4d3efb8a68e49d193032c4b3e9d", null ],
+    [ "CalcSpectrumByKPM", "CalcSpectrumByKPM_8c.html#aa86a204bf3bec74bd138427ee4cc2054", null ],
+    [ "dstev_", "CalcSpectrumByKPM_8c.html#acea56ea2bd400d9a0ad13de4e51bf972", null ],
+    [ "EstimateBounds", "CalcSpectrumByKPM_8c.html#a6e060913bcf830e3d332a322bfcbda93", null ],
+    [ "KPMLoadFile", "CalcSpectrumByKPM_8c.html#a7cd5a99390fa611f51a1117f37d5ee93", null ],
+    [ "KPMParseDouble", "CalcSpectrumByKPM_8c.html#a4ee4510ed4e0529c099e6a865960498a", null ],
+    [ "KPMParseInt", "CalcSpectrumByKPM_8c.html#aa40d42db6a8adc38316c135ab6706a67", null ],
+    [ "KPMParseMoments", "CalcSpectrumByKPM_8c.html#ac0b971460caed79ac47f858594677466", null ],
+    [ "KPMScale", "CalcSpectrumByKPM_8c.html#a9ed9fa78208a3f0c28c215b1262b2412", null ],
+    [ "KPMSkipBlank", "CalcSpectrumByKPM_8c.html#adc752dc06aeacb50fcfb88e81fab330a", null ],
+    [ "KPMTokenEnd", "CalcSpectrumByKPM_8c.html#a3020f7a8b05492c8e2d34b8e9b301f60", null ],
+    [ "OutputKPMMoments", "CalcSpectrumByKPM_8c.html#a70e9c4da8deab40e1b974640ac9d8510", null ],
+    [ "OutputKPMZeroMoments", "CalcSpectrumByKPM_8c.html#ad987c4c04a8e90865a249d85ef82701d", null ],
+    [ "ReadKPMMomentsRoot", "CalcSpectrumByKPM_8c.html#a4789311a6528f337110238ea186a4deb", null ],
+    [ "RitzExtremes", "CalcSpectrumByKPM_8c.html#a2becda5155e0970c69cb2ceaafe2bc8d", null ],
+    [ "SetupKPM", "CalcSpectrumByKPM_8c.html#afb06a8b7f6728609da8d6076107aa3ab", null ]
+];

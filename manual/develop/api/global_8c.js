@@ -63,6 +63,7 @@ var global_8c =
     [ "cFileNameFlctRand", "global_8c.html#adf9901daf13954565adbafef1701e98c", null ],
     [ "cFileNameInputEigen", "global_8c.html#a1feac96f916bbe837b8dc4ea16b18dd7", null ],
     [ "cFileNameInputVector", "global_8c.html#a7e16b7a9d301e8753138ef83c9845546", null ],
+    [ "cFileNameKPMMoments", "global_8c.html#a7bd9b1505f7629b5114f10f1558be5c6", null ],
     [ "cFileNameLanczosStep", "global_8c.html#a6d9c1236054d761303e6cbc2069a2299", null ],
     [ "cFileNameListModel", "global_8c.html#a40c4194cfa8e5a82682ac707fdc17273", null ],
     [ "cFileNameNBodyG_Eigen_Aggregate", "global_8c.html#a61db36faf6df99c287b24e9ae26c0f26", null ],

@@ -447,6 +447,22 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 <tr class="memdesc:ac3a4a770750e912250665934e8831f41"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sakurai-Sugiura method: radius of the circle.  <br /></td></tr>
 <tr class="memitem:a769325fdd1e2bf0e88bb71661a84883e" id="r_a769325fdd1e2bf0e88bb71661a84883e"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a769325fdd1e2bf0e88bb71661a84883e">dSSTol</a></td></tr>
 <tr class="memdesc:a769325fdd1e2bf0e88bb71661a84883e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sakurai-Sugiura method: relative cut-off of the singular values of the Hankel matrix. Default 1e-12.  <br /></td></tr>
+<tr class="memitem:ab743e02a3a69d17822dfec5a6bfa5c5f" id="r_ab743e02a3a69d17822dfec5a6bfa5c5f"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab743e02a3a69d17822dfec5a6bfa5c5f">iKPMNumMoment</a></td></tr>
+<tr class="memdesc:ab743e02a3a69d17822dfec5a6bfa5c5f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Kernel polynomial method: number of the Chebyshev moments. When &gt; 0, the spectrum (method CG) is computed from these moments instead of by the shifted BiCG method, and they are written to KPMMoments.dat. Default 0: off.  <br /></td></tr>
+<tr class="memitem:a4b60ebbceb5573dc81ac2af2c72ee3f2" id="r_a4b60ebbceb5573dc81ac2af2c72ee3f2"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4b60ebbceb5573dc81ac2af2c72ee3f2">iKPMKernel</a></td></tr>
+<tr class="memdesc:a4b60ebbceb5573dc81ac2af2c72ee3f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Kernel polynomial method: 0 no kernel, 1 Jackson (default), 2 Lorentz.  <br /></td></tr>
+<tr class="memitem:aa0bce631a30d7efee4d08433082cc111" id="r_aa0bce631a30d7efee4d08433082cc111"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa0bce631a30d7efee4d08433082cc111">dKPMLambda</a></td></tr>
+<tr class="memdesc:aa0bce631a30d7efee4d08433082cc111"><td class="mdescLeft">&#160;</td><td class="mdescRight">Kernel polynomial method: parameter of the Lorentz kernel. Default 4.  <br /></td></tr>
+<tr class="memitem:a0342fd37ed66ba05913483a7fef079e1" id="r_a0342fd37ed66ba05913483a7fef079e1"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0342fd37ed66ba05913483a7fef079e1">dKPMEmin</a></td></tr>
+<tr class="memdesc:a0342fd37ed66ba05913483a7fef079e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Kernel polynomial method: lower bound of the eigenvalues of the Hamiltonian in the sector of the excited state (an energy, not a frequency).  <br /></td></tr>
+<tr class="memitem:a037be78de5d38ffddc9925c4cd80d59c" id="r_a037be78de5d38ffddc9925c4cd80d59c"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a037be78de5d38ffddc9925c4cd80d59c">dKPMEmax</a></td></tr>
+<tr class="memdesc:a037be78de5d38ffddc9925c4cd80d59c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Kernel polynomial method: upper bound of the eigenvalues.  <br /></td></tr>
+<tr class="memitem:a916f9ff1143175d01e4969c0650e29e6" id="r_a916f9ff1143175d01e4969c0650e29e6"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a916f9ff1143175d01e4969c0650e29e6">iFlgKPMEmin</a></td></tr>
+<tr class="memdesc:a916f9ff1143175d01e4969c0650e29e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">TRUE when KPMEmin is given in ModPara (otherwise the bounds are estimated).  <br /></td></tr>
+<tr class="memitem:a18654bb455976cfb04623387b25b2709" id="r_a18654bb455976cfb04623387b25b2709"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a18654bb455976cfb04623387b25b2709">iFlgKPMEmax</a></td></tr>
+<tr class="memdesc:a18654bb455976cfb04623387b25b2709"><td class="mdescLeft">&#160;</td><td class="mdescRight">TRUE when KPMEmax is given in ModPara.  <br /></td></tr>
+<tr class="memitem:a968fc79e7560a51503603476b5889930" id="r_a968fc79e7560a51503603476b5889930"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a968fc79e7560a51503603476b5889930">dKPMMargin</a></td></tr>
+<tr class="memdesc:a968fc79e7560a51503603476b5889930"><td class="mdescLeft">&#160;</td><td class="mdescRight">Kernel polynomial method: the interval [KPMEmin, KPMEmax] is scaled to [-1/(1+KPMMargin), 1/(1+KPMMargin)]. Default 0.01.  <br /></td></tr>
 <tr class="memitem:a1703a90f737d7d3039c9dcbd9c9a35d1" id="r_a1703a90f737d7d3039c9dcbd9c9a35d1"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1703a90f737d7d3039c9dcbd9c9a35d1">dSpectrumProjectWindow</a></td></tr>
 <tr class="memdesc:a1703a90f737d7d3039c9dcbd9c9a35d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Energy window for the projected finite-T spectrum. When &gt; 0 (with iSpectrumLoopExct &gt; 0 and iSpectrumNumBra &gt; 1, no excited-list change), for eigenstate idx the components along the computed eigenstates m with |E_m - E_idx| &lt; window are removed from the ket A|idx&gt; before the BiCG solve, and the weights &lt;m|B_b|idx&gt;^* &lt;m|A|idx&gt; are written to ProjectedWeight_&lt;idx&gt;_&lt;op&gt;_&lt;b&gt;.dat. This makes z = E_idx (e.g. a zero bosonic frequency) regular. Default 0: off.  <br /></td></tr>
 <tr class="memitem:aa9e1e769951b8b9fc84a1d4dc0e95f85" id="r_aa9e1e769951b8b9fc84a1d4dc0e95f85"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa9e1e769951b8b9fc84a1d4dc0e95f85">iSpectrumNumBra</a></td></tr>
@@ -736,6 +752,78 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 </div>
 </div>
+<a id="a037be78de5d38ffddc9925c4cd80d59c" name="a037be78de5d38ffddc9925c4cd80d59c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a037be78de5d38ffddc9925c4cd80d59c">&#9670;&#160;</a></span>dKPMEmax</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double DefineList::dKPMEmax</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Kernel polynomial method: upper bound of the eigenvalues. </p>
+
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00336">336</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+
+</div>
+</div>
+<a id="a0342fd37ed66ba05913483a7fef079e1" name="a0342fd37ed66ba05913483a7fef079e1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0342fd37ed66ba05913483a7fef079e1">&#9670;&#160;</a></span>dKPMEmin</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double DefineList::dKPMEmin</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Kernel polynomial method: lower bound of the eigenvalues of the Hamiltonian in the sector of the excited state (an energy, not a frequency). </p>
+
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00334">334</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+
+</div>
+</div>
+<a id="aa0bce631a30d7efee4d08433082cc111" name="aa0bce631a30d7efee4d08433082cc111"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa0bce631a30d7efee4d08433082cc111">&#9670;&#160;</a></span>dKPMLambda</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double DefineList::dKPMLambda</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Kernel polynomial method: parameter of the Lorentz kernel. Default 4. </p>
+
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00333">333</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+
+</div>
+</div>
+<a id="a968fc79e7560a51503603476b5889930" name="a968fc79e7560a51503603476b5889930"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a968fc79e7560a51503603476b5889930">&#9670;&#160;</a></span>dKPMMargin</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double DefineList::dKPMMargin</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Kernel polynomial method: the interval [KPMEmin, KPMEmax] is scaled to [-1/(1+KPMMargin), 1/(1+KPMMargin)]. Default 0.01. </p>
+
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00339">339</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+
+</div>
+</div>
 <a id="a1703a90f737d7d3039c9dcbd9c9a35d1" name="a1703a90f737d7d3039c9dcbd9c9a35d1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1703a90f737d7d3039c9dcbd9c9a35d1">&#9670;&#160;</a></span>dSpectrumProjectWindow</h2>
 
@@ -750,7 +838,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p>Energy window for the projected finite-T spectrum. When &gt; 0 (with iSpectrumLoopExct &gt; 0 and iSpectrumNumBra &gt; 1, no excited-list change), for eigenstate idx the components along the computed eigenstates m with |E_m - E_idx| &lt; window are removed from the ket A|idx&gt; before the BiCG solve, and the weights &lt;m|B_b|idx&gt;^* &lt;m|A|idx&gt; are written to ProjectedWeight_&lt;idx&gt;_&lt;op&gt;_&lt;b&gt;.dat. This makes z = E_idx (e.g. a zero bosonic frequency) regular. Default 0: off. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00329">329</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00341">341</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -1159,7 +1247,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 <li>2: trace kernels Requires CalcType=FullDiag with Solver 1 (ScaLAPACK) or 3 (ELPA) when non-zero. <a class="el" href="readdef_8c.html" title="File to define functions of reading input files.">readdef.c</a> demotes 1/2 to 0 for a single MPI process (nproc==1). The 2-&gt;1 demotion (trace kernels not yet available) happens at the phys dispatch level instead, so introducing real trace kernels later does not require touching readdef again. </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00379">379</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00391">391</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__basis__io_8c_source.html#l00542">validate_symmetry_method_capability()</a>.</p>
 
@@ -1179,7 +1267,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p>When the Hilbert space of excited state differs from the original one. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00344">344</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00356">356</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -1197,7 +1285,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p>Input parameter CalcSpec in teh CalcMod file. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00343">343</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00355">355</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="anomalous__pair_8c_source.html#l00136">validate_anomalous_scope_common()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00597">validate_symmetry_output_capability()</a>, <a class="el" href="nbody__correlation_8c_source.html#l00208">ValidateNBodyGScope()</a>, and <a class="el" href="nbody__interall_8c_source.html#l00207">ValidateNBodyInterAllScope()</a>.</p>
 
@@ -1259,6 +1347,42 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 </div>
 </div>
+<a id="a18654bb455976cfb04623387b25b2709" name="a18654bb455976cfb04623387b25b2709"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a18654bb455976cfb04623387b25b2709">&#9670;&#160;</a></span>iFlgKPMEmax</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int DefineList::iFlgKPMEmax</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>TRUE when KPMEmax is given in ModPara. </p>
+
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00338">338</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+
+</div>
+</div>
+<a id="a916f9ff1143175d01e4969c0650e29e6" name="a916f9ff1143175d01e4969c0650e29e6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a916f9ff1143175d01e4969c0650e29e6">&#9670;&#160;</a></span>iFlgKPMEmin</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int DefineList::iFlgKPMEmin</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>TRUE when KPMEmin is given in ModPara (otherwise the bounds are estimated). </p>
+
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00337">337</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+
+</div>
+</div>
 <a id="a8b8b7095683e899f49ffe5746c019e4b" name="a8b8b7095683e899f49ffe5746c019e4b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8b8b7095683e899f49ffe5746c019e4b">&#9670;&#160;</a></span>iFlgMPI</h2>
 
@@ -1277,7 +1401,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 <li>1: Parallel Interaction [to be supported] </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00353">353</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00365">365</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -1295,7 +1419,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p>1 if the NGPU keyword was explicitly given </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00377">377</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00389">389</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -1317,7 +1441,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 <li>1: Use ScaLAPACK </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00363">363</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00375">375</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -1335,7 +1459,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p>1 if the Solver keyword was explicitly given </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00375">375</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00387">387</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -1490,6 +1614,42 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 </div>
 </div>
+<a id="a4b60ebbceb5573dc81ac2af2c72ee3f2" name="a4b60ebbceb5573dc81ac2af2c72ee3f2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4b60ebbceb5573dc81ac2af2c72ee3f2">&#9670;&#160;</a></span>iKPMKernel</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int DefineList::iKPMKernel</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Kernel polynomial method: 0 no kernel, 1 Jackson (default), 2 Lorentz. </p>
+
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00332">332</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+
+</div>
+</div>
+<a id="ab743e02a3a69d17822dfec5a6bfa5c5f" name="ab743e02a3a69d17822dfec5a6bfa5c5f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab743e02a3a69d17822dfec5a6bfa5c5f">&#9670;&#160;</a></span>iKPMNumMoment</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int DefineList::iKPMNumMoment</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Kernel polynomial method: number of the Chebyshev moments. When &gt; 0, the spectrum (method CG) is computed from these moments instead of by the shifted BiCG method, and they are written to KPMMoments.dat. Default 0: off. </p>
+
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00329">329</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+
+</div>
+</div>
 <a id="a1bf4860a5b79ff8d84ac67c4fac7913d" name="a1bf4860a5b79ff8d84ac67c4fac7913d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1bf4860a5b79ff8d84ac67c4fac7913d">&#9670;&#160;</a></span>iMatvecMode</h2>
 
@@ -1508,7 +1668,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 <li>1: the Hamiltonian is stored once as a sparse matrix (<a class="el" href="mltply__csr_8c.html">mltply_csr.c</a>); reverts to 0 when the run is not eligible or the matrix does not fit </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00389">389</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00401">401</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -1530,7 +1690,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 <li>&gt;0: Use GPU </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00358">358</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00370">370</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -1796,7 +1956,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 <li>2: restart (input and output restart vector) </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00348">348</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00360">360</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__basis__io_8c_source.html#l00542">validate_symmetry_method_capability()</a>.</p>
 
@@ -1841,7 +2001,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 <li>3: ELPA (multi-node CPU/GPU) Resolved from legacy keywords when not explicitly given. </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00368">368</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00380">380</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__basis__io_8c_source.html#l00542">validate_symmetry_method_capability()</a>, and <a class="el" href="symmetry__sector_8c_source.html#l00393">WriteSymmetrySectorManifest()</a>.</p>
 
@@ -1879,7 +2039,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 
 <p>Number of left (bra) single-excitation operator sets projected from ONE BiCG solve (Komega nl). When &gt; 1 (together with iSpectrumLoopExct &gt; 0), each (eigenstate, ket-op) solve is projected onto every bra set b=0..nBra-1 (set 0 from the namelist SingleExcitationBra, sets 1.. from single_ex_bra_&lt;b&gt;.def), writing DynamicalGreen_&lt;idx&gt;_&lt;op&gt;_&lt;b&gt;.dat. This reuses one ket solve for all bras, cutting the BiCG count from n_orb^2 to n_orb for off-diagonal Green's functions. All bra sets must map to the same excited sector as the ket. Default 0/1 keeps the single-bra behavior. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00335">335</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00347">347</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -2910,7 +3070,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00403">403</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00415">415</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>, <a class="el" href="symmetry__te_8c_source.html#l00012">SymmetryTEIsDynamic()</a>, <a class="el" href="symmetry__te_8c_source.html#l00018">SymmetryTETime()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00042">SymmetryUsesExtendedTerms()</a>, <a class="el" href="CalcByTEM_8c_source.html#l00110">te_restore()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00719">ValidateSymmetryRuntimeOptions()</a>, and <a class="el" href="symmetry__te_8c_source.html#l00118">ValidateSymmetryTESchedule()</a>.</p>
 
@@ -3278,7 +3438,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 </div><div class="memdoc">
 <p>[NTE] </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00448">448</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00460">460</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -3298,7 +3458,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 <p>Number of time-dependent InterAll for Time Evolution.<br  />
 Data Format [NTE] </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00425">425</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00437">437</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -3316,7 +3476,7 @@ Data Format [NTE] </p>
 <p>Number of diagonal part of time-dependent InterAll for Time Evolution.<br  />
 Data Format [NTE] </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00430">430</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00442">442</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -3334,7 +3494,7 @@ Data Format [NTE] </p>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00424">424</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00436">436</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00012">SymmetryTEIsDynamic()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00042">SymmetryUsesExtendedTerms()</a>, and <a class="el" href="symmetry__te_8c_source.html#l00118">ValidateSymmetryTESchedule()</a>.</p>
 
@@ -3354,7 +3514,7 @@ Data Format [NTE] </p>
 <p>Number of off-diagonal part of time-dependent InterAll for Time Evolution.<br  />
 Data Format [NTE] </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00427">427</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00439">439</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -3372,7 +3532,7 @@ Data Format [NTE] </p>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00399">399</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00411">411</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -3390,7 +3550,7 @@ Data Format [NTE] </p>
 <p>Number of time-dependent transfer integrals for Time Evolution.<br  />
 Data Format [NTE] </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00410">410</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00422">422</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -3410,7 +3570,7 @@ Data Format [NTE] </p>
 
 <p>Includes TETwoBody contractions; not an input-mode flag. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00409">409</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00421">421</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -3428,7 +3588,7 @@ Data Format [NTE] </p>
 <p>Number of time-dependent transfer integrals for Time Evolution.<br  />
 Data Format [NTE] </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00412">412</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00424">424</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -3446,7 +3606,7 @@ Data Format [NTE] </p>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00408">408</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00420">420</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00012">SymmetryTEIsDynamic()</a>, <a class="el" href="symmetry__terms_8c_source.html#l00042">SymmetryUsesExtendedTerms()</a>, and <a class="el" href="symmetry__te_8c_source.html#l00118">ValidateSymmetryTESchedule()</a>.</p>
 
@@ -3852,7 +4012,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00404">404</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00416">416</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00118">ValidateSymmetryTESchedule()</a>.</p>
 
@@ -3870,7 +4030,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00394">394</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00406">406</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00018">SymmetryTETime()</a>.</p>
 
@@ -4021,7 +4181,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 </div><div class="memdoc">
 <p>[NTE][Nsite] </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00450">450</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00462">462</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -4041,7 +4201,7 @@ Data Format [<a class="el" href="#a18033b2e1910d93daa6d12eb15d641dd" title="Numb
 <p>Value of time-dependent InterAll for Time Evolution. <br  />
 Data Format [NTE][Ntransfer]. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00440">440</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00452">452</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -4059,7 +4219,7 @@ Data Format [NTE][Ntransfer]. </p>
 <p>Value of diagonal part of time-dependent InterAll for Time Evolution. <br  />
 Data Format [NTE][Ntransfer]. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00445">445</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00457">457</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -4079,7 +4239,7 @@ Data Format [NTE][Ntransfer]. </p>
 <p>Value of off-diagonal part of time-dependent InterAll for Time Evolution. <br  />
 Data Format [NTE][Ntransfer]. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00442">442</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00454">454</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -4099,7 +4259,7 @@ Data Format [NTE][Ntransfer]. </p>
 <p>Value of time-dependent transfer integrals for Time Evolution. <br  />
 Data Format [NTE][Ntransfer]. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00418">418</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00430">430</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -4119,7 +4279,7 @@ Data Format [NTE][Ntransfer]. </p>
 <p>Value of time-dependent transfer integrals for Time Evolution. <br  />
 Data Format [NTE][Ntransfer]. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00420">420</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00432">432</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -4138,7 +4298,7 @@ Data Format [NTE][Ntransfer]. </p>
 </div><div class="memdoc">
 <p>1: Use preconditioning in LOBPCG </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00452">452</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00464">464</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -4191,7 +4351,7 @@ Data Format [NTE][Ntransfer]. </p>
 </div><div class="memdoc">
 <p>MPI rank count of the files to read (0: same as this run) </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00352">352</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00364">364</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -4284,7 +4444,7 @@ Data Format [NTE][Ntransfer]. </p>
 </div><div class="memdoc">
 <p>[NTE][Nsite] </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00449">449</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00461">461</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -4417,7 +4577,7 @@ Data Format [NTE][Ntransfer]. </p>
 </div><div class="memdoc">
 <p>[NTE][Nsite] </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00447">447</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00459">459</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -4437,7 +4597,7 @@ Data Format [NTE][Ntransfer]. </p>
 <p>Index of time-dependent InterAll for Time Evolution. <br  />
 Data Format [NTE][NTEInterAll][8]: 0-&gt;site number i, 1-&gt; spin index on i, 2-&gt; site number j, 3-&gt; spin index on j. 4-&gt;site number k, 5-&gt; spin index on k, 6-&gt; site number l, 7-&gt; spin index on l. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00432">432</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00444">444</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -4455,7 +4615,7 @@ Data Format [NTE][NTEInterAll][8]: 0-&gt;site number i, 1-&gt; spin index on i, 
 <p>Index of diagonal part of time-dependent InterAll for Time Evolution. <br  />
 Data Format [NTE][NTEInterAll][4]: 0-&gt;site number i, 1-&gt; spin index on i, 2-&gt; site number j, 3-&gt; spin index on j. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00438">438</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00450">450</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -4475,7 +4635,7 @@ Data Format [NTE][NTEInterAll][4]: 0-&gt;site number i, 1-&gt; spin index on i, 
 <p>Index of off-diagonal part of time-dependent InterAll for Time Evolution. <br  />
 Data Format [NTE][NTEInterAll][8]: 0-&gt;site number i, 1-&gt; spin index on i, 2-&gt; site number j, 3-&gt; spin index on j. 4-&gt;site number k, 5-&gt; spin index on k, 6-&gt; site number l, 7-&gt; spin index on l. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00435">435</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00447">447</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -4493,7 +4653,7 @@ Data Format [NTE][NTEInterAll][8]: 0-&gt;site number i, 1-&gt; spin index on i, 
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00400">400</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00412">412</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00018">SymmetryTETime()</a>.</p>
 
@@ -4513,7 +4673,7 @@ Data Format [NTE][NTEInterAll][8]: 0-&gt;site number i, 1-&gt; spin index on i, 
 <p>Index of time-dependent transfer integrals for Time Evolution. <br  />
 Data Format [NTE][Ntransfer][4]: 0-&gt;site number i, 1-&gt; spin index on i, 2-&gt; site number j, 3-&gt; spin index on j. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00414">414</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00426">426</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 
@@ -4533,7 +4693,7 @@ Data Format [NTE][Ntransfer][4]: 0-&gt;site number i, 1-&gt; spin index on i, 2-
 <p>Index of time-dependent transfer integrals for Time Evolution. <br  />
 Data Format [NTE][Ntransfer][2]: 0-&gt;site number i, 1-&gt; spin index on i. </p>
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00416">416</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00428">428</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>.</p>
 

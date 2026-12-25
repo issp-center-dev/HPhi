@@ -62,6 +62,7 @@ var searchData=
   ['dsfmt_5fgv_5finit_5fgen_5frand_59',['dsfmt_gv_init_gen_rand',['../dSFMT_8h.html#a7b740379d0e954de5836560e4bc5dbfc',1,'dSFMT.h']]],
   ['dsfmt_5finit_5fby_5farray_60',['dsfmt_init_by_array',['../dSFMT_8h.html#aa54b7fee7995bb6fc4e6a0f436b84b43',1,'dSFMT.h']]],
   ['dsfmt_5finit_5fgen_5frand_61',['dsfmt_init_gen_rand',['../dSFMT_8h.html#aa767efdc0f36a3cde4d61d3764a473de',1,'dSFMT.h']]],
-  ['dsyev_5f_62',['dsyev_',['../matrixlapack_8c.html#a6c377356f7bcc6c052e05cebca08d5d5',1,'matrixlapack.c']]],
-  ['dsyevx_5f_63',['dsyevx_',['../matrixlapack_8c.html#aacc25be25627742a46fd226991cd2b40',1,'matrixlapack.c']]]
+  ['dstev_5f_62',['dstev_',['../CalcSpectrumByKPM_8c.html#acea56ea2bd400d9a0ad13de4e51bf972',1,'CalcSpectrumByKPM.c']]],
+  ['dsyev_5f_63',['dsyev_',['../matrixlapack_8c.html#a6c377356f7bcc6c052e05cebca08d5d5',1,'matrixlapack.c']]],
+  ['dsyevx_5f_64',['dsyevx_',['../matrixlapack_8c.html#aacc25be25627742a46fd226991cd2b40',1,'matrixlapack.c']]]
 ];

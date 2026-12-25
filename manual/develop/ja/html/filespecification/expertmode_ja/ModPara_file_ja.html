@@ -311,7 +311,8 @@ cTPQ計算の詳細は <a class="reference internal" href="../../algorithm/al-in
 <a class="reference internal" href="SpectrumVec_File_ja.html#fulldiag-spectrum"><span class="std std-ref">FullDiagのスペクトル計算</span></a> では、ModParaに <code class="docutils literal notranslate"><span class="pre">OmegaMin</span></code> と <code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code> の両方が必要です。</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">NOmega</span></code></p>
-<p><strong>形式 :</strong> int型 (自然数)</p>
+<p><strong>形式 :</strong> <code class="docutils literal notranslate"><span class="pre">INT_MAX</span></code> 未満の正の整数 (デフォルト値 1000)。
+櫻井・杉浦法では <code class="docutils literal notranslate"><span class="pre">SSNumQuad</span></code> を使うため、<code class="docutils literal notranslate"><span class="pre">NOmega</span></code> は無視されます。</p>
 <p><strong>説明 :</strong>
 動的グリーン関数を計算する際の振動数の刻み幅<span class="math notranslate nohighlight">\(\Delta \omega = (\)</span>
 <code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code>-
@@ -479,6 +480,113 @@ BiCG法では、これらの点は行列ベクトル積を共有します。</p>
 </li>
 </ul>
 </section>
+<section id="chebyshev">
+<span id="subsec-modpara-kpm"></span><h2>カーネル多項式法(Chebyshevモーメントによるスペクトル)で使用するパラメータ<a class="headerlink" href="#chebyshev" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span> の場合、<code class="docutils literal notranslate"><span class="pre">OmegaMin</span></code>、<code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code>、<code class="docutils literal notranslate"><span class="pre">NOmega</span></code> で決まる
+周波数格子上の動的グリーン関数を、シフトBiCG法の代わりにカーネル多項式法(KPM)で計算します。
+Chebyshevモーメント</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-modpara-file-ja-3">
+<span class="eqno">(4.9)<a class="headerlink" href="#equation-filespecification-expertmode-ja-modpara-file-ja-3" title="Link to this equation">¶</a></span>\[\mu_n = \langle \Phi | \hat{B}^\dagger\, T_n(\tilde{\cal H})\, \hat{A} | \Phi \rangle
+\quad (n = 0, \cdots, N-1), \qquad
+\tilde{\cal H} = \frac{\hat{\cal H} - b}{a}, \quad
+a = \frac{({\tt KPMEmax} - {\tt KPMEmin})(1 + {\tt KPMMargin})}{2}, \quad
+b = \frac{{\tt KPMEmax} + {\tt KPMEmin}}{2}\]</div>
+<p>(<span class="math notranslate nohighlight">\(T_n\)</span>: Chebyshev多項式、<span class="math notranslate nohighlight">\(N\)</span> = <code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code>)を漸化式
+<span class="math notranslate nohighlight">\(T_{n+1}(x) = 2 x T_n(x) - T_{n-1}(x)\)</span> で計算し、グリーン関数を級数</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-modpara-file-ja-4">
+<span class="eqno">(4.10)<a class="headerlink" href="#equation-filespecification-expertmode-ja-modpara-file-ja-4" title="Link to this equation">¶</a></span>\[G(z) = \langle \Phi | \hat{B}^\dagger (z - \hat{\cal H})^{-1} \hat{A} | \Phi \rangle
+\simeq \frac{1}{a s} \sum_{n=0}^{N-1} (2 - \delta_{n0})\, g_n\, \mu_n\, (\zeta - s)^n ,
+\qquad \zeta = \frac{z - b}{a}, \quad s = \sqrt{\zeta - 1}\sqrt{\zeta + 1}\]</div>
+<p>で求めます。<span class="math notranslate nohighlight">\(z = \omega +\)</span> <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code> です(BiCG法と同じ <span class="math notranslate nohighlight">\(z\)</span> で、虚部は <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code>)。
+<span class="math notranslate nohighlight">\(g_n\)</span> はカーネル <code class="docutils literal notranslate"><span class="pre">KPMKernel</span></code> の減衰因子です。
+結果は通常の形式で <code class="docutils literal notranslate"><span class="pre">##_DynamicalGreen.dat</span></code> に、モーメントは
+<a class="reference internal" href="../outputfiles_ja/KPMMoments_ja.html#subsec-kpmmoments"><span class="std std-ref">##_KPMMoments.dat</span></a> に出力されます。</p>
+<p><strong>計算量。</strong> ブラ演算子がない場合は行列ベクトル積1回で2個のモーメントが得られ
+(<span class="math notranslate nohighlight">\(N\)</span> が偶数なら <span class="math notranslate nohighlight">\(N/2\)</span> 回、奇数なら <span class="math notranslate nohighlight">\((N+1)/2\)</span> 回)、
+ブラ演算子がある場合は1個です(<span class="math notranslate nohighlight">\(N-1\)</span> 回)。積の回数は標準出力に表示されます。
+積の回数はあらかじめ決まっています。収束判定もブレークダウンもなく、
+すべての周波数が同じ積を共有します。
+励起状態のほかに3本のベクトルを使用します(固有値の範囲を自動で推定する間も同じです)。</p>
+<p><strong>分解能と</strong> <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code> <strong>の意味。</strong> 級数はエネルギーの <span class="math notranslate nohighlight">\(N-1\)</span> 次の多項式なので、
+<span class="math notranslate nohighlight">\(\pi a / N\)</span> 程度より細かい構造は表せません。</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">KPMKernel</span></code> 1(Jackson、デフォルト): スペクトルの各デルタ関数は、区間の中央で幅
+<span class="math notranslate nohighlight">\(\sigma \simeq \pi a / N\)</span> のほぼガウス型のピークになります(区間の端に向かって狭くなります)。
+この幅はローレンツ型の幅 <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code> <strong>に加わります</strong>。
+対角成分 (<span class="math notranslate nohighlight">\(B=A\)</span>) の遅延グリーン関数では、JacksonカーネルはGibbs振動を抑え、
+<span class="math notranslate nohighlight">\(-\mathrm{Im}\,G/\pi\)</span> の非負性を保ちます。非対角成分では負の値も取り得ます。
+<span class="math notranslate nohighlight">\(N\)</span> は必要な分解能から決め、ローレンツ型の幅が必要でなければ <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code> は
+<span class="math notranslate nohighlight">\(\pi a / N\)</span> より小さくしてください(0でも構いません)。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">KPMKernel</span></code> 0(カーネルなし): 打ち切った級数そのものです。<code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code> <span class="math notranslate nohighlight">\(= \eta &gt; 0\)</span> であれば
+厳密なグリーン関数、すなわちBiCG法の結果に収束し、誤差は <span class="math notranslate nohighlight">\(e^{-N \eta / a}\)</span> のように減少します
+(ピークの高さに対して <span class="math notranslate nohighlight">\(10^{-10}\)</span> の誤差には <span class="math notranslate nohighlight">\(N \simeq 25\, a / \eta\)</span>)。
+モーメントが少ないと振動(Gibbs現象)が現れます。<code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code> が0の場合、区間の内側では収束しません
+(警告が出力されます)。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">KPMKernel</span></code> 2(Lorentz): 幅 <span class="math notranslate nohighlight">\(\lambda a / N\)</span> (<span class="math notranslate nohighlight">\(\lambda\)</span> = <code class="docutils literal notranslate"><span class="pre">KPMLambda</span></code>)のほぼローレンツ型の
+幅がつきます。この幅も <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code> に加わります。</p></li>
+</ul>
+<p><strong>固有値の範囲。</strong> 励起状態のセクターにおけるハミルトニアンの固有値はすべて区間
+[<code class="docutils literal notranslate"><span class="pre">KPMEmin</span></code>, <code class="docutils literal notranslate"><span class="pre">KPMEmax</span></code>] の中になければなりません(これらはエネルギーであり、<code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code> から測った周波数ではありません)。
+励起状態が重みを持たない固有値についても同じです。丸め誤差によってその成分が混ざり、
+Chebyshev多項式は区間の外で指数関数的に増大するためです。
+この2つのキーワードがない場合、HPhiは乱数ベクトルから始めたLanczos法で最小・最大の固有値を推定し
+(積は最大300回。両方の値の変化が10ステップの間にその差の <span class="math notranslate nohighlight">\(10^{-3}\)</span> 未満になった時点で打ち切ります)、
+区間を両側にその幅の5 %ずつ広げます。使用した区間は標準出力と <code class="docutils literal notranslate"><span class="pre">##_KPMMoments.dat</span></code> に出力されます。
+この推定は証明ではありません。</p>
+<ul class="simple">
+<li><p>漸化式のベクトルが増大した場合(区間の外に固有値があるとこうなります)、HPhiはエラーメッセージを出して停止し、
+スペクトルもモーメントも出力しません。その場合は、より広い区間を手で指定してください。</p></li>
+<li><p>この判定が検出するのは発散です。区間のわずかに外にある固有値は、判定が働く前に高次のモーメントを
+損なうことがあります。疑わしい場合は、より広い区間で計算し直してください
+(スペクトルは、分解能の変化を超えて変わってはいけません)。</p></li>
+</ul>
+<p>区間を広げて失われるのは分解能(<span class="math notranslate nohighlight">\(\propto a / N\)</span>)だけです。
+乱数ベクトルはプロセス数に依存するので、自動で決まる区間、および分解能の範囲内でスペクトルも
+プロセス数に依存します。丸め誤差の範囲で再現する結果が必要な場合は <code class="docutils literal notranslate"><span class="pre">KPMEmin</span></code> と <code class="docutils literal notranslate"><span class="pre">KPMEmax</span></code> を指定してください。</p>
+<p><strong>対応している計算。</strong> <code class="docutils literal notranslate"><span class="pre">CalcType</span></code> はCGのみ。<code class="docutils literal notranslate"><span class="pre">SingleExcitation</span></code> または <code class="docutils literal notranslate"><span class="pre">PairExcitation</span></code> による単一のスペクトル
+(ブラ演算子 <code class="docutils literal notranslate"><span class="pre">SingleExcitationBra</span></code> / <code class="docutils literal notranslate"><span class="pre">PairExcitationBra</span></code> も指定できます)。
+<code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> は1(モーメントを計算して保存)と2(保存したモーメントから、行列ベクトル積なしでスペクトルを再計算。
+周波数格子、<code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code>、カーネルを変えること、<code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code> を減らすことができます。
+区間、<code class="docutils literal notranslate"><span class="pre">KPMMargin</span></code>、ブラ・ケットの演算子は保存した計算のものです。ModParaの <code class="docutils literal notranslate"><span class="pre">KPMEmin</span></code>、<code class="docutils literal notranslate"><span class="pre">KPMEmax</span></code>、
+<code class="docutils literal notranslate"><span class="pre">KPMMargin</span></code> は使用されず、異なる場合はその旨が出力されます。ただし、指定されている場合は正しい値でなければなりません)。
+ファイルは全体が検査されます(<a class="reference internal" href="../outputfiles_ja/KPMMoments_ja.html#subsec-kpmmoments"><span class="std std-ref">##_KPMMoments.dat</span></a> 参照)。
+励起状態がゼロになる場合、スペクトルは0になり、すべて0のモーメントが保存されます。
+次のものには対応しておらず、エラーメッセージを出して停止します:
+<code class="docutils literal notranslate"><span class="pre">SpectrumLoopExct</span></code>、<code class="docutils literal notranslate"><span class="pre">SpectrumNumOp</span></code> <span class="math notranslate nohighlight">\(&gt;1\)</span>、<code class="docutils literal notranslate"><span class="pre">SpectrumNumBra</span></code> <span class="math notranslate nohighlight">\(&gt;1\)</span>、櫻井・杉浦法のモード、
+<code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> 3-5(モーメントの計算を途中から続けることはできません)、
+および <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> 2でnamelistにブラ演算子がある場合。
+ブラ演算子を指定して保存した計算(非対角グリーン関数)を再計算するには、<code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> 2の計算のnamelistから
+<code class="docutils literal notranslate"><span class="pre">SingleExcitationBra</span></code> / <code class="docutils literal notranslate"><span class="pre">PairExcitationBra</span></code> を削除してください。保存したモーメントはすでにブラとケットのものです。</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code></p>
+<p><strong>形式 :</strong> int型 (デフォルト値: 0)</p>
+<p><strong>説明 :</strong> Chebyshevモーメントの数 <span class="math notranslate nohighlight">\(N\)</span> (<span class="math notranslate nohighlight">\(\ge 2\)</span>)。
+デフォルトの0ではこのモードは無効です。</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">KPMKernel</span></code></p>
+<p><strong>形式 :</strong> int型 (デフォルト値: 1)</p>
+<p><strong>説明 :</strong> カーネル。0: なし、1: Jackson、2: Lorentz。</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">KPMLambda</span></code></p>
+<p><strong>形式 :</strong> double型 (デフォルト値: 4.0)</p>
+<p><strong>説明 :</strong> Lorentzカーネル <span class="math notranslate nohighlight">\(g_n = \sinh[\lambda (1 - n/N)] / \sinh \lambda\)</span>
+のパラメータ <span class="math notranslate nohighlight">\(\lambda &gt; 0\)</span>。<code class="docutils literal notranslate"><span class="pre">KPMKernel</span></code> が2の場合のみ使用されます。</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">KPMEmin</span></code>、<code class="docutils literal notranslate"><span class="pre">KPMEmax</span></code></p>
+<p><strong>形式 :</strong> double型 (デフォルト値なし: Lanczos法で推定)</p>
+<p><strong>説明 :</strong> 励起状態のセクターにおけるハミルトニアンの固有値の下限と上限。
+2つ同時に指定してください。上記の半幅 <span class="math notranslate nohighlight">\(a\)</span> とその逆数は有限でなければなりません。
+<code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> が2の場合は使用されません(保存したモーメントのものが使われます)。</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">KPMMargin</span></code></p>
+<p><strong>形式 :</strong> double型 (デフォルト値: 0.01)</p>
+<p><strong>説明 :</strong> 区間を <span class="math notranslate nohighlight">\([-1, 1]\)</span> ではなく
+<span class="math notranslate nohighlight">\([-1/(1 + {\tt KPMMargin}), 1/(1 + {\tt KPMMargin})]\)</span> に写します(<span class="math notranslate nohighlight">\(\ge 0\)</span>)。
+範囲の端にある固有値を、展開が特異になる端点から離すためのものです。
+<code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> が2の場合は使用されません(保存したモーメントのものが使われます)。</p>
+</li>
+</ul>
+</section>
 <section id="id7">
 <h2>実時間発展法で使用するパラメータ<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h2>
 <ul>
@@ -496,8 +604,8 @@ v3リスタートでも絶対的な総step数を表します。保存された�
 この値を出力するため、この変更の影響はありません。</p>
 <p><strong>形式 :</strong> int型 (自然数)</p>
 <p><strong>説明 :</strong> 微小時間<span class="math notranslate nohighlight">\(\Delta t\)</span>に対して実時間発展を行う際の</p>
-<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-modpara-file-ja-3">
-<span class="eqno">(4.9)<a class="headerlink" href="#equation-filespecification-expertmode-ja-modpara-file-ja-3" title="Link to this equation">¶</a></span>\[\exp\left(-i \cal H \Delta t \right) \approx \sum_{n=0}^{N}\frac{1}{n!}\left(-i \cal H \Delta t \right)^n\]</div>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-modpara-file-ja-5">
+<span class="eqno">(4.11)<a class="headerlink" href="#equation-filespecification-expertmode-ja-modpara-file-ja-5" title="Link to this equation">¶</a></span>\[\exp\left(-i \cal H \Delta t \right) \approx \sum_{n=0}^{N}\frac{1}{n!}\left(-i \cal H \Delta t \right)^n\]</div>
 </li>
 </ul>
 <blockquote>

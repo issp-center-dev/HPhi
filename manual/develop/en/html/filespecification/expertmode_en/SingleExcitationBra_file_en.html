@@ -40,7 +40,7 @@
 <strong>bra</strong> single excited state <span class="math notranslate nohighlight">\(B|\phi\rangle\)</span>, used to compute the
 <em>off-diagonal</em> dynamical Green’s function</p>
 <div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-singleexcitationbra-file-en-0">
-<span class="eqno">(4.32)<a class="headerlink" href="#equation-filespecification-expertmode-en-singleexcitationbra-file-en-0" title="Link to this equation">¶</a></span>\[G_{BA}(z) = \langle \phi | B^{\dagger} \frac{1}{z-H} A | \phi \rangle ,\]</div>
+<span class="eqno">(4.34)<a class="headerlink" href="#equation-filespecification-expertmode-en-singleexcitationbra-file-en-0" title="Link to this equation">¶</a></span>\[G_{BA}(z) = \langle \phi | B^{\dagger} \frac{1}{z-H} A | \phi \rangle ,\]</div>
 <p>where the ket operator <span class="math notranslate nohighlight">\(A\)</span> is given in
 <a class="reference internal" href="SingleExcitation_file_en.html"><span class="doc">SingleExcitation</span></a>. If this file is omitted, the
 ordinary diagonal Green’s function (<span class="math notranslate nohighlight">\(B=A\)</span>) is calculated.</p>
@@ -62,9 +62,13 @@ NSingleExcitationBra    1
 <a class="reference internal" href="SingleExcitation_file_en.html"><span class="doc">SingleExcitation</span></a> file.</p></li>
 <li><p>The operator written here is <span class="math notranslate nohighlight">\(B\)</span>, <strong>not</strong> <span class="math notranslate nohighlight">\(B^{\dagger}\)</span>. The
 computed quantity is <span class="math notranslate nohighlight">\(\langle\phi|B^{\dagger}(z-H)^{-1}A|\phi\rangle\)</span>.</p></li>
-<li><p>The off-diagonal Green’s function is available only with the shifted BiCG
-method (<code class="docutils literal notranslate"><span class="pre">method=&quot;CG&quot;</span></code>) and <code class="docutils literal notranslate"><span class="pre">CalcSpec=&quot;Normal&quot;</span></code> (restart/save spectrum
-modes are not supported together with a bra operator).</p></li>
+<li><p>The off-diagonal Green’s function requires <code class="docutils literal notranslate"><span class="pre">method=&quot;CG&quot;</span></code> and
+<code class="docutils literal notranslate"><span class="pre">CalcSpec=&quot;Normal&quot;</span></code>. It is computed either by the shifted BiCG method
+(the restart/save spectrum modes are not supported together with a bra
+operator), or by the kernel polynomial method (<code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span>
+in ModPara, see <a class="reference internal" href="ModPara_file_en.html#subsec-modpara-kpm"><span class="std std-ref">Kernel polynomial method (spectrum from Chebyshev moments)</span></a>) for one bra set. The kernel
+polynomial method saves the moments, and the spectrum can be recomputed
+from them with <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> 2 after removing the bra file from the namelist.</p></li>
 <li><p>The ket (<a class="reference internal" href="SingleExcitation_file_en.html"><span class="doc">SingleExcitation</span></a>) and bra operators
 must map <span class="math notranslate nohighlight">\(|\phi\rangle\)</span> into the <strong>same</strong> excited Hilbert sector, and all
 operators within one file must share the same sector change; otherwise the

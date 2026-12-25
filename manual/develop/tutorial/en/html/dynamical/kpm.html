@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>4.5. Spectrum by the kernel polynomial method &#8212; HΦ Tutorial  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=9814fe92" />
+    <script src="../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="prev" title="4.4. Excitation energies and weights by the Sakurai-Sugiura method" href="sakurai_sugiura.html" />
+   
+  <link rel="stylesheet" href="../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="spectrum-by-the-kernel-polynomial-method">
+<h1><span class="section-number">4.5. </span>Spectrum by the kernel polynomial method<a class="headerlink" href="#spectrum-by-the-kernel-polynomial-method" title="Link to this heading">¶</a></h1>
+<p>The kernel polynomial method (KPM) expands the dynamical Green’s function</p>
+<div class="math notranslate nohighlight" id="equation-dynamical-kpm-0">
+<span class="eqno">(4.7)<a class="headerlink" href="#equation-dynamical-kpm-0" title="Link to this equation">¶</a></span>\[G(z) = \langle 0 | \hat{A}^\dagger (z - \hat{H})^{-1} \hat{A} | 0 \rangle\]</div>
+<p>in Chebyshev polynomials of the Hamiltonian. The number of matrix-vector products is fixed
+by the number of moments (there is no convergence criterion), the resolution is controlled by this
+number, and the moments can be saved and reused for another frequency grid or another broadening.</p>
+<p>Here we compute the dynamical spin structure factor
+<span class="math notranslate nohighlight">\(S(q = \pi, \omega)\)</span> of the 12-site Heisenberg chain in three ways:
+with the shifted BiCG method (the default of <code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">&quot;CG&quot;</span></code>), with the KPM without a kernel,
+which reproduces the BiCG result, and with the Jackson kernel.
+The files are in <code class="docutils literal notranslate"><span class="pre">samples/tutorial_4.5</span></code>, and <code class="docutils literal notranslate"><span class="pre">run.sh</span></code> there does all the steps below
+(<code class="docutils literal notranslate"><span class="pre">sh</span> <span class="pre">run.sh</span> <span class="pre">/path/to/HPhi</span></code>).</p>
+<section id="ground-state-and-input-files">
+<h2><span class="section-number">4.5.1. </span>Ground state and input files<a class="headerlink" href="#ground-state-and-input-files" title="Link to this heading">¶</a></h2>
+<p>The ground state is computed with <code class="docutils literal notranslate"><span class="pre">stan1.in</span></code>, and the input files of the spectrum
+calculation are written by the standard mode without running it (<code class="docutils literal notranslate"><span class="pre">-sdry</span></code>) with <code class="docutils literal notranslate"><span class="pre">stan2.in</span></code>.
+Both files are those of the <a class="reference internal" href="sakurai_sugiura.html"><span class="doc">previous tutorial</span></a>.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>HPhi -s stan1.in
+HPhi -sdry stan2.in
+</pre></div>
+</div>
+<p>The energy of the ground state is written in <code class="docutils literal notranslate"><span class="pre">output/zvo_energy.dat</span></code>
+(<span class="math notranslate nohighlight">\(E_0 = -5.387390917445\)</span>).
+The parameters of the KPM are keywords of the expert mode (the <code class="docutils literal notranslate"><span class="pre">ModPara</span></code> file).</p>
+</section>
+<section id="reference-shifted-bicg-method">
+<h2><span class="section-number">4.5.2. </span>Reference: shifted BiCG method<a class="headerlink" href="#reference-shifted-bicg-method" title="Link to this heading">¶</a></h2>
+<p>In <code class="docutils literal notranslate"><span class="pre">modpara.def</span></code>, replace the lines of <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code>, <code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code>, <code class="docutils literal notranslate"><span class="pre">OmegaMin</span></code>, <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code> and <code class="docutils literal notranslate"><span class="pre">NOmega</span></code> by</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>OmegaOrg       -5.387390917445
+OmegaMin       0.0
+OmegaMax       6.0
+NOmega         300
+OmegaIm        0.1
+</pre></div>
+</div>
+<p>The frequencies are then excitation energies, <span class="math notranslate nohighlight">\(z = \omega + E_0 + i \eta\)</span> with
+<span class="math notranslate nohighlight">\(0 \le \omega \le 6\)</span> and <span class="math notranslate nohighlight">\(\eta = 0.1\)</span>.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>HPhi -e namelist.def
+cp output/zvo_DynamicalGreen.dat output/zvo_DynamicalGreen_bicg.dat
+</pre></div>
+</div>
+</section>
+<section id="kpm-without-a-kernel">
+<h2><span class="section-number">4.5.3. </span>KPM without a kernel<a class="headerlink" href="#kpm-without-a-kernel" title="Link to this heading">¶</a></h2>
+<p>Add two lines to <code class="docutils literal notranslate"><span class="pre">modpara.def</span></code> (keep the five lines above)</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>KPMNumMoment   1200
+KPMKernel      0
+</pre></div>
+</div>
+<p>and run again.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>HPhi -e namelist.def
+cp output/zvo_DynamicalGreen.dat output/zvo_DynamicalGreen_kpm.dat
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span> switches the calculation to the KPM. The standard output shows</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Spectral bounds estimated by 28 Lanczos steps from a random vector:
+  Ritz values : -5.3873909168e+00 ... 2.9999855401e+00
+  KPMEmin     : -5.8067597397e+00
+  KPMEmax     : 3.4193543630e+00
+Start: Calculate the Chebyshev moments.
+  KPMNumMoment : 1200 (two moments from each product, 600 products)
+</pre></div>
+</div>
+<p>All the eigenvalues must lie in the interval [<code class="docutils literal notranslate"><span class="pre">KPMEmin</span></code>, <code class="docutils literal notranslate"><span class="pre">KPMEmax</span></code>]. Since we did not give it,
+HPhi estimated it by a short Lanczos run and widened it by 5 % on each side
+(the numbers depend on the random vector, i.e. on the number of processes;
+give <code class="docutils literal notranslate"><span class="pre">KPMEmin</span></code> and <code class="docutils literal notranslate"><span class="pre">KPMEmax</span></code> to fix them).
+The 1200 moments took 600 products with the Hamiltonian; they are saved in
+<code class="docutils literal notranslate"><span class="pre">output/zvo_KPMMoments.dat</span></code>.</p>
+<p>Without a kernel the series converges to the exact <span class="math notranslate nohighlight">\(G(z)\)</span> at the complex frequencies
+<span class="math notranslate nohighlight">\(z\)</span>, with an error which decreases like <span class="math notranslate nohighlight">\(e^{-N \eta / a}\)</span>
+(<span class="math notranslate nohighlight">\(a\)</span>: half of the width of the interval, here 4.66; <span class="math notranslate nohighlight">\(N \eta / a = 26\)</span>).
+The two files therefore agree</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>paste output/zvo_DynamicalGreen_bicg.dat output/zvo_DynamicalGreen_kpm.dat | \
+awk '{dr = $3 - $7; di = $4 - $8; d = sqrt(dr * dr + di * di); if (d &gt; m) m = d}
+     END {printf "Maximum difference between BiCG and KPM (no kernel): %.1e\n", m}'
+
+Maximum difference between BiCG and KPM (no kernel): 1.0e-10
+</pre></div>
+</div>
+<p>to the number of digits in the files (<span class="math notranslate nohighlight">\(|G|\)</span> is of the order of 100 at the first peak).
+With too few moments for the given <span class="math notranslate nohighlight">\(\eta\)</span> (try <code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span> <span class="pre">200</span></code>) the truncated series
+oscillates around the exact function: this is what a kernel is for.</p>
+</section>
+<section id="jackson-kernel-from-the-saved-moments">
+<h2><span class="section-number">4.5.4. </span>Jackson kernel, from the saved moments<a class="headerlink" href="#jackson-kernel-from-the-saved-moments" title="Link to this heading">¶</a></h2>
+<p>With the Jackson kernel (<code class="docutils literal notranslate"><span class="pre">KPMKernel</span> <span class="pre">1</span></code>, the default) this diagonal spectrum is nonnegative.
+Each delta function becomes a nearly Gaussian peak whose width
+is about <span class="math notranslate nohighlight">\(\pi a / N\)</span> at the center of the interval, and smaller towards its ends.
+We set <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code> to 0 to avoid adding Lorentzian broadening to the Jackson kernel.
+The moments need not be computed again: set <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> to 2 in <code class="docutils literal notranslate"><span class="pre">calcmod.def</span></code>,
+and in <code class="docutils literal notranslate"><span class="pre">modpara.def</span></code> change the values of the three existing lines of
+<code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code>, <code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code> and <code class="docutils literal notranslate"><span class="pre">KPMKernel</span></code> to</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>OmegaIm        0.0
+KPMNumMoment   200
+KPMKernel      1
+</pre></div>
+</div>
+<p>(Replace the lines, do not append them: each keyword must appear once.
+In particular, a second <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code> line would be added to the first one.)
+<code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code> may be any number up to that of the saved moments.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>HPhi -e namelist.def
+cp output/zvo_DynamicalGreen.dat output/zvo_DynamicalGreen_jackson.dat
+</pre></div>
+</div>
+<p>This run reads <code class="docutils literal notranslate"><span class="pre">output/zvo_KPMMoments.dat</span></code> and makes no product with the Hamiltonian</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Start: Input the Chebyshev moments.
+End:   Input the Chebyshev moments.
+
+Kernel polynomial method:
+  Kernel            : Jackson
+  Scaled interval   : [-5.8528903102e+00, 3.4654849335e+00]
+  Energy resolution : about 7.319e-02 at the center of the interval (pi a / KPMNumMoment),
+                      in addition to Im[omega]
+</pre></div>
+</div>
+<p>Plot the spectra, <span class="math notranslate nohighlight">\(-{\rm Im}\, G / \pi\)</span> (the fourth column) against <span class="math notranslate nohighlight">\(\omega\)</span> (the first column):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>gnuplot&gt; plot "output/zvo_DynamicalGreen_bicg.dat" u 1:(-$4/pi) w l, \
+              "output/zvo_DynamicalGreen_jackson.dat" u 1:(-$4/pi) w l
+</pre></div>
+</div>
+<p>The peaks are at the same positions: the lowest excitation at <span class="math notranslate nohighlight">\(\omega = 0.356\)</span> and the next one
+at <span class="math notranslate nohighlight">\(\omega = 1.79\)</span> (see the <a class="reference internal" href="sakurai_sugiura.html"><span class="doc">previous tutorial</span></a> for their exact positions and weights),
+Lorentzian in the first file and nearly Gaussian in the second one.
+The integral of the Jackson spectrum over all frequencies is <span class="math notranslate nohighlight">\(\mu_0 = \langle 0|\hat{A}^\dagger \hat{A}|0\rangle = 11.79\)</span>,
+the <span class="math notranslate nohighlight">\(n = 0\)</span> moment in <code class="docutils literal notranslate"><span class="pre">output/zvo_KPMMoments.dat</span></code>.</p>
+</section>
+<section id="remarks">
+<h2><span class="section-number">4.5.5. </span>Remarks<a class="headerlink" href="#remarks" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>The resolution is <span class="math notranslate nohighlight">\(\propto a / N\)</span>: choose <code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code> from the resolution you need.
+The cost is <code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code>/2 products (rounded up for an odd number), and
+<code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code> - 1 products when bra operators are given.</p></li>
+<li><p>An interval which does not contain all the eigenvalues makes the recursion diverge.
+HPhi then stops with a message which asks for a wider interval; nothing is written.
+If you are not sure about an automatic interval, repeat with a wider one given by hand:
+the spectrum must not change beyond the resolution.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">KPMKernel</span> <span class="pre">2</span></code> (Lorentz kernel, parameter <code class="docutils literal notranslate"><span class="pre">KPMLambda</span></code>) gives a nearly Lorentzian broadening instead.</p></li>
+<li><p>Only <code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">&quot;CG&quot;</span></code> and a single spectrum are supported. See the section of the <code class="docutils literal notranslate"><span class="pre">ModPara</span></code>
+file in the manual for the keywords and the limits, and that of <code class="docutils literal notranslate"><span class="pre">KPMMoments.dat</span></code> for the file format.</p></li>
+</ul>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<p class="logo">
+  <a href="../index.html">
+    <img class="logo" src="../_static/logo_HPhi.png" alt="Logo" />
+    
+  </a>
+</p>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../zero_temperature/index.html">1. Tutorial for calculations at zero temperature</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../finite_temperature/index.html">2. Tutorial for finite-temperature calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../time_evolution/index.html">3. Tutorials for real-time evolution</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">4. Tutorial for calculations of dynamical properties</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="spectrum.html">4.1. Dynamical spin structure factor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="optical_conductivity.html">4.2. Hubbard chain (optical conductivity)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sqomega.html">4.3. Spectrum calculation for 12-site one-dimeinsional Heisenberg chain model.</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sakurai_sugiura.html">4.4. Excitation energies and weights by the Sakurai-Sugiura method</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">4.5. Spectrum by the kernel polynomial method</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#ground-state-and-input-files">4.5.1. Ground state and input files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#reference-shifted-bicg-method">4.5.2. Reference: shifted BiCG method</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#kpm-without-a-kernel">4.5.3. KPM without a kernel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#jackson-kernel-from-the-saved-moments">4.5.4. Jackson kernel, from the saved moments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#remarks">4.5.5. Remarks</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../index.html">Documentation overview</a><ul>
+  <li><a href="index.html"><span class="section-number">4. </span>Tutorial for calculations of dynamical properties</a><ul>
+      <li>Previous: <a href="sakurai_sugiura.html" title="previous chapter"><span class="section-number">4.4. </span>Excitation energies and weights by the Sakurai-Sugiura method</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2020-, The University of Tokyo.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../_sources/dynamical/kpm.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>
