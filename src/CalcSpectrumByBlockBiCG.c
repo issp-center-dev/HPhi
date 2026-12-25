@@ -50,6 +50,32 @@ the same stopping criterion, in the same files.
 #define BLOCK_DEPENDENCE_TOL 1e-6
 
 /**
+@brief Give the integers of the first process to all the processes.
+
+Every decision of this file which is taken from floating-point numbers (which kets form the
+block, the threshold, the end of the iteration) is taken on the first process and distributed
+with these two functions: the processes must branch in the same way, and the same arithmetic
+is not assumed to give the same bits on all of them.
+*/
+static void BcastInts(int n, int *v)
+{
+#ifdef MPI
+  if (MPI_Bcast(v, n, MPI_INT, 0, MPI_COMM_WORLD) != MPI_SUCCESS) exitMPI(-1);
+#else
+  (void)n; (void)v;
+#endif
+}/*static void BcastInts*/
+
+/** @brief Give a real number of the first process to all the processes. @return this number */
+static double BcastDouble(double v)
+{
+#ifdef MPI
+  if (MPI_Bcast(&v, 1, MPI_DOUBLE, 0, MPI_COMM_WORLD) != MPI_SUCCESS) exitMPI(-1);
+#endif
+  return v;
+}/*static double BcastDouble*/
+
+/**
 @brief Check the combination of SpectrumBlock with the other inputs.
 @retval TRUE the keyword is not used, or the combination is supported.
 @retval FALSE otherwise (the reason has been printed).
@@ -58,7 +84,7 @@ int SetupSpectrumBlock(const struct DefineList *X)
 {
   if (X->iSpectrumBlock == 0) return TRUE;
   if (X->iCalcType != CG) {
-    fprintf(stdoutMPI, "Error: SpectrumBlock = 1 requires the shifted BiCG solver (method = \"CG\").\n");
+    fprintf(stdoutMPI, "Error: SpectrumBlock = 1 requires the shifted BiCG solver (CalcType=CG).\n");
     return FALSE;
   }
   if (X->iFlgCalcSpec != RECALC_NOT) {
@@ -159,7 +185,7 @@ static int OutputBlockLog(
   if (fp != NULL) {
     if (idx == 0)
       fprintf(fp, "# Shifted block BiCG (SpectrumBlock = 1), one line for each eigenstate.\n"
-                  "# threshold (2-norm of the residual) = %.17e\n"
+                  "# threshold (Frobenius norm of the residual block) = %.17e\n"
                   "# idx  n_op  n_block  n_single  n_zero  iteration  status  "
                   "products_block  products_single  residual_block\n", eps_Lanczos);
     fprintf(fp, "%5d %5d %5d %5d %5d %9d %6d %14lu %14lu %25.15e\n",
@@ -302,7 +328,12 @@ int CalcSpectrumByBlockBiCG(
       gram[b + nKet * a] = conj(gram[a + nKet * b]);
     }
   }
-  nAcc = ClassifyKets(nKet, gram, kind, chol, acc);
+  /* The classification compares rounded numbers with thresholds: the first process decides. */
+  for (a = 0; a < nKet; a++) { kind[a] = 0; acc[a] = 0; }
+  if (myrank == 0) nAcc = ClassifyKets(nKet, gram, kind, chol, acc);
+  BcastInts(1, &nAcc);
+  BcastInts(nKet, kind);
+  BcastInts(nKet, acc);
   for (a = 0; a < nKet; a++) {
     if (kind[a] == 0) {
       nZero++;
@@ -343,9 +374,10 @@ int CalcSpectrumByBlockBiCG(
       testFailIter = BcastMPI_i(0, (myrank == 0 && env != NULL) ? atoi(env) : 0);
     }
     for (j = 0; j < nAcc; j++) bnorm2 += creal(gram[acc[j] + nKet * acc[j]]);
-    bnorm = sqrt(bnorm2);
-    /* The library compares |R|_F / |B|_F with its threshold: |R|_F <= eps_Lanczos. */
-    threshold = eps_Lanczos / bnorm;
+    /* The library compares |R|_F / |B|_F with its threshold: |R|_F <= eps_Lanczos.
+       (The library refuses a threshold which differs between the processes.) */
+    bnorm = BcastDouble(sqrt(bnorm2));
+    threshold = BcastDouble(eps_Lanczos / bnorm);
 
     vBuf = (double complex *)malloc((1 + (size_t)ndim * nAcc) * sizeof(double complex));
     wBuf = (double complex *)malloc((1 + (size_t)ndim * nAcc) * sizeof(double complex));
@@ -373,6 +405,7 @@ int CalcSpectrumByBlockBiCG(
     StartTimer(6200);
     komega_bbicg_init(&ndim_i, &nrhs, &nl_i, &nz, x, dcomega, &itermax, &threshold,
                       &vBuf[1], &wBuf[1], status, pcomm);
+    BcastInts(3, status);
     blockStatus = status[1];
     if (status[1] == 0) {
       fprintf(stdoutMPI, "\n  Iteration     Status    Shift     Residual-Frobenius-Norm\n");
@@ -399,6 +432,8 @@ int CalcSpectrumByBlockBiCG(
               (nBra > 1) ? braVecs[a] : ketBuf + (size_t)ndim * acc[a], vBuf + (size_t)ndim * j);
         }
         komega_bbicg_update(&hvBuf[1], &vBuf[1], &hwBuf[1], &wBuf[1], x, r_l, status);
+        /* (the library reduces its decisions; the status of the first process is taken anyway) */
+        BcastInts(3, status);
         iter = abs(status[0]);
         blockStatus = status[1];
         if (status[1] < 2) {
@@ -424,8 +459,8 @@ int CalcSpectrumByBlockBiCG(
     }
     komega_bbicg_finalize();
     StopTimer(6200);
-    if (status[0] < 0 && status[1] == 0 && isfinite(residual)) {
-      blockDone = TRUE;
+    blockDone = BcastMPI_i(0, (status[0] < 0 && status[1] == 0 && isfinite(residual)) ? TRUE : FALSE);
+    if (blockDone == TRUE) {
       fprintf(stdoutMPI, "\n  Block BiCG: converged in %d iterations (%lu products with the Hamiltonian); "
                          "Frobenius norm of the residual block <= %.3e.\n\n", iter, nProdBlock, residual);
       for (j = 0; j < nAcc; j++) {
@@ -472,13 +507,13 @@ int CalcSpectrumByBlockBiCG(
     nProdSingle += GetBiCGProductCount() - before;
   }
 
-  if (iret == TRUE) {
+  if (iret == TRUE)
     fprintf(stdoutMPI, "  Block BiCG summary: eigenstate %d, %d operator sets: %d in the block, %d one by one, "
                        "%d zero; products with the Hamiltonian: %lu (block) + %lu (one by one).\n",
             idx, nKet, blockDone ? nAcc : 0, nSingle, nZero, nProdBlock, nProdSingle);
-    iret = OutputBlockLog(X, idx, nKet, blockDone ? nAcc : 0, nSingle, nZero, iter, blockStatus,
-                          nProdBlock, nProdSingle, residual);
-  }
+  /* The record is written also when a one-by-one solve failed (it then says what the block did). */
+  if (OutputBlockLog(X, idx, nKet, blockDone ? nAcc : 0, nSingle, nZero, iter, blockStatus,
+                     nProdBlock, nProdSingle, residual) != TRUE) iret = FALSE;
 
 cleanup:
   free(vBuf); free(wBuf); free(hvBuf); free(hwBuf); free(x); free(r_l); free(res);

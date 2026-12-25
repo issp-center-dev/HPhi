@@ -48,6 +48,35 @@
 
 
 /**
+@brief Memory of the shifted block BiCG method (SpectrumBlock = 1) in GB, in addition to the
+vectors of the one-by-one solve; 0 without the keyword.
+
+With M operator sets, N_bra bra sets (0 without bras), N_l = N_bra with bras and M otherwise,
+N_out = max(N_bra, 1) and N_z frequencies:
+- 7 M + N_bra vectors of the Hilbert space: the kets, the four blocks of the iteration, the two
+  blocks kept by the library, and the bras;
+- N_z (3 M^2 + 2 N_l M + N_out M) complex numbers which do not depend on the dimension: in the
+  library ulu, ulu_new and gmat (M, M, N_z) and dmat (N_l, M, N_z), in HPhi the projected
+  solutions x (N_l, M, N_z) and the spectra of all the operator sets (N_out, M, N_z);
+- 2 M N_z integers (the pivots upiv and upiv_new of the library).
+All the numbers are counted as double (no integer product which could overflow).
+*/
+static double SpectrumBlockMemory(const struct BindStruct *X)
+{
+  double m, nbra, nl, nout, nz, bytes;
+  if (X->Def.iSpectrumBlock != 1) return 0.0;
+  m = (double)X->Def.iSpectrumNumOp;
+  nbra = (X->Def.iSpectrumNumBra > 1) ? (double)X->Def.iSpectrumNumBra : 0.0;
+  nl = (nbra > 0.0) ? nbra : m;
+  nout = (nbra > 0.0) ? nbra : 1.0;
+  nz = (double)X->Def.iNOmega;
+  bytes = (7.0 * m + nbra) * (double)X->Check.idim_max * 16.0
+        + nz * (3.0 * m * m + 2.0 * nl * m + nout * m) * 16.0
+        + 2.0 * m * nz * (double)sizeof(int);
+  return bytes / pow(10, 9);
+}/*static double SpectrumBlockMemory*/
+
+/**
  * @brief Calculate Hilbert space dimension and validate MPI decomposition
  *
  * This function:
@@ -410,12 +439,7 @@ int check(struct BindStruct *X){
           X->Check.max_mem = (6 * X->Def.k_exct + 2
             + ((X->Def.NSingleExcitationOperatorBra > 0 || X->Def.NPairExcitationOperatorBra > 0) ? 1.0 : 0.0))
             * X->Check.idim_max * 16.0 / (pow(10, 9));
-          /* (SpectrumBlock = 1: the kets, the four blocks of the iteration and the two blocks
-             kept by the library, 7 vectors for each operator set, and the bra vectors) */
-          if (X->Def.iSpectrumBlock == 1)
-            X->Check.max_mem += (7.0 * (double)X->Def.iSpectrumNumOp
-              + (X->Def.iSpectrumNumBra > 1 ? (double)X->Def.iSpectrumNumBra : 0.0))
-              * (double)X->Check.idim_max * 16.0 / (pow(10, 9));
+          X->Check.max_mem += SpectrumBlockMemory(X);
           break;
         case HubbardGC:
         case SpinGC:
@@ -423,12 +447,7 @@ int check(struct BindStruct *X){
           X->Check.max_mem = (6 * X->Def.k_exct + 1.5
             + ((X->Def.NSingleExcitationOperatorBra > 0 || X->Def.NPairExcitationOperatorBra > 0) ? 1.0 : 0.0))
             * X->Check.idim_max * 16.0 / (pow(10, 9));
-          /* (SpectrumBlock = 1: the kets, the four blocks of the iteration and the two blocks
-             kept by the library, 7 vectors for each operator set, and the bra vectors) */
-          if (X->Def.iSpectrumBlock == 1)
-            X->Check.max_mem += (7.0 * (double)X->Def.iSpectrumNumOp
-              + (X->Def.iSpectrumNumBra > 1 ? (double)X->Def.iSpectrumNumBra : 0.0))
-              * (double)X->Check.idim_max * 16.0 / (pow(10, 9));
+          X->Check.max_mem += SpectrumBlockMemory(X);
           break;
       }
       break;
