@@ -16,7 +16,12 @@ equal to :math:`\sigma_2`. In a raw tJ or Kondo calculation with only
 within the same particle-number sector. The tJ basis excludes double occupancy
 and a Kondo local-spin site remains singly occupied.
 
-An example of the file format is as follows.
+For both ``PairExcitation`` and ``PairExcitationBra``, the number of
+operator rows must match the declared count. Supply all seven fields on
+each row. Both the real and imaginary parts of the coefficient must be
+finite. Write ``0.0`` explicitly for a zero imaginary part.
+
+Example input
 
 ::
 
