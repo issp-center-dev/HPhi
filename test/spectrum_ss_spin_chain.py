@@ -89,7 +89,9 @@ def main():
     cg = prepare(root, "cg8", 8)
     rc.set_key(cg, "modpara.def", "OmegaOrg", "{:.16e} 0.0".format(e0))
     rc.set_key(cg, "modpara.def", "OmegaIm", "0.1")  # must be ignored
+    rc.set_key(cg, "modpara.def", "NOmega", 0)  # SSNumQuad supplies the grid
     part, rank, text = ss_run(cg, "part", 1.0, 0.9, 64, 16)
+    rc.drop_key(cg, "modpara.def", "NOmega")
     assert "OmegaIm (the imaginary part of OmegaOrg) is not used" in text
     assert len(part) == 4 and rank < 16, (part, rank)
     for omega, im, w_re, w_im, energy in part:
