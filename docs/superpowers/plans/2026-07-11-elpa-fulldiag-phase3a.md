@@ -37,7 +37,7 @@
 対象ファイル集合（expec 到達層）: `expec_energy_flct.c expec_cisajs.c expec_cisajscktaltdc.c expec_totalspin.c nbody_correlation.c anomalous_pair.c` と、それらが呼ぶ要素関数層 `mltplyHubbardCore.c mltplySpinCore.c mltplyMPIHubbardCore.c mltplyMPISpinCore.c`（実在するファイル名は `ls src/mltply*` で確認して調整）。各ファイルで:
 
 ```bash
-cd /Users/k-yoshimi/Dropbox/CLionProjects/HPhi-box/HPhi
+cd "${HPHI_ROOT:?Set HPHI_ROOT to the HPhi source directory}" || exit 1
 # 注意: gcc -fpreprocessed は Apple clang に存在しない（このマシンで確認済み）。
 # コメント除去は Python で行い、失敗・空出力は必ずエラーにする（黙って空の
 # インベントリで PASS する事故を構造的に禁止）。
