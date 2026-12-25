@@ -595,15 +595,24 @@ converged for some :math:`M` and reached ``Lanczos_max`` = 5000 for others
 For these models the block solve saves little for a few kets and more for many kets;
 it saves the most when the block Krylov subspace
 comes close to the whole Hilbert space (small systems, many kets).
-Each iteration of the block solve also needs :math:`M \times \max(M, N_{\rm bra})` inner products for the
-projections and the orthogonalization of the blocks, so that the elapsed time can be
-longer even when the number of products is smaller.
+This is not the whole cost. Besides the :math:`2M` products, each iteration of the block solve computes
+:math:`8M^2 + 4M` inner products of vectors of the Hilbert space inside the library
+(the matrices :math:`W^{\dagger}V` and :math:`W^{\dagger}{\cal H}V`, the second orthogonalization against the
+two previous blocks, and the orthonormalization of the two new blocks),
+:math:`M N_l` inner products for the projections (:math:`N_l` is the number of bra sets when
+``SpectrumNumBra`` :math:`>1`, and :math:`M` otherwise), and about :math:`10M^2` vector updates,
+whereas the :math:`M` one-by-one solves need a number of these operations which is proportional to :math:`M`
+for the same number of products. This work grows as :math:`M^2`, and it is why the elapsed time can be
+longer even when the number of products is the same or smaller.
 Check the gain for the model at hand with ``##_SpectrumBlock.dat`` before a large calculation.
 
 **Memory.** The block solve keeps seven vectors of the dimension of the Hilbert space for each
 operator set (the kets, four blocks of the iteration and two blocks inside the library) and one
-for each bra set, in addition to the vectors of the one-by-one solve, which does not depend on
-:math:`M`. The estimate in ``CHECK_Memory.dat`` includes them.
+for each bra set (when ``SpectrumNumBra`` :math:`>1`), in addition to the vectors of the one-by-one solve, which does not depend on
+:math:`M`. It also keeps :math:`N_{\omega}(3M^2 + 2N_lM + N_{\rm out}M)` complex numbers which do not
+depend on the dimension (:math:`N_{\omega}` = ``NOmega``, :math:`N_{\rm out} = \max(N_{\rm bra}, 1)`):
+the factorized blocks of each frequency in the library, the projected solutions and the spectra.
+The estimate in ``CHECK_Memory.dat`` includes both.
 
 **Restrictions.** ``SpectrumBlock`` = 1 requires ``CalcType`` CG, ``CalcSpec`` = Normal,
 ``SpectrumLoopExct`` :math:`>0` and ``SpectrumNumOp`` :math:`>1`. It cannot be used with

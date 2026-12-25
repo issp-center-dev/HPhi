@@ -9,14 +9,16 @@ SpectrumBlock.dat
   :ref:`ModPara <Subsec:modpara_block>` file) This file records, for each eigenstate of
   ``SpectrumLoopExct``, how the operator sets were treated by the shifted block BiCG method:
   how many kets formed the block, how many were solved alone, the number of iterations and of
-  products with the Hamiltonian, and the residual. A run with ``SpectrumBlock`` = 1 writes the
+  products with the Hamiltonian, and the residual. The line of an eigenstate is written also when
+  a solve of a single ket failed after it (the run then stops; [int04] counts the solves which were started,
+  so that [int03], [int04] and [int05] do not add up to [int02]). A run with ``SpectrumBlock`` = 1 writes the
   file anew; the file is not read by HPhi, and a run without the keyword neither writes nor
   removes it. An example of the file is as follows.
 
 ::
 
     # Shifted block BiCG (SpectrumBlock = 1), one line for each eigenstate.
-    # threshold (2-norm of the residual) = 9.99999999999999980e-13
+    # threshold (Frobenius norm of the residual block) = 9.99999999999999980e-13
     # idx  n_op  n_block  n_single  n_zero  iteration  status  products_block  products_single  residual_block
         0     4     4     0     0       331      0           2648              0     9.172515047925972e-13
 
@@ -30,7 +32,7 @@ File name
 File format
 ~~~~~~~~~~~
 
-*  Lines 1-3: Header (line 2: the threshold :math:`10^{-{\rm LanczosEps}}`)
+*  Lines 1-3: Header (line 2: the threshold :math:`10^{-{\rm LanczosEps}}`, with which the Frobenius norm of the residual block is compared)
 
 *  Lines 4-: [int01] [int02] [int03] [int04] [int05] [int06] [int07] [int08] [int09] [double01].
 
@@ -48,7 +50,7 @@ Parameters
    **Type :** Int
 
    **Description :** The number of operator sets (``SpectrumNumOp``). It is the sum of
-   [int03], [int04] and [int05].
+   [int03], [int04] and [int05] when the eigenstate was completed.
 
 *  [int03]
 
@@ -62,7 +64,8 @@ Parameters
    **Type :** Int
 
    **Description :** The number of kets solved alone with the shifted BiCG method:
-   those left out of the block because they depend linearly on the kets before them, and,
+   those left out of the block because they depend linearly on the kets before them,
+   the only independent ket when no block was formed ([int07] = :math:`-1`), and,
    after a fallback, those of the block.
 
 *  [int05]

@@ -8,13 +8,15 @@ SpectrumBlock.dat
 | (:ref:`ModPara <Subsec:modpara_block>` ファイルで ``SpectrumBlock`` = 1 とした動的グリーン関数の計算でのみ出力)
   ``SpectrumLoopExct`` の各固有状態について、シフト型ブロックBiCG法が演算子セットをどのように扱ったかを記録します。
   ブロックに入ったケットの数、単独で解いたケットの数、反復回数、ハミルトニアンとの積の回数、残差が出力されます。
+  ある固有状態で単独のケットの解法が失敗した場合(計算はそこで停止します)も、その固有状態の行は出力されます
+  (このとき [int04] は開始した解法の数で、[int03]、[int04]、[int05] の和は [int02] になりません)。
   ``SpectrumBlock`` = 1 の計算のたびに新しく書き直されます。HPhi がこのファイルを読むことはなく、
   このキーワードを使わない計算はこのファイルを書きも消しもしません。以下にファイル例を記載します。
 
 ::
 
     # Shifted block BiCG (SpectrumBlock = 1), one line for each eigenstate.
-    # threshold (2-norm of the residual) = 9.99999999999999980e-13
+    # threshold (Frobenius norm of the residual block) = 9.99999999999999980e-13
     # idx  n_op  n_block  n_single  n_zero  iteration  status  products_block  products_single  residual_block
         0     4     4     0     0       331      0           2648              0     9.172515047925972e-13
 
@@ -28,7 +30,7 @@ SpectrumBlock.dat
 ファイル形式
 ^^^^^^^^^^^^
 
--  1-3行: ヘッダ (2行目: 閾値 :math:`10^{-{\rm LanczosEps}}`)
+-  1-3行: ヘッダ (2行目: 閾値 :math:`10^{-{\rm LanczosEps}}`\ 。残差ブロックのフロベニウスノルムと比較されます)
 
 -  4行-: [int01] [int02] [int03] [int04] [int05] [int06] [int07] [int08] [int09] [double01]
 
@@ -45,7 +47,7 @@ SpectrumBlock.dat
 
    **形式 :** int型
 
-   **説明 :** 演算子セットの数 (``SpectrumNumOp``)。[int03]、[int04]、[int05] の和です。
+   **説明 :** 演算子セットの数 (``SpectrumNumOp``)。固有状態の計算が完了した場合、[int03]、[int04]、[int05] の和です。
 
 -  [int03]
 
@@ -58,8 +60,9 @@ SpectrumBlock.dat
 
    **形式 :** int型
 
-   **説明 :** シフト型BiCG法で単独に解いたケットの数。それより前のケットに線形従属なためブロックから外したケットと、
-   フォールバックした場合のブロックのケットです。
+   **説明 :** シフト型BiCG法で単独に解いたケットの数。それより前のケットに線形従属なためブロックから外したケット、
+   ブロックを作らなかった場合([int07] = :math:`-1`)の唯一の独立なケット、
+   およびフォールバックした場合のブロックのケットです。
 
 -  [int05]
 

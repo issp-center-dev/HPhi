@@ -185,3 +185,5 @@ orthonormal
 tridiagonal
 orthogonalization
 Numer
+SpectrumBlock
+Frobenius
