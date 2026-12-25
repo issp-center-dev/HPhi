@@ -20,6 +20,8 @@ TEKrylov.dat
   restart with the Taylor expansion it ends before the restart step. If the steps of the
   kept rows do not increase, the rows cannot be those of the continued run: the file is then
   started anew with a warning (removed when the restart uses the Taylor expansion).
+  A time evolution with the Taylor expansion does not use the file: if it cannot remove or
+  update the file of an earlier run, it prints a warning and goes on.
   An example of the file is as follows.
 
 ::

@@ -799,7 +799,7 @@ Real time evolution method
    and the file ``TEKrylov.dat`` (:ref:`Subsec:tekrylov`) is written.
    The Hamiltonian of each step, the times, the output and the restart are those of the Taylor
    expansion; a calculation started with one of the two methods can be continued with the other.
-   The dimension of the Hilbert space per process must be less than :math:`2^{31}`.
+   The dimension of the Hilbert space per process must be at most :math:`2^{31} - 2`.
    This keyword is only for the real-time evolution.
 
 *  ``TEKrylovTol``

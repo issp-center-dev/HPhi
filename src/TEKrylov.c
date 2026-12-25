@@ -99,9 +99,11 @@ int TEKrylovSetup(struct BindStruct *X)
   /* Komega takes the local dimension as a C int. */
   {
     unsigned long int largest = MaxMPI_li(i_max);
-    if (largest > (unsigned long int)INT_MAX) {
-      fprintf(stdoutMPI, "Error: the largest dimension per process (%lu) exceeds INT_MAX=%d, "
-                         "the limit of the Krylov time evolution. Use more MPI processes.\n", largest, INT_MAX);
+    /* (INT_MAX itself is excluded: the counters of the loops over the
+       vector in the library would overflow at the end) */
+    if (largest > (unsigned long int)(INT_MAX - 1)) {
+      fprintf(stdoutMPI, "Error: the largest dimension per process (%lu) exceeds %d (INT_MAX - 1), "
+                         "the limit of the Krylov time evolution. Use more MPI processes.\n", largest, INT_MAX - 1);
       return -1;
     }
   }
@@ -156,7 +158,7 @@ int TEKrylovStep(struct BindStruct *X)
 
   if (!invalid) {
     dt = X->Def.Param.TimeSlice;
-    invalid = !isfinite(dt) || dt < 0 || X->Check.idim_max > (unsigned long int)INT_MAX;
+    invalid = !isfinite(dt) || dt < 0 || X->Check.idim_max > (unsigned long int)(INT_MAX - 1);
   }
   if (SumMPI_i(invalid) != 0) {
     fprintf(stdoutMPI, "Error: invalid TE step storage or time step (Krylov subspace method).\n");

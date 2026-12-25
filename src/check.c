@@ -455,8 +455,12 @@ int check(struct BindStruct *X){
       break;
     case TimeEvolution:
       /* (TEKrylovDim > 0: the basis vectors of the Krylov subspace in addition) */
-      X->Check.max_mem = (4 + 2 + 1 + (X->Def.iTEKrylovDim > 0 ? X->Def.iTEKrylovDim : 0))
-                         * X->Check.idim_max * 16.0 / (pow(10, 9));
+      /* (the number of the vectors as a double: (4 + 2 + 1) * idim_max, as
+         before without them, and no integer product which could overflow) */
+      X->Check.max_mem = (4 + 2 + 1) * X->Check.idim_max * 16.0 / (pow(10, 9));
+      if (X->Def.iTEKrylovDim > 0)
+        X->Check.max_mem = (4.0 + 2.0 + 1.0 + (double)X->Def.iTEKrylovDim)
+                           * (double)X->Check.idim_max * 16.0 / (pow(10, 9));
       break;
     default:
       return FALSE;

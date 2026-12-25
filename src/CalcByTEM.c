@@ -196,11 +196,33 @@ static int te_krylov_file_state(const char *name, int recover)
     if (state != 2) return state;
   }
   errno = 0;
-  if (remove(path) != 0 && errno != ENOENT) {
-    fprintf(stdoutMPI, "Error: cannot remove %s of an earlier run.\n", path);
-    return -1;
-  }
+  if (remove(path) != 0 && errno != ENOENT) return -1;
   return recover ? 2 : 1;
+}
+
+/* Taylor expansion: TEKrylov.dat is not used. The first process alone keeps
+ * it consistent with this run as far as it can (a new run removes the file
+ * of an earlier one; a restart keeps the rows before the restart step) and
+ * only warns when it cannot: the run must not depend on that file. No
+ * collective call: the other processes do nothing here. */
+static void te_krylov_file_unused(const char *name, int recover,
+                                  const struct RestartSeriesSpec *series)
+{
+  char path[2 * D_FileNameMax];
+  char message[256] = "";
+  int n, state;
+  if (myrank != 0) return;
+  n = snprintf(path, sizeof(path), "%s%s", cParentOutputFolder, name);
+  if (n < 0 || (size_t)n >= sizeof(path)) return;
+  if (recover && RestartRecoverTimeSeriesFile(path, series, message, sizeof(message)) != 0) {
+    fprintf(stdoutMPI, "Warning: %s of an earlier run could not be updated (%s); "
+                       "it is not a record of this run.\n", path, message);
+    return;
+  }
+  state = te_krylov_file_state(name, recover);
+  if (state < 0)
+    fprintf(stdoutMPI, "Warning: %s of an earlier run could not be %s; "
+                       "it is not a record of this run.\n", path, recover ? "checked or removed" : "removed");
 }
 
 /* Record the TE schedule and, for continuation, its restored source clock. */
@@ -471,16 +493,19 @@ static int calc_by_tem(
   }else{
     sprintf(sdt_krylov, "%s", cFileNameTEKrylov);
   }
-  {
+  if (!krylov) {
+    te_krylov_file_unused(sdt_krylov, recover, &series);
+  } else {
     /* 0: usable rows, 1: no file, 2: rows which are not a history, -1: error */
     int state = 0;
     if (recover && RestartRecoverTimeSeries(&(X->Bind), sdt_krylov, &series) != 0) return -1;
     if (myrank == 0) state = te_krylov_file_state(sdt_krylov, recover);
-    TE_AGREE_OR_RETURN(state < 0 ? -1 : 0);
+    if (SumMPI_i(state < 0) != 0) {
+      fprintf(stdoutMPI, "Error: cannot read or replace %s%s of an earlier run.\n", cParentOutputFolder, sdt_krylov);
+      return -1;
+    }
     state = SumMPI_i(state);
-    if (!recover && !krylov) {
-      /* (removed by te_krylov_file_state) */
-    } else if (krylov && (!recover || state != 0)) {
+    if (!recover || state != 0) {
       /* A continuation of a run with the Taylor expansion has no rows for
          the steps of that run: the file starts at the first step of this one. */
       if (state == 2)

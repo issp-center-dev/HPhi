@@ -353,6 +353,63 @@ def restart(root, spin):
     print("TEKrylov.dat across runs and restarts PASS", flush=True)
 
 
+def unused_file(root, spin):
+    """The Taylor expansion does not use TEKrylov.dat: it must never fail because of it."""
+    warning = "it is not a record of this run"
+    outputs = {}
+    for case in ("absent", "removable", "blocked"):
+        path = root / ("unused_" + case)
+        shutil.copytree(str(spin), str(path))
+        cost = path / "output" / COST
+        if cost.exists():
+            cost.unlink()
+        if case == "removable":
+            cost.write_text(" # of an earlier run\n0.0 0 0 0.0 0\n")
+        elif case == "blocked":
+            # cannot be removed: a directory which is not empty
+            cost.mkdir()
+            (cost / "keep").write_text("x\n")
+        rc.set_key(path, "modpara.def", "ExpandCoef", 10)
+        rc.drop_key(path, "modpara.def", "TEKrylov")
+        text = rc.run(path, "taylor")
+        assert TAYLOR_MARK in text and "End  : TimeEvolution by Taylor Expansion" in text
+        assert (warning in text) == (case == "blocked"), text
+        assert (cost / "keep").exists() if case == "blocked" else not cost.exists()
+        outputs[case] = {name: (path / "output" / name).read_bytes() for name in ("SS.dat", "Norm.dat", "Flct.dat")}
+        outputs[case]["vector"] = read_vector(path, "zvo_eigenvec_0")[0].tobytes()
+    assert outputs["absent"] == outputs["removable"] == outputs["blocked"]
+    # the same on a restart with the Taylor expansion
+    reference = None
+    for case in ("absent", "blocked"):
+        path = root / ("unused_restart_" + case)
+        shutil.copytree(str(spin), str(path))
+        cost = path / "output" / COST
+        if cost.exists():
+            cost.unlink()
+        rc.set_key(path, "modpara.def", "ExpandCoef", 10)
+        rc.drop_key(path, "modpara.def", "TEKrylov")
+        steps = int(rc.rows(root / "unused_absent", "Norm.dat")[-1, 2])
+        rc.set_key(path, "modpara.def", "Lanczos_max", steps // 2)
+        rc.set_key(path, "calcmod.def", "ReStart", 1)
+        rc.run(path, "first")
+        if case == "blocked":
+            cost.mkdir()
+            (cost / "keep").write_text("x\n")
+        rc.set_key(path, "modpara.def", "Lanczos_max", steps + 1)
+        rc.set_key(path, "calcmod.def", "ReStart", 3)
+        rc.set_key(path, "calcmod.def", "InputEigenVec", 0)
+        text = rc.run(path, "second")
+        assert "End  : TimeEvolution by Taylor Expansion" in text
+        assert (warning in text) == (case == "blocked"), text
+        found = {name: (path / "output" / name).read_bytes() for name in ("SS.dat", "Norm.dat", "Flct.dat")}
+        if reference is None:
+            reference = found
+            np.testing.assert_allclose(rc.rows(path, "SS.dat"), rc.rows(root / "unused_absent", "SS.dat"),
+                                       atol=5e-12, rtol=0)
+        assert found == reference
+    print("Taylor expansion with a TEKrylov.dat which cannot be removed PASS", flush=True)
+
+
 def other_calctype(root):
     """TEKrylovDim outside of the time evolution is refused."""
     path = root / "cg"
@@ -442,6 +499,7 @@ def main():
     root = rc.fresh_dir("te_krylov")
     spin = spin_chain(root)
     restart(root, spin)
+    unused_file(root, spin)
     other_calctype(root)
     if rc.mpi_size() in (1, 4):
         hub = hubbard_quench(root)
