@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>SpectrumVec File &#8212; HΦ Documentation 4.0.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=9814fe92" />
+    <script src="../../_static/documentation_options.js?v=3304f9e4"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="OneBodyTE File" href="OneBodyTE_File_en.html" />
+    <link rel="prev" title="PairExcitationBra file" href="PairExcitationBra_file_en.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="spectrumvec-file">
+<span id="subsec-spectrumvec"></span><h1>SpectrumVec File<a class="headerlink" href="#spectrumvec-file" title="Link to this heading">¶</a></h1>
+<p>The header of the input file for the initial vector to calculate the
+dynamical Green’s functions is defined. The file name and the file
+format (binary type) are as follows.</p>
+<section id="file-name">
+<h2>File name<a class="headerlink" href="#file-name" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>##_rank_$$.dat</p></li>
+</ul>
+<p>## is the prefix given by <code class="docutils literal notranslate"><span class="pre">SpectrumVec</span></code> in the namelist, and $$ is the
+rank number.</p>
+</section>
+<section id="spectrum-of-one-fulldiag-eigenstate">
+<span id="fulldiag-spectrum"></span><h2>Spectrum of one FullDiag eigenstate<a class="headerlink" href="#spectrum-of-one-fulldiag-eigenstate" title="Link to this heading">¶</a></h2>
+<ol class="arabic simple">
+<li><p>In a single-process LAPACK run (<code class="docutils literal notranslate"><span class="pre">CalcType</span> <span class="pre">2</span></code>, <code class="docutils literal notranslate"><span class="pre">Solver</span> <span class="pre">0</span></code>), set
+<code class="docutils literal notranslate"><span class="pre">OutputEigenVec</span> <span class="pre">1</span></code> and <code class="docutils literal notranslate"><span class="pre">CalcSpec</span> <span class="pre">0</span></code> in CalcMod. For the default
+output prefix the ground-state vector is <code class="docutils literal notranslate"><span class="pre">output/zvo_eigenvec_0_rank_0.dat</span></code>.</p></li>
+<li><p>Keep the Hamiltonian and set <code class="docutils literal notranslate"><span class="pre">CalcSpec</span> <span class="pre">1</span></code> in CalcMod. In the
+namelist, add <code class="docutils literal notranslate"><span class="pre">SpectrumVec</span> <span class="pre">zvo_eigenvec_0</span></code> and the desired
+<code class="docutils literal notranslate"><span class="pre">PairExcitation</span></code> or <code class="docutils literal notranslate"><span class="pre">SingleExcitation</span></code> file. A different saved
+eigenstate can be selected by changing the index in the prefix.</p></li>
+<li><p>In ModPara, specify both <code class="docutils literal notranslate"><span class="pre">OmegaMin</span></code> and <code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code>, and set
+<code class="docutils literal notranslate"><span class="pre">NOmega</span></code> to the number of frequencies. To measure excitation
+energies from the selected eigenstate, use its energy as the real
+part of <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code> and the broadening as the imaginary part. For
+example, <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span> <span class="pre">-0.75</span> <span class="pre">0.1</span></code> with <code class="docutils literal notranslate"><span class="pre">OmegaMin</span> <span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">OmegaMax</span> <span class="pre">2</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">NOmega</span> <span class="pre">4</span></code> samples offsets 0, 0.5, 1, and 1.5.</p></li>
+</ol>
+<p>Run <code class="docutils literal notranslate"><span class="pre">HPhi</span> <span class="pre">-e</span> <span class="pre">namelist.def</span></code> once to save the eigenvectors and once to compute the spectrum.
+The spectrum is written to <code class="docutils literal notranslate"><span class="pre">output/zvo_DynamicalGreen.dat</span></code>. In Standard
+mode, use <code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">&quot;FullDiag&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">EigenVecIO</span> <span class="pre">=</span> <span class="pre">&quot;out&quot;</span></code> for the first
+run, then <code class="docutils literal notranslate"><span class="pre">CalcSpec</span> <span class="pre">=</span> <span class="pre">&quot;Normal&quot;</span></code> and the desired <code class="docutils literal notranslate"><span class="pre">SpectrumType</span></code> for
+the second. Standard mode supplies the frequency bounds in the generated
+ModPara file.</p>
+</section>
+<section id="binary-file-format">
+<span id="parameters-17"></span><span id="file-format-17"></span><h2>Binary file format<a class="headerlink" href="#binary-file-format" title="Link to this heading">¶</a></h2>
+<p>The spectrum reader expects the fields of <a class="reference internal" href="../outputfiles_en/eigenvec_en.html#subsec-eigenvec"><span class="std std-ref">eigenvec.dat</span></a>
+in the following order.</p>
+<ol class="arabic simple">
+<li><p>The saved step (<code class="docutils literal notranslate"><span class="pre">int</span></code>, zero for FullDiag).</p></li>
+<li><p>The vector dimension <span class="math notranslate nohighlight">\(D\)</span> (<code class="docutils literal notranslate"><span class="pre">unsigned</span> <span class="pre">long</span> <span class="pre">int</span></code>).</p></li>
+<li><p><span class="math notranslate nohighlight">\(D+1\)</span> values of type <code class="docutils literal notranslate"><span class="pre">complex</span> <span class="pre">double</span></code>. The coefficients occupy
+elements 1 through <span class="math notranslate nohighlight">\(D\)</span> and element 0 is unused.</p></li>
+</ol>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<p class="logo">
+  <a href="../../index.html">
+    <img class="logo" src="../../_static/logo_HPhi.png" alt="Logo" />
+    
+  </a>
+</p>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction_en.html">1. What is <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span>?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howtouse/ho-index.html">2. How to use <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/tu-index.html">3. Tutorial</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../fi-index.html">4. File specification</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../standardmode_en/index_standardmode_en.html">4.1. Input files for <em>Standard</em> mode</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index_expertmode_en.html">4.2. Input files for <em>Expert</em> mode</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="index_expertmode_en.html#quick-reference">4.2.1. Quick Reference</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index_expertmode_en.html#detailed-specifications">4.2.2. Detailed Specifications</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../outputfiles_en/index_outputfiles_en.html">4.3. Output files</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../algorithm/al-index.html">5. Algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../technical/index.html">6. Technical Details</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../related/index.html">7. Related Tools</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../acknowledgement_en.html">8. Acknowledgement</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../fi-index.html"><span class="section-number">4. </span>File specification</a><ul>
+  <li><a href="index_expertmode_en.html"><span class="section-number">4.2. </span>Input files for <em>Expert</em> mode</a><ul>
+      <li>Previous: <a href="PairExcitationBra_file_en.html" title="previous chapter">PairExcitationBra file</a></li>
+      <li>Next: <a href="OneBodyTE_File_en.html" title="next chapter">OneBodyTE File</a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2022, The University of Tokyo.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/filespecification/expertmode_en/SpectrumVec_File_en.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

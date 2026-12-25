@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+
+<html lang="ja" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>eigenvec.dat &#8212; HΦ マニュアル 4.0.0 ドキュメント</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=9814fe92" />
+    <script src="../../_static/documentation_options.js?v=aa1e424a"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/translations.js?v=4755f45a"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="検索" href="../../search.html" />
+    <link rel="next" title="tmpvecファイル" href="tmpvec_ja.html" />
+    <link rel="prev" title="ham.dat" href="ham_ja.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="eigenvec-dat">
+<span id="subsec-eigenvec"></span><h1>eigenvec.dat<a class="headerlink" href="#eigenvec-dat" title="Link to this heading">¶</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">CalcMod</span></code> ファイルで <code class="docutils literal notranslate"><span class="pre">OutputEigenVec=1</span></code> とした場合に、固有ベクトルを
+バイナリ形式で出力します。反復法では指定された状態を出力し、FullDiagでは
+全固有ベクトルを出力します。</p>
+<p><code class="docutils literal notranslate"><span class="pre">InputEigenVec=1</span></code> は、対応するリスタート・スペクトル計算で反復法の
+出力ファイルを読み込みます。FullDiag出力も同じバイナリ配置ですが、
+FullDiagのリスタート機能ではありません。FullDiagでは常に対角化を実行します。</p>
+<section id="id1">
+<h2>ファイル名<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>##_eigenvec_&amp;&amp;_rank_$$.dat</p></li>
+</ul>
+<p>##はModParaファイル内の[string02]で指定されるヘッダ、&amp;&amp;は0始まりの
+固有状態番号、$$はランク番号を表します。</p>
+<p>反復法では、各MPIランクが局所Hilbert空間の成分を自身のランク番号の
+ファイルへ出力します。FullDiagでは各ファイルに分割されていない1本の
+固有ベクトルを格納するため、ScaLAPACK/ELPAや <code class="docutils literal notranslate"><span class="pre">ExpecMode=1</span></code> / <code class="docutils literal notranslate"><span class="pre">2</span></code> を
+用いたMPI実行でも <code class="docutils literal notranslate"><span class="pre">##_eigenvec_&amp;&amp;_rank_0.dat</span></code> だけを出力します。</p>
+</section>
+<section id="id2">
+<h2>ファイル形式<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
+<p>ファイルには、順に反復回数（<code class="docutils literal notranslate"><span class="pre">int</span></code>）、ベクトル次元
+（<code class="docutils literal notranslate"><span class="pre">unsigned</span> <span class="pre">long</span> <span class="pre">int</span></code>）、<code class="docutils literal notranslate"><span class="pre">complex</span> <span class="pre">double</span></code> 型の
+<code class="docutils literal notranslate"><span class="pre">local_size+1</span></code> 成分を格納します。</p>
+<p><strong>Note:</strong>  <code class="docutils literal notranslate"><span class="pre">eigen_vector</span></code>の一番最初の成分は計算に使用しません。</p>
+<p>FullDiagでは反復回数は0、ベクトル次元はHilbert空間の全次元です。この指定を
+有効にすると、<span class="math notranslate nohighlight">\(N_{\rm H}\)</span> 本のファイルへ合計
+<span class="math notranslate nohighlight">\(N_{\rm H}^2\)</span> 個の複素数成分を出力するため、ディスク使用量は
+<span class="math notranslate nohighlight">\(O(N_{\rm H}^2)\)</span> になります。</p>
+</section>
+<section id="sector-fulldiag">
+<h2>sector FullDiagの固有状態<a class="headerlink" href="#sector-fulldiag" title="Link to this heading">¶</a></h2>
+<p>エキスパートモードで <code class="docutils literal notranslate"><span class="pre">TransSym</span></code> を指定し、<code class="docutils literal notranslate"><span class="pre">CalcType=2</span></code> と
+<code class="docutils literal notranslate"><span class="pre">OutputEigenVec=1</span></code> を与えると、sector内の <strong>全</strong> 固有状態を
+<code class="docutils literal notranslate"><span class="pre">##_eigenvec_&amp;&amp;_rank_$$.dat</span></code> に保存します。状態番号&amp;&amp;はエネルギー昇順の
+0始まりで、<code class="docutils literal notranslate"><span class="pre">##_energy_sector.dat</span></code> と同じ順序です。縮退した準位内の状態は
+一意ではなく、順序・位相・基底はsolverや実行ごとに異なり得ます。
+各MPIランクは所有成分を持たない場合も含めて自身の区間を出力するため、
+次元 <span class="math notranslate nohighlight">\(D\)</span> のsectorを <span class="math notranslate nohighlight">\(P\)</span> ランクで計算すると
+<span class="math notranslate nohighlight">\(D\times P\)</span> 個のファイルになります
+（<span class="math notranslate nohighlight">\(D=10{,}000\)</span>、<span class="math notranslate nohighlight">\(P=16\)</span> なら160,000個）。状態範囲の指定は
+できません。</p>
+<p>これらのファイルは上記のrawバイナリ配置ではなく、<a class="reference internal" href="../expertmode_ja/TransSym_file_ja.html#subsec-transsym"><span class="std std-ref">TransSym指定ファイル</span></a> に
+記載したsector checkpoint形式です。raw FullDiagと意図的に同じファイル名を
+使っており、<code class="docutils literal notranslate"><span class="pre">TransSym</span></code> の有無で形式が決まります。読み込む前に、どちらの
+計算の出力かを確認してください。ヘッダには <code class="docutils literal notranslate"><span class="pre">source_method=2</span></code>
+（FullDiag）、状態番号、step 0、time 0と、定義ファイルのHamiltonian
+digestではなく対角化した行列の <code class="docutils literal notranslate"><span class="pre">hphi-sector-matrix-fnv1a64-v1</span></code> digestを
+記録します。</p>
+<p>保存した状態は、同じsector・MPIランク数・基底順序・位相・layoutの計算で
+再利用できます。</p>
+<ul class="simple">
+<li><p>時間発展: 例えば状態2のランク別ファイルを、別の実行ディレクトリの
+<code class="docutils literal notranslate"><span class="pre">output/seed_rank_$$.dat</span></code> へコピーし、namelistに <code class="docutils literal notranslate"><span class="pre">SpectrumVec</span> <span class="pre">seed</span></code>
+を加えます（<code class="docutils literal notranslate"><span class="pre">CalcType=4</span></code>、<code class="docutils literal notranslate"><span class="pre">InputEigenVec=1</span></code>）。TEは自身の
+<code class="docutils literal notranslate"><span class="pre">##_eigenvec_&amp;&amp;</span></code> ファイルを出力するため、同じディレクトリでは
+他のFullDiag状態を上書きします。</p></li>
+<li><p>CG: <code class="docutils literal notranslate"><span class="pre">InputEigenVec=1</span></code> は <code class="docutils literal notranslate"><span class="pre">##_eigenvec_0</span></code> から
+<code class="docutils literal notranslate"><span class="pre">##_eigenvec_(exct-1)</span></code> を読み込み、反復せずにCG入力のHamiltonianで
+再評価します。再評価だけなら <code class="docutils literal notranslate"><span class="pre">OutputEigenVec=0</span></code> を指定してください。
+<code class="docutils literal notranslate"><span class="pre">OutputEigenVec=1</span></code> は入力ファイルをCGのcheckpointで上書きし、CGの
+相関ファイルもFullDiagと同じ名前（ <code class="docutils literal notranslate"><span class="pre">##_cisajs_eigen&amp;&amp;.dat</span></code> など）で
+出力します。元のFullDiagの出力を残すには別ディレクトリへコピーしてください。</p></li>
+</ul>
+<p>TEとCGの既定layoutは <code class="docutils literal notranslate"><span class="pre">HPHI_SYMMETRY_BASIS_LAYOUT=distributed</span></code> ですが、
+FullDiagはreplicated layoutで状態を書きます。利用側の実行では
+<code class="docutils literal notranslate"><span class="pre">HPHI_SYMMETRY_BASIS_LAYOUT=replicated</span></code> を指定してください。利用側は
+自身の定義ファイルのHamiltonianを評価し、quenchも可能です。FullDiagの
+digestは行列digestなので、読込ログは
+<code class="docutils literal notranslate"><span class="pre">source_hamiltonian_kind=sector_matrix_v1</span> <span class="pre">hamiltonian_changed=unknown</span></code>
+を表示します。</p>
+<p>編集した行列や外部で作成した行列を <code class="docutils literal notranslate"><span class="pre">InputHam=1</span></code> で対角化した状態
+（<a class="reference internal" href="ham_ja.html#subsec-ham"><span class="std std-ref">ham.dat</span></a>）も同様です。ヘッダはその行列のdigestを持ちますが、
+利用側は自身の定義ファイルのHamiltonianを使います。CGは編集した行列の固有値を
+再現せず、そのHamiltonianで <span class="math notranslate nohighlight">\(\langle v|H|v\rangle\)</span> を再評価し、TEも
+そのHamiltonianで時間発展します。</p>
+<p><code class="docutils literal notranslate"><span class="pre">fulldiag/</span></code> で2ランクのFullDiagを実行した後、状態2からTEを行う
+POSIX shellの例:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>mkdir -p te/output
+cp fulldiag/*.def te/
+for rank in 0 1; do
+  cp fulldiag/output/zvo_eigenvec_2_rank_${rank}.dat \
+     te/output/seed_rank_${rank}.dat
+done
+# te/ で calc.def に CalcType 4 と InputEigenVec 1 を設定し、
+# TEOneBody の時刻表と "SpectrumVec seed" を namelist に加えてから、
+# 同じ2ランクで実行します:
+# HPHI_SYMMETRY_BASIS_LAYOUT=replicated mpiexec -np 2 HPhi -e namelist.def
+</pre></div>
+</div>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<p class="logo">
+  <a href="../../index.html">
+    <img class="logo" src="../../_static/logo_HPhi.png" alt="Logo" />
+    
+  </a>
+</p>
+
+
+
+
+
+
+
+
+<h3>ナビゲーション</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction_ja.html">1. What is <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span>?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howtouse/ho-index.html">2. How to use <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/tu-index.html">3. チュートリアル</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../fi-index.html">4. ファイルフォーマット</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../standardmode_ja/index_standardmode_ja.html">4.1. スタンダードモード用入力ファイル</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../expertmode_ja/index_expertmode_ja.html">4.2. エキスパートモード用入力ファイル</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index_outputfiles_ja.html">4.3. 出力ファイル</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="index_outputfiles_ja.html#id2">4.3.1. クイックリファレンス</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index_outputfiles_ja.html#id3">4.3.2. 詳細仕様</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../algorithm/al-index.html">5. アルゴリズム</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../technical/index.html">6. 技術詳細</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../related/index.html">7. 関連ツール</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../acknowledgement_ja.html">8. 謝辞</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../fi-index.html"><span class="section-number">4. </span>ファイルフォーマット</a><ul>
+  <li><a href="index_outputfiles_ja.html"><span class="section-number">4.3. </span>出力ファイル</a><ul>
+      <li>Previous: <a href="ham_ja.html" title="前の章へ">ham.dat</a></li>
+      <li>Next: <a href="tmpvec_ja.html" title="次の章へ">tmpvecファイル</a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">クイック検索</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="検索" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2022, The University of Tokyo.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/filespecification/outputfiles_ja/eigenvec_ja.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+
+<html lang="ja" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>2.1. 要件 &#8212; HΦ マニュアル 4.0.0 ドキュメント</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=9814fe92" />
+    <script src="../_static/documentation_options.js?v=aa1e424a"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/translations.js?v=4755f45a"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="検索" href="../search.html" />
+    <link rel="next" title="2.2. インストール方法" href="installation_ja.html" />
+    <link rel="prev" title="2. How to use \({\mathcal H}\Phi\)" href="ho-index.html" />
+   
+  <link rel="stylesheet" href="../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="ch-prerequisite">
+<span id="id1"></span><h1><span class="section-number">2.1. </span>要件<a class="headerlink" href="#ch-prerequisite" title="Link to this heading">¶</a></h1>
+<p><span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span> のコンパイルおよび使用には次のものが必要です。</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>C/fortran コンパイラ (インテル、富士通、GNUなど)</p></li>
+<li><p>BLAS/LAPACKライブラリ (インテルMKL, 富士通, ATLASなど)</p></li>
+<li><p>MPIライブラリ (MPI並列を行わない場合は必要ありません)</p></li>
+<li><p>ScaLAPACKライブラリ (全対角化で使用しない場合は必要ありません)</p></li>
+<li><p>MAGMAライブラリ (全対角化で使用しない場合は必要ありません)</p></li>
+<li><p>ELPAライブラリ (全対角化で使用しない場合は必要ありません。非スレッド版が必要で、CPU実行には 2021.11 以降、GPU実行には CUDA を有効にしてビルドした 2023.11.001 以降が必要です)</p></li>
+</ul>
+</div></blockquote>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<div class="line-block">
+<div class="line"><strong>例/ intelコンパイラーでの設定</strong></div>
+<div class="line">intelコンパイラを使用する場合には、コンパイラに付属の設定用スクリプトを使用するのが簡単です。</div>
+<div class="line">64ビットOSでbashを使っている場合には</div>
+</div>
+<div class="line-block">
+<div class="line"><code class="docutils literal notranslate"><span class="pre">source</span> <span class="pre">/opt/intel/bin/compilervars.sh</span> <span class="pre">intel64</span></code></div>
+<div class="line">または</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">source</span> <span class="pre">/opt/intel/bin/iccvars.sh</span> <span class="pre">intel64</span></code></div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">source</span> <span class="pre">/opt/intel/mkl/bin/mklvars.sh</span></code></div>
+</div>
+</div>
+<p>等を<code class="docutils literal notranslate"><span class="pre">~/.bashrc</span></code>に記載してください。
+詳しくはお手持ちのコンパイラ、ライブラリのマニュアルをお読みください。</p>
+<section id="mpi">
+<h2><span class="section-number">2.1.1. </span>MPI 回帰試験<a class="headerlink" href="#mpi" title="Link to this heading">¶</a></h2>
+<p>対称性と再開の試験には Python 3.10 以降と NumPy を使用します。
+シェル試験には <code class="docutils literal notranslate"><span class="pre">awk</span></code> などの POSIX ユーティリティを使用します。
+SpinGC と Kondo の時間発展試験を一緒に実行するには、MPI と C の OpenMP を
+有効にしてビルドし、ソースディレクトリで次を実行します。</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">MPIRUN</span><span class="o">=</span><span class="s2">"mpiexec -np 4"</span><span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">2</span><span class="w"> </span>ctest<span class="w"> </span>--test-dir<span class="w"> </span>build<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output-on-failure<span class="w"> </span>-R<span class="w"> </span><span class="s1">'^symmetry_(spingc|kondo)_te$'</span>
+</pre></div>
+</div>
+<p>この試験入力が対応するランク数は SpinGC が 1・4・16、Kondo が 1・2・4・16
+です。それ以外の正のランク数は CTest でスキップされます。
+SpinGC の試験は、マルチスレッド時に HPhi が報告するスレッド数も確認します。</p>
+<p>FullDiag の <code class="docutils literal notranslate"><span class="pre">HPHI_FD_REQUIRE_BACKENDS=LAPACK,ScaLAPACK,ELPA</span></code> は、
+指定したすべてのバックエンドで数値比較が成功することを要求します。
+対応するライブラリを有効にしてビルドし、分散バックエンドには2ランク以上を
+使用してください。<code class="docutils literal notranslate"><span class="pre">HPHI_FD_CASES=boundary</span></code> はセクター FullDiag 試験で
+小さい対称性セクターを選びます。この Spin セクターの次元は10です。
+通常基底のスピンレス試験では次元32のグランドカノニカル基底も検査します。</p>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<p class="logo">
+  <a href="../index.html">
+    <img class="logo" src="../_static/logo_HPhi.png" alt="Logo" />
+    
+  </a>
+</p>
+
+
+
+
+
+
+
+
+<h3>ナビゲーション</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction_ja.html">1. What is <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span>?</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="ho-index.html">2. How to use <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span></a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">2.1. 要件</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#mpi">2.1.1. MPI 回帰試験</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="installation_ja.html">2.2. インストール方法</a></li>
+<li class="toctree-l2"><a class="reference internal" href="directorystructure_ja.html">2.3. ディレクトリ構成</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basicusage_ja.html">2.4. 基本的な使い方</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting_ja.html">2.5. トラブルシューティング</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/tu-index.html">3. チュートリアル</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../filespecification/fi-index.html">4. ファイルフォーマット</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../algorithm/al-index.html">5. アルゴリズム</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../technical/index.html">6. 技術詳細</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../related/index.html">7. 関連ツール</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../acknowledgement_ja.html">8. 謝辞</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../index.html">Documentation overview</a><ul>
+  <li><a href="ho-index.html"><span class="section-number">2. </span>How to use <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span></a><ul>
+      <li>Previous: <a href="ho-index.html" title="前の章へ"><span class="section-number">2. </span>How to use <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span></a></li>
+      <li>Next: <a href="installation_ja.html" title="次の章へ"><span class="section-number">2.2. </span>インストール方法</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">クイック検索</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="検索" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2022, The University of Tokyo.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../_sources/howtouse/prerequisite_ja.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

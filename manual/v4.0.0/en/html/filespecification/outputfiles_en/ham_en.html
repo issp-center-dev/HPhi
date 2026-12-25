@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>ham.dat &#8212; HΦ Documentation 4.0.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=9814fe92" />
+    <script src="../../_static/documentation_options.js?v=3304f9e4"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="eigenvec.dat" href="eigenvec_en.html" />
+    <link rel="prev" title="NBodyG.dat" href="NBodyG_en.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="ham-dat">
+<span id="subsec-ham"></span><h1>ham.dat<a class="headerlink" href="#ham-dat" title="Link to this heading">¶</a></h1>
+<p>In raw FullDiag, <code class="docutils literal notranslate"><span class="pre">OutputHam=1</span></code> writes the nonzero lower triangle of the
+Hamiltonian in Matrix Market coordinate format. Each real and imaginary
+part is written with 17 significant digits. <code class="docutils literal notranslate"><span class="pre">InputHam=1</span></code> reads this file
+for eigenvalues, energy expectations and FullDiag spectra. For a spectrum,
+supply the Hamiltonian in the basis reached by the excitation operator.
+The input eigenvector belongs to the original sector. HPhi checks both
+matrix dimensions. Match the basis order and target sector even when
+several sectors have the same dimension.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>%%MatrixMarket matrix coordinate complex hermitian
+28 28 56
+1 1 1.000000 0.000000
+2 1 0.500000 0.000000
+3 2 0.500000 0.000000
+4 3 0.500000 0.000000
+5 4 0.500000 0.000000
+6 5 0.500000 0.000000
+7 6 0.500000 0.000000
+7 7 1.000000 0.000000
+    …
+</pre></div>
+</div>
+<section id="file-name">
+<span id="file-name-15"></span><h2>File name<a class="headerlink" href="#file-name" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">output/##_Ham.dat</span></code></p></li>
+</ul>
+<p>## indicates [string02] in a ModPara file.</p>
+</section>
+<section id="file-format">
+<span id="file-format-39"></span><h2>File format<a class="headerlink" href="#file-format" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Line 1: Header</p></li>
+<li><p>Line 2:
+[int01] [int02] [int03]</p></li>
+<li><p>Lines3-:[int04] [int05] [double01] [double02]</p></li>
+</ul>
+</section>
+<section id="parameters">
+<span id="parameters-39"></span><h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading">¶</a></h2>
+<ul>
+<li><p>[int01]</p>
+<p><strong>Type :</strong> Int</p>
+<p><strong>Description :</strong> Number of rows of Hamiltonian.</p>
+</li>
+<li><p>[int02]</p>
+<p><strong>Type :</strong> Int</p>
+<p><strong>Description :</strong> Number of columns of Hamiltonian.</p>
+</li>
+<li><p>[int03]</p>
+<p><strong>Type :</strong> Int</p>
+<p><strong>Description :</strong> Number of nonzero elements of Hamiltonian.</p>
+</li>
+<li><p>[double01], [double02]</p>
+<p><strong>Type :</strong> Double</p>
+<p><strong>Description :</strong> The value of Hamiltonian;
+[double01] and [double02]
+represent real and imaginary part of the Hamiltonian, respectively.</p>
+</li>
+</ul>
+</section>
+<section id="sector-fulldiag-hamiltonian">
+<h2>Sector FullDiag Hamiltonian<a class="headerlink" href="#sector-fulldiag-hamiltonian" title="Link to this heading">¶</a></h2>
+<p>With <code class="docutils literal notranslate"><span class="pre">TransSym</span></code> (<a class="reference internal" href="../expertmode_en/TransSym_file_en.html#subsec-transsym"><span class="std std-ref">TransSym file</span></a>) and expert-mode <code class="docutils literal notranslate"><span class="pre">CalcType=2</span></code>,
+<code class="docutils literal notranslate"><span class="pre">OutputHam=1</span></code> writes the <span class="math notranslate nohighlight">\(D\times D\)</span> Hamiltonian of the selected
+sector to <code class="docutils literal notranslate"><span class="pre">output/##_ham_sector.mtx</span></code> and stops; no eigenvalues,
+correlations or eigenstates are computed. <code class="docutils literal notranslate"><span class="pre">InputHam=1</span></code> reads the same file
+and diagonalizes that matrix. Such a run can still write, besides the
+eigenvalues, the requested correlations and, with <code class="docutils literal notranslate"><span class="pre">OutputEigenVec=1</span></code>, every
+eigenstate. <code class="docutils literal notranslate"><span class="pre">OutputHam</span></code> and <code class="docutils literal notranslate"><span class="pre">InputHam</span></code> cannot be combined.</p>
+<p>The file is a Matrix Market <code class="docutils literal notranslate"><span class="pre">coordinate</span> <span class="pre">complex</span> <span class="pre">hermitian</span></code> matrix. Its basis
+is HPhi’s ordered sector representatives with their phase convention, and the
+<code class="docutils literal notranslate"><span class="pre">%</span> <span class="pre">HPHI</span> <span class="pre">key=value</span></code> lines identify that basis. An example for a spin chain
+with <code class="docutils literal notranslate"><span class="pre">TransSym</span></code> (6 sites, momentum <span class="math notranslate nohighlight">\(k=1\)</span>, <span class="math notranslate nohighlight">\(D=3\)</span>):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>%%MatrixMarket matrix coordinate complex hermitian
+% HPHI format=sector-hamiltonian-v1
+% HPHI scalar=complex-binary64
+% HPHI model=Spin
+% HPHI nsite=6
+% HPHI nup=3
+% HPHI ndown=3
+% HPHI ne=3
+% HPHI local_site_mask=0000000000000000
+% HPHI fixed_flags=0
+% HPHI phase=1
+% HPHI full_dim=20
+% HPHI sector_dim=3
+% HPHI group_digest=8a08ff3f5c2433e3
+% HPHI sector_count=3
+% HPHI sector_xor=ba8fc1732fc70785
+% HPHI sector_sum=640126bcd43ffa9b
+% HPHI basis_order=110eb94c9a548c63
+3 3 6
+1 1 0.80000000000000004 0
+2 1 0.62 -0.11
+3 1 0.21473720558371184 0.59193575034635193
+2 2 0.48999999999999999 0
+3 2 0.40526279441628799 0.48193575034635183
+3 3 0.48999999999999999 0
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Line 1 is <code class="docutils literal notranslate"><span class="pre">%%MatrixMarket</span> <span class="pre">matrix</span> <span class="pre">coordinate</span> <span class="pre">complex</span> <span class="pre">hermitian</span></code>.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">%</span> <span class="pre">HPHI</span></code> lines hold each of the following 17 keys once, in any
+order. Integers are decimal; masks and digests have 16 hexadecimal digits:
+<code class="docutils literal notranslate"><span class="pre">format=sector-hamiltonian-v1</span></code>, <code class="docutils literal notranslate"><span class="pre">scalar=complex-binary64</span></code>, <code class="docutils literal notranslate"><span class="pre">model</span></code>
+(<code class="docutils literal notranslate"><span class="pre">Spin</span></code>, <code class="docutils literal notranslate"><span class="pre">SpinGC</span></code>, <code class="docutils literal notranslate"><span class="pre">SpinlessFermion</span></code>, <code class="docutils literal notranslate"><span class="pre">Hubbard</span></code>, <code class="docutils literal notranslate"><span class="pre">tJ</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Kondo</span></code>, <code class="docutils literal notranslate"><span class="pre">KondoNConserved</span></code>, <code class="docutils literal notranslate"><span class="pre">KondoGC</span></code>, <code class="docutils literal notranslate"><span class="pre">HubbardNConserved</span></code>,
+<code class="docutils literal notranslate"><span class="pre">tJNConserved</span></code>, <code class="docutils literal notranslate"><span class="pre">HubbardGC</span></code>, <code class="docutils literal notranslate"><span class="pre">SpinlessFermionGC</span></code>), <code class="docutils literal notranslate"><span class="pre">nsite</span></code>, <code class="docutils literal notranslate"><span class="pre">nup</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ndown</span></code>, <code class="docutils literal notranslate"><span class="pre">ne</span></code>, <code class="docutils literal notranslate"><span class="pre">local_site_mask</span></code>, <code class="docutils literal notranslate"><span class="pre">fixed_flags</span></code>, <code class="docutils literal notranslate"><span class="pre">phase</span></code>,
+<code class="docutils literal notranslate"><span class="pre">full_dim</span></code>, <code class="docutils literal notranslate"><span class="pre">sector_dim</span></code>, <code class="docutils literal notranslate"><span class="pre">group_digest</span></code>, <code class="docutils literal notranslate"><span class="pre">sector_count</span></code>,
+<code class="docutils literal notranslate"><span class="pre">sector_xor</span></code>, <code class="docutils literal notranslate"><span class="pre">sector_sum</span></code> and <code class="docutils literal notranslate"><span class="pre">basis_order</span></code>. The values are the
+basis identity of a sector checkpoint; some of them, such as the group and
+sector digests, also appear in the sector manifest of
+<a class="reference internal" href="../expertmode_en/TransSym_file_en.html#subsec-transsym"><span class="std std-ref">TransSym file</span></a>. A sector with <code class="docutils literal notranslate"><span class="pre">SpinFlipParity</span></code> also has the
+comment line <code class="docutils literal notranslate"><span class="pre">%</span> <span class="pre">spin_flip_operator=product_sigma_x</span> <span class="pre">spin_flip_parity=+1</span></code>
+(or <code class="docutils literal notranslate"><span class="pre">-1</span></code>) after the <code class="docutils literal notranslate"><span class="pre">scalar</span></code> line; readers skip it, and the
+<code class="docutils literal notranslate"><span class="pre">group_digest</span></code> identifies <span class="math notranslate nohighlight">\(P_x\)</span> and <span class="math notranslate nohighlight">\(p\)</span>.</p></li>
+<li><p>The dimension line is <code class="docutils literal notranslate"><span class="pre">D</span> <span class="pre">D</span> <span class="pre">nnz</span></code> and each data line is
+<code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">column</span> <span class="pre">real</span> <span class="pre">imag</span></code>. Only the one-based lower triangle
+(<span class="math notranslate nohighlight">\({\rm row}\ge{\rm column}\)</span>) is written. HPhi writes the nonzero
+elements column by column with increasing rows, using 17 significant digits
+(a signed zero is written as +0), so the file restores the binary64 values
+that were diagonalized.</p></li>
+</ul>
+<p>On input the data lines may come in any order and may include explicit zeros.
+Missing elements are zero and the upper triangle is the complex conjugate of
+the lower one. Diagonal imaginary parts must be exactly zero. Blank lines and
+general <code class="docutils literal notranslate"><span class="pre">%</span></code> comments may appear between line 1 and the dimension line and
+after the last data line; LF and CRLF line ends are accepted.</p>
+<p>Identity keys that do not match the sector of the current input (including
+another sector of the same dimension), a missing, repeated or unknown key, a
+malformed value, a dimension or <code class="docutils literal notranslate"><span class="pre">nnz</span></code> mismatch, an index out of range or in
+the upper triangle, a repeated coordinate (zeros included), a non-finite
+value, a nonzero diagonal imaginary part, fewer or more data lines than
+declared, an extra token and an overlong line are errors: every MPI rank
+stops before the diagonalization.</p>
+<p>Keep the <code class="docutils literal notranslate"><span class="pre">%</span> <span class="pre">HPHI</span></code> lines when editing coefficients. A matrix made by other
+tools is read under the same rules if its basis identity matches; differing
+from the Hamiltonian of the definition files is not an error. For example,
+this POSIX shell snippet doubles every coefficient and hence every eigenvalue:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>awk '/^%/ || NF != 4 { print; next }
+     { $3 = sprintf("%.17g", 2 * $3); $4 = sprintf("%.17g", 2 * $4); print }' \
+    output/zvo_ham_sector.mtx &gt; edited.mtx
+mv edited.mtx output/zvo_ham_sector.mtx
+# Set OutputHam 0 and InputHam 1 in calc.def and run the same input.
+</pre></div>
+</div>
+<p>The matrix file of a basis can be read with another MPI rank count and solver
+(LAPACK, ScaLAPACK or ELPA). Even with ELPA on several ranks each rank keeps
+only its own columns; the root reads the data lines and distributes them in
+fixed-size chunks. Eigenstate checkpoints, in contrast, need the rank count
+and layout they were written with.</p>
+<p>An <code class="docutils literal notranslate"><span class="pre">InputHam=1</span></code> run records <code class="docutils literal notranslate"><span class="pre">matrix_source=input</span></code> and the <code class="docutils literal notranslate"><span class="pre">matrix_digest</span></code>
+of the values read in the manifest, and its eigenstate checkpoints carry that
+digest. TE or CG runs that use these states evolve or re-evaluate them with the
+Hamiltonian of their own definition files (<a class="reference internal" href="eigenvec_en.html#subsec-eigenvec"><span class="std std-ref">eigenvec.dat</span></a>), so their
+energies need not equal the eigenvalues of the edited matrix.</p>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<p class="logo">
+  <a href="../../index.html">
+    <img class="logo" src="../../_static/logo_HPhi.png" alt="Logo" />
+    
+  </a>
+</p>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction_en.html">1. What is <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span>?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howtouse/ho-index.html">2. How to use <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/tu-index.html">3. Tutorial</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../fi-index.html">4. File specification</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../standardmode_en/index_standardmode_en.html">4.1. Input files for <em>Standard</em> mode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../expertmode_en/index_expertmode_en.html">4.2. Input files for <em>Expert</em> mode</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index_outputfiles_en.html">4.3. Output files</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="index_outputfiles_en.html#quick-reference">4.3.1. Quick Reference</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index_outputfiles_en.html#detailed-specifications">4.3.2. Detailed Specifications</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../algorithm/al-index.html">5. Algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../technical/index.html">6. Technical Details</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../related/index.html">7. Related Tools</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../acknowledgement_en.html">8. Acknowledgement</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../fi-index.html"><span class="section-number">4. </span>File specification</a><ul>
+  <li><a href="index_outputfiles_en.html"><span class="section-number">4.3. </span>Output files</a><ul>
+      <li>Previous: <a href="NBodyG_en.html" title="previous chapter">NBodyG.dat</a></li>
+      <li>Next: <a href="eigenvec_en.html" title="next chapter">eigenvec.dat</a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2022, The University of Tokyo.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/filespecification/outputfiles_en/ham_en.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

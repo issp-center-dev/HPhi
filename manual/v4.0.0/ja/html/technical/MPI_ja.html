@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+
+<html lang="ja" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>6.2. MPI並列化 &#8212; HΦ マニュアル 4.0.0 ドキュメント</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=9814fe92" />
+    <script src="../_static/documentation_options.js?v=aa1e424a"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/translations.js?v=4755f45a"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="検索" href="../search.html" />
+    <link rel="next" title="6.3. OpenMP並列化" href="openmp_ja.html" />
+    <link rel="prev" title="6.1. ヒルベルト空間の構成" href="hilbert_ja.html" />
+   
+  <link rel="stylesheet" href="../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="mpi">
+<h1><span class="section-number">6.2. </span>MPI並列化<a class="headerlink" href="#mpi" title="Link to this heading">¶</a></h1>
+<p>本節では <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span> で使用されるMPI並列化戦略について説明します。</p>
+<section id="id1">
+<h2><span class="section-number">6.2.1. </span>概要<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<p><span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span> はMPIを使用して複数プロセス間で計算を並列化します。
+ヒルベルト空間の基底状態はMPIプロセス間に分散され、
+ハミルトニアンの行列ベクトル積 <span class="math notranslate nohighlight">\(\hat{H}|\psi\rangle\)</span> が並列に実行されます。</p>
+</section>
+<section id="id2">
+<h2><span class="section-number">6.2.2. </span>サイトの分類<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
+<p><span class="math notranslate nohighlight">\(N\)</span> サイト系で <span class="math notranslate nohighlight">\(N_{\rm proc}\)</span> MPIプロセスを使用する場合、
+サイトは2つのカテゴリに分類されます：</p>
+<dl class="simple">
+<dt><strong>ローカルサイト</strong> (<span class="math notranslate nohighlight">\(N_{\rm local}\)</span> サイト)</dt><dd><p>量子状態が各プロセス内に格納されるサイト。
+これらのサイトに対する基底状態操作はローカルで実行可能。</p>
+</dd>
+<dt><strong>プロセス間サイト</strong> (<span class="math notranslate nohighlight">\(N_{\rm inter}\)</span> サイト)</dt><dd><p>量子状態が複数プロセスにまたがるサイト。
+これらのサイトに対する操作にはMPI通信が必要。</p>
+</dd>
+</dl>
+<p>関係式：</p>
+<div class="math notranslate nohighlight" id="equation-technical-mpi-ja-0">
+<span class="eqno">(6.1)<a class="headerlink" href="#equation-technical-mpi-ja-0" title="Link to this equation">¶</a></span>\[N_{\rm local} = N - \log_2(N_{\rm proc})\]</div>
+<div class="math notranslate nohighlight" id="equation-technical-mpi-ja-1">
+<span class="eqno">(6.2)<a class="headerlink" href="#equation-technical-mpi-ja-1" title="Link to this equation">¶</a></span>\[N_{\rm inter} = \log_2(N_{\rm proc})\]</div>
+<p>例えば、8サイト系で4 MPIプロセス（<span class="math notranslate nohighlight">\(N_{\rm proc}=4\)</span>）を使用する場合、
+ローカルサイト <span class="math notranslate nohighlight">\(N_{\rm local}=6\)</span>、プロセス間サイト <span class="math notranslate nohighlight">\(N_{\rm inter}=2\)</span> となります。</p>
+</section>
+<section id="id3">
+<h2><span class="section-number">6.2.3. </span>MPI通信パターン<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h2>
+<p>ハミルトニアン中の演算は、必要なMPI通信によって分類されます：</p>
+<dl>
+<dt><strong>ローカル演算</strong></dt><dd><p>演算に関わる両サイトがローカルサイト。
+MPI通信は不要。</p>
+</dd>
+<dt><strong>MPIsingle演算</strong></dt><dd><p>一方がローカルサイト、他方がプロセス間サイト。
+1つのパートナープロセスとのMPI通信が必要。
+通信相手（origin）は以下で決定：</p>
+<div class="math notranslate nohighlight" id="equation-technical-mpi-ja-2">
+<span class="eqno">(6.3)<a class="headerlink" href="#equation-technical-mpi-ja-2" title="Link to this equation">¶</a></span>\[\text{origin} = \text{myrank} \oplus T_{\rm pow}[\text{site}]\]</div>
+<p>ここで <span class="math notranslate nohighlight">\(\oplus\)</span> はXOR演算、<span class="math notranslate nohighlight">\(T_{\rm pow}\)</span> は各サイトの2のべき乗です。</p>
+</dd>
+<dt><strong>MPIdouble演算</strong></dt><dd><p>両サイトがプロセス間サイト。
+MPI通信が必要だが、受信データは一様に処理可能。
+通信相手は：</p>
+<div class="math notranslate nohighlight" id="equation-technical-mpi-ja-3">
+<span class="eqno">(6.4)<a class="headerlink" href="#equation-technical-mpi-ja-3" title="Link to this equation">¶</a></span>\[\text{origin} = \text{myrank} \oplus (T_{\rm pow}[\text{site}_1] + T_{\rm pow}[\text{site}_2])\]</div>
+</dd>
+</dl>
+</section>
+<section id="id4">
+<h2><span class="section-number">6.2.4. </span>最近接スピン交換のサイト番号の選び方<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h2>
+<p>スピン1/2系を <span class="math notranslate nohighlight">\(2^k\)</span> ランクで計算すると、番号が大きい方から <span class="math notranslate nohighlight">\(k\)</span> 個の
+サイトのスピンはランク番号で決まります。このうち2サイトを結ぶハイゼンベルク交換の
+非対角項は、両端のスピンが逆向きのランクでだけ作用します。互いに交換結合を持たない
+サイトをこの <span class="math notranslate nohighlight">\(k\)</span> 個に選ぶと、ランク間の負荷の偏りを減らせます。</p>
+<p>周期境界の <span class="math notranslate nohighlight">\(4\times8\)</span> 正方格子で、最近接交換のみ、 <span class="math notranslate nohighlight">\(2S^z=0\)</span> の場合を
+考えます。64ランクではサイト26〜31がプロセス間サイトです。スタンダードモードの
+番号では、64本の結合のうち7本がこれらのサイト同士を結びます。元のサイト
+0、2、9、11、16、18をこの順で26〜31に割り当て、残りのサイトには元の順のまま
+0〜25を割り当てます。これでプロセス間サイト同士の結合は0本になり、片端だけが
+プロセス間サイトの結合は10本から24本になります。</p>
+<p><a class="reference download internal" download="" href="../_downloads/06f58d657682e386deb58dd5d47f7277/stan.in"><code class="xref download docutils literal notranslate"><span class="pre">stan.in</span></code></a> と
+<a class="reference download internal" download="" href="../_downloads/7175e062eba678d46fea3ed5bcb8f7d2/renumber_sites.py"><code class="xref download docutils literal notranslate"><span class="pre">renumber_sites.py</span></code></a>
+を同じディレクトリに保存します。この例では全 <span class="math notranslate nohighlight">\(S^z\)</span> を固定したスピン1/2模型を
+使います。スタンダードモードで定義ファイルを生成し、
+番号を変換したディレクトリでエキスパートモードの計算を新しく始めます。</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>standard
+<span class="gp">$ </span><span class="o">(</span><span class="nb">cd</span><span class="w"> </span>standard<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>HPhi<span class="w"> </span>-sdry<span class="w"> </span>../stan.in<span class="o">)</span>
+<span class="gp">$ </span>python3<span class="w"> </span>renumber_sites.py<span class="w"> </span>standard<span class="w"> </span>reordered<span class="w"> </span>--high-sites<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">9</span><span class="w"> </span><span class="m">11</span><span class="w"> </span><span class="m">16</span><span class="w"> </span><span class="m">18</span>
+<span class="gp">$ </span><span class="o">(</span><span class="nb">cd</span><span class="w"> </span>reordered<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mpiexec<span class="w"> </span>-np<span class="w"> </span><span class="m">64</span><span class="w"> </span>HPhi<span class="w"> </span>-e<span class="w"> </span>namelist.def<span class="o">)</span>
+</pre></div>
+</div>
+<p>スクリプトは局在スピン、相互作用、励起演算子、観測量の各定義に同じ置換を適用します。
+たとえば元のサイト0と1はそれぞれ26と0に移ります。スピン添字と交換係数は元の値を使います。</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">exchange.def</span></code> の <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">1</span> <span class="pre">0.5</span></code> は <code class="docutils literal notranslate"><span class="pre">26</span> <span class="pre">0</span> <span class="pre">0.5</span></code> になります。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">greentwo.def</span></code> の <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">0</span> <span class="pre">0</span> <span class="pre">1</span> <span class="pre">1</span> <span class="pre">1</span> <span class="pre">1</span> <span class="pre">0</span></code> は <code class="docutils literal notranslate"><span class="pre">26</span> <span class="pre">0</span> <span class="pre">26</span> <span class="pre">1</span> <span class="pre">0</span> <span class="pre">1</span> <span class="pre">0</span> <span class="pre">0</span></code> になります。</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">reordered/site-map.dat</span></code> の第1列は元の番号、第2列は新しい番号です。
+相関関数を元の計算と比較したり元の格子に描いたりするときは、出力のサイト番号を
+第2列で引き、第1列の番号に戻します。二体相関出力のサイト番号は第1、3、5、7列です。
+固有ベクトル、TPQ状態、リスタートファイルも基底の順序に依存するため、
+読み込み先の計算と同じサイト番号で生成してください。</p>
+<p>小さい系で確かめるには <code class="docutils literal notranslate"><span class="pre">L</span> <span class="pre">=</span> <span class="pre">4</span></code> とし、8ランクでサイト0、2、8を末尾に移します。
+標準の番号と変換後の番号でCG法の基底エネルギーと、元のサイト番号に戻した相関関数を
+比較できます。性能を調べるときは、使用するランク数で <code class="docutils literal notranslate"><span class="pre">output/CalcTimer.dat</span></code> の
+<code class="docutils literal notranslate"><span class="pre">All</span> <span class="pre">mltply</span></code> を比較します。4×8格子のTPQ法20ステップでは、8ノード、各ノード
+8ランク、各ランク16スレッドの条件で40.3秒から28.9秒に短縮されたと報告されています。
+<a class="reference external" href="https://github.com/issp-center-dev/HPhi/issues/360">issue #360の測定結果</a> を参照してください。</p>
+</section>
+<section id="id5">
+<h2><span class="section-number">6.2.5. </span>バッチ処理MPI通信<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h2>
+<p>MPI通信オーバーヘッドを削減するため、<span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span> は
+同じ通信相手（origin）を持つ複数の演算をバッチにグループ化します：</p>
+<dl class="simple">
+<dt><strong>最適化前：</strong></dt><dd><p>プロセス間サイトを持つ各転送項/相互作用項が個別に <code class="docutils literal notranslate"><span class="pre">MPI_Sendrecv</span></code> を呼び出す。
+同じoriginを持つ <span class="math notranslate nohighlight">\(N\)</span> 項がある場合、<span class="math notranslate nohighlight">\(N\)</span> 回の独立した通信が発生。</p>
+</dd>
+<dt><strong>最適化後：</strong></dt><dd><p>同じoriginを持つ項をグループ化。
+1回の <code class="docutils literal notranslate"><span class="pre">MPI_Sendrecv</span></code> で必要なデータを取得し、
+その後 <span class="math notranslate nohighlight">\(N\)</span> 項すべてをローカルで処理。</p>
+</dd>
+</dl>
+<p>この最適化は以下の場合に特に効果的：</p>
+<ul class="simple">
+<li><p>多くのホッピング項が同じ通信相手を共有する2D/3D格子モデル</p></li>
+<li><p>隣接サイト間に多くの転送項を持つ系</p></li>
+</ul>
+<p>バッチ通信は以下のモデルに実装済み：</p>
+<ul class="simple">
+<li><p>SpinlessFermionモデル（MPIsingle）</p></li>
+<li><p>Hubbardモデル（MPIsingle、MPIdouble；InterAllはHubbardGCのみ）</p></li>
+<li><p>Spinモデル（Exchange MPIsingle；SpinGCはPairLiftも一括処理）</p></li>
+</ul>
+<p>MPIビルドでは、バッチ通信はデフォルトで有効です。入力ファイルでの指定は不要です。
+この最適化は、対応しているプロセス間項の通信・適用経路を変更しますが、
+従来の項ごとのMPI通信経路と同じ数値結果を再現するよう設計されています。</p>
+<div class="admonition note">
+<p class="admonition-title">注釈</p>
+<p><strong>時間発展（TimeEvolution）モードでのバッチ通信の制限</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code> または <code class="docutils literal notranslate"><span class="pre">TEOneBody``（expert</span> <span class="pre">mode</span> <span class="pre">の</span> <span class="pre">step</span> <span class="pre">依存型、</span>
+<span class="pre">``NTEInterAllMax</span> <span class="pre">&gt;</span> <span class="pre">0</span></code> もしくは <code class="docutils literal notranslate"><span class="pre">NTETransferMax</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>）を使用する
+時間発展計算では、MPI バッチ通信は自動的に無効化され、
+従来の per-term MPI 通信にフォールバックします。</p>
+<p>これは、バッチ通信のグループ構造がプロセス起動時に 1 回だけ初期化される
+設計のため、step ごとに追加・変更される相互作用項を追従できないためです。</p>
+<p>Peierls 代用（AC Laser モード、<code class="docutils literal notranslate"><span class="pre">PumpType</span> <span class="pre">=</span> <span class="pre">&quot;AC</span> <span class="pre">Laser&quot;</span></code>）は
+既存の転送項の係数のみを変更するため、バッチ通信の恩恵を受けられます。</p>
+</div>
+<section id="id6">
+<h3>バッチ通信の無効化<a class="headerlink" href="#id6" title="Link to this heading">¶</a></h3>
+<p>環境変数 <code class="docutils literal notranslate"><span class="pre">HPHI_MPI_NOBATCH=1</span></code> を設定すると、MPI通信のバッチ処理を全体で無効化し、
+バッチ化前の項ごとのMPI通信にフォールバックします。デバッグや、バッチ最適化が
+非バッチ時と同一の結果を再現することの検証に使用します。また、特定の計算機・入力で
+従来経路との性能比較を行う場合にも使用できます:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>export HPHI_MPI_NOBATCH=1
+mpirun -np 4 ./HPhi -e namelist.def
+</pre></div>
+</div>
+<p>起動時に <code class="docutils literal notranslate"><span class="pre">MPI</span> <span class="pre">batching</span> <span class="pre">:</span> <span class="pre">ON</span></code> または <code class="docutils literal notranslate"><span class="pre">MPI</span> <span class="pre">batching</span> <span class="pre">:</span> <span class="pre">OFF</span></code> と表示されます。
+この値は rank 0 で読み込まれ全ランクにブロードキャストされるため、
+常に全プロセスで一致します。</p>
+</section>
+</section>
+<section id="id7">
+<h2><span class="section-number">6.2.6. </span>分散対称性経路の一時メモリーポリシー<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h2>
+<p>分散対称性基底の経路では、基底のdistribution、代表状態directoryのbatch、
+行列ベクトル積plan構築について、rankごとの一時メモリーpeakを見積もります。
+既定では1 GiB/rankを超える見積もりに対してwarningを表示しますが、
+計算は停止しません。</p>
+<p>以下の環境変数には、byte単位の符号なし10進整数を指定します。</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">HPHI_SYMMETRY_MEMORY_WARN_BYTES</span></code> はwarning thresholdを設定します。
+既定値は <code class="docutils literal notranslate"><span class="pre">1073741824</span></code> (1 GiB) で、<code class="docutils literal notranslate"><span class="pre">0</span></code> はwarningを無効にします。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">HPHI_SYMMETRY_MEMORY_LIMIT_BYTES</span></code> は任意のhard limitを設定します。
+既定値は <code class="docutils literal notranslate"><span class="pre">0</span></code> （無制限）です。0以外を指定すると、追跡対象の一時メモリー
+peakが上限を超える前に、全rankで計算を失敗させます。</p></li>
+</ul>
+<p>例えば、既定のwarning thresholdを維持したまま4 GiB/rankのhard limitを
+設定するには、次のように実行します:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>export HPHI_SYMMETRY_MEMORY_LIMIT_BYTES=4294967296
+mpirun -np 4 ./HPhi -e namelist.def
+</pre></div>
+</div>
+<p>両方の値はrank 0で読み込まれ、全rankへブロードキャストされます。
+distribution、directory、行列ベクトル積planの各phaseへ一貫して適用されます。
+これらの設定にかかわらず、メモリー確保失敗、整数overflow検査、MPI失敗は
+引き続きfatal errorです。</p>
+<p>分散sample sortでは、初期値としてnonempty MPI rankごとに64個のregular
+sampleを選びます。global sample数131,072はhard limitではなくwarning
+thresholdです。nonempty rankが2,048を超えるとrank当たりsample数を減らし、
+131,072を超えると1 sample/rankで続行してrank 0からwarningを出します。
+実allocationとruntime memory policyの検査は引き続き適用されます。</p>
+</section>
+<section id="spinlessfermionoff-diagonal-two-body-green">
+<h2><span class="section-number">6.2.7. </span>SpinlessFermionのoff-diagonal two-body Green関数<a class="headerlink" href="#spinlessfermionoff-diagonal-two-body-green" title="Link to this heading">¶</a></h2>
+<p>SpinlessFermionにおける
+<span class="math notranslate nohighlight">\(\langle c^\dagger_i c_j c^\dagger_k c_l \rangle\)</span>
+のMPI経路は、グランドカノニカル（GC）に加えてカノニカルでも
+プロセス間サイトを含む場合に対応しています。</p>
+<p>この経路では、グローバルビット表現で演算子列を適用し、
+ランク間通信を伴う場合でもフェルミオン符号を一貫して評価します。</p>
+</section>
+<section id="mpi-ctest">
+<h2><span class="section-number">6.2.8. </span>MPI前提テストの挙動（ctest）<a class="headerlink" href="#mpi-ctest" title="Link to this heading">¶</a></h2>
+<p>以下のテストはMPI実行環境を前提とします：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mpi_consistency_*</span></code> （目安: <code class="docutils literal notranslate"><span class="pre">-np</span> <span class="pre">&gt;=</span> <span class="pre">2</span></code>）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lanczos_*_mpidouble</span></code> （目安: <code class="docutils literal notranslate"><span class="pre">-np</span> <span class="pre">=</span> <span class="pre">16</span></code>）</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">MPIRUN</span></code> が未設定、または必要なMPIランク条件を満たさない場合、
+これらは <code class="docutils literal notranslate"><span class="pre">ctest</span></code> 上で <code class="docutils literal notranslate"><span class="pre">Skipped</span></code> として報告されます。</p>
+<p>スピン1模型のテスト（<code class="docutils literal notranslate"><span class="pre">*spinone*</span></code> および
+<code class="docutils literal notranslate"><span class="pre">mpi_consistency_threebody_generalspin</span></code>）はMPIランク数が3のべき乗である
+必要があるため、下記の例のように別途選択して実行します。ランク条件は次のとおりです。</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">lobcg_spinone_chain_threebody</span></code>: <code class="docutils literal notranslate"><span class="pre">MPIRUN</span></code> 未設定ではシリアルで実行。
+<code class="docutils literal notranslate"><span class="pre">MPIRUN</span></code> 指定時は 3^k ランクのときだけ実行し、それ以外は <code class="docutils literal notranslate"><span class="pre">Skipped</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mpi_consistency_threebody_generalspin</span></code> と <code class="docutils literal notranslate"><span class="pre">mpi_*_spinone</span></code>: MPI専用、
+ちょうど3ランク。<code class="docutils literal notranslate"><span class="pre">mpi_*_spinone_np9</span></code>: MPI専用、ちょうど9ランク。
+それ以外のランク数や <code class="docutils literal notranslate"><span class="pre">MPIRUN</span></code> 未設定では <code class="docutils literal notranslate"><span class="pre">Skipped</span></code> になるため、
+3ランク実行と9ランク実行のそれぞれで一部が <code class="docutils literal notranslate"><span class="pre">Skipped</span></code> になるのは正常です。</p></li>
+<li><p>残りの <code class="docutils literal notranslate"><span class="pre">*spinone*</span></code> テスト（Lanczos、FullDiag、validation）は
+<code class="docutils literal notranslate"><span class="pre">MPIRUN</span></code> に関係なくシリアルで実行されます。</p></li>
+</ul>
+<p>例：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">MPIRUN</span><span class="o">=</span><span class="s1">'mpirun -np 4 --oversubscribe'</span><span class="w"> </span>ctest<span class="w"> </span>-L<span class="w"> </span>consistency
+<span class="nv">MPIRUN</span><span class="o">=</span><span class="s1">'mpirun -np 16 --oversubscribe'</span><span class="w"> </span>ctest<span class="w"> </span>-L<span class="w"> </span>batching
+<span class="nv">MPIRUN</span><span class="o">=</span><span class="s1">'mpirun -np 3 --oversubscribe'</span><span class="w"> </span>ctest<span class="w"> </span>-R<span class="w"> </span><span class="s2">"spinone|threebody_generalspin"</span>
+</pre></div>
+</div>
+<section id="mpirunfc">
+<h3>シリアル実行用のランチャー（<code class="docutils literal notranslate"><span class="pre">MPIRUNFC</span></code>）<a class="headerlink" href="#mpirunfc" title="Link to this heading">¶</a></h3>
+<p>テストスクリプトは、<code class="docutils literal notranslate"><span class="pre">-sdry</span></code> による入力ファイル生成やシリアルの参照計算のために、
+HPhiをシリアルでも実行します。このような呼び出しには <code class="docutils literal notranslate"><span class="pre">${MPIRUNFC}</span></code>
+（既定では空）が前置されています。ランチャーなしではMPIバイナリを起動できない
+環境（Slurmの <code class="docutils literal notranslate"><span class="pre">srun</span></code> など）では、両方の変数を指定してください：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span><span class="nb">test</span><span class="w"> </span><span class="s2">"MPIRUN=srun -n 4"</span><span class="w"> </span><span class="s2">"MPIRUNFC=srun -n 1"</span>
+</pre></div>
+</div>
+<p>テストを追加する際は、シリアル実行のHPhi呼び出しには <code class="docutils literal notranslate"><span class="pre">${MPIRUNFC}</span></code> を、
+並列実行には <code class="docutils literal notranslate"><span class="pre">${MPIRUN}</span></code> を前置してください。</p>
+</section>
+</section>
+<section id="id8">
+<h2><span class="section-number">6.2.9. </span>フェルミオン符号<a class="headerlink" href="#id8" title="Link to this heading">¶</a></h2>
+<p>フェルミオン系（Hubbard、SpinlessFermion）では、
+演算子の反交換から生じるフェルミオン符号をMPI通信時に注意深く扱う必要があります。</p>
+<p>符号は <code class="docutils literal notranslate"><span class="pre">SgnBit</span></code> 関数を使用して計算され、
+生成演算子と消滅演算子の間の占有状態数をカウントします。
+この符号は初期化時に事前計算され、各転送グループと共に格納されます。</p>
+</section>
+<section id="id9">
+<h2><span class="section-number">6.2.10. </span>プロセス数の要件<a class="headerlink" href="#id9" title="Link to this heading">¶</a></h2>
+<p>MPIプロセス数は特定の制約を満たす必要があります：</p>
+<dl class="simple">
+<dt><strong>Hubbard/近藤モデル</strong></dt><dd><p>プロセス数 = <span class="math notranslate nohighlight">\(4^n\)</span> （1サイトあたり4状態: 空、上、下、二重占有）</p>
+</dd>
+<dt><strong>スピン1/2モデル</strong></dt><dd><p>プロセス数 = <span class="math notranslate nohighlight">\(2^n\)</span> （1サイトあたり2状態: 上、下）</p>
+</dd>
+<dt><strong>一般スピンモデル</strong></dt><dd><p>プロセス数 = プロセス間サイトの <span class="math notranslate nohighlight">\((2S_i+1)\)</span> の積</p>
+</dd>
+</dl>
+<p>プロセス数設定の詳細は <a class="reference internal" href="../howtouse/basicusage_ja.html#subsec-process"><span class="std std-ref">プロセス数の設定</span></a> を参照してください。</p>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<p class="logo">
+  <a href="../index.html">
+    <img class="logo" src="../_static/logo_HPhi.png" alt="Logo" />
+    
+  </a>
+</p>
+
+
+
+
+
+
+
+
+<h3>ナビゲーション</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction_ja.html">1. What is <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span>?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howtouse/ho-index.html">2. How to use <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/tu-index.html">3. チュートリアル</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../filespecification/fi-index.html">4. ファイルフォーマット</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../algorithm/al-index.html">5. アルゴリズム</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">6. 技術詳細</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="hilbert_ja.html">6.1. ヒルベルト空間の構成</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">6.2. MPI並列化</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id1">6.2.1. 概要</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id2">6.2.2. サイトの分類</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id3">6.2.3. MPI通信パターン</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id4">6.2.4. 最近接スピン交換のサイト番号の選び方</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id5">6.2.5. バッチ処理MPI通信</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id7">6.2.6. 分散対称性経路の一時メモリーポリシー</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#spinlessfermionoff-diagonal-two-body-green">6.2.7. SpinlessFermionのoff-diagonal two-body Green関数</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#mpi-ctest">6.2.8. MPI前提テストの挙動（ctest）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id8">6.2.9. フェルミオン符号</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id9">6.2.10. プロセス数の要件</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="openmp_ja.html">6.3. OpenMP並列化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="memory_ja.html">6.4. メモリ管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="precision_ja.html">6.5. 数値精度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="restart_ja.html">6.6. リスタートと状態import</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parallel_fulldiag_ja.html">6.7. 並列全対角化</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../related/index.html">7. 関連ツール</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../acknowledgement_ja.html">8. 謝辞</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../index.html">Documentation overview</a><ul>
+  <li><a href="index.html"><span class="section-number">6. </span>技術詳細</a><ul>
+      <li>Previous: <a href="hilbert_ja.html" title="前の章へ"><span class="section-number">6.1. </span>ヒルベルト空間の構成</a></li>
+      <li>Next: <a href="openmp_ja.html" title="次の章へ"><span class="section-number">6.3. </span>OpenMP並列化</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">クイック検索</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="検索" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2022, The University of Tokyo.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../_sources/technical/MPI_ja.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

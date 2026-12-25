@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>CalcMod file &#8212; HΦ Documentation 4.0.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=9814fe92" />
+    <script src="../../_static/documentation_options.js?v=3304f9e4"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="ModPara file" href="ModPara_file_en.html" />
+    <link rel="prev" title="List file for the input files" href="List_file_for_the_input_files_en.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="calcmod-file">
+<span id="subsec-calcmod"></span><h1>CalcMod file<a class="headerlink" href="#calcmod-file" title="Link to this heading">¶</a></h1>
+<p>This file determines the parameters for the calculation method, model, and output mode. The file format is as follows.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>CalcType   0
+CalcModel   2
+CalcEigenVec 0
+</pre></div>
+</div>
+<section id="file-format">
+<span id="file-format-1"></span><h2>File format<a class="headerlink" href="#file-format" title="Link to this heading">¶</a></h2>
+<p>[string01] [int01]</p>
+</section>
+<section id="parameters">
+<span id="parameters-1"></span><h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading">¶</a></h2>
+<ul>
+<li><p>[string01]</p>
+<p><strong>Type :</strong> String</p>
+<p><strong>Description :</strong> Select a word from keywords.</p>
+</li>
+<li><p>[int01]</p>
+<p><strong>Type :</strong> Int</p>
+<div class="line-block">
+<div class="line"><strong>Description :</strong> A parameter that is correlated with a keyword.</div>
+</div>
+</li>
+</ul>
+</section>
+<section id="use-rules">
+<span id="use-rules-1"></span><h2>Use rules<a class="headerlink" href="#use-rules" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>After setting the keywords at [string 01], a half-width blank is
+needed for setting a parameter.</p></li>
+<li><p>Keywords can be set in random order.</p></li>
+<li><p>If the keywords or filenames are incorrect, the program is
+terminated.</p></li>
+<li><p>The keywords “CalcType” and “CalcModel” are essential.</p></li>
+<li><p>When a head of line is &quot;#”, the line is skipped.</p></li>
+</ul>
+</section>
+<section id="keywords-and-parameters">
+<h2>Keywords and parameters<a class="headerlink" href="#keywords-and-parameters" title="Link to this heading">¶</a></h2>
+<p>The parameters correlated with the keywords are as follows.</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">CalcType</span></code></p>
+<p><strong>Type :</strong> Int</p>
+<div class="line-block">
+<div class="line"><strong>Description :</strong> Select the method for calculation from the
+following list:</div>
+<div class="line">0: Lanczos method</div>
+<div class="line">1: mTPQ method</div>
+<div class="line">2: Full diagonalization method</div>
+<div class="line">3: LOBCG for the ground state</div>
+<div class="line">4: Time-evolution</div>
+<div class="line">5: cTPQ method</div>
+</div>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CalcModel</span></code></p>
+<p><strong>Type :</strong> Int</p>
+<div class="line-block">
+<div class="line"><strong>Description :</strong> Select the model from the following list:</div>
+<div class="line">0: Fermion Hubbard model (canonical ensemble: conservation of
+particles or conservation of particles and the component of
+<span class="math notranslate nohighlight">\(S_z\)</span>)</div>
+<div class="line">1: Spin model (canonical ensemble: conservation of the component of
+<span class="math notranslate nohighlight">\(S_z\)</span>)</div>
+<div class="line">2: Kondo lattice model (canonical ensemble: conservation of
+particles, the component of <span class="math notranslate nohighlight">\(S_z\)</span>)</div>
+<div class="line">3: Fermion Hubbard model (grand canonical ensemble)</div>
+<div class="line">4: Spin model (grand canonical ensemble)</div>
+<div class="line">5: Kondo lattice model (grand canonical ensemble).</div>
+<div class="line">7: Spinless fermion model (canonical ensemble: conservation of particles)</div>
+<div class="line">8: Spinless fermion model (grand canonical ensemble).</div>
+<div class="line">9: <span class="math notranslate nohighlight">\(t\)</span>-<span class="math notranslate nohighlight">\(J\)</span> model (canonical ensemble: conservation of
+particles, or conservation of particles and the component of
+<span class="math notranslate nohighlight">\(S_z\)</span>)</div>
+<div class="line">10: <span class="math notranslate nohighlight">\(t\)</span>-<span class="math notranslate nohighlight">\(J\)</span> model (grand canonical ensemble)</div>
+</div>
+<p>For the fermion Hubbard model, you can select the model under the
+conservation of the particles by setting <code class="docutils literal notranslate"><span class="pre">NCond</span></code> in the ModPara
+file. When you want to select the model under the conservation of
+particles and the component of <span class="math notranslate nohighlight">\(S_z\)</span>, set both <code class="docutils literal notranslate"><span class="pre">NCond</span></code> and
+<code class="docutils literal notranslate"><span class="pre">2Sz</span></code> in the ModPara file.</p>
+<p>The <span class="math notranslate nohighlight">\(t\)</span>-<span class="math notranslate nohighlight">\(J\)</span> models (9, 10) follow the same <code class="docutils literal notranslate"><span class="pre">NCond</span></code> /
+<code class="docutils literal notranslate"><span class="pre">2Sz</span></code> selection as the fermion Hubbard model: for the canonical model
+(9), setting only <code class="docutils literal notranslate"><span class="pre">NCond</span></code> conserves the total number of electrons,
+while setting both <code class="docutils literal notranslate"><span class="pre">NCond</span></code> and <code class="docutils literal notranslate"><span class="pre">2Sz</span></code> also conserves <span class="math notranslate nohighlight">\(S_z\)</span>.
+Doubly-occupied sites are excluded from the Hilbert space (the local
+dimension per site is 3: empty, up, or down), and the models are
+available only in the expert mode. Note that for MPI runs the number of
+processes must nevertheless be a power of four, the same as for the
+Fermion Hubbard model (<strong>not</strong> a power of three), because the internal
+representation keeps four states per site.</p>
+<p>Spinless fermions (7, 8) accept <code class="docutils literal notranslate"><span class="pre">Trans</span></code> (hopping), <code class="docutils literal notranslate"><span class="pre">CoulombInter</span></code>
+(intersite density interactions), and diagonal <a class="reference internal" href="InterAll_file_en.html#subsec-interall"><span class="std std-ref">InterAll</span></a>
+terms. Without <code class="docutils literal notranslate"><span class="pre">TransSym</span></code>, specify off-diagonal two-body products using
+<a class="reference internal" href="NBodyInterAll_file_en.html#subsec-nbodyinterall"><span class="std std-ref">NBodyInterAll</span></a> with <code class="docutils literal notranslate"><span class="pre">N=2</span></code>. With <code class="docutils literal notranslate"><span class="pre">TransSym</span></code>,
+symmetry-compatible off-diagonal <code class="docutils literal notranslate"><span class="pre">InterAll</span></code> terms are supported directly.
+<code class="docutils literal notranslate"><span class="pre">NBodyInterAll</span></code> is unavailable in time evolution. CoulombIntra, Hund,
+Exchange, and PairHop require spin degrees of freedom.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CalcEigenVec</span></code></p>
+<p><strong>Type :</strong> Int (default value: 0)</p>
+<div class="line-block">
+<div class="line"><strong>Description :</strong> Select the method to calculate the eigenvectors:</div>
+<div class="line">0: Lanczos+CG methods (when the convergence of eigenvectors is not
+sufficient for using the Lanczos method, the CG method is applied
+to calculate eigenvectors).</div>
+<div class="line">1: Lanczos method.</div>
+</div>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">InitialVecType</span></code></p>
+<p><strong>Type :</strong> Int (default value: 0)</p>
+<div class="line-block">
+<div class="line"><strong>Description :</strong> Select the type of an initial vector (<span class="math notranslate nohighlight">\(v0\)</span>):</div>
+<div class="line">-1: Real part (<span class="math notranslate nohighlight">\({\rm Re}[v0]]\)</span>) and imaginary part  (<span class="math notranslate nohighlight">\({\rm Re}[v0]]\)</span>) of the initial
+vector are give as the normally distributed random numbers. Thus, the normalized initial vectors are uniformly distributed
+on the <span class="math notranslate nohighlight">\(N_{\rm H}\)</span> dimensional super sphere (<span class="math notranslate nohighlight">\(N_{\rm H}\)</span> is the dimension of the Hilbert space).</div>
+<div class="line">0: Complex type (<span class="math notranslate nohighlight">\({\rm Re}[v0]\in[-1:1]\)</span>, <span class="math notranslate nohighlight">\({\rm Im}[v0]\in[-1:1]\)</span> ).</div>
+<div class="line">1: Real type (<span class="math notranslate nohighlight">\({\rm Re}[v0]\in[-1:1]\)</span>, <span class="math notranslate nohighlight">\({\rm Im}[v0]=0\)</span>).</div>
+</div>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">OutputEigenVec</span></code></p>
+<p><strong>Type :</strong> Int (default value: 0)</p>
+<div class="line-block">
+<div class="line"><strong>Description :</strong> Select the mode of outputting an eigenvector:</div>
+<div class="line">0: Not output an eigenvector</div>
+<div class="line">1: Output an eigenvector.</div>
+<div class="line">In FullDiag calculations, all eigenvectors are output. Each file
+contains one complete eigenvector, including in MPI runs.</div>
+<div class="line">With <code class="docutils literal notranslate"><span class="pre">TransSym</span></code>, FullDiag saves every sector eigenstate as a sector
+checkpoint, one file per state and MPI rank, under the same names;
+see <a class="reference internal" href="../outputfiles_en/eigenvec_en.html#subsec-eigenvec"><span class="std std-ref">eigenvec.dat</span></a>.</div>
+</div>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">InputEigenVec</span></code></p>
+<p><strong>Type :</strong> Int (default value: 0)</p>
+<div class="line-block">
+<div class="line"><strong>Description :</strong> Select the mode of inputting an eigenvector:</div>
+<div class="line">0: Not input an eigenvector</div>
+<div class="line">1: Input an eigenvector.</div>
+</div>
+<p>State import is distinct from solver continuation. CG evaluates the
+supplied state without resuming optimization. TimeEvolution starts a new
+clock at step zero. v3 import records the source method, state, step, time
+and scalar values as provenance, while still requiring matching basis
+identity and phase. See <a class="reference internal" href="../outputfiles_en/restart_en.html#subsec-restart-v3"><span class="std std-ref">v3 solver restart files</span></a> for the copy procedure.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ReStart</span></code></p>
+<p><strong>Type :</strong> Int (default value: 0)</p>
+<div class="line-block">
+<div class="line"><strong>Description :</strong> Select the mode of inputting a restart vector:</div>
+<div class="line">0: Not restart calculation</div>
+<div class="line">1: Output a restart vector</div>
+<div class="line">2: Input a restart vector and output a new restart vector</div>
+<div class="line">3: Input a restart vector.</div>
+</div>
+<p>CG, mTPQ, cTPQ and TimeEvolution use the v3 manifest format in raw and
+<code class="docutils literal notranslate"><span class="pre">TransSym</span></code> bases. The saved and current MPI process counts may differ;
+sector v3 continuation also permits metadata layout 0/1 changes.
+<code class="docutils literal notranslate"><span class="pre">ReStart=3</span></code> never rewrites the checkpoint. v3 <code class="docutils literal notranslate"><span class="pre">Lanczos_max</span></code> is an
+absolute final bound. A no-op at a lowered bound evaluates the restored
+state without adding history rows or rewriting the checkpoint. A terminal
+CG checkpoint is rechecked with the current <code class="docutils literal notranslate"><span class="pre">LanczosEps</span></code>; a stricter
+tolerance can resume it, while an upper-limit no-op makes no current
+convergence claim. Missing or corrupt manifest-referenced v3 data is fatal
+and does not fall back to legacy files. See <a class="reference internal" href="../outputfiles_en/restart_en.html#subsec-restart-v3"><span class="std std-ref">v3 solver restart files</span></a>.</p>
+<p>Legacy raw CG/TPQ and TimeEvolution inputs remain readable with their
+historical meanings. In particular, legacy CG starts additional iteration
+labels at one and does not restore the old <code class="docutils literal notranslate"><span class="pre">Lanczos_Step</span></code> prefix.
+Ground-state Lanczos and <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> restart remain separate legacy paths.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code></p>
+<p><strong>Type :</strong> Int (default value: 0)</p>
+<div class="line-block">
+<div class="line"><strong>Description :</strong> Select the mode of calculating dynamical Green’s functions:</div>
+<div class="line">0: Not calculate dynamical Green’s functions</div>
+<div class="line">1: (not restart) Input an initial vector and files for generating single excited or pair excited states</div>
+<div class="line">2: Input components of triangular diagonal matrix</div>
+<div class="line">3: Output both components of triangular diagonal matrix and a restart vector</div>
+<div class="line">4: Input both components of triangular diagonal matrix and a restart vector</div>
+<div class="line">5: Input and output both components of triangular diagonal matrix and a restart vector.</div>
+</div>
+<p>FullDiag spectra use <code class="docutils literal notranslate"><span class="pre">CalcSpec=1</span></code> with an input eigenvector. Modes 2
+through 5 request Krylov restart data. FullDiag rejects these modes for
+both generated and imported Hamiltonians.
+In the kernel polynomial mode (<code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span> in ModPara, see
+<a class="reference internal" href="ModPara_file_en.html#subsec-modpara-kpm"><span class="std std-ref">Kernel polynomial method (spectrum from Chebyshev moments)</span></a>) mode 1 computes and saves the Chebyshev moments,
+mode 2 recomputes the spectrum from the saved moments, and modes 3 through 5 are rejected.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">OutputHam</span></code></p>
+<p><strong>Type :</strong> Int (default value: 0)</p>
+<div class="line-block">
+<div class="line"><strong>Description :</strong> Full Diag)Select the mode of outputting Hamiltonian:</div>
+<div class="line">0: not output Hamiltonian.</div>
+<div class="line">1: output Hamiltonian.</div>
+</div>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">InputHam</span></code></p>
+<p><strong>Type :</strong> Int (default value: 0)</p>
+<div class="line-block">
+<div class="line"><strong>Description :</strong> (Full Diag)Select the mode of inputting Hamiltonian:</div>
+<div class="line">0: not input Hamiltonian.</div>
+<div class="line">1: input Hamiltonian.</div>
+</div>
+<div class="line-block">
+<div class="line">Note: with <code class="docutils literal notranslate"><span class="pre">Solver</span> <span class="pre">3</span></code> (ELPA) and more than one MPI process, the
+Hamiltonian is generated in distributed form, so ordinary FullDiag
+without <code class="docutils literal notranslate"><span class="pre">TransSym</span></code> rejects <code class="docutils literal notranslate"><span class="pre">OutputHam</span></code>/<code class="docutils literal notranslate"><span class="pre">InputHam</span></code> at startup. To
+output or input that Hamiltonian, run with 1 MPI process or use a
+different <code class="docutils literal notranslate"><span class="pre">Solver</span></code>.</div>
+<div class="line">With <code class="docutils literal notranslate"><span class="pre">TransSym</span></code>, FullDiag <code class="docutils literal notranslate"><span class="pre">OutputHam=1</span></code> writes the sector matrix as
+the identified Matrix Market file <code class="docutils literal notranslate"><span class="pre">##_ham_sector.mtx</span></code> and stops, and
+<code class="docutils literal notranslate"><span class="pre">InputHam=1</span></code> reads and diagonalizes that matrix. The file can be read
+with another MPI rank count and <code class="docutils literal notranslate"><span class="pre">Solver</span></code>, including ELPA on several
+ranks; see <a class="reference internal" href="../outputfiles_en/ham_en.html#subsec-ham"><span class="std std-ref">ham.dat</span></a>. Other methods do not accept these keywords
+with <code class="docutils literal notranslate"><span class="pre">TransSym</span></code>.</div>
+</div>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">OutputExcitedVec</span></code></p>
+<p><strong>Type :</strong> Int (default value: 0)</p>
+<div class="line-block">
+<div class="line"><strong>Description :</strong> Select the mode of outputting an excited vector:</div>
+<div class="line">0: Not output an eigenvector</div>
+<div class="line">1: Output an eigenvector.</div>
+</div>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">OutputDataHead</span></code></p>
+<p><strong>Type :</strong> Int (default value: 0)</p>
+<div class="line-block">
+<div class="line"><strong>Description :</strong> Select whether to prefix TPQ/TE physical quantity output filenames (<code class="docutils literal notranslate"><span class="pre">SS</span></code>, <code class="docutils literal notranslate"><span class="pre">Norm</span></code>, <code class="docutils literal notranslate"><span class="pre">Flct</span></code>) with the header string defined by <code class="docutils literal notranslate"><span class="pre">CDataFileHead</span></code> in the ModPara file:</div>
+<div class="line">0: Do not add a prefix (e.g., <code class="docutils literal notranslate"><span class="pre">SS_rand0.dat</span></code>).</div>
+<div class="line">1: Add the <code class="docutils literal notranslate"><span class="pre">CDataFileHead</span></code> prefix (e.g., <code class="docutils literal notranslate"><span class="pre">zvo_SS_rand0.dat</span></code>).</div>
+<div class="line">When <code class="docutils literal notranslate"><span class="pre">OutputGreenFormat=1</span></code> is used for TPQ/cTPQ, the aggregate physical quantity filenames are <code class="docutils literal notranslate"><span class="pre">SS_tpq.dat</span></code>, <code class="docutils literal notranslate"><span class="pre">Norm_tpq.dat</span></code>, and <code class="docutils literal notranslate"><span class="pre">Flct_tpq.dat</span></code>; <code class="docutils literal notranslate"><span class="pre">OutputDataHead=1</span></code> prefixes these names in the same way.</div>
+</div>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">OutputGreenFormat</span></code></p>
+<p><strong>Type :</strong> Int (default value: 0)</p>
+<div class="line-block">
+<div class="line"><strong>Description :</strong> Select the output format for Green function files and TPQ/cTPQ physical quantity files:</div>
+<div class="line">0: Existing split files.</div>
+<div class="line">1: Aggregate indexed files for TPQ/cTPQ, real-time evolution, Full diagonalization, and LOBCG.</div>
+<div class="line">In aggregate mode, TPQ/cTPQ Green function rows and TPQ/cTPQ physical quantity rows start with <code class="docutils literal notranslate"><span class="pre">set</span></code> and <code class="docutils literal notranslate"><span class="pre">step</span></code>, real-time evolution rows start with <code class="docutils literal notranslate"><span class="pre">step</span></code>, and Full diagonalization/LOBCG rows start with <code class="docutils literal notranslate"><span class="pre">eigen</span></code>.</div>
+<div class="line">TPQ/cTPQ physical quantities are written to <code class="docutils literal notranslate"><span class="pre">SS_tpq.dat</span></code>, <code class="docutils literal notranslate"><span class="pre">Norm_tpq.dat</span></code>, and <code class="docutils literal notranslate"><span class="pre">Flct_tpq.dat</span></code> instead of <code class="docutils literal notranslate"><span class="pre">SS_rand*.dat</span></code>, <code class="docutils literal notranslate"><span class="pre">Norm_rand*.dat</span></code>, and <code class="docutils literal notranslate"><span class="pre">Flct_rand*.dat</span></code>.</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">AnomalousG</span></code> in LOBCG keeps the existing non-aggregate output because the existing output is not split by eigen index.</div>
+</div>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Solver</span></code></p>
+<p><strong>Type :</strong> int (default: resolved from legacy keywords)</p>
+<div class="line-block">
+<div class="line"><strong>Description :</strong> (FullDiag)
+Diagonalization backend for the full diagonalization method:</div>
+<div class="line">0 (LAPACK, serial), 1 (ScaLAPACK), 2 (MAGMA, single-node multi-GPU),
+3 (ELPA, multi-node CPU/GPU; requires a build with <code class="docutils literal notranslate"><span class="pre">USE_ELPA=ON</span></code>).</div>
+<div class="line">When omitted for FullDiag, the backend is resolved from the legacy
+<code class="docutils literal notranslate"><span class="pre">Scalapack</span></code> and <code class="docutils literal notranslate"><span class="pre">NGPU</span></code> keywords using the existing precedence.</div>
+<div class="line"><strong>Usage example (expert mode):</strong> write <code class="docutils literal notranslate"><span class="pre">Solver</span></code> (and optionally
+<code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code>) in <code class="docutils literal notranslate"><span class="pre">calcmod.def</span></code>,</div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>CalcType     2
+CalcModel    0
+Solver       3
+ExpecMode    2
+</pre></div>
+</div>
+<div class="line-block">
+<div class="line">and run HPhi in expert mode with the desired number of MPI processes:</div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>mpiexec -np 4 HPhi -e namelist.def
+</pre></div>
+</div>
+<p>In Standard mode, add <code class="docutils literal notranslate"><span class="pre">Solver</span> <span class="pre">=</span> <span class="pre">3</span></code> and <code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">=</span> <span class="pre">2</span></code> to the
+FullDiag input for the example above. Run <code class="docutils literal notranslate"><span class="pre">HPhi</span> <span class="pre">-s</span> <span class="pre">stan.in</span></code> with
+the desired process count, or inspect the generated <code class="docutils literal notranslate"><span class="pre">calcmod.def</span></code>
+with <code class="docutils literal notranslate"><span class="pre">HPhi</span> <span class="pre">-sdry</span> <span class="pre">stan.in</span></code>. An explicit <code class="docutils literal notranslate"><span class="pre">Solver</span></code> selects the
+backend even when the legacy <code class="docutils literal notranslate"><span class="pre">Scalapack</span></code> option is present. <code class="docutils literal notranslate"><span class="pre">NGPU</span></code>
+sets the device count where supported. See <a class="reference internal" href="../../technical/parallel_fulldiag_en.html#sec-parallelfulldiag"><span class="std std-ref">Parallel full diagonalization</span></a>
+for the parallel algorithms and backend comparison.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Scalapack</span></code></p>
+<p><strong>Type :</strong> Int (default value: 0)</p>
+<div class="line-block">
+<div class="line"><strong>Description :</strong> (Full Diag)Select to use ScaLAPACK library for full diagonalization:</div>
+<div class="line">0: not to use ScaLAPACK.</div>
+<div class="line">1: use ScaLAPACK.</div>
+<div class="line">(Deprecated) This keyword is retained for backward compatibility.
+Please use <code class="docutils literal notranslate"><span class="pre">Solver</span> <span class="pre">1</span></code> for new inputs.</div>
+<div class="line">This legacy keyword applies only to <code class="docutils literal notranslate"><span class="pre">CalcType=2</span></code> (FullDiag). For
+another calculation type it is ignored with a warning, preserving the
+normal MPI site decomposition. By contrast, an explicit <code class="docutils literal notranslate"><span class="pre">Solver</span></code> value
+1, 2, or 3 outside FullDiag is rejected as an input error.</div>
+</div>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">NGPU</span></code></p>
+<p><strong>Type :</strong> Int (default value: see below)</p>
+<div class="line-block">
+<div class="line"><strong>Description :</strong> (FullDiag)
+Number of GPU devices per node for full diagonalization.</div>
+<div class="line">Default value: when <code class="docutils literal notranslate"><span class="pre">Solver</span></code> is not given explicitly, 2 on
+MAGMA-enabled builds and 0 otherwise (legacy behavior, unchanged).
+When <code class="docutils literal notranslate"><span class="pre">Solver</span></code> is given explicitly, the default is 2 only for
+<code class="docutils literal notranslate"><span class="pre">Solver</span> <span class="pre">2</span></code> (MAGMA); it is 0 for <code class="docutils literal notranslate"><span class="pre">Solver</span> <span class="pre">0/1/3</span></code> (ELPA defaults to
+CPU execution; GPU use must be opted into explicitly).</div>
+<div class="line">For <code class="docutils literal notranslate"><span class="pre">Solver</span> <span class="pre">2</span></code> (MAGMA), this specifies the number of GPUs used by a single process.</div>
+<div class="line">For <code class="docutils literal notranslate"><span class="pre">Solver</span> <span class="pre">3</span></code> (ELPA), 0 runs on CPU, and a value &gt;= 1 runs on GPU with automatic GPU assignment (1 process per GPU).</div>
+<div class="line">It is recommended to match the number of MPI processes per node to the number of GPUs.</div>
+<div class="line">Note that <code class="docutils literal notranslate"><span class="pre">NGPU</span></code> does not physically limit the number of GPU devices.
+To strictly limit GPU count, use the job scheduler (<code class="docutils literal notranslate"><span class="pre">CUDA_VISIBLE_DEVICES</span></code>, etc.).</div>
+<div class="line">GPU execution with ELPA requires ELPA version &gt;= 2023.11.001.</div>
+<div class="line">For <code class="docutils literal notranslate"><span class="pre">Solver</span> <span class="pre">3</span></code>, the Hilbert-space dimension (matrix size) must be at least
+as large as the largest dimension of the MPI process grid (max of nprow, npcol);
+otherwise HPhi exits at startup with an error asking to reduce the number of MPI ranks.</div>
+<div class="line">With <code class="docutils literal notranslate"><span class="pre">Solver</span> <span class="pre">3</span></code> and more than one MPI process, the Hamiltonian is generated
+and stored in distributed (block-cyclic) form, so peak memory per rank scales
+roughly as O(N²/P) rather than O(N²) — larger Hilbert-space dimensions become
+feasible by increasing the process count.</div>
+</div>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code></p>
+<p><strong>Type :</strong> Int (default value: 0)</p>
+<div class="line-block">
+<div class="line"><strong>Description :</strong> (FullDiag)
+Selects the evaluation kernel for full-diagonalization observables
+(energy, N, Sz, S2, doublon, and Green functions):</div>
+<div class="line">0: Conventional evaluation (existing behavior).</div>
+<div class="line">1: State-task-parallel evaluation. Each MPI rank evaluates the
+observables for its own contiguous block of eigenstates
+independently (no communication during the per-state evaluation
+loop). The aggregate Green-function output is written as
+rank-local partial files and merged into the final aggregate files
+by rank 0 once every rank’s manifest reports success.</div>
+<div class="line">2: Trace-kernel evaluation. Three quantity families use this
+kernel: the one-body (<code class="docutils literal notranslate"><span class="pre">expec_cisajs</span></code>-equivalent) and two-body
+(<code class="docutils literal notranslate"><span class="pre">expec_cisajscktaltdc</span></code>-equivalent) Green functions, and, as of
+this version, the energy/fluctuation family (including the <code class="docutils literal notranslate"><span class="pre">var</span></code>
+column). For the Green functions, HPhi precomputes, for each
+operator, the basis-state mapping (destination state and amplitude)
+once, then streams every owned eigenstate through that mapping in a
+dense loop, amortizing the per-state operator overhead that
+<code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">1</span></code> still pays for these two quantities. For the
+energy/fluctuation family, HPhi instead precomputes the Hamiltonian
+once per rank into a compact CSR (compressed sparse row) matrix and
+streams every owned eigenstate through a CSR sparse
+matrix-vector product, amortizing the per-state
+<code class="docutils literal notranslate"><span class="pre">mltply</span></code>-style traversal overhead in the same way. <code class="docutils literal notranslate"><span class="pre">S2</span></code>,
+<code class="docutils literal notranslate"><span class="pre">NBodyG</span></code>, and <code class="docutils literal notranslate"><span class="pre">AnomalousG</span></code> are always evaluated on the
+<code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">1</span></code> path in this version – trace-kernel evaluation for
+these quantities is a candidate for a future phase.</div>
+<div class="line">Note on terminology: “trace kernel” names this precomputed-mapping,
+streaming evaluation technique – it does not refer to the matrix
+trace <span class="math notranslate nohighlight">\({\rm Tr}(\cdot)\)</span>.</div>
+<div class="line">Whether the one-body/two-body trace kernel is actually used is
+decided once per run from a per-(model, quantity) capability table
+plus three runtime checks, and reported at the start of the run by a
+rank-0 <code class="docutils literal notranslate"><span class="pre">INFO</span></code> line per quantity (indented in the actual log
+output; <code class="docutils literal notranslate"><span class="pre">%s</span></code> below stands for <code class="docutils literal notranslate"><span class="pre">one-body</span></code> or <code class="docutils literal notranslate"><span class="pre">two-body</span></code>):</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">ExpecMode</span> <span class="pre">2:</span> <span class="pre">%s</span> <span class="pre">Green</span> <span class="pre">functions</span> <span class="pre">use</span> <span class="pre">the</span> <span class="pre">trace</span> <span class="pre">kernel.</span></code></div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">ExpecMode</span> <span class="pre">2:</span> <span class="pre">%s</span> <span class="pre">Green</span> <span class="pre">functions</span> <span class="pre">use</span> <span class="pre">the</span> <span class="pre">ExpecMode-1</span> <span class="pre">fallback</span> <span class="pre">(unsupported</span> <span class="pre">model).</span></code></div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">ExpecMode</span> <span class="pre">2:</span> <span class="pre">%s</span> <span class="pre">Green</span> <span class="pre">functions</span> <span class="pre">use</span> <span class="pre">the</span> <span class="pre">ExpecMode-1</span> <span class="pre">fallback</span> <span class="pre">(no</span> <span class="pre">operators</span> <span class="pre">of</span> <span class="pre">this</span> <span class="pre">kind</span> <span class="pre">are</span> <span class="pre">defined).</span></code></div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">ExpecMode</span> <span class="pre">2:</span> <span class="pre">%s</span> <span class="pre">Green</span> <span class="pre">functions</span> <span class="pre">use</span> <span class="pre">the</span> <span class="pre">ExpecMode-1</span> <span class="pre">fallback</span> <span class="pre">(result</span> <span class="pre">buffer</span> <span class="pre">would</span> <span class="pre">exceed</span> <span class="pre">HPHI_TRACE_BUF_MAX_MB).</span></code></div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">ExpecMode</span> <span class="pre">2:</span> <span class="pre">two-body</span> <span class="pre">Green</span> <span class="pre">functions</span> <span class="pre">use</span> <span class="pre">the</span> <span class="pre">ExpecMode-1</span> <span class="pre">fallback</span> <span class="pre">(they</span> <span class="pre">share</span> <span class="pre">their</span> <span class="pre">evaluator</span> <span class="pre">with</span> <span class="pre">three-/four-/six-body</span> <span class="pre">Green</span> <span class="pre">functions).</span></code></div>
+<div class="line">The energy/fluctuation family’s outcome is decided independently, by
+three possible reasons (it has no shared-evaluator case – see below),
+reported by its own rank-0 <code class="docutils literal notranslate"><span class="pre">INFO</span></code> line:</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">ExpecMode</span> <span class="pre">2:</span> <span class="pre">the</span> <span class="pre">energy/fluctuation</span> <span class="pre">family</span> <span class="pre">uses</span> <span class="pre">the</span> <span class="pre">trace</span> <span class="pre">kernel.</span></code></div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">ExpecMode</span> <span class="pre">2:</span> <span class="pre">the</span> <span class="pre">energy/fluctuation</span> <span class="pre">family</span> <span class="pre">uses</span> <span class="pre">the</span> <span class="pre">ExpecMode-1</span> <span class="pre">fallback</span> <span class="pre">(the</span> <span class="pre">Hamiltonian</span> <span class="pre">buffer</span> <span class="pre">would</span> <span class="pre">exceed</span> <span class="pre">HPHI_TRACE_BUF_MAX_MB).</span></code></div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">ExpecMode</span> <span class="pre">2:</span> <span class="pre">the</span> <span class="pre">energy/fluctuation</span> <span class="pre">family</span> <span class="pre">uses</span> <span class="pre">the</span> <span class="pre">ExpecMode-1</span> <span class="pre">fallback</span> <span class="pre">(the</span> <span class="pre">Hamiltonian</span> <span class="pre">was</span> <span class="pre">read</span> <span class="pre">from</span> <span class="pre">InputHam).</span></code></div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">ExpecMode</span> <span class="pre">2:</span> <span class="pre">the</span> <span class="pre">energy/fluctuation</span> <span class="pre">family</span> <span class="pre">uses</span> <span class="pre">the</span> <span class="pre">ExpecMode-1</span> <span class="pre">fallback</span> <span class="pre">(unsupported</span> <span class="pre">model).</span></code></div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">S2</span></code>, <code class="docutils literal notranslate"><span class="pre">NBodyG</span></code>, and <code class="docutils literal notranslate"><span class="pre">AnomalousG</span></code> remain unconditionally on the
+<code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">1</span></code> path in this version, reported by one fixed line:</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">ExpecMode</span> <span class="pre">2:</span> <span class="pre">S2,</span> <span class="pre">NBodyG,</span> <span class="pre">and</span> <span class="pre">AnomalousG</span> <span class="pre">always</span> <span class="pre">use</span> <span class="pre">the</span> <span class="pre">ExpecMode-1</span> <span class="pre">path</span> <span class="pre">in</span> <span class="pre">this</span> <span class="pre">version.</span></code></div>
+<div class="line">Supported models for the one-body/two-body Green-function trace
+kernels (as of this phase): <code class="docutils literal notranslate"><span class="pre">Hubbard</span></code>/<code class="docutils literal notranslate"><span class="pre">HubbardGC</span></code> and spin-1/2
+<code class="docutils literal notranslate"><span class="pre">Spin</span></code>/<code class="docutils literal notranslate"><span class="pre">SpinGC</span></code> (general-spin models (including
+<span class="math notranslate nohighlight">\(S \geq 1\)</span>), <code class="docutils literal notranslate"><span class="pre">tJ</span></code>/
+<code class="docutils literal notranslate"><span class="pre">tJGC</span></code>, <code class="docutils literal notranslate"><span class="pre">Kondo</span></code>/<code class="docutils literal notranslate"><span class="pre">KondoGC</span></code>, and <code class="docutils literal notranslate"><span class="pre">SpinlessFermion</span></code>/
+<code class="docutils literal notranslate"><span class="pre">SpinlessFermionGC</span></code> are not yet covered and always print the
+“unsupported model” line above for both quantities).</div>
+<div class="line">The energy/fluctuation family’s trace kernel has broader model
+coverage than the Green-function kernels above: it supports
+<code class="docutils literal notranslate"><span class="pre">Hubbard</span></code>/<code class="docutils literal notranslate"><span class="pre">HubbardGC</span></code>, <code class="docutils literal notranslate"><span class="pre">tJ</span></code>/<code class="docutils literal notranslate"><span class="pre">tJGC</span></code>, <code class="docutils literal notranslate"><span class="pre">Kondo</span></code>/<code class="docutils literal notranslate"><span class="pre">KondoGC</span></code>
+(each including its particle-number-conserved canonical variant –
+<code class="docutils literal notranslate"><span class="pre">HubbardNConserved</span></code>/<code class="docutils literal notranslate"><span class="pre">tJNConserved</span></code>/<code class="docutils literal notranslate"><span class="pre">KondoNConserved</span></code>, selected
+automatically when <code class="docutils literal notranslate"><span class="pre">2Sz</span></code> is omitted),
+and <code class="docutils literal notranslate"><span class="pre">Spin</span></code>/<code class="docutils literal notranslate"><span class="pre">SpinGC</span></code> (including general spin, <span class="math notranslate nohighlight">\(S \geq 1\)</span>) –
+not just the four rows supported for the Green functions. It does
+NOT support <code class="docutils literal notranslate"><span class="pre">SpinlessFermion</span></code>/<code class="docutils literal notranslate"><span class="pre">SpinlessFermionGC</span></code> (their
+particle-number/spin fluctuation semantics differ and are not
+implemented by the kernel); those models, and any unknown model,
+fall back to the <code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">1</span></code> path.</div>
+<div class="line">For the Green functions, on a supported model each quantity’s
+outcome is still decided by up to three further runtime reasons,
+evaluated in a fixed order so that exactly one reason applies (they
+are mutually exclusive by construction, not independently checked):
+(a) a shared-evaluator rule
+for the two-body Green function only, checked first – it shares its
+evaluator with the ThreeBodyG/FourBodyG/SixBodyG (N-body) Green
+functions, so whenever any of those is requested, the two-body
+quantity falls back together with them (this keeps each output
+file’s writer unique: otherwise the fallback loop would silently
+drop the N-body output, or the trace kernel would double-write the
+two-body files); the one-body quantity is unaffected by rule (a).
+(b) a no-operators check, checked next – if this run defines zero
+operators of that kind (e.g. no <code class="docutils literal notranslate"><span class="pre">TwoBodyG</span></code>/<code class="docutils literal notranslate"><span class="pre">CisAjtCkuAlvDC</span></code>
+entries), the quantity has nothing to stream and falls back; this
+rule fires BEFORE the memory gate below, so an empty operator table
+is never misreported as exceeding the memory cap. (c) a memory gate,
+checked last (and only reached if neither (a) nor (b) already
+applied) – if the quantity’s result buffer would exceed
+<code class="docutils literal notranslate"><span class="pre">HPHI_TRACE_BUF_MAX_MB</span></code> (an environment variable giving the cap in
+MiB, an integer in [1, 1048576], default 1024; the cap applies per
+MPI rank and per quantity to the result buffer only; it is parsed
+from the environment on rank 0, only for <code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code> 2 runs, and
+broadcast to every rank, so it only needs to be set in the launch
+environment), that quantity falls back to <code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">1</span></code>.</div>
+<div class="line">For the energy/fluctuation family, the outcome is decided by exactly
+three possible reasons, checked in this order: (a) an <code class="docutils literal notranslate"><span class="pre">InputHam</span></code>
+check, checked first – if this run’s Hamiltonian was read from
+<code class="docutils literal notranslate"><span class="pre">InputHam</span></code> (<code class="docutils literal notranslate"><span class="pre">InputHam</span> <span class="pre">1</span></code>), the trace kernel cannot rebuild a
+matching Hamiltonian by re-enumerating the model (doing so would
+re-derive the matrix from the model definition instead of reading
+back the one that was actually diagonalized), so the energy family
+unconditionally falls back to <code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">1</span></code>. (b) an
+unsupported-model check, checked next – if the model is not one of
+the supported models listed above (i.e. it is
+<code class="docutils literal notranslate"><span class="pre">SpinlessFermion</span></code>/<code class="docutils literal notranslate"><span class="pre">SpinlessFermionGC</span></code> or any unknown model), the
+energy family falls back. (c) the same <code class="docutils literal notranslate"><span class="pre">HPHI_TRACE_BUF_MAX_MB</span></code>
+memory gate as above, checked last (only reached if neither (a) nor
+(b) applies) – this cap now also bounds the
+energy family’s own per-rank Hamiltonian buffer, a compact CSR
+matrix of approximately <span class="math notranslate nohighlight">\(24 \times \mathrm{nnz}\)</span> bytes (here
+nnz is the number of matrix entries makeHam emits on this rank,
+which the buffer capacity and the gate are sized for; the merged
+entry count <code class="docutils literal notranslate"><span class="pre">rowptr[N]</span></code> after summing duplicates can be smaller);
+if the projected CSR size would exceed the cap, the energy family
+falls back to <code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">1</span></code>. Unlike the Green-function
+kernels, the energy family has no shared-evaluator case (it does not
+share its evaluator with any other always-fallback quantity).</div>
+<div class="line">If a run reports the memory-gate fallback but you want the trace
+kernel, raise <code class="docutils literal notranslate"><span class="pre">HPHI_TRACE_BUF_MAX_MB</span></code> up to the available per-rank
+memory. Note that, unlike the distributed eigenvector storage, the
+CSR Hamiltonian is replicated in full on every rank, so adding MPI
+ranks does NOT shrink it (see <a class="reference internal" href="../../technical/parallel_fulldiag_en.html#sec-parallelfulldiag"><span class="std std-ref">Parallel full diagonalization</span></a> for why);
+raising the cap, or accepting the reported <code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">1</span></code> fallback
+(which produces identical results), are the two options.</div>
+<div class="line">Eligibility: a nonzero <code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code> requires <code class="docutils literal notranslate"><span class="pre">CalcType</span></code> = 2 (full
+diagonalization) together with <code class="docutils literal notranslate"><span class="pre">Solver</span></code> 1 (ScaLAPACK) or 3 (ELPA);
+any other combination (wrong <code class="docutils literal notranslate"><span class="pre">CalcType</span></code> or <code class="docutils literal notranslate"><span class="pre">Solver</span></code>) is rejected
+at startup with an error. With exactly one MPI process, <code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code>
+is automatically reverted to 0 (results are identical for a single
+process either way), printing (indented in the actual log output)</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">ExpecMode</span> <span class="pre">reverts</span> <span class="pre">to</span> <span class="pre">0</span> <span class="pre">for</span> <span class="pre">a</span> <span class="pre">single</span> <span class="pre">process</span> <span class="pre">(results</span> <span class="pre">are</span> <span class="pre">identical).</span></code></div>
+<div class="line">Guarantee: <code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code> changes only evaluation speed, never the
+physics – <code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code> 0, 1, and 2 produce identical results up to
+floating-point rounding (summation order differs between kernels, so
+agreement is not bit-identical). This includes the <code class="docutils literal notranslate"><span class="pre">var</span></code> column:
+<code class="docutils literal notranslate"><span class="pre">var</span></code> is part of the energy/fluctuation family, so it now uses the
+trace kernel together with the rest of that family whenever the
+kernel is active (see above), and the <code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">1</span></code> path
+otherwise; either way <code class="docutils literal notranslate"><span class="pre">var</span></code> continues to store
+<span class="math notranslate nohighlight">\(\langle H^2 \rangle\)</span> (downstream code subtracts
+<span class="math notranslate nohighlight">\(\langle H \rangle^2\)</span> to obtain the variance), an unchanged
+field contract.</div>
+<div class="line">Memory: <code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">1</span></code>/<code class="docutils literal notranslate"><span class="pre">2</span></code> additionally hold a state panel roughly
+the same size as the distributed eigenvector storage used by
+<code class="docutils literal notranslate"><span class="pre">Solver</span> <span class="pre">3</span></code> (O(N²/P) per rank); <code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">2</span></code> additionally holds,
+per quantity that uses the trace kernel, a buffer capped by
+<code class="docutils literal notranslate"><span class="pre">HPHI_TRACE_BUF_MAX_MB</span></code> above – a result buffer for the one-body/
+two-body Green functions, or the per-rank CSR Hamiltonian buffer
+described above (approximately <span class="math notranslate nohighlight">\(24 \times \mathrm{nnz}\)</span>
+bytes) for the energy/fluctuation family. <code class="docutils literal notranslate"><span class="pre">HPHI_TRACE_BUF_MAX_MB</span></code>
+is a per-quantity threshold: it is checked independently against EACH
+quantity’s buffer, not as a budget on the sum of the concurrently-live
+trace buffers – the one-body result buffer, the two-body result
+buffer, and the energy CSR can each be as large as the cap, so their
+live total can exceed it. During the one-time redistribution
+step both the original storage and the new panel coexist, giving a
+temporary peak of roughly 2xO(N²/P) per rank before the original
+storage is freed; steady-state usage afterward is O(N²/P) plus the
+trace buffers, otherwise unchanged from <code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">0</span></code>.</div>
+<div class="line">Guidance: prefer <code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">1</span></code> or <code class="docutils literal notranslate"><span class="pre">2</span></code> for large multi-node
+<code class="docutils literal notranslate"><span class="pre">Solver</span> <span class="pre">3</span></code> (ELPA) or <code class="docutils literal notranslate"><span class="pre">Solver</span> <span class="pre">1</span></code> (ScaLAPACK) runs with many
+eigenstates and/or many Green-function observables, where
+re-evaluating every eigenstate redundantly on every rank
+(<code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">0</span></code>) becomes the bottleneck. <code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">2</span></code> is
+designed to further amortize per-state overhead for
+one-body/two-body Green-function-heavy workloads on the supported
+models above, and for energy/fluctuation-heavy workloads on any
+model (the energy family’s trace kernel is not limited to those
+four rows), and is expected to be at least as fast as
+<code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">1</span></code> for such workloads. Keep
+the default <code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">0</span></code> otherwise, including for small systems
+and single-process runs.</div>
+<div class="line">Note (behavior fix): as of phase 3a, distributed FullDiag runs
+(<code class="docutils literal notranslate"><span class="pre">Solver</span></code> 1 or 3, more than one MPI process) compute S2 and Sz on
+rank 0 for <code class="docutils literal notranslate"><span class="pre">ExpecMode</span> <span class="pre">0</span></code> as well – previously these distributed runs
+zero-filled S2 and Sz and printed a shortened stdout progress line
+without the S2 column. The stdout progress line now always matches
+the single-process (serial) format, with the S2 column included, for
+every <code class="docutils literal notranslate"><span class="pre">Solver</span></code>/<code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code> combination. This is an intentional
+correctness fix, independent of <code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code>’s value.</div>
+</div>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MatvecMode</span></code></p>
+<p><strong>Type :</strong> Int (default value: 0)</p>
+<div class="line-block">
+<div class="line"><strong>Description :</strong> (Lanczos, CG, TPQ, cTPQ, FullDiag, time evolution)
+Selects how the Hamiltonian is multiplied to a vector:</div>
+<div class="line">0: On the fly (existing behavior). Every term of the Hamiltonian is
+applied to every basis state at each multiplication.</div>
+<div class="line">1: The Hamiltonian is built once, before the calculation, as a sparse
+matrix (compressed sparse rows, built from the same matrix elements
+FullDiag uses), and each multiplication is a sparse matrix-vector
+product. This is faster when the Hamiltonian has many terms (for
+example a general <code class="docutils literal notranslate"><span class="pre">InterAll</span></code>) and the number of nonzero matrix
+elements is much smaller than the number of term applications; for
+FullDiag it speeds up the energy/fluctuation evaluation of every
+eigenstate. The results are the same as for <code class="docutils literal notranslate"><span class="pre">MatvecMode</span> <span class="pre">0</span></code> within
+rounding errors.</div>
+<div class="line">Conditions: no symmetry basis (<code class="docutils literal notranslate"><span class="pre">TransSym</span></code>), no <code class="docutils literal notranslate"><span class="pre">Boost</span></code>, no spectrum
+calculation (<code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code>), <code class="docutils literal notranslate"><span class="pre">InputHam</span> <span class="pre">0</span></code>, and a time-independent
+Hamiltonian (time evolution with a laser or time-dependent terms is
+excluded). With one process, all of Lanczos, CG, TPQ, cTPQ, FullDiag and
+time evolution are supported. Otherwise the calculation uses
+<code class="docutils literal notranslate"><span class="pre">MatvecMode</span> <span class="pre">0</span></code> and prints</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">MatvecMode</span> <span class="pre">reverts</span> <span class="pre">to</span> <span class="pre">0</span> <span class="pre">(&lt;reason&gt;);</span> <span class="pre">using</span> <span class="pre">on-the-fly</span> <span class="pre">multiplication.</span></code></div>
+<div class="line">MPI parallelization: with more than one process, <code class="docutils literal notranslate"><span class="pre">MatvecMode</span> <span class="pre">1</span></code> is
+supported only for the canonical spin-1/2 <code class="docutils literal notranslate"><span class="pre">Spin</span></code> model (not general
+spin, not <code class="docutils literal notranslate"><span class="pre">SpinGC</span></code>) with Lanczos, CG, TPQ, cTPQ or time evolution
+without time-dependent terms. FullDiag over MPI is not supported (it
+runs with <code class="docutils literal notranslate"><span class="pre">MatvecMode</span> <span class="pre">0</span></code> on all processes). Terms that connect basis
+states on different processes are supported when they are <code class="docutils literal notranslate"><span class="pre">Exchange</span></code>
+terms or spin-exchange pairs of <code class="docutils literal notranslate"><span class="pre">InterAll</span></code> that conserve Sz and
+touch one or two of the sites distributed over the processes; other
+terms across processes (for example <code class="docutils literal notranslate"><span class="pre">PairLift</span></code>, <code class="docutils literal notranslate"><span class="pre">PairHopping</span></code>,
+general transfers or <code class="docutils literal notranslate"><span class="pre">NBodyInterAll</span></code> reaching such sites) are not
+supported. In all unsupported cases the calculation uses
+<code class="docutils literal notranslate"><span class="pre">MatvecMode</span> <span class="pre">0</span></code> on all processes and prints the <code class="docutils literal notranslate"><span class="pre">INFO</span></code> line above
+once. Each process stores its own part of the matrix: the block of
+terms inside the process and one block for every partner process it
+exchanges vector elements with. A multiplication overlaps this
+communication with the in-process product. Rounding of the result can
+differ from call to call because the partner blocks are added in the
+order their data arrive.</div>
+<div class="line">Memory: the stored matrix takes 24 bytes per nonzero element
+(8 bytes per row besides). While it is built, the peak is set by the
+number of term applications before duplicates are merged. The limit
+applies to each process: it is the environment variable
+<code class="docutils literal notranslate"><span class="pre">HPHI_MATVEC_CSR_MAX_MB</span></code> (in MB) if it is set, and otherwise half of
+the physical memory of the node divided by the number of processes
+on that node. With MPI the limit covers the process’s blocks, index
+lists and communication buffers. If the matrix would not fit on any
+one process, or could not be allocated there, all processes use
+on-the-fly multiplication and print</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">MatvecMode</span> <span class="pre">1:</span> <span class="pre">the</span> <span class="pre">stored</span> <span class="pre">matrix</span> <span class="pre">would</span> <span class="pre">exceed</span> <span class="pre">the</span> <span class="pre">memory</span> <span class="pre">limit</span> <span class="pre">(...</span> <span class="pre">MB)</span> <span class="pre">or</span> <span class="pre">could</span> <span class="pre">not</span> <span class="pre">be</span> <span class="pre">allocated;</span> <span class="pre">using</span> <span class="pre">on-the-fly</span> <span class="pre">multiplication.</span></code></div>
+<div class="line">When the matrix is stored, HPhi prints its dimension, number of
+nonzero elements and size,</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">MatvecMode</span> <span class="pre">1:</span> <span class="pre">Hamiltonian</span> <span class="pre">stored</span> <span class="pre">as</span> <span class="pre">a</span> <span class="pre">sparse</span> <span class="pre">matrix</span> <span class="pre">(dimension</span> <span class="pre">...,</span> <span class="pre">...</span> <span class="pre">nonzeros,</span> <span class="pre">...</span> <span class="pre">MB).</span></code></div>
+<div class="line">and <code class="docutils literal notranslate"><span class="pre">CalcTimer.dat</span></code> shows the build time
+(<code class="docutils literal notranslate"><span class="pre">MatvecMode</span> <span class="pre">1</span> <span class="pre">sparse</span> <span class="pre">Hamiltonian</span> <span class="pre">build</span></code>) and the time of the
+products (<code class="docutils literal notranslate"><span class="pre">stored</span> <span class="pre">sparse</span> <span class="pre">matrix-vector</span> <span class="pre">product</span></code>).</div>
+<div class="line">With more than one process, the line above gives the dimension, the
+nonzero elements and the size of the first process; a second line
+summarizes all processes,</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">MatvecMode</span> <span class="pre">1</span> <span class="pre">over</span> <span class="pre">MPI:</span> <span class="pre">&lt;n&gt;</span> <span class="pre">partner</span> <span class="pre">blocks</span> <span class="pre">per</span> <span class="pre">rank</span> <span class="pre">(max),</span> <span class="pre">&lt;m&gt;</span> <span class="pre">nonzeros</span> <span class="pre">in</span> <span class="pre">total,</span> <span class="pre">&lt;x&gt;</span> <span class="pre">MB</span> <span class="pre">on</span> <span class="pre">the</span> <span class="pre">largest</span> <span class="pre">process.</span></code></div>
+<div class="line">where <code class="docutils literal notranslate"><span class="pre">&lt;n&gt;</span></code> is the largest number of partner processes of one process
+(each distinct way of connecting two processes by a term across
+processes is one partner), <code class="docutils literal notranslate"><span class="pre">&lt;m&gt;</span></code> is the number of nonzero elements of
+all blocks of all processes, and <code class="docutils literal notranslate"><span class="pre">&lt;x&gt;</span></code> is the largest size of the
+stored data of one process.</div>
+<div class="line">Setting <code class="docutils literal notranslate"><span class="pre">HPHI_MATVEC_CSR_SELFCHECK=1</span></code> on any process enables the self-check
+on all processes. HPhi multiplies a random vector once with the stored matrix
+and once on the fly, and prints the largest difference of the
+resulting vectors over all processes and the difference of the
+expectation value &lt;v|H|v&gt;,</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">INFO:</span> <span class="pre">MatvecMode</span> <span class="pre">1</span> <span class="pre">self-check:</span> <span class="pre">max</span> <span class="pre">|H</span> <span class="pre">v</span> <span class="pre">(stored)</span> <span class="pre">-</span> <span class="pre">H</span> <span class="pre">v</span> <span class="pre">(on</span> <span class="pre">the</span> <span class="pre">fly)|</span> <span class="pre">=</span> <span class="pre">...,</span> <span class="pre">|prdct</span> <span class="pre">difference|</span> <span class="pre">=</span> <span class="pre">...</span></code></div>
+</div>
+</li>
+</ul>
+</section>
+<section id="spingc-symmetry-sector-options">
+<h2>SpinGC symmetry-sector options<a class="headerlink" href="#spingc-symmetry-sector-options" title="Link to this heading">¶</a></h2>
+<p>With <code class="docutils literal notranslate"><span class="pre">TransSym</span></code>, <code class="docutils literal notranslate"><span class="pre">CalcModel=4</span></code> supports spin one-half without fixed Sz
+for <code class="docutils literal notranslate"><span class="pre">CalcType=0,1,2,3,4,5</span></code>. Use CG (3) for ground-state calculations.
+FullDiag (2) uses Solver 0/1/3 (LAPACK/ScaLAPACK/ELPA) and can write requested
+correlations and every eigenstate (<code class="docutils literal notranslate"><span class="pre">OutputEigenVec=1</span></code>); MAGMA, vector input,
+Hamiltonian I/O and nonserial ExpecMode are unsupported.
+CG accepts sector vector import/export; TE accepts sector vector import and
+optionally exports vectors. Both can import FullDiag eigenstates. Import starts
+a new evaluation/time grid. Separately, CG, TPQ, cTPQ and TimeEvolution support
+same-process-count v3 solver continuation, including sector metadata layout
+0/1 changes; FullDiag and Lanczos do
+not use that sector continuation path.
+For the full feature table and a runnable expert example, see <a class="reference internal" href="TransSym_file_en.html#subsec-transsym"><span class="std std-ref">TransSym file</span></a>.</p>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<p class="logo">
+  <a href="../../index.html">
+    <img class="logo" src="../../_static/logo_HPhi.png" alt="Logo" />
+    
+  </a>
+</p>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction_en.html">1. What is <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span>?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howtouse/ho-index.html">2. How to use <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/tu-index.html">3. Tutorial</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../fi-index.html">4. File specification</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../standardmode_en/index_standardmode_en.html">4.1. Input files for <em>Standard</em> mode</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index_expertmode_en.html">4.2. Input files for <em>Expert</em> mode</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="index_expertmode_en.html#quick-reference">4.2.1. Quick Reference</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index_expertmode_en.html#detailed-specifications">4.2.2. Detailed Specifications</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../outputfiles_en/index_outputfiles_en.html">4.3. Output files</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../algorithm/al-index.html">5. Algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../technical/index.html">6. Technical Details</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../related/index.html">7. Related Tools</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../acknowledgement_en.html">8. Acknowledgement</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../fi-index.html"><span class="section-number">4. </span>File specification</a><ul>
+  <li><a href="index_expertmode_en.html"><span class="section-number">4.2. </span>Input files for <em>Expert</em> mode</a><ul>
+      <li>Previous: <a href="List_file_for_the_input_files_en.html" title="previous chapter">List file for the input files</a></li>
+      <li>Next: <a href="ModPara_file_en.html" title="next chapter">ModPara file</a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2022, The University of Tokyo.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/filespecification/expertmode_en/CalcMod_file_en.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>4.1.3. Parameters for conserved quantities &#8212; HΦ Documentation 4.0.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=9814fe92" />
+    <script src="../../_static/documentation_options.js?v=3304f9e4"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="4.1.4. Parameters for the Hamiltonian" href="Parameters_for_the_Hamiltonian_en.html" />
+    <link rel="prev" title="4.1.2. Parameters for the lattice" href="Parameters_for_the_lattice_en.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="parameters-for-conserved-quantities">
+<h1><span class="section-number">4.1.3. </span>Parameters for conserved quantities<a class="headerlink" href="#parameters-for-conserved-quantities" title="Link to this heading">¶</a></h1>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">nelec</span></code></p>
+<p><strong>Type :</strong> Positive integer</p>
+<p><strong>Description :</strong> The number of valence electrons is specified with
+this parameter. When model = <code class="docutils literal notranslate"><span class="pre">&quot;Fermion</span> <span class="pre">HubbardGC&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;Spin&quot;</span></code>, or
+<code class="docutils literal notranslate"><span class="pre">&quot;SpinGC&quot;</span></code>, it should not be specified.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">2Sz</span></code></p>
+<p><strong>Type :</strong> Integer</p>
+<p><strong>Description :</strong> The <span class="math notranslate nohighlight">\(z\)</span> component of the twofold total spin
+is specified with this parameter. When
+model = <code class="docutils literal notranslate"><span class="pre">&quot;Fermion</span> <span class="pre">HubbardGC&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;SpinGC&quot;</span></code>, it should not be
+specified.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MomentumIndex</span></code></p>
+<p><strong>Type :</strong> Integer</p>
+<p><strong>Description :</strong> The one-dimensional translation momentum sector is
+specified by an integer <span class="math notranslate nohighlight">\(m\)</span>. The generated expert input contains
+<code class="docutils literal notranslate"><span class="pre">qptransidx.def</span></code> and the corresponding <code class="docutils literal notranslate"><span class="pre">TransSym</span></code> entry in
+<code class="docutils literal notranslate"><span class="pre">namelist.def</span></code>. For a chain of length <span class="math notranslate nohighlight">\(L\)</span>, the character of
+the translation by <span class="math notranslate nohighlight">\(g\)</span> sites is
+<span class="math notranslate nohighlight">\(\exp(-2\pi i m g/L)\)</span>, and <code class="docutils literal notranslate"><span class="pre">MomentumIndex</span></code> must satisfy
+<span class="math notranslate nohighlight">\(0 \le m &lt; L\)</span>.</p>
+<p>The first line of the generated <code class="docutils literal notranslate"><span class="pre">qptransidx.def</span></code> is the comment
+<code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">MomentumIndex</span> <span class="pre">m</span></code>, which HPhi reports in the log as
+<code class="docutils literal notranslate"><span class="pre">TransSym</span> <span class="pre">metadata:</span> <span class="pre">MomentumIndex=m</span></code>. The file format, which also
+accepts other site-permutation groups such as reflections, is described
+in <a class="reference internal" href="../expertmode_en/TransSym_file_en.html"><span class="doc">the TransSym file</span></a>.</p>
+<p>This parameter is currently supported only for HPhi Standard mode with
+<code class="docutils literal notranslate"><span class="pre">lattice</span> <span class="pre">=</span> <span class="pre">&quot;chain&quot;</span></code>, periodic boundary conditions without <code class="docutils literal notranslate"><span class="pre">phase0</span></code>,
+and the <code class="docutils literal notranslate"><span class="pre">&quot;Lanczos&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;CG&quot;</span></code> calculation method. The supported
+models are:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">model</span> <span class="pre">=</span> <span class="pre">&quot;Spin&quot;</span></code> with <code class="docutils literal notranslate"><span class="pre">2S</span> <span class="pre">=</span> <span class="pre">1</span></code>, fixed <code class="docutils literal notranslate"><span class="pre">2Sz</span></code>, and
+exchange-only spin couplings with <code class="docutils literal notranslate"><span class="pre">Jz</span> <span class="pre">=</span> <span class="pre">0</span></code> and no field, general,
+or pair terms.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">model</span> <span class="pre">=</span> <span class="pre">&quot;SpinlessFermion&quot;</span></code> with fixed <code class="docutils literal notranslate"><span class="pre">ncond</span></code> and hopping-only
+terms. Density interactions (<code class="docutils literal notranslate"><span class="pre">V</span></code>/<code class="docutils literal notranslate"><span class="pre">CoulombInter</span></code>), general
+interactions, and pair terms are not supported with
+<code class="docutils literal notranslate"><span class="pre">MomentumIndex</span></code> in Standard mode.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">model</span> <span class="pre">=</span> <span class="pre">&quot;Fermion</span> <span class="pre">Hubbard&quot;</span></code> (or <code class="docutils literal notranslate"><span class="pre">&quot;Hubbard&quot;</span></code>) with fixed
+<code class="docutils literal notranslate"><span class="pre">nelec</span></code> and <code class="docutils literal notranslate"><span class="pre">2Sz</span></code>, nearest-neighbor hopping <code class="docutils literal notranslate"><span class="pre">t</span></code>/<code class="docutils literal notranslate"><span class="pre">t0</span></code>, and
+onsite <code class="docutils literal notranslate"><span class="pre">U</span></code>. Chemical-potential or field terms
+(<code class="docutils literal notranslate"><span class="pre">mu</span></code>, <code class="docutils literal notranslate"><span class="pre">h</span></code>, <code class="docutils literal notranslate"><span class="pre">Gamma</span></code>, <code class="docutils literal notranslate"><span class="pre">Gamma_y</span></code>), longer-range hopping
+(<code class="docutils literal notranslate"><span class="pre">t'</span></code>, <code class="docutils literal notranslate"><span class="pre">t''</span></code>), offsite Coulomb terms (<code class="docutils literal notranslate"><span class="pre">V</span></code>/<code class="docutils literal notranslate"><span class="pre">CoulombInter</span></code>),
+and general or pair terms are not supported with <code class="docutils literal notranslate"><span class="pre">MomentumIndex</span></code>.</p></li>
+</ul>
+<p>For the three supported models above, generated Lanczos input uses the
+same default <code class="docutils literal notranslate"><span class="pre">distributed</span></code> TransSym basis layout described in the
+linked expert-mode section. The explicit developer rollback is
+<code class="docutils literal notranslate"><span class="pre">HPHI_SYMMETRY_BASIS_LAYOUT=replicated</span></code>; it is intended for comparison
+and diagnosis, not normal operation.</p>
+<p>To obtain the lowest energy at every momentum point, run one Standard-mode
+calculation for each <span class="math notranslate nohighlight">\(m=0,\ldots,L-1\)</span>, changing only
+<code class="docutils literal notranslate"><span class="pre">MomentumIndex</span></code>. For example, a six-site spin chain in the <span class="math notranslate nohighlight">\(m=1\)</span>
+sector can be specified as follows:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>L = 6
+model = Spin
+method = Lanczos
+lattice = chain
+Jx = 1.0
+Jy = 1.0
+Jz = 0.0
+2Sz = 0
+MomentumIndex = 1
+</pre></div>
+</div>
+<p>If this input is saved as <code class="docutils literal notranslate"><span class="pre">stan.in</span></code>, run <code class="docutils literal notranslate"><span class="pre">HPhi</span> <span class="pre">-s</span> <span class="pre">stan.in</span></code>. The
+corresponding momentum is <span class="math notranslate nohighlight">\(k=2\pi m/L\)</span>, and the lowest energy is
+written to <code class="docutils literal notranslate"><span class="pre">output/zvo_energy.dat</span></code>. Run each value of <code class="docutils literal notranslate"><span class="pre">MomentumIndex</span></code>
+in a separate working directory, or save the output before the next run,
+so that the results are not overwritten.</p>
+</li>
+</ul>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<p class="logo">
+  <a href="../../index.html">
+    <img class="logo" src="../../_static/logo_HPhi.png" alt="Logo" />
+    
+  </a>
+</p>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction_en.html">1. What is <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span>?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howtouse/ho-index.html">2. How to use <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/tu-index.html">3. Tutorial</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../fi-index.html">4. File specification</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="index_standardmode_en.html">4.1. Input files for <em>Standard</em> mode</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="Parameters_for_the_type_of_calculation_en.html">4.1.1. Parameters for the type of calculation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Parameters_for_the_lattice_en.html">4.1.2. Parameters for the lattice</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">4.1.3. Parameters for conserved quantities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Parameters_for_the_Hamiltonian_en.html">4.1.4. Parameters for the Hamiltonian</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Parameters_for_the_numerical_condition.html">4.1.5. Parameters for the numerical condition</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Parameters_for_the_dynamical_Greens_function.html">4.1.6. Parameters for the dynamical Green’s function</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Parameters_for_time-evolution.html">4.1.7. Parameters for time-evolution</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../expertmode_en/index_expertmode_en.html">4.2. Input files for <em>Expert</em> mode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../outputfiles_en/index_outputfiles_en.html">4.3. Output files</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../algorithm/al-index.html">5. Algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../technical/index.html">6. Technical Details</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../related/index.html">7. Related Tools</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../acknowledgement_en.html">8. Acknowledgement</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../fi-index.html"><span class="section-number">4. </span>File specification</a><ul>
+  <li><a href="index_standardmode_en.html"><span class="section-number">4.1. </span>Input files for <em>Standard</em> mode</a><ul>
+      <li>Previous: <a href="Parameters_for_the_lattice_en.html" title="previous chapter"><span class="section-number">4.1.2. </span>Parameters for the lattice</a></li>
+      <li>Next: <a href="Parameters_for_the_Hamiltonian_en.html" title="next chapter"><span class="section-number">4.1.4. </span>Parameters for the Hamiltonian</a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2022, The University of Tokyo.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/filespecification/standardmode_en/Parameters_for_conserved_quantities_en.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>
