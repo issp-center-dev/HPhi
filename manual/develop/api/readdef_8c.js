@@ -50,6 +50,7 @@ var readdef_8c =
     [ "SetInterAllDiagonalImag", "readdef_8c.html#ac5e445a5cfedc6da3eb4316cabbae141", null ],
     [ "SetRestartIdentity", "readdef_8c.html#ad3515a90eb8acf1ffe5afd4239a3218c", null ],
     [ "ValidateRestartKeys", "readdef_8c.html#a24066f873acdf6945b137920c1a61afe", null ],
+    [ "ValidateTEKrylovKeys", "readdef_8c.html#abdb6e5f0f99ca92b5e5908e3e0d647dc", null ],
     [ "ValidateValue", "readdef_8c.html#a87fdc6e7a1d1ea9e10f42aa6ef0a0b7a", null ],
     [ "ValidPairIndex", "readdef_8c.html#a012f50c0b023f988b9a47c717c1708f6", null ],
     [ "cFileNameListFile", "readdef_8c.html#aa50055512dbd173f336dcf0387c280dc", null ],

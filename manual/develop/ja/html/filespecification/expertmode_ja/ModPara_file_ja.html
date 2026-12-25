@@ -627,6 +627,46 @@ continuation checkpointを書く場合は正の値が必要です。時刻表は
 (<code class="docutils literal notranslate"><span class="pre">CalcMod</span></code>ファイルで<code class="docutils literal notranslate"><span class="pre">OutputEigenVec=1</span></code>にすると有効になります)</p>
 </li>
 </ul>
+<ul id="subsec-modpara-tekrylov">
+<li><p><code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code></p>
+<p><strong>形式 :</strong> int型 (0 または 2 以上の整数、デフォルト値: 0)</p>
+<p><strong>説明 :</strong> <code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span> のとき、各時間ステップの時間発展演算子
+<span class="math notranslate nohighlight">\(\exp(-i {\cal H} \Delta t)\)</span> を、Taylor展開の代わりにKrylov部分空間法
+(<a class="reference internal" href="../../algorithm/Realtime_ja.html#sec-realtime-krylov"><span class="std std-ref">Krylov部分空間法</span></a>)で作用させます。 <code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code> はKrylov部分空間の
+最大次元 <span class="math notranslate nohighlight">\(m\)</span> です(通常は 20 - 40 程度)。
+この方法は、Taylor展開で使うベクトルに加えて、Hilbert空間の次元をもつベクトルを
+<span class="math notranslate nohighlight">\(m\)</span> 本保持します(次元 <span class="math notranslate nohighlight">\(\times 16 m\)</span> バイト。 <code class="docutils literal notranslate"><span class="pre">CHECK_Memory.dat</span></code> の見積もりに含まれ、計算の開始時にも大きさを表示します)。
+部分空間が大きいほど時間ステップのより長い部分を一度に進めることができ、
+小さいほど時間ステップをより多くの小ステップに分割します。
+どちらの場合も精度は <code class="docutils literal notranslate"><span class="pre">TEKrylovTol</span></code> で決まります。
+<code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span> のとき <code class="docutils literal notranslate"><span class="pre">ExpandCoef</span></code> は使用されません(有効な値である必要はあります)。
+また、ファイル <code class="docutils literal notranslate"><span class="pre">TEKrylov.dat</span></code> (<a class="reference internal" href="../outputfiles_ja/TEKrylov_ja.html#subsec-tekrylov"><span class="std std-ref">TEKrylov.dat</span></a>)が出力されます。
+各ステップのHamiltonian、時刻、出力、リスタートはTaylor展開の場合と同じで、
+一方の方法で始めた計算を他方の方法で継続することもできます。
+プロセスあたりのHilbert空間の次元は <span class="math notranslate nohighlight">\(2^{31} - 2\)</span> 以下である必要があります。
+このキーワードは実時間発展でのみ使用できます。</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TEKrylovTol</span></code></p>
+<p><strong>形式 :</strong> double型 (正の数、デフォルト値: 1e-12)</p>
+<p><strong>説明 :</strong> 時間ステップ <strong>1回</strong> の後の状態の誤差の推定値に対する許容値です。
+状態のノルムに対する相対値で、厳密な <span class="math notranslate nohighlight">\(\exp(-i {\cal H} \Delta t)|\Phi\rangle\)</span>
+との差の2-ノルムに対するものです。各ステップの誤差は加算されるので、
+<span class="math notranslate nohighlight">\(N\)</span> ステップ後の誤差は最大で1ステップの誤差の <span class="math notranslate nohighlight">\(N\)</span> 倍程度になります
+(<a class="reference internal" href="../../algorithm/Realtime_ja.html#sec-realtime-krylov"><span class="std std-ref">Krylov部分空間法</span></a>)。丸め誤差は推定値に含まれません。
+デフォルト値では、 <code class="docutils literal notranslate"><span class="pre">1e-9</span></code> の場合と比べてHamiltonianとの積が1ステップあたり数回増えます
+(<a class="reference internal" href="../../algorithm/Realtime_ja.html#sec-realtime-krylov"><span class="std std-ref">Krylov部分空間法</span></a> の表の2つの場合では 2 回と 4 回)。
+<code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span> のときのみ指定できます。</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TEKrylovMaxIter</span></code></p>
+<p><strong>形式 :</strong> int型 (自然数、デフォルト値: 100 <span class="math notranslate nohighlight">\(\times\)</span> <code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code>)</p>
+<p><strong>説明 :</strong> 時間ステップ1回で行うHamiltonianとの積の回数の上限です。
+この回数で時間ステップが完了しない場合、および <code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code> 次元では
+時間ステップのどの部分も <code class="docutils literal notranslate"><span class="pre">TEKrylovTol</span></code> 以内で進められない場合は、
+メッセージを出力して(全プロセスで)計算を停止します。時間ステップを小さくするか、
+<code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code> 、 <code class="docutils literal notranslate"><span class="pre">TEKrylovMaxIter</span></code> または <code class="docutils literal notranslate"><span class="pre">TEKrylovTol</span></code> を大きくしてください。
+<code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span> のときのみ指定できます。</p>
+</li>
+</ul>
 </section>
 </section>
 <section id="transsymhubbardgcspinlessfermiongc">

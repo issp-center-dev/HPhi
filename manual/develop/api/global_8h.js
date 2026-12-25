@@ -98,6 +98,7 @@ var global_8h =
     [ "cFileNameSSEigen", "global_8h.html#a5f793767d8c0386345f1565024bd503e", null ],
     [ "cFileNameSSRand", "global_8h.html#a5b7ad7cb0e6551af2d7635fbe3300fcf", null ],
     [ "cFileNameSzTimeKeep", "global_8h.html#a09a550ad62419f7c3de348d58d147cab", null ],
+    [ "cFileNameTEKrylov", "global_8h.html#a01e30ba3734f46b3f519fc0de0358cd8", null ],
     [ "cFileNameTEStep", "global_8h.html#a3e10fd508b136d64d09460409a248e15", null ],
     [ "cFileNameTimeEV_CG", "global_8h.html#a33b6e526b5066bcd959b94ac93a3c560", null ],
     [ "cFileNameTimeKeep", "global_8h.html#a4cc81b237528770cf1b012aee34ba424", null ],

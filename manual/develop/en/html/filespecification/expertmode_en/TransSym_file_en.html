@@ -953,6 +953,13 @@ cache a common sparsity pattern or update only plan coefficients. The manifest r
 <code class="docutils literal notranslate"><span class="pre">te_integrator=right_endpoint_taylor</span></code>, <code class="docutils literal notranslate"><span class="pre">te_plan_update=rebuild_with_fixed_basis</span></code>, and
 <code class="docutils literal notranslate"><span class="pre">te_hamiltonian_&lt;step&gt;</span></code> for each effective parsed Hamiltonian. The same
 digest is written into that row’s checkpoint header.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span> in <code class="docutils literal notranslate"><span class="pre">ModPara</span></code> (<a class="reference internal" href="ModPara_file_en.html#subsec-modpara-tekrylov"><span class="std std-ref">TEKrylovDim</span></a>)
+the Taylor polynomial of each row, static or time-dependent, is replaced by the Krylov
+subspace method with the same Hamiltonian and the same times. The manifest then also records
+<code class="docutils literal notranslate"><span class="pre">te_krylov_dim</span></code> and <code class="docutils literal notranslate"><span class="pre">te_krylov_tol</span></code> (static and time-dependent runs). <code class="docutils literal notranslate"><span class="pre">te_integrator</span></code> is
+written for time-dependent runs only, as with the Taylor expansion; it is then
+<code class="docutils literal notranslate"><span class="pre">te_integrator=right_endpoint_krylov</span></code> in place of <code class="docutils literal notranslate"><span class="pre">te_integrator=right_endpoint_taylor</span></code>.
+<code class="docutils literal notranslate"><span class="pre">expand_coef</span></code> is still written but not used.</p>
 </section>
 <section id="sector-vector-checkpoints">
 <h2>Sector vector checkpoints<a class="headerlink" href="#sector-vector-checkpoints" title="Link to this heading">¶</a></h2>

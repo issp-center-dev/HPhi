@@ -783,6 +783,52 @@ Real time evolution method
      case. The time table must contain the saved next step. Explicit interval
      and iteration-count values must be finite integers less than ``INT_MAX``.
 
+.. _Subsec:modpara_tekrylov:
+
+*  ``TEKrylovDim``
+
+   **Type :** Int (0 or an integer :math:`\ge 2`, default value: 0)
+
+   **Description :** When ``TEKrylovDim`` :math:`>0`, the propagator
+   :math:`\exp(-i {\cal H} \Delta t)` of each time step is applied by the Krylov subspace
+   method (:ref:`Sec:realtime_krylov`) instead of by the Taylor expansion, and ``TEKrylovDim``
+   is the largest dimension :math:`m` of the Krylov subspace (20 - 40 is a usual choice).
+   The method keeps :math:`m` vectors of the dimension of the Hilbert space in addition to
+   those of the Taylor expansion (16 :math:`m` bytes times the dimension; they are included in
+   the estimate of ``CHECK_Memory.dat``, and their size is printed at the start of the calculation). A larger subspace allows a longer part of the time step
+   to be done at once, a smaller one makes the method divide the time step into more sub-steps;
+   the accuracy is set by ``TEKrylovTol`` in both cases.
+   With ``TEKrylovDim`` :math:`>0`, ``ExpandCoef`` is not used (it must still be a valid value),
+   and the file ``TEKrylov.dat`` (:ref:`Subsec:tekrylov`) is written.
+   The Hamiltonian of each step, the times, the output and the restart are those of the Taylor
+   expansion; a calculation started with one of the two methods can be continued with the other.
+   The dimension of the Hilbert space per process must be at most :math:`2^{31} - 2`.
+   This keyword is only for the real-time evolution.
+
+*  ``TEKrylovTol``
+
+   **Type :** Double (positive, default value: 1e-12)
+
+   **Description :** The tolerance for the estimated error of the state after **one** time
+   step, relative to its norm (the 2-norm of the difference from the exact
+   :math:`\exp(-i {\cal H} \Delta t)|\Phi\rangle`). The errors of the steps add up: after
+   :math:`N` steps the error is about :math:`N` times that of one step at most
+   (:ref:`Sec:realtime_krylov`). Rounding errors are not included in the estimate.
+   The default costs a few more products with the Hamiltonian per step than ``1e-9``
+   (2 and 4 more in the two cases of the table in :ref:`Sec:realtime_krylov`).
+   Can be given only with ``TEKrylovDim`` :math:`>0`.
+
+*  ``TEKrylovMaxIter``
+
+   **Type :** Int (positive integer, default value: 100 :math:`\times` ``TEKrylovDim``)
+
+   **Description :** The largest number of products with the Hamiltonian in one time step.
+   When a time step is not completed within this number, or when no part of it can be done
+   within ``TEKrylovTol`` in ``TEKrylovDim`` dimensions, the calculation stops with a message
+   (on all the processes): reduce the time step, or increase ``TEKrylovDim``,
+   ``TEKrylovMaxIter`` or ``TEKrylovTol``.
+   Can be given only with ``TEKrylovDim`` :math:`>0`.
+
 
 HubbardGC and SpinlessFermionGC with TransSym
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -219,6 +219,7 @@ Variables</h2></td></tr>
 <tr class="memitem:a0c8914323bbe01ac6562ec2c0cbbcf34" id="r_a0c8914323bbe01ac6562ec2c0cbbcf34"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0c8914323bbe01ac6562ec2c0cbbcf34">cLogTEStep</a> = &quot; step_i/total_step=%d/%d \n&quot;</td></tr>
 <tr class="memitem:aa57d25344f2bd3078302446e8baf681e" id="r_aa57d25344f2bd3078302446e8baf681e"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa57d25344f2bd3078302446e8baf681e">cLogSS</a> = &quot; # time, energy, phys_var, phys_doublon, phys_num, step_i\n&quot;</td></tr>
 <tr class="memitem:af71fc60a8638ffb4b8aa42613dbae0dc" id="r_af71fc60a8638ffb4b8aa42613dbae0dc"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af71fc60a8638ffb4b8aa42613dbae0dc">cLogNorm</a> = &quot; # time, norm, <a class="el" href="global_8c.html#ae4b3c259843556181feaef44545e833f">step_i</a> \n&quot;</td></tr>
+<tr class="memitem:a1d810cf3d7b051e75f1889c20a1c2f95" id="r_a1d810cf3d7b051e75f1889c20a1c2f95"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d810cf3d7b051e75f1889c20a1c2f95">cLogTEKrylov</a> = &quot; # time, products, sub-steps, error estimate, <a class="el" href="global_8c.html#ae4b3c259843556181feaef44545e833f">step_i</a> \n&quot;</td></tr>
 <tr class="memitem:a9ec9a54f2680d0b638842e420ce000fb" id="r_a9ec9a54f2680d0b638842e420ce000fb"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9ec9a54f2680d0b638842e420ce000fb">cLogFlct</a> = &quot; # time, N, N^2, D, D^2, Sz, Sz^2, <a class="el" href="global_8c.html#ae4b3c259843556181feaef44545e833f">step_i</a> \n&quot;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
@@ -402,7 +403,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="LogMessage_8c_source.html#l00060">60</a> of file <a class="el" href="LogMessage_8c_source.html">LogMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcByTEM_8c_source.html#l00259">calc_by_tem()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l01489">CalcSpectrum()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcByTEM_8c_source.html#l00335">calc_by_tem()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l01489">CalcSpectrum()</a>.</p>
 
 </div>
 </div>
@@ -994,9 +995,9 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="LogMessage_8c_source.html#l00160">160</a> of file <a class="el" href="LogMessage_8c_source.html">LogMessage.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="LogMessage_8c_source.html#l00161">161</a> of file <a class="el" href="LogMessage_8c_source.html">LogMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcByTEM_8c_source.html#l00259">calc_by_tem()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcByTEM_8c_source.html#l00335">calc_by_tem()</a>.</p>
 
 </div>
 </div>
@@ -1194,7 +1195,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="LogMessage_8c_source.html#l00159">159</a> of file <a class="el" href="LogMessage_8c_source.html">LogMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcByTEM_8c_source.html#l00259">calc_by_tem()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcByTEM_8c_source.html#l00335">calc_by_tem()</a>.</p>
 
 </div>
 </div>
@@ -1266,7 +1267,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="LogMessage_8c_source.html#l00158">158</a> of file <a class="el" href="LogMessage_8c_source.html">LogMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcByTEM_8c_source.html#l00259">calc_by_tem()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcByTEM_8c_source.html#l00335">calc_by_tem()</a>.</p>
 
 </div>
 </div>
@@ -1288,6 +1289,24 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a1d810cf3d7b051e75f1889c20a1c2f95" name="a1d810cf3d7b051e75f1889c20a1c2f95"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1d810cf3d7b051e75f1889c20a1c2f95">&#9670;&#160;</a></span>cLogTEKrylov</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const char* cLogTEKrylov = &quot; # time, products, sub-steps, error estimate, <a class="el" href="global_8c.html#ae4b3c259843556181feaef44545e833f">step_i</a> \n&quot;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="LogMessage_8c_source.html#l00160">160</a> of file <a class="el" href="LogMessage_8c_source.html">LogMessage.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="CalcByTEM_8c_source.html#l00335">calc_by_tem()</a>.</p>
+
+</div>
+</div>
 <a id="a0c8914323bbe01ac6562ec2c0cbbcf34" name="a0c8914323bbe01ac6562ec2c0cbbcf34"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0c8914323bbe01ac6562ec2c0cbbcf34">&#9670;&#160;</a></span>cLogTEStep</h2>
 
@@ -1302,7 +1321,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="LogMessage_8c_source.html#l00157">157</a> of file <a class="el" href="LogMessage_8c_source.html">LogMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcByTEM_8c_source.html#l00259">calc_by_tem()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcByTEM_8c_source.html#l00335">calc_by_tem()</a>.</p>
 
 </div>
 </div>
@@ -1572,7 +1591,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="LogMessage_8c_source.html#l00028">28</a> of file <a class="el" href="LogMessage_8c_source.html">LogMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00941">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00979">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -1590,7 +1609,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="LogMessage_8c_source.html#l00027">27</a> of file <a class="el" href="LogMessage_8c_source.html">LogMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01899">ReadDefFileIdxPara()</a>, and <a class="el" href="readdef_8c_source.html#l00941">ReadDefFileNInt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l01964">ReadDefFileIdxPara()</a>, and <a class="el" href="readdef_8c_source.html#l00979">ReadDefFileNInt()</a>.</p>
 
 </div>
 </div>
@@ -1752,7 +1771,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="LogMessage_8c_source.html#l00083">83</a> of file <a class="el" href="LogMessage_8c_source.html">LogMessage.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcByTEM_8c_source.html#l00259">calc_by_tem()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcByTEM_8c_source.html#l00335">calc_by_tem()</a>.</p>
 
 </div>
 </div>

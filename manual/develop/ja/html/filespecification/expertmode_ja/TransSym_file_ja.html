@@ -797,6 +797,12 @@ raw Hilbert空間を列挙し直す必要がなく、項の出現・消滅にも
 <code class="docutils literal notranslate"><span class="pre">te_integrator=right_endpoint_taylor</span></code>、 <code class="docutils literal notranslate"><span class="pre">te_plan_update=rebuild_with_fixed_basis</span></code> と
 各時刻の実効Hamiltonian digest <code class="docutils literal notranslate"><span class="pre">te_hamiltonian_&lt;step&gt;</span></code> を記録します。
 同じdigestをその行のcheckpoint headerにも記録します。</p>
+<p><code class="docutils literal notranslate"><span class="pre">ModPara</span></code> で <code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span> (<a class="reference internal" href="ModPara_file_ja.html#subsec-modpara-tekrylov"><span class="std std-ref">TEKrylovDim</span></a>)とすると、
+静的・時間依存のどちらの場合も、各行のTaylor多項式の代わりに、同じHamiltonianと同じ時刻で
+Krylov部分空間法を使います。このときmanifestには <code class="docutils literal notranslate"><span class="pre">te_krylov_dim</span></code> と <code class="docutils literal notranslate"><span class="pre">te_krylov_tol</span></code> も記録します
+(静的・時間依存のどちらの場合も)。 <code class="docutils literal notranslate"><span class="pre">te_integrator</span></code> は、Taylor展開の場合と同じく時間依存の場合にのみ記録され、
+<code class="docutils literal notranslate"><span class="pre">te_integrator=right_endpoint_taylor</span></code> の代わりに <code class="docutils literal notranslate"><span class="pre">te_integrator=right_endpoint_krylov</span></code> となります。
+<code class="docutils literal notranslate"><span class="pre">expand_coef</span></code> も出力されますが、使用されません。</p>
 </section>
 <section id="checkpoint">
 <h2>セクターベクトルcheckpoint<a class="headerlink" href="#checkpoint" title="Link to this heading">¶</a></h2>

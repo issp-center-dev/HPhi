@@ -101,6 +101,8 @@
      - 時間発展中のスピン-スピン相関
    * - :doc:`Flct.dat <Flct_ja>`
      - 時間発展中の揺らぎ
+   * - :doc:`TEKrylov.dat <TEKrylov_ja>`
+     - Krylov部分空間法の時間ステップのコスト
 
 **物理量**
 
@@ -236,6 +238,7 @@ TPQ（有限温度）出力
    Norm_ja
    SS_ja
    Flct_ja
+   TEKrylov_ja
 
 物理量
 ^^^^^^

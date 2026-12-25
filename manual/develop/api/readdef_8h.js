@@ -64,5 +64,6 @@ var readdef_8h =
     [ "ReadDefFileNInt", "readdef_8h.html#a17c76a94fb506b26d2c69919ff9d5cd1", null ],
     [ "ResetInteractionNum", "readdef_8h.html#a4eaefb0cf68dd2e8cb6cc64b831d67da", null ],
     [ "SetConvergenceFactor", "readdef_8h.html#a961b43e36e61cc013d0188dc268707a2", null ],
-    [ "ValidateRestartKeys", "readdef_8h.html#a24066f873acdf6945b137920c1a61afe", null ]
+    [ "ValidateRestartKeys", "readdef_8h.html#a24066f873acdf6945b137920c1a61afe", null ],
+    [ "ValidateTEKrylovKeys", "readdef_8h.html#abdb6e5f0f99ca92b5e5908e3e0d647dc", null ]
 ];

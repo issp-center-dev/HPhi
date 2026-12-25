@@ -177,5 +177,6 @@ var searchData=
   ['dstev_5f_174',['dstev_',['../CalcSpectrumByKPM_8c.html#acea56ea2bd400d9a0ad13de4e51bf972',1,'CalcSpectrumByKPM.c']]],
   ['dsyev_5f_175',['dsyev_',['../matrixlapack_8c.html#a6c377356f7bcc6c052e05cebca08d5d5',1,'matrixlapack.c']]],
   ['dsyevx_5f_176',['dsyevx_',['../matrixlapack_8c.html#aacc25be25627742a46fd226991cd2b40',1,'matrixlapack.c']]],
-  ['dtotal2sz_177',['dTotal2Sz',['../structSectorShift.html#aa865583c0e1978af2d166f4de8828729',1,'SectorShift']]]
+  ['dtekrylovtol_177',['dTEKrylovTol',['../structDefineList.html#aaeacb225fb894224a0fbf55ded5d9cba',1,'DefineList']]],
+  ['dtotal2sz_178',['dTotal2Sz',['../structSectorShift.html#aa865583c0e1978af2d166f4de8828729',1,'SectorShift']]]
 ];

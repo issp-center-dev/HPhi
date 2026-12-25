@@ -61,5 +61,6 @@ var searchData=
   ['dspectrumprojectwindow_58',['dSpectrumProjectWindow',['../structDefineList.html#a1703a90f737d7d3039c9dcbd9c9a35d1',1,'DefineList']]],
   ['dssradius_59',['dSSRadius',['../structDefineList.html#ac3a4a770750e912250665934e8831f41',1,'DefineList']]],
   ['dsstol_60',['dSSTol',['../structDefineList.html#a769325fdd1e2bf0e88bb71661a84883e',1,'DefineList']]],
-  ['dtotal2sz_61',['dTotal2Sz',['../structSectorShift.html#aa865583c0e1978af2d166f4de8828729',1,'SectorShift']]]
+  ['dtekrylovtol_61',['dTEKrylovTol',['../structDefineList.html#aaeacb225fb894224a0fbf55ded5d9cba',1,'DefineList']]],
+  ['dtotal2sz_62',['dTotal2Sz',['../structSectorShift.html#aa865583c0e1978af2d166f4de8828729',1,'SectorShift']]]
 ];

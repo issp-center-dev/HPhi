@@ -114,6 +114,7 @@ var files_dup =
     [ "symmetry_terms.c", "symmetry__terms_8c.html", "symmetry__terms_8c" ],
     [ "symmetry_vector_halo.c", "symmetry__vector__halo_8c.html", "symmetry__vector__halo_8c" ],
     [ "sz.c", "sz_8c.html", "sz_8c" ],
+    [ "TEKrylov.c", "TEKrylov_8c.html", "TEKrylov_8c" ],
     [ "time.c", "time_8c.html", "time_8c" ],
     [ "tpq_restart.c", "tpq__restart_8c.html", "tpq__restart_8c" ],
     [ "vec12.c", "vec12_8c.html", "vec12_8c" ],

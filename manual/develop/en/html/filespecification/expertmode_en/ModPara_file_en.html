@@ -688,6 +688,46 @@ and iteration-count values must be finite integers less than <code class="docuti
 </div>
 </li>
 </ul>
+<ul id="subsec-modpara-tekrylov">
+<li><p><code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code></p>
+<p><strong>Type :</strong> Int (0 or an integer <span class="math notranslate nohighlight">\(\ge 2\)</span>, default value: 0)</p>
+<p><strong>Description :</strong> When <code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span>, the propagator
+<span class="math notranslate nohighlight">\(\exp(-i {\cal H} \Delta t)\)</span> of each time step is applied by the Krylov subspace
+method (<a class="reference internal" href="../../algorithm/Realtime_en.html#sec-realtime-krylov"><span class="std std-ref">Krylov subspace method</span></a>) instead of by the Taylor expansion, and <code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code>
+is the largest dimension <span class="math notranslate nohighlight">\(m\)</span> of the Krylov subspace (20 - 40 is a usual choice).
+The method keeps <span class="math notranslate nohighlight">\(m\)</span> vectors of the dimension of the Hilbert space in addition to
+those of the Taylor expansion (16 <span class="math notranslate nohighlight">\(m\)</span> bytes times the dimension; they are included in
+the estimate of <code class="docutils literal notranslate"><span class="pre">CHECK_Memory.dat</span></code>, and their size is printed at the start of the calculation). A larger subspace allows a longer part of the time step
+to be done at once, a smaller one makes the method divide the time step into more sub-steps;
+the accuracy is set by <code class="docutils literal notranslate"><span class="pre">TEKrylovTol</span></code> in both cases.
+With <code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span>, <code class="docutils literal notranslate"><span class="pre">ExpandCoef</span></code> is not used (it must still be a valid value),
+and the file <code class="docutils literal notranslate"><span class="pre">TEKrylov.dat</span></code> (<a class="reference internal" href="../outputfiles_en/TEKrylov_en.html#subsec-tekrylov"><span class="std std-ref">TEKrylov.dat</span></a>) is written.
+The Hamiltonian of each step, the times, the output and the restart are those of the Taylor
+expansion; a calculation started with one of the two methods can be continued with the other.
+The dimension of the Hilbert space per process must be at most <span class="math notranslate nohighlight">\(2^{31} - 2\)</span>.
+This keyword is only for the real-time evolution.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TEKrylovTol</span></code></p>
+<p><strong>Type :</strong> Double (positive, default value: 1e-12)</p>
+<p><strong>Description :</strong> The tolerance for the estimated error of the state after <strong>one</strong> time
+step, relative to its norm (the 2-norm of the difference from the exact
+<span class="math notranslate nohighlight">\(\exp(-i {\cal H} \Delta t)|\Phi\rangle\)</span>). The errors of the steps add up: after
+<span class="math notranslate nohighlight">\(N\)</span> steps the error is about <span class="math notranslate nohighlight">\(N\)</span> times that of one step at most
+(<a class="reference internal" href="../../algorithm/Realtime_en.html#sec-realtime-krylov"><span class="std std-ref">Krylov subspace method</span></a>). Rounding errors are not included in the estimate.
+The default costs a few more products with the Hamiltonian per step than <code class="docutils literal notranslate"><span class="pre">1e-9</span></code>
+(2 and 4 more in the two cases of the table in <a class="reference internal" href="../../algorithm/Realtime_en.html#sec-realtime-krylov"><span class="std std-ref">Krylov subspace method</span></a>).
+Can be given only with <code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span>.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TEKrylovMaxIter</span></code></p>
+<p><strong>Type :</strong> Int (positive integer, default value: 100 <span class="math notranslate nohighlight">\(\times\)</span> <code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code>)</p>
+<p><strong>Description :</strong> The largest number of products with the Hamiltonian in one time step.
+When a time step is not completed within this number, or when no part of it can be done
+within <code class="docutils literal notranslate"><span class="pre">TEKrylovTol</span></code> in <code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code> dimensions, the calculation stops with a message
+(on all the processes): reduce the time step, or increase <code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code>,
+<code class="docutils literal notranslate"><span class="pre">TEKrylovMaxIter</span></code> or <code class="docutils literal notranslate"><span class="pre">TEKrylovTol</span></code>.
+Can be given only with <code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span>.</p>
+</li>
+</ul>
 </section>
 <section id="hubbardgc-and-spinlessfermiongc-with-transsym">
 <h2>HubbardGC and SpinlessFermionGC with TransSym<a class="headerlink" href="#hubbardgc-and-spinlessfermiongc-with-transsym" title="Link to this heading">¶</a></h2>

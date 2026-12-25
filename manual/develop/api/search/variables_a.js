@@ -8,5 +8,9 @@ var searchData=
   ['kind_5',['kind',['../structSymmetryCorrelationOperator.html#afcd541346f5550f2340742b47b66673d',1,'SymmetryCorrelationOperator::kind'],['../structSymmetryTerm.html#aca39a2fa45a3e84b27e5f733a6360ae6',1,'SymmetryTerm::kind'],['../structCorrelationOrbit.html#ac02ceb7c8cf7447f2ebe1c367221c8e5',1,'CorrelationOrbit::kind']]],
   ['kondo_5flocal_5fsign_6',['kondo_local_sign',['../structSymmetryBasisRuntime.html#a8d2fa46d5f746c18f9b786ab344cf203',1,'SymmetryBasisRuntime']]],
   ['kprime_7',['kprime',['../structTraceMap.html#a10369a1a035ee1a772451767df11261b',1,'TraceMap']]],
-  ['ktracecap_8',['kTraceCap',['../expec__trace_8c.html#a4588dfb8f4353745117f2bbe7d14fbed',1,'expec_trace.c']]]
+  ['krylov_5fbasis_8',['krylov_basis',['../TEKrylov_8c.html#ae75fac47f14ec7a04215b66819dbe9cb',1,'TEKrylov.c']]],
+  ['krylov_5fitermax_9',['krylov_itermax',['../TEKrylov_8c.html#a65f852c34c7c26152c4b3e7bcd5b335c',1,'TEKrylov.c']]],
+  ['krylov_5fmmax_10',['krylov_mmax',['../TEKrylov_8c.html#a78332bdd2a80bd35839c6455bb78dd1e',1,'TEKrylov.c']]],
+  ['krylov_5frwork_11',['krylov_rwork',['../TEKrylov_8c.html#a57bb112521d2b1c9911095454eefe031',1,'TEKrylov.c']]],
+  ['ktracecap_12',['kTraceCap',['../expec__trace_8c.html#a4588dfb8f4353745117f2bbe7d14fbed',1,'expec_trace.c']]]
 ];

@@ -59,6 +59,7 @@ var LogMessage_8c =
     [ "cLogOutputVecStart", "LogMessage_8c.html#a5208229cae1d128ff1ae53b0af78c26d", null ],
     [ "cLogSS", "LogMessage_8c.html#aa57d25344f2bd3078302446e8baf681e", null ],
     [ "cLogSSRand", "LogMessage_8c.html#ac337f1838e644c60ffa420eaa766913c", null ],
+    [ "cLogTEKrylov", "LogMessage_8c.html#a1d810cf3d7b051e75f1889c20a1c2f95", null ],
     [ "cLogTEStep", "LogMessage_8c.html#a0c8914323bbe01ac6562ec2c0cbbcf34", null ],
     [ "cLogTPQEnd", "LogMessage_8c.html#afc9c0e09b59d50f784754951b8abe889", null ],
     [ "cLogTPQRand", "LogMessage_8c.html#a71af2b6b914e7f6be7b11e5d4b240b26", null ],

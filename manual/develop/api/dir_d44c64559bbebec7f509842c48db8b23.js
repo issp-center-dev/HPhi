@@ -120,6 +120,7 @@ var dir_d44c64559bbebec7f509842c48db8b23 =
     [ "symmetry_terms.h", "symmetry__terms_8h.html", "symmetry__terms_8h" ],
     [ "symmetry_vector_halo.h", "symmetry__vector__halo_8h.html", "symmetry__vector__halo_8h" ],
     [ "sz.h", "sz_8h.html", "sz_8h" ],
+    [ "TEKrylov.h", "TEKrylov_8h.html", "TEKrylov_8h" ],
     [ "tpq_restart.h", "tpq__restart_8h.html", "tpq__restart_8h" ],
     [ "vec12.h", "vec12_8h.html", "vec12_8h" ],
     [ "version.h", "version_8h.html", "version_8h" ],
