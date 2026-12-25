@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>AnomalousTerm指定ファイル &#8212; HΦ マニュアル 3.7.2 ドキュメント</title>
+    <title>AnomalousTerm指定ファイル &#8212; HΦ マニュアル 4.0.0 ドキュメント</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=9814fe92" />
-    <script src="../../_static/documentation_options.js?v=28060be6"></script>
+    <script src="../../_static/documentation_options.js?v=aa1e424a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/translations.js?v=4755f45a"></script>
@@ -37,7 +37,8 @@
             
   <section id="anomalousterm">
 <span id="subsec-anomalousterm"></span><h1>AnomalousTerm指定ファイル<a class="headerlink" href="#anomalousterm" title="Link to this heading">¶</a></h1>
-<p>HubbardGC計算で用いる異常ペアのハミルトニアン項を指定します。typeが <code class="docutils literal notranslate"><span class="pre">0</span></code>
+<p>HubbardGC計算と、HubbardGC・SpinlessFermionGCの対称性セクター
+（<a class="reference internal" href="TransSym_file_ja.html#subsec-transsym"><span class="std std-ref">TransSym指定ファイル</span></a>）で用いる異常ペアのハミルトニアン項を指定します。typeが <code class="docutils literal notranslate"><span class="pre">0</span></code>
 の行は <span class="math notranslate nohighlight">\(c_{i\sigma_1}c_{j\sigma_2}\)</span>、typeが <code class="docutils literal notranslate"><span class="pre">1</span></code> の行は
 <span class="math notranslate nohighlight">\(c_{i\sigma_1}^{\dagger}c_{j\sigma_2}^{\dagger}\)</span> を表します。以下に
 ファイル例を記載します。</p>
@@ -90,6 +91,7 @@ NAnomalousTerm 2
 <div class="line"><strong>説明 :</strong> スピンを指定する整数。</div>
 <div class="line">0: アップスピン、</div>
 <div class="line">1: ダウンスピン。</div>
+<div class="line">SpinlessFermionGCでは0を指定します。</div>
 </div>
 </li>
 <li><p><span class="math notranslate nohighlight">\([\)</span>double01<span class="math notranslate nohighlight">\(]\)</span>, <span class="math notranslate nohighlight">\([\)</span>double02<span class="math notranslate nohighlight">\(]\)</span></p>
@@ -106,10 +108,13 @@ NAnomalousTerm 2
 <p>本ファイルを使用するにあたってのルールは以下の通りです。</p>
 <ul class="simple">
 <li><p>行数固定で読み込みを行う為、ヘッダの省略はできません。</p></li>
-<li><p>現在はHubbardGC計算でのみ使用できます。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">AnomalousTerm</span></code> はLanczos法、CG法、TPQ法、cTPQ法のMPI実行で使用できます。
-FullDiag法のMPI実行では使用できません。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">AnomalousTerm</span></code> は時間発展計算および <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> 計算では使用できません。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TransSym</span></code> なしではHubbardGC計算でのみ使用できます。Lanczos法、CG法、
+TPQ法、cTPQ法のMPI実行で使用でき、FullDiag法のMPI実行と時間発展計算では
+使用できません。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TransSym</span></code> を指定したHubbardGC・SpinlessFermionGCのセクターでは、MPIの
+バックエンドを使うFullDiag法と、pair係数を時間によらず保つ時間発展計算を含め、
+すべての計算手法で使用できます（<a class="reference internal" href="TransSym_file_ja.html#subsec-transsym"><span class="std std-ref">TransSym指定ファイル</span></a>）。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AnomalousTerm</span></code> は <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> 計算では使用できません。</p></li>
 <li><p>同じフェルミオン演算子を1つのペア内で2回指定することはできません。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">AnomalousTerm</span></code> は隣接するエルミート共役ペアとして記述してください。項
 <code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">i</span> <span class="pre">spin_i</span> <span class="pre">j</span> <span class="pre">spin_j</span> <span class="pre">V</span></code> に対し、次の行には逆のtype、逆順の演算子、

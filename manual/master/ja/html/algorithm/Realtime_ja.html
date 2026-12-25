@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>5.5. 実時間発展 &#8212; HΦ マニュアル 3.7.2 ドキュメント</title>
+    <title>5.5. 実時間発展 &#8212; HΦ マニュアル 4.0.0 ドキュメント</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=9814fe92" />
-    <script src="../_static/documentation_options.js?v=28060be6"></script>
+    <script src="../_static/documentation_options.js?v=aa1e424a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/translations.js?v=4755f45a"></script>
@@ -39,15 +39,224 @@
 <h1><span class="section-number">5.5. </span>実時間発展<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h1>
 <p><span class="math notranslate nohighlight">\({\cal H}\Phi\)</span>では初期波動関数を<span class="math notranslate nohighlight">\(|\Phi(t_0)\rangle\)</span>として、</p>
 <div class="math notranslate nohighlight" id="equation-algorithm-realtime-ja-0">
-<span class="eqno">(5.20)<a class="headerlink" href="#equation-algorithm-realtime-ja-0" title="Link to this equation">¶</a></span>\[|\Phi (t_n)\rangle = e^{-i {\cal H}  \Delta t_n}|\Phi (t_{n-1})\rangle\]</div>
+<span class="eqno">(5.19)<a class="headerlink" href="#equation-algorithm-realtime-ja-0" title="Link to this equation">¶</a></span>\[|\Phi (t_n)\rangle = e^{-i {\cal H}  \Delta t_n}|\Phi (t_{n-1})\rangle\]</div>
 <p>の関係を用いて逐次時間発展の計算をしています。
 ここで時刻 <span class="math notranslate nohighlight">\(t_n = \sum_{j=1}^n  \Delta t_j\)</span> です。
 実際の計算では<span class="math notranslate nohighlight">\(e^{-i {\cal H}  \Delta t_n}\)</span>を</p>
 <div class="math notranslate nohighlight" id="equation-algorithm-realtime-ja-1">
-<span class="eqno">(5.21)<a class="headerlink" href="#equation-algorithm-realtime-ja-1" title="Link to this equation">¶</a></span>\[e^{-i {\cal H}  \Delta t_n} =\sum_{l=0}^m \frac{1}{l!}(-i {\cal H}  \Delta t_n)^l\]</div>
+<span class="eqno">(5.20)<a class="headerlink" href="#equation-algorithm-realtime-ja-1" title="Link to this equation">¶</a></span>\[e^{-i {\cal H}  \Delta t_n} =\sum_{l=0}^m \frac{1}{l!}(-i {\cal H}  \Delta t_n)^l\]</div>
 <p>と近似しています。展開次数の上限<span class="math notranslate nohighlight">\(m\)</span>は<code class="docutils literal notranslate"><span class="pre">ModPara</span></code>ファイルの<code class="docutils literal notranslate"><span class="pre">ExpandCoef</span></code>で指定することができます。
-展開次数が十分かどうかは、
-ノルム<span class="math notranslate nohighlight">\(\langle \Phi (t_n)|\Phi (t_n)\rangle=1\)</span>が成立しているかで検証することができます。</p>
+各ステップの状態は正規化され、<code class="docutils literal notranslate"><span class="pre">Norm.dat</span></code> には正規化前のノルムが出力されます。
+この値と <code class="docutils literal notranslate"><span class="pre">ExpandCoef</span></code> を増やした際の収束を確認して、Taylor打切り誤差を評価してください。
+時間に依存しないHamiltonianでは、エネルギー保存も確認できます。</p>
+<section id="krylov">
+<span id="sec-realtime-krylov"></span><h2><span class="section-number">5.5.1. </span>Krylov部分空間法<a class="headerlink" href="#krylov" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">ModPara</span></code> ファイルで <code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code> <span class="math notranslate nohighlight">\(= m &gt; 0\)</span>
+(<a class="reference internal" href="../filespecification/expertmode_ja/ModPara_file_ja.html#subsec-modpara-tekrylov"><span class="std std-ref">TEKrylovDim</span></a>)とすると、各時間ステップの時間発展演算子を
+Taylor展開の代わりにKrylov部分空間法 <a class="footnote-reference brackets" href="#id3" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> で作用させます。計算には同梱の
+<span class="math notranslate nohighlight">\(K\omega\)</span> ライブラリのルーチン <code class="docutils literal notranslate"><span class="pre">komega_expm_init</span></code> 、 <code class="docutils literal notranslate"><span class="pre">komega_expm_update</span></code> を使います。
+状態 <span class="math notranslate nohighlight">\(|\Phi\rangle = |\Phi(t_{n-1})\rangle\)</span> のKrylov部分空間</p>
+<div class="math notranslate nohighlight" id="equation-algorithm-realtime-ja-2">
+<span class="eqno">(5.21)<a class="headerlink" href="#equation-algorithm-realtime-ja-2" title="Link to this equation">¶</a></span>\[{\rm span}\{|\Phi\rangle, {\cal H}|\Phi\rangle, \cdots, {\cal H}^{k-1}|\Phi\rangle\}
+\qquad (k \le m)\]</div>
+<p>の正規直交基底 <span class="math notranslate nohighlight">\(V_k\)</span> を、完全直交化を伴うLanczos過程で作ります(1次元ごとにHamiltonianとの積が1回必要です)。
+これを用いて</p>
+<div class="math notranslate nohighlight" id="equation-algorithm-realtime-ja-3">
+<span class="eqno">(5.22)<a class="headerlink" href="#equation-algorithm-realtime-ja-3" title="Link to this equation">¶</a></span>\[\exp (-i {\cal H} \tau)|\Phi\rangle \approx
+\| \Phi \| \, V_k \exp (-i T_k \tau)\, {\boldsymbol e}_1, \qquad T_k = V_k^\dagger {\cal H} V_k\]</div>
+<p>と近似します。実対称三重対角行列 <span class="math notranslate nohighlight">\(T_k\)</span> の指数関数は対角化により計算します。
+積を1回行うごとに、時間ステップの残り全体を進めた場合の誤差を推定し、推定値が許容値以内になるまで
+次元を増やします。 <span class="math notranslate nohighlight">\(k = m\)</span> でも許容値以内にならない場合は、残りの時間のうち、推定値が許容値の
+割り当て分以内に収まる最大の部分 <span class="math notranslate nohighlight">\(\tau\)</span> だけ進め(小ステップ)、その結果から新しい部分空間を作ります。
+このように、Taylor展開では次数が固定されているのに対して、この方法では各時間ステップでの積の回数を
+許容値 <code class="docutils literal notranslate"><span class="pre">TEKrylovTol</span></code> から決めます。</p>
+<ul class="simple">
+<li><p>許容値は、時間ステップ <span class="math notranslate nohighlight">\(\Delta t_n\)</span> 1回の誤差に対する、状態のノルムに対する相対値です。
+各ステップの誤差は加算されるので、 <span class="math notranslate nohighlight">\(N\)</span> ステップ後の誤差は最大で1ステップの誤差の
+<span class="math notranslate nohighlight">\(N\)</span> 倍程度になります。各ステップの小ステップの推定値の和は <code class="docutils literal notranslate"><span class="pre">TEKrylov.dat</span></code>
+(<a class="reference internal" href="../filespecification/outputfiles_ja/TEKrylov_ja.html#subsec-tekrylov"><span class="std std-ref">TEKrylov.dat</span></a>)に出力されます。これは推定値であって厳密な上界ではなく、
+丸め誤差も含みません。 <span class="math notranslate nohighlight">\(10^{-14}\)</span> 程度より小さい許容値には意味がありません。</p></li>
+<li><p>この近似は厳密な演算ではユニタリです。 <code class="docutils literal notranslate"><span class="pre">Norm.dat</span></code> のノルムは、許容値によらず丸め誤差の範囲で1に保たれます。
+したがって、Taylor展開の場合と違って、ノルムは誤差の指標に <strong>なりません</strong> 。
+精度は、許容値を変えて計算を繰り返すことで確認してください。</p></li>
+<li><p>ある次数のTaylor展開に対して長すぎる時間ステップでは、Taylor展開は発散します。
+Krylov部分空間法ではその代わりに時間ステップを小ステップに分割します。
+1回の時間ステップに <code class="docutils literal notranslate"><span class="pre">TEKrylovMaxIter</span></code> 回を超える積が必要な場合、および <code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code> 次元では
+時間ステップのどの部分も許容値以内で進められない場合は、メッセージを出力して停止します
+(HamiltonianがHermiteでないと判定された場合、有限でない数が現れた場合、部分空間での対角化に失敗した場合も同様です)。</p></li>
+<li><p>この方法は、Taylor展開で使う3本のベクトルに加えて、Hilbert空間の次元をもつベクトルを <span class="math notranslate nohighlight">\(m\)</span> 本保持します。
+また、積を行うたびに、その小ステップでそれまでに作ったベクトルに対する直交化を行います
+(<span class="math notranslate nohighlight">\(k\)</span> 回目の積の後に <span class="math notranslate nohighlight">\(k\)</span> 回程度の内積とベクトルの更新)。このため、Hamiltonianとの積が軽い場合には、
+計算時間の短縮は積の回数の減少より小さくなります。</p></li>
+<li><p>時間依存Hamiltonianでは、両手法とも次節の規約に従って各ステップで同じ時刻の
+Hamiltonianを使います。同じ指数関数を近似するため、両者の状態は各手法の近似誤差の範囲で一致します。
+Krylov部分空間法の許容値を小さくすると、この指数関数の計算精度が上がります。
+滑らかに変化する一般のHamiltonianでは、時間離散化は一次精度のままです。</p></li>
+<li><p>出力、物理量、リスタートはTaylor展開の場合と同じです。もう一方の方法でリスタートすることもできます。
+対称性sector(<code class="docutils literal notranslate"><span class="pre">TransSym</span></code>)の時間発展にも対応しています。</p></li>
+</ul>
+<p>以下の表は、ハーフフィリングの10サイトHubbard鎖のクエンチ(<span class="math notranslate nohighlight">\(U/t = 4 \rightarrow 2\)</span> 、次元 63504)を
+<span class="math notranslate nohighlight">\(t = 2\)</span> まで計算した場合のHamiltonianとの積の回数と、最終状態の誤差です。
+誤差は、次数40、 <span class="math notranslate nohighlight">\(\Delta t = 0.05\)</span> のTaylor展開による参照解との差の2-ノルムです
+(この参照解は、許容値 <span class="math notranslate nohighlight">\(10^{-14}\)</span> のKrylov部分空間法と <span class="math notranslate nohighlight">\(1.3 \times 10^{-13}\)</span> で一致します)。
+特に断らない限り <code class="docutils literal notranslate"><span class="pre">TEKrylovTol</span></code> は <span class="math notranslate nohighlight">\(10^{-12}\)</span> です。どちらの方法でも、エネルギーの計算のために
+1ステップあたりさらに1回の積が必要です。</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>方法</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\Delta t\)</span></p></th>
+<th class="head"><p>1ステップあたりの積の回数</p></th>
+<th class="head"><p>積の総回数</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(t = 2\)</span> での誤差</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Taylor展開, 次数 10</p></td>
+<td><p>0.05</p></td>
+<td><p>10</p></td>
+<td><p>400</p></td>
+<td><p><span class="math notranslate nohighlight">\(9 \times 10^{-11}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>Taylor展開, 次数 10</p></td>
+<td><p>0.1</p></td>
+<td><p>10</p></td>
+<td><p>200</p></td>
+<td><p><span class="math notranslate nohighlight">\(7 \times 10^{-8}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>Taylor展開, 次数 10</p></td>
+<td><p>0.2</p></td>
+<td><p>10</p></td>
+<td><p>100</p></td>
+<td><p><span class="math notranslate nohighlight">\(5 \times 10^{-5}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>Taylor展開, 次数 20</p></td>
+<td><p>0.2</p></td>
+<td><p>20</p></td>
+<td><p>200</p></td>
+<td><p><span class="math notranslate nohighlight">\(9 \times 10^{-12}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>Taylor展開, 次数 20</p></td>
+<td><p>0.5</p></td>
+<td><p>20</p></td>
+<td><p>80</p></td>
+<td><p><span class="math notranslate nohighlight">\(9 \times 10^{-3}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>Taylor展開, 次数 40</p></td>
+<td><p>0.5</p></td>
+<td><p>40</p></td>
+<td><p>160</p></td>
+<td><p><span class="math notranslate nohighlight">\(3 \times 10^{-14}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>Taylor展開, 次数 40</p></td>
+<td><p>1</p></td>
+<td><p>40</p></td>
+<td><p>80</p></td>
+<td><p>1.3 (ノルム 5)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Krylov, <span class="math notranslate nohighlight">\(m = 20\)</span></p></td>
+<td><p>0.05</p></td>
+<td><p>10</p></td>
+<td><p>400</p></td>
+<td><p><span class="math notranslate nohighlight">\(4 \times 10^{-12}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>Krylov, <span class="math notranslate nohighlight">\(m = 20\)</span></p></td>
+<td><p>0.2</p></td>
+<td><p>15</p></td>
+<td><p>150</p></td>
+<td><p><span class="math notranslate nohighlight">\(7 \times 10^{-12}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>Krylov, <span class="math notranslate nohighlight">\(m = 20\)</span></p></td>
+<td><p>0.5</p></td>
+<td><p>34 (小ステップ2回)</p></td>
+<td><p>136</p></td>
+<td><p><span class="math notranslate nohighlight">\(5 \times 10^{-13}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>Krylov, <span class="math notranslate nohighlight">\(m = 40\)</span></p></td>
+<td><p>0.5</p></td>
+<td><p>22</p></td>
+<td><p>88</p></td>
+<td><p><span class="math notranslate nohighlight">\(2 \times 10^{-12}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>Krylov, <span class="math notranslate nohighlight">\(m = 40\)</span></p></td>
+<td><p>1</p></td>
+<td><p>31</p></td>
+<td><p>62</p></td>
+<td><p><span class="math notranslate nohighlight">\(2 \times 10^{-12}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>Krylov, <span class="math notranslate nohighlight">\(m = 40\)</span></p></td>
+<td><p>2</p></td>
+<td><p>64 (小ステップ2回)</p></td>
+<td><p>64</p></td>
+<td><p><span class="math notranslate nohighlight">\(1 \times 10^{-13}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>Krylov, <span class="math notranslate nohighlight">\(m = 20\)</span>, <code class="docutils literal notranslate"><span class="pre">TEKrylovTol</span></code> <span class="math notranslate nohighlight">\(= 10^{-9}\)</span></p></td>
+<td><p>0.2</p></td>
+<td><p>13</p></td>
+<td><p>130</p></td>
+<td><p><span class="math notranslate nohighlight">\(1 \times 10^{-9}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>Krylov, <span class="math notranslate nohighlight">\(m = 40\)</span>, <code class="docutils literal notranslate"><span class="pre">TEKrylovTol</span></code> <span class="math notranslate nohighlight">\(= 10^{-9}\)</span></p></td>
+<td><p>1</p></td>
+<td><p>27</p></td>
+<td><p>54</p></td>
+<td><p><span class="math notranslate nohighlight">\(8 \times 10^{-10}\)</span></p></td>
+</tr>
+</tbody>
+</table>
+<p>誤差 <span class="math notranslate nohighlight">\(10^{-11}\)</span> を得るのに、この例でTaylor展開は、次数と時間ステップをうまく選んだ場合に 160 - 200 回、
+次数10では 400 回の積が必要です。Krylov部分空間法ではそのような選択なしに 62 - 150 回で済み、
+時間ステップが長いほど少なくなります。速く変化するHamiltonianや細かい出力のために短い時間ステップ
+(ここでは <span class="math notranslate nohighlight">\(\Delta t = 0.05\)</span>)が必要な場合は、2つの方法のコストは同じです。</p>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="id3" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">1</a><span class="fn-bracket">]</span></span>
+<p>T. J. Park and J. C. Light, J. Chem. Phys. <strong>85</strong>, 5870 (1986);
+Y. Saad, SIAM J. Numer. Anal. <strong>29</strong>, 209 (1992);
+M. Hochbruck and C. Lubich, SIAM J. Numer. Anal. <strong>34</strong>, 1911 (1997).</p>
+</aside>
+</aside>
+</section>
+<section id="hamiltonian">
+<h2><span class="section-number">5.5.2. </span>時間依存Hamiltonian<a class="headerlink" href="#hamiltonian" title="Link to this heading">¶</a></h2>
+<p>各ステップでは、一次項を含む <strong>全てのTaylor項に同じHamiltonian</strong> を使います(Krylov部分空間法の全ての積でも同じです)。
+時刻の規約は次のとおりです。</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> / <code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code>: 行0は入力状態を伝播せず記録します。
+行 <span class="math notranslate nohighlight">\(n&gt;0\)</span> は <span class="math notranslate nohighlight">\(\Delta t_n=t_n-t_{n-1}\)</span> の区間を
+<span class="math notranslate nohighlight">\(H(t_n)\)</span>（右端点）で伝播し、時刻 <span class="math notranslate nohighlight">\(t_n\)</span> の状態・物理量を出力します。
+同じ時刻が連続する場合は状態を伝播しません。</p></li>
+<li><p>raw基底のExpert mode <code class="docutils literal notranslate"><span class="pre">Laser</span></code>: step <span class="math notranslate nohighlight">\(n\)</span> は
+<span class="math notranslate nohighlight">\(H(T_{\mathrm{init}}+n\Delta t)\)</span> を使い、step 0から <code class="docutils literal notranslate"><span class="pre">TimeSlice</span></code> だけ伝播します。
+出力時刻は <span class="math notranslate nohighlight">\(T_{\mathrm{init}}+(n+1)\Delta t\)</span> です。
+エネルギーはそのステップの伝播に使ったHamiltonianで評価します。</p></li>
+<li><p>対称性sectorの <code class="docutils literal notranslate"><span class="pre">Laser</span></code>: 行0は <code class="docutils literal notranslate"><span class="pre">Tinit</span></code> の入力状態を記録し、
+以降は右端点規約を使います。詳細は <code class="docutils literal notranslate"><span class="pre">TransSym</span></code> ファイルの仕様を参照してください。</p></li>
+</ul>
+<p>Standard modeの <code class="docutils literal notranslate"><span class="pre">PumpType</span></code> が <code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> / <code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code> を生成する場合は、
+laser駆動を含めて時刻表の規約に従います。raw Expert modeの <code class="docutils literal notranslate"><span class="pre">Laser</span></code> とは区別してください。</p>
+<p><code class="docutils literal notranslate"><span class="pre">ExpandCoef</span></code> を増やすと、各区間で固定したHの指数関数の近似が改善します。
+時間離散化の精度次数が上がるわけではありません。
+滑らかな時間依存Hに対する端点評価は一般に一次精度なので、最終時刻を固定して
+時間刻みを半分ずつにした収束も確認してください。
+Krylov部分空間法でも同じです。
+例えば <span class="math notranslate nohighlight">\(H(t)=(1+t)K\)</span> の厳密な伝播は <span class="math notranslate nohighlight">\(\exp[-iK(T+T^2/2)]\)</span> であり、
+十分高いTaylor次数でも右端点評価の誤差は時間刻みに比例します。</p>
+</section>
+<section id="te">
+<h2><span class="section-number">5.5.3. </span>旧バージョンのTE結果との互換性<a class="headerlink" href="#te" title="Link to this heading">¶</a></h2>
+<p>バージョン3.0.0から3.7.2までのraw TEは、一次項に前ステップの <span class="math notranslate nohighlight">\(H\psi\)</span>、
+高次項に現在のHを使っていました。
+<span class="math notranslate nohighlight">\(H\psi\)</span> が用意されないまま始まったステップでは、状態が伝播されませんでした。
+これは新規に始めたraw Expert mode <code class="docutils literal notranslate"><span class="pre">Laser</span></code> の初回ステップと、
+<code class="docutils literal notranslate"><span class="pre">ReStart</span></code> = 2 または 3 で再開したraw TEの最初のステップで起き、後者は静的Hでも起きます。
+修正によって時間依存系の軌道に加え、再開した静的Hの軌道も変わります。
+再開しない静的Hの時刻表による伝播は変わりません。
+この修正は、上記の時刻規約を変更しません。</p>
+<p>checkpoint形式は変更していません。再開時も、保存状態と選択したHamiltonianから
+<span class="math notranslate nohighlight">\(H\psi\)</span> を作り直します。ただし旧binaryのcheckpointを読んでも、保存状態に既に
+蓄積された誤差は取り消せません。影響する軌道について修正済みの結果が必要な場合は、
+元の初期状態から再計算してください。</p>
+</section>
 </section>
 
 
@@ -82,7 +291,12 @@
 <li class="toctree-l2"><a class="reference internal" href="FullDiagonalization_ja.html">5.2. 完全対角化</a></li>
 <li class="toctree-l2"><a class="reference internal" href="TPQ_ja.html">5.3. 熱的純粋量子状態による有限温度計算</a></li>
 <li class="toctree-l2"><a class="reference internal" href="DynamicalGreen_ja.html">5.4. 動的グリーン関数</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">5.5. 実時間発展</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">5.5. 実時間発展</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#krylov">5.5.1. Krylov部分空間法</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#hamiltonian">5.5.2. 時間依存Hamiltonian</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#te">5.5.3. 旧バージョンのTE結果との互換性</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="Bogoliubov_ja.html">5.6. Bogoliubov表現</a></li>
 </ul>
 </li>

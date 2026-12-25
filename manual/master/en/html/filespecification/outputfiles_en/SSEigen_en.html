@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>SSEigen.dat &#8212; HΦ Documentation 4.0.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=9814fe92" />
+    <script src="../../_static/documentation_options.js?v=3304f9e4"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="KPMMoments.dat" href="KPMMoments_en.html" />
+    <link rel="prev" title="DynamicalGreen.dat" href="DynamicalGreen_en.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="sseigen-dat">
+<span id="subsec-sseigen"></span><h1>SSEigen.dat<a class="headerlink" href="#sseigen-dat" title="Link to this heading">¶</a></h1>
+<p>This file is outputted in the Sakurai-Sugiura mode of the calculation of the
+dynamical Green’s function (<code class="docutils literal notranslate"><span class="pre">SSNumQuad</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span> in the
+<a class="reference internal" href="../expertmode_en/ModPara_file_en.html#subsec-modpara-ss"><span class="std std-ref">ModPara</span></a> file). It contains the poles of the
+Green’s function inside the circle, i.e. the eigenvalues to which the
+excited state has a weight, and their residues (weights).
+An example of the file is as follows.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Sakurai-Sugiura method: poles and residues of the dynamical Green's function
+# center 1.200000000000000e+00 0.000000000000000e+00 radius 1.000000000000000e+00 (frequencies relative to OmegaOrg = -5.387390917445125e+00)
+# SSNumQuad 64 SSNumMoment 16 SSTol 1.000e-12
+# NumEigen 2 Rank 3
+# Re[omega] Im[omega] Re[weight] Im[weight] Energy(=Re[omega]+OmegaOrg)
+3.558475137026891e-01 1.480760326197277e-16 9.937666119064277e+00 -3.190340287301702e-15 -5.031543403742436e+00
+1.791440436343101e+00 -1.557321715240573e-16 1.545455014223144e+00 7.385592124878488e-16 -3.595950481102024e+00
+</pre></div>
+</div>
+<section id="file-name">
+<h2>File name<a class="headerlink" href="#file-name" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>##_SSEigen.dat</p></li>
+</ul>
+<p>## indicates [string02] in a ModPara file.</p>
+</section>
+<section id="file-format">
+<h2>File format<a class="headerlink" href="#file-format" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Lines 1-5: Header. Line 2: the center and the radius of the circle and the real part of
+<code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code>. Line 3: the parameters. Line 4: <code class="docutils literal notranslate"><span class="pre">NumEigen</span></code> <span class="math notranslate nohighlight">\([\)</span>int01<span class="math notranslate nohighlight">\(]\)</span>
+<code class="docutils literal notranslate"><span class="pre">Rank</span></code> <span class="math notranslate nohighlight">\([\)</span>int02<span class="math notranslate nohighlight">\(]\)</span>.</p></li>
+<li><p>Lines 6-: <span class="math notranslate nohighlight">\([\)</span>double01<span class="math notranslate nohighlight">\(]\)</span> <span class="math notranslate nohighlight">\([\)</span>double02<span class="math notranslate nohighlight">\(]\)</span>
+<span class="math notranslate nohighlight">\([\)</span>double03<span class="math notranslate nohighlight">\(]\)</span> <span class="math notranslate nohighlight">\([\)</span>double04<span class="math notranslate nohighlight">\(]\)</span> <span class="math notranslate nohighlight">\([\)</span>double05<span class="math notranslate nohighlight">\(]\)</span></p></li>
+</ul>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading">¶</a></h2>
+<ul>
+<li><p><span class="math notranslate nohighlight">\([\)</span>int01<span class="math notranslate nohighlight">\(]\)</span></p>
+<p><strong>Type :</strong> Int</p>
+<p><strong>Description :</strong> The number of the eigenvalues found inside the circle
+(the number of the following lines).</p>
+</li>
+<li><p><span class="math notranslate nohighlight">\([\)</span>int02<span class="math notranslate nohighlight">\(]\)</span></p>
+<p><strong>Type :</strong> Int</p>
+<p><strong>Description :</strong> The numerical rank of the Hankel matrix. It counts also the
+eigenvalues just outside the circle. When it equals <code class="docutils literal notranslate"><span class="pre">SSNumMoment</span></code>, the line ends
+with a warning and the result must not be trusted.</p>
+</li>
+<li><p><span class="math notranslate nohighlight">\([\)</span>double01<span class="math notranslate nohighlight">\(]\)</span>, <span class="math notranslate nohighlight">\([\)</span>double02<span class="math notranslate nohighlight">\(]\)</span></p>
+<p><strong>Type :</strong> Double</p>
+<p><strong>Description :</strong> The real and imaginary parts of the pole, as a frequency
+measured from the real part of <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code>. They are sorted by the real part.
+The imaginary part vanishes for a Hermitian Hamiltonian; its size indicates the error.</p>
+</li>
+<li><p><span class="math notranslate nohighlight">\([\)</span>double03<span class="math notranslate nohighlight">\(]\)</span>, <span class="math notranslate nohighlight">\([\)</span>double04<span class="math notranslate nohighlight">\(]\)</span></p>
+<p><strong>Type :</strong> Double</p>
+<p><strong>Description :</strong> The real and imaginary parts of the residue
+<span class="math notranslate nohighlight">\(\langle \Phi | \hat{B}^\dagger | n \rangle \langle n | \hat{A} | \Phi \rangle\)</span>
+(<span class="math notranslate nohighlight">\(|\langle n | \hat{A} | \Phi \rangle|^2\)</span> without bra operators).
+For a degenerate eigenvalue it is the sum over the degenerate states.</p>
+</li>
+<li><p><span class="math notranslate nohighlight">\([\)</span>double05<span class="math notranslate nohighlight">\(]\)</span></p>
+<p><strong>Type :</strong> Double</p>
+<p><strong>Description :</strong> The eigenvalue of the Hamiltonian,
+<span class="math notranslate nohighlight">\([\)</span>double01<span class="math notranslate nohighlight">\(]\)</span> + the real part of <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code>.</p>
+</li>
+</ul>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<p class="logo">
+  <a href="../../index.html">
+    <img class="logo" src="../../_static/logo_HPhi.png" alt="Logo" />
+    
+  </a>
+</p>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction_en.html">1. What is <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span>?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howtouse/ho-index.html">2. How to use <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/tu-index.html">3. Tutorial</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../fi-index.html">4. File specification</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../standardmode_en/index_standardmode_en.html">4.1. Input files for <em>Standard</em> mode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../expertmode_en/index_expertmode_en.html">4.2. Input files for <em>Expert</em> mode</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index_outputfiles_en.html">4.3. Output files</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="index_outputfiles_en.html#quick-reference">4.3.1. Quick Reference</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index_outputfiles_en.html#detailed-specifications">4.3.2. Detailed Specifications</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../algorithm/al-index.html">5. Algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../technical/index.html">6. Technical Details</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../related/index.html">7. Related Tools</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../acknowledgement_en.html">8. Acknowledgement</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../fi-index.html"><span class="section-number">4. </span>File specification</a><ul>
+  <li><a href="index_outputfiles_en.html"><span class="section-number">4.3. </span>Output files</a><ul>
+      <li>Previous: <a href="DynamicalGreen_en.html" title="previous chapter">DynamicalGreen.dat</a></li>
+      <li>Next: <a href="KPMMoments_en.html" title="next chapter">KPMMoments.dat</a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2022, The University of Tokyo.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/filespecification/outputfiles_en/SSEigen_en.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

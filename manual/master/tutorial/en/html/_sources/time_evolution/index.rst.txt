@@ -6,4 +6,5 @@ Tutorials for real-time evolution
 
    Uquench
    transverse_ising
+   krylov
    

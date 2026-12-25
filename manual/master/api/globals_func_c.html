@@ -51,7 +51,7 @@ window.MathJax = {
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo_HPhi.png"/></td>
   <td id="projectalign">
-   <div id="projectname">HΦ
+   <div id="projectname">HΦ<span id="projectnumber">&#160;4.0.0</span>
    </div>
    <div id="projectbrief">Quantum Lattice Model Solver</div>
   </td>
@@ -119,6 +119,7 @@ $(function(){initNavTree('globals_func_c.html','',''); });
 <h3 class="doxsection"><a id="index_c" name="index_c"></a>- c -</h3><ul>
 <li>calc_anomalousg_term_hubbardgc()&#160;:&#160;<a class="el" href="anomalous__pair_8c.html#a6c9cf43815384e348df09c22b11a53ed">anomalous_pair.c</a></li>
 <li>calc_anomalousg_term_hubbardgc_rank()&#160;:&#160;<a class="el" href="anomalous__pair_8c.html#a85f320b75951ec169be0635e72148199">anomalous_pair.c</a></li>
+<li>calc_by_tem()&#160;:&#160;<a class="el" href="CalcByTEM_8c.html#a337437e6d2bb71c13b9fd505a676411c">CalcByTEM.c</a></li>
 <li>calc_nbodyg_term()&#160;:&#160;<a class="el" href="nbody__correlation_8c.html#a1603c41f709eb6c928f09a971d97370c">nbody_correlation.c</a></li>
 <li>calc_nbodyg_term_general_spin_gc()&#160;:&#160;<a class="el" href="nbody__correlation_8c.html#af729d69c6eaf5e948bde2689fb3d1d55">nbody_correlation.c</a></li>
 <li>calc_nbodyg_term_hubbard()&#160;:&#160;<a class="el" href="nbody__correlation_8c.html#a403a6043113a7f60dcdf50eaafa2db75">nbody_correlation.c</a></li>
@@ -137,9 +138,10 @@ $(function(){initNavTree('globals_func_c.html','',''); });
 <li>CalcSpectrum()&#160;:&#160;<a class="el" href="CalcSpectrum_8c.html#aca49d715bfd77330cff5f431d8b7c717">CalcSpectrum.c</a>, <a class="el" href="CalcSpectrum_8h.html#aca49d715bfd77330cff5f431d8b7c717">CalcSpectrum.h</a></li>
 <li>CalcSpectrumByBiCG()&#160;:&#160;<a class="el" href="CalcSpectrumByBiCG_8c.html#a8292fb5edd74e0b5462dd5672b640e48">CalcSpectrumByBiCG.c</a>, <a class="el" href="CalcSpectrumByBiCG_8h.html#a8292fb5edd74e0b5462dd5672b640e48">CalcSpectrumByBiCG.h</a></li>
 <li>CalcSpectrumByFullDiag()&#160;:&#160;<a class="el" href="CalcSpectrumByFullDiag_8c.html#a21c861e5fa09c2e946fcdaf43c7650f7">CalcSpectrumByFullDiag.c</a>, <a class="el" href="CalcSpectrumByFullDiag_8h.html#a21c861e5fa09c2e946fcdaf43c7650f7">CalcSpectrumByFullDiag.h</a></li>
+<li>CalcSpectrumByKPM()&#160;:&#160;<a class="el" href="CalcSpectrumByKPM_8c.html#aa86a204bf3bec74bd138427ee4cc2054">CalcSpectrumByKPM.c</a>, <a class="el" href="CalcSpectrumByKPM_8h.html#aa86a204bf3bec74bd138427ee4cc2054">CalcSpectrumByKPM.h</a></li>
 <li>CalcSpectrumByLanczos()&#160;:&#160;<a class="el" href="CalcSpectrumByLanczos_8c.html#ad93bf615dd8c2571525cec5a40861d32">CalcSpectrumByLanczos.c</a>, <a class="el" href="CalcSpectrumByLanczos_8h.html#a677b5b6ade0f31bdb2ba99572c5a886e">CalcSpectrumByLanczos.h</a></li>
 <li>CalcSpectrumByTPQ()&#160;:&#160;<a class="el" href="CalcSpectrumByTPQ_8c.html#a20b6d1f758a208a87ba808c31c529183">CalcSpectrumByTPQ.c</a>, <a class="el" href="CalcSpectrumByTPQ_8h.html#afcc4a348f550f954d8613a7f894f4161">CalcSpectrumByTPQ.h</a></li>
-<li>CalcSpectrumMultiBra()&#160;:&#160;<a class="el" href="CalcSpectrum_8c.html#abeddd282fed4e3d673710ce2e072dd03">CalcSpectrum.c</a></li>
+<li>CalcSpectrumMultiBra()&#160;:&#160;<a class="el" href="CalcSpectrum_8c.html#abfd9de2192c1908b912e55a430616099">CalcSpectrum.c</a></li>
 <li>calculate_jb_GeneralSpin()&#160;:&#160;<a class="el" href="sz_8h.html#a93cc15b67e42f1f9452550ee66c2b3e5">sz.h</a>, <a class="el" href="sz_8c.html#a93cc15b67e42f1f9452550ee66c2b3e5">sz.c</a></li>
 <li>calculate_jb_Hubbard()&#160;:&#160;<a class="el" href="sz_8h.html#a1b6ac15788c6a2db3ea0e3489851d1eb">sz.h</a>, <a class="el" href="sz_8c.html#a1b6ac15788c6a2db3ea0e3489851d1eb">sz.c</a></li>
 <li>calculate_jb_Hubbard_Hacker()&#160;:&#160;<a class="el" href="sz_8h.html#a21032cfdddfe7c2abaf00863e3ae3fe7">sz.h</a>, <a class="el" href="sz_8c.html#a21032cfdddfe7c2abaf00863e3ae3fe7">sz.c</a></li>
@@ -149,30 +151,54 @@ $(function(){initNavTree('globals_func_c.html','',''); });
 <li>calculate_jb_KondoGC()&#160;:&#160;<a class="el" href="sz_8h.html#a2fa21cbf09237d6848f4a146b69d9ca8">sz.h</a>, <a class="el" href="sz_8c.html#a2fa21cbf09237d6848f4a146b69d9ca8">sz.c</a></li>
 <li>calculate_jb_KondoNConserved()&#160;:&#160;<a class="el" href="sz_8h.html#ae48eb1271d7016f1c79703bd6a9e62e6">sz.h</a>, <a class="el" href="sz_8c.html#ae48eb1271d7016f1c79703bd6a9e62e6">sz.c</a></li>
 <li>calculate_jb_Spin_Hacker()&#160;:&#160;<a class="el" href="sz_8h.html#ade23db71091fdafc55b38cdd5c7d01f4">sz.h</a>, <a class="el" href="sz_8c.html#ade23db71091fdafc55b38cdd5c7d01f4">sz.c</a></li>
-<li>calculate_jb_Spin_m1()&#160;:&#160;<a class="el" href="sz_8h.html#a27f4a47d8abd8b88c1f3637240a13f42">sz.h</a>, <a class="el" href="sz_8c.html#a996a8e3f3d124c2f5bc880199d0a06d6">sz.c</a></li>
+<li>calculate_jb_Spin_m1()&#160;:&#160;<a class="el" href="sz_8h.html#a7bd31732c8b18fca88f08523bf1d2b1f">sz.h</a>, <a class="el" href="sz_8c.html#a7bd31732c8b18fca88f08523bf1d2b1f">sz.c</a></li>
 <li>calculate_jb_Spin_Old()&#160;:&#160;<a class="el" href="sz_8h.html#aad36d61706e569f5badaf05422c82e6a">sz.h</a>, <a class="el" href="sz_8c.html#aad36d61706e569f5badaf05422c82e6a">sz.c</a></li>
 <li>calculate_jb_tJ()&#160;:&#160;<a class="el" href="sz_8h.html#aa5ac2ebd6fa5ea53d2a7a4810387625e">sz.h</a>, <a class="el" href="sz_8c.html#aa5ac2ebd6fa5ea53d2a7a4810387625e">sz.c</a></li>
 <li>calculate_jb_tJ_Hacker()&#160;:&#160;<a class="el" href="sz_8c.html#a48c67d4a851d6f3f5dc4350864d609b0">sz.c</a></li>
 <li>calculate_jb_tJGC()&#160;:&#160;<a class="el" href="sz_8h.html#a139c223f232ad3fadb20be4a66bf1160">sz.h</a>, <a class="el" href="sz_8c.html#a139c223f232ad3fadb20be4a66bf1160">sz.c</a></li>
 <li>calculate_jb_tJNConserved()&#160;:&#160;<a class="el" href="sz_8h.html#aef5b567f03c4aaf32f6aa641206832cb">sz.h</a>, <a class="el" href="sz_8c.html#aef5b567f03c4aaf32f6aa641206832cb">sz.c</a></li>
 <li>calculate_jb_tJNConserved_Hacker()&#160;:&#160;<a class="el" href="sz_8c.html#afb9601cc19834adb4f939998b598cca2">sz.c</a></li>
+<li>calculate_range_temporary_peak()&#160;:&#160;<a class="el" href="symmetry__distribution_8c.html#aa10deecc994c204e889f7d445c3b5925">symmetry_distribution.c</a></li>
+<li>calculate_rebalance_temporary_peak()&#160;:&#160;<a class="el" href="symmetry__distribution_8c.html#a70470d8b1e33f84b53ece71455a6b222">symmetry_distribution.c</a></li>
+<li>canonical_parts()&#160;:&#160;<a class="el" href="symmetry__hamiltonian__io_8c.html#a5539fdb9bf2da7bf7351f547cdb180c8">symmetry_hamiltonian_io.c</a></li>
+<li>canonical_sector_exists()&#160;:&#160;<a class="el" href="symmetry__kondo_8c.html#a1187410a32ee32ba73248d58f010efef">symmetry_kondo.c</a></li>
+<li>canonical_term()&#160;:&#160;<a class="el" href="symmetry__kondo__terms_8c.html#aa4dd67cc38b5bfed68556d5e78e0c93b">symmetry_kondo_terms.c</a>, <a class="el" href="symmetry__terms_8c.html#a2f625256f5f348e53f88b95391ef5b01">symmetry_terms.c</a></li>
+<li>CanonicalizeSymmetryKondoTerm()&#160;:&#160;<a class="el" href="symmetry__kondo__terms_8h.html#a1d0295e673b2937396462656adf9fbe3">symmetry_kondo_terms.h</a>, <a class="el" href="symmetry__kondo__terms_8c.html#a1d0295e673b2937396462656adf9fbe3">symmetry_kondo_terms.c</a></li>
 <li>cd_1d_allocate()&#160;:&#160;<a class="el" href="setmemory_8c.html#a83faa828a127850e0fbc641c040c6e37">setmemory.c</a>, <a class="el" href="setmemory_8h.html#ab52aef8a8ecbf55caf43f5b8b19c4116">setmemory.h</a></li>
 <li>cd_2d_allocate()&#160;:&#160;<a class="el" href="setmemory_8c.html#a3b841bdc77e449c1d8d32ba92d3c4bec">setmemory.c</a>, <a class="el" href="setmemory_8h.html#a3b841bdc77e449c1d8d32ba92d3c4bec">setmemory.h</a></li>
 <li>cd_3d_allocate()&#160;:&#160;<a class="el" href="setmemory_8c.html#a4ad7f3dee2ab64cb5f2b09f5cc839903">setmemory.c</a>, <a class="el" href="setmemory_8h.html#a4ad7f3dee2ab64cb5f2b09f5cc839903">setmemory.h</a></li>
+<li>cg_checkpoint_write()&#160;:&#160;<a class="el" href="CalcByLOBPCG_8c.html#ad8fc8298bdbfe4d05850b175d6a89948">CalcByLOBPCG.c</a></li>
 <li>CG_EigenVector()&#160;:&#160;<a class="el" href="CG__EigenVector_8c.html#a27dc47878d6c847ba4f6732e66204bf9">CG_EigenVector.c</a>, <a class="el" href="CG__EigenVector_8h.html#a27dc47878d6c847ba4f6732e66204bf9">CG_EigenVector.h</a></li>
+<li>cg_restore()&#160;:&#160;<a class="el" href="CalcByLOBPCG_8c.html#ab060886b60d5b05ee17f4452dc2796cc">CalcByLOBPCG.c</a></li>
 <li>check()&#160;:&#160;<a class="el" href="check_8c.html#a5b7fbf486ba8e11cfc972c2af0611193">check.c</a>, <a class="el" href="check_8h.html#a5b7fbf486ba8e11cfc972c2af0611193">check.h</a></li>
+<li>check_identity()&#160;:&#160;<a class="el" href="restart__checkpoint_8c.html#adcbd3c938597b2400d9952a17abd9ff8">restart_checkpoint.c</a></li>
+<li>check_matrix_header()&#160;:&#160;<a class="el" href="symmetry__hamiltonian__io_8c.html#a862d5efd2f564910e67cd33e2d063ec8">symmetry_hamiltonian_io.c</a></li>
+<li>check_memory()&#160;:&#160;<a class="el" href="symmetry__correlation_8c.html#a27caf412931d87879f6f44584348510c">symmetry_correlation.c</a></li>
+<li>check_state()&#160;:&#160;<a class="el" href="symmetry__fulldiag_8c.html#aeb879662d2c44d2490ada914d417a4c3">symmetry_fulldiag.c</a></li>
 <li>CheckAnomalousTermHermitePairs()&#160;:&#160;<a class="el" href="anomalous__pair_8c.html#ae5e0f8fda4601a47880796543b05dc58">anomalous_pair.c</a>, <a class="el" href="anomalous__pair_8h.html#ae5e0f8fda4601a47880796543b05dc58">anomalous_pair.h</a></li>
 <li>CheckBit_Ajt()&#160;:&#160;<a class="el" href="mltplyMPIHubbardCore_8h.html#a4a379d4c2b9e6fd33972c1049c57a26a">mltplyMPIHubbardCore.h</a>, <a class="el" href="mltplyMPIHubbardCore_8c.html#a4a379d4c2b9e6fd33972c1049c57a26a">mltplyMPIHubbardCore.c</a></li>
 <li>CheckBit_Cis()&#160;:&#160;<a class="el" href="mltplyMPIHubbardCore_8h.html#ae4ad198537fcc87eb94dba8535607204">mltplyMPIHubbardCore.h</a>, <a class="el" href="mltplyMPIHubbardCore_8c.html#ae4ad198537fcc87eb94dba8535607204">mltplyMPIHubbardCore.c</a></li>
 <li>CheckBit_InterAllPE()&#160;:&#160;<a class="el" href="mltplyMPIHubbardCore_8h.html#ab2932f77895ed52f9a529b255cc6f274">mltplyMPIHubbardCore.h</a>, <a class="el" href="mltplyMPIHubbardCore_8c.html#a030d235af73dc5a86e82993363153156">mltplyMPIHubbardCore.c</a></li>
 <li>CheckBit_PairPE()&#160;:&#160;<a class="el" href="mltplyMPIHubbardCore_8h.html#aa75433739ab440051ac2bc23e628ff30">mltplyMPIHubbardCore.h</a>, <a class="el" href="mltplyMPIHubbardCore_8c.html#ad7c739742ce1cad082947c7f647d1289">mltplyMPIHubbardCore.c</a></li>
+<li>checked_add64()&#160;:&#160;<a class="el" href="symmetry__correlation_8c.html#a8bb77ca14556b27d352a65d6026850fa">symmetry_correlation.c</a></li>
+<li>checked_budget_peak()&#160;:&#160;<a class="el" href="symmetry__mpi__exchange_8c.html#a185b8abe615e168ec5c7c8e6cc050bbb">symmetry_mpi_exchange.c</a></li>
+<li>checked_bytes()&#160;:&#160;<a class="el" href="expec__trace__ham_8c.html#a6926ce1847c60cbe24386673d5347c0a">expec_trace_ham.c</a></li>
+<li>checked_mul64()&#160;:&#160;<a class="el" href="symmetry__correlation_8c.html#a21d2a063f9d94c1dd649da2386eea081">symmetry_correlation.c</a></li>
+<li>checked_product()&#160;:&#160;<a class="el" href="symmetry__state__enumerator_8c.html#a84c86870bd0f3d9154001ec7b8a7f1fe">symmetry_state_enumerator.c</a></li>
+<li>checked_size_add()&#160;:&#160;<a class="el" href="symmetry__vector__halo_8c.html#aa4714a23c4d9259bc28303d70845ecd3">symmetry_vector_halo.c</a></li>
+<li>checked_table_shape()&#160;:&#160;<a class="el" href="symmetry__directory_8c.html#ab65b4266aae9e72898d5a2c7a3630973">symmetry_directory.c</a></li>
+<li>checked_u64_add()&#160;:&#160;<a class="el" href="symmetry__directory_8c.html#a91f89bbceb7dfe114a4b88535ce998c6">symmetry_directory.c</a></li>
+<li>checked_ull_add()&#160;:&#160;<a class="el" href="symmetry__basis_8c.html#a768a8533acf78aa8cd0baf26321fcf24">symmetry_basis.c</a></li>
+<li>CheckedLOBPCGWorkspaceElements()&#160;:&#160;<a class="el" href="CalcByLOBPCG_8c.html#a6dc83308387f67324a4d261029c9aacf">CalcByLOBPCG.c</a></li>
 <li>CheckEigenVectorFile()&#160;:&#160;<a class="el" href="CalcSpectrum_8c.html#a6e5a2b02410ea37ba88e4afd24b31b88">CalcSpectrum.c</a></li>
+<li>CheckFiniteTLoopEigenVector()&#160;:&#160;<a class="el" href="CalcSpectrum_8c.html#ad4051573e82be827ea6f24bff73b5be3">CalcSpectrum.c</a></li>
 <li>CheckFiniteTLoopEigenVectors()&#160;:&#160;<a class="el" href="CalcSpectrum_8c.html#ab98a4d948c769229da5e96d69a400896">CalcSpectrum.c</a></li>
 <li>CheckFormatForKondoInt()&#160;:&#160;<a class="el" href="readdef_8h.html#a530ff519fae4063e6f2e08a11316d5ea">readdef.h</a>, <a class="el" href="readdef_8c.html#a530ff519fae4063e6f2e08a11316d5ea">readdef.c</a></li>
 <li>CheckFormatForKondoTrans()&#160;:&#160;<a class="el" href="readdef_8h.html#a0057627ab0081ddfbeecb79e7e2a5c2a">readdef.h</a></li>
 <li>CheckFormatForSpinInt()&#160;:&#160;<a class="el" href="readdef_8h.html#afbe7cae20c834c11ef23ad8a1674ac6d">readdef.h</a>, <a class="el" href="readdef_8c.html#afbe7cae20c834c11ef23ad8a1674ac6d">readdef.c</a></li>
 <li>CheckGeneralSpinIndexForInterAll()&#160;:&#160;<a class="el" href="readdef_8h.html#a159fe255d7b06db68c9739671189dec9">readdef.h</a>, <a class="el" href="readdef_8c.html#a159fe255d7b06db68c9739671189dec9">readdef.c</a></li>
-<li>CheckInterAllCondition()&#160;:&#160;<a class="el" href="readdef_8c.html#adbfe2cdda441914d5b9c0cdec3d6cf70">readdef.c</a></li>
+<li>CheckInterAllCondition()&#160;:&#160;<a class="el" href="readdef_8c.html#a300468b1c2263be5c41488ca752dcabe">readdef.c</a></li>
+<li>CheckInterAllDiagonalReal()&#160;:&#160;<a class="el" href="readdef_8c.html#a1a85b6b9170dbb2909eb796ce6e31420">readdef.c</a></li>
 <li>CheckInterAllHermite()&#160;:&#160;<a class="el" href="readdef_8h.html#a89df6600fe7567e815386fef5828a0c7">readdef.h</a>, <a class="el" href="readdef_8c.html#a89df6600fe7567e815386fef5828a0c7">readdef.c</a></li>
 <li>CheckInterAllHermite_simple()&#160;:&#160;<a class="el" href="readdef_8h.html#a1eee381ffd701afeb4e1d4ccf306e767">readdef.h</a>, <a class="el" href="readdef_8c.html#a1eee381ffd701afeb4e1d4ccf306e767">readdef.c</a></li>
 <li>CheckKW()&#160;:&#160;<a class="el" href="readdef_8c.html#ad8ab1bf637b562388b376ffe8bbff91b">readdef.c</a></li>
@@ -184,6 +210,7 @@ $(function(){initNavTree('globals_func_c.html','',''); });
 <li>CheckNBodyInterAllHermitePairs()&#160;:&#160;<a class="el" href="nbody__interall_8h.html#a2e58f420a94e4851cdeacd9141892d38">nbody_interall.h</a>, <a class="el" href="nbody__interall_8c.html#a2e58f420a94e4851cdeacd9141892d38">nbody_interall.c</a></li>
 <li>CheckNBodyInterAllHubbardConservation()&#160;:&#160;<a class="el" href="nbody__interall_8h.html#a69eb1909a531821351fd147621044f87">nbody_interall.h</a>, <a class="el" href="nbody__interall_8c.html#a69eb1909a531821351fd147621044f87">nbody_interall.c</a></li>
 <li>CheckNBodyInterAllSpinConservation()&#160;:&#160;<a class="el" href="nbody__interall_8h.html#a265de1dd948547b3050e2b2d528acd7d">nbody_interall.h</a>, <a class="el" href="nbody__interall_8c.html#a265de1dd948547b3050e2b2d528acd7d">nbody_interall.c</a></li>
+<li>CheckNoExtraOperatorLines()&#160;:&#160;<a class="el" href="CalcSpectrum_8c.html#a6fd61dcfdb6b06de6f2e68ce364fad87">CalcSpectrum.c</a></li>
 <li>CheckPairSite()&#160;:&#160;<a class="el" href="readdef_8h.html#a2de25349685f5f894ef8615dc2051303">readdef.h</a>, <a class="el" href="readdef_8c.html#aeedd55bd700231dcdf39d36d6361719d">readdef.c</a></li>
 <li>CheckPE()&#160;:&#160;<a class="el" href="mltplyMPIHubbardCore_8h.html#af7bc5450d8bcafa8b0e218916f43ab86">mltplyMPIHubbardCore.h</a>, <a class="el" href="mltplyMPIHubbardCore_8c.html#a14e2a1172cc6ad1cfd4a23c33a63b761">mltplyMPIHubbardCore.c</a></li>
 <li>CheckQuadSite()&#160;:&#160;<a class="el" href="readdef_8h.html#a152073bb70cb286827987794be65e7ef">readdef.h</a>, <a class="el" href="readdef_8c.html#a95ae79a512a0692d24d463d30b41d75a">readdef.c</a></li>
@@ -209,13 +236,14 @@ $(function(){initNavTree('globals_func_c.html','',''); });
 <li>child_CisAitCjuAjv_GeneralSpin_MPIsingle()&#160;:&#160;<a class="el" href="mltplyMPISpinCore_8h.html#a1da1ff0ab9050a9453de73e5bcc3875a">mltplyMPISpinCore.h</a>, <a class="el" href="mltplyMPISpinCore_8c.html#a1da1ff0ab9050a9453de73e5bcc3875a">mltplyMPISpinCore.c</a></li>
 <li>child_CisAjt()&#160;:&#160;<a class="el" href="mltplyHubbardCore_8h.html#a03a05094ef3950dec07705f97048f7be">mltplyHubbardCore.h</a>, <a class="el" href="mltplyHubbardCore_8c.html#a03a05094ef3950dec07705f97048f7be">mltplyHubbardCore.c</a></li>
 <li>child_CisAjt_MPIdouble()&#160;:&#160;<a class="el" href="mltplyMPIHubbardCore_8h.html#ab0340439381e92bed52e4ea448d44a62">mltplyMPIHubbardCore.h</a>, <a class="el" href="mltplyMPIHubbard_8c.html#ab0340439381e92bed52e4ea448d44a62">mltplyMPIHubbard.c</a></li>
-<li>child_CisAjt_MPIsingle()&#160;:&#160;<a class="el" href="mltplyMPIHubbardCore_8h.html#a18d040bbc95fb50a0320779334c18856">mltplyMPIHubbardCore.h</a>, <a class="el" href="mltplyMPIHubbard_8c.html#a18d040bbc95fb50a0320779334c18856">mltplyMPIHubbard.c</a></li>
+<li>child_CisAjt_MPIsingle()&#160;:&#160;<a class="el" href="mltplyMPIHubbardCore_8h.html#ae74e097579563d3896d4ac4b97547d10">mltplyMPIHubbardCore.h</a>, <a class="el" href="mltplyMPIHubbard_8c.html#ae74e097579563d3896d4ac4b97547d10">mltplyMPIHubbard.c</a></li>
 <li>child_CisAjtCkuAku_Hubbard_MPI()&#160;:&#160;<a class="el" href="mltplyMPIHubbardCore_8h.html#a83e98ae3ddd808f1d94ed8096640cadf">mltplyMPIHubbardCore.h</a>, <a class="el" href="mltplyMPIHubbardCore_8c.html#a015674df29f7d61e94f01dfa01355a92">mltplyMPIHubbardCore.c</a></li>
 <li>child_CisAjtCkuAlv_Hubbard_MPI()&#160;:&#160;<a class="el" href="mltplyMPIHubbardCore_8h.html#aa5f08c7f311c6e0dfd6488fe7ac56f00">mltplyMPIHubbardCore.h</a>, <a class="el" href="mltplyMPIHubbardCore_8c.html#aea49a19f6c54f13b6ee47b3edf76b0d1">mltplyMPIHubbardCore.c</a></li>
 <li>child_Cor_1()&#160;:&#160;<a class="el" href="expec__cisajscktaltdc_8h.html#a6e3412d59338159b5803489c611ceb4c">expec_cisajscktaltdc.h</a></li>
 <li>child_Cor_2()&#160;:&#160;<a class="el" href="expec__cisajscktaltdc_8h.html#a489d1a05dd1d483c63886cd4f8686de2">expec_cisajscktaltdc.h</a></li>
 <li>child_Cor_3()&#160;:&#160;<a class="el" href="expec__cisajscktaltdc_8h.html#af49db6a67edc4a26bced22b6a3b4c5e1">expec_cisajscktaltdc.h</a></li>
 <li>child_exchange_spin_element()&#160;:&#160;<a class="el" href="mltplySpinCore_8h.html#af8d9ff66fbba2ea1e0292ed3513eb5a2">mltplySpinCore.h</a>, <a class="el" href="mltplySpinCore_8c.html#af8d9ff66fbba2ea1e0292ed3513eb5a2">mltplySpinCore.c</a></li>
+<li>child_exchange_spin_element_TraceProbe()&#160;:&#160;<a class="el" href="expec__trace__internal_8h.html#ad7606c8ccfb476f1a3beb0d040719cb0">expec_trace_internal.h</a>, <a class="el" href="mltplySpinCore_8c.html#ad7606c8ccfb476f1a3beb0d040719cb0">mltplySpinCore.c</a></li>
 <li>child_GC_AisCis_GeneralSpin_MPIdouble()&#160;:&#160;<a class="el" href="mltplyMPISpinCore_8h.html#a62a554b2a47cf92a4664b53327fc597c">mltplyMPISpinCore.h</a>, <a class="el" href="mltplyMPISpinCore_8c.html#ae5ec359385c6da0a609efceaf574733f">mltplyMPISpinCore.c</a></li>
 <li>child_GC_AisCis_spin_MPIdouble()&#160;:&#160;<a class="el" href="mltplyMPISpinCore_8h.html#a13c3c5c89d5cc692c8d10db555ec264d">mltplyMPISpinCore.h</a>, <a class="el" href="mltplyMPISpinCore_8c.html#a13c3c5c89d5cc692c8d10db555ec264d">mltplyMPISpinCore.c</a></li>
 <li>child_GC_Ajt_MPI()&#160;:&#160;<a class="el" href="mltplyMPIHubbardCore_8h.html#a70d6e1c992ec878c2c8ec3e8128e21ed">mltplyMPIHubbardCore.h</a>, <a class="el" href="mltplyMPIHubbardCore_8c.html#a9cd1ca5a6d899d64be393857778a9838">mltplyMPIHubbardCore.c</a></li>
@@ -264,33 +292,118 @@ $(function(){initNavTree('globals_func_c.html','',''); });
 <li>child_general_int_spin_MPIsingle()&#160;:&#160;<a class="el" href="mltplyMPISpin_8h.html#acb8ddc392ef5aeff71d1f098b7220b52">mltplyMPISpin.h</a>, <a class="el" href="mltplyMPISpin_8c.html#acb8ddc392ef5aeff71d1f098b7220b52">mltplyMPISpin.c</a></li>
 <li>child_general_int_spin_TotalS_MPIdouble()&#160;:&#160;<a class="el" href="mltplyMPISpin_8h.html#ab4fef601ac0ebdc33307767f849bc91b">mltplyMPISpin.h</a>, <a class="el" href="mltplyMPISpin_8c.html#ab4fef601ac0ebdc33307767f849bc91b">mltplyMPISpin.c</a></li>
 <li>child_Spin_CisAis()&#160;:&#160;<a class="el" href="mltplySpinCore_8h.html#afa391aad3a8b7239d8feb010f2e51724">mltplySpinCore.h</a>, <a class="el" href="mltplySpinCore_8c.html#afa391aad3a8b7239d8feb010f2e51724">mltplySpinCore.c</a></li>
+<li>child_Spin_CisAis_TraceProbe()&#160;:&#160;<a class="el" href="expec__trace__internal_8h.html#a2dbad07e3c69e553d6fb89033b249484">expec_trace_internal.h</a>, <a class="el" href="mltplySpinCore_8c.html#a2dbad07e3c69e553d6fb89033b249484">mltplySpinCore.c</a></li>
 <li>child_Spin_CisAit()&#160;:&#160;<a class="el" href="mltplySpinCore_8h.html#a6ea766b5cd17095b6d820a6ed40aa3fb">mltplySpinCore.h</a>, <a class="el" href="mltplySpinCore_8c.html#a6ea766b5cd17095b6d820a6ed40aa3fb">mltplySpinCore.c</a></li>
 <li>child_SpinGC_CisAis()&#160;:&#160;<a class="el" href="mltplySpinCore_8h.html#a4feba938bc2bbe410ee848a831c24032">mltplySpinCore.h</a>, <a class="el" href="mltplySpinCore_8c.html#a4feba938bc2bbe410ee848a831c24032">mltplySpinCore.c</a></li>
+<li>child_SpinGC_CisAis_TraceProbe()&#160;:&#160;<a class="el" href="expec__trace__internal_8h.html#ab2e22ef753aee456959c4f4b5dc06e2c">expec_trace_internal.h</a>, <a class="el" href="mltplySpinCore_8c.html#ab2e22ef753aee456959c4f4b5dc06e2c">mltplySpinCore.c</a></li>
 <li>child_SpinGC_CisAit()&#160;:&#160;<a class="el" href="mltplySpinCore_8h.html#a41916bf1a6d03cf600325cff1761e93b">mltplySpinCore.h</a>, <a class="el" href="mltplySpinCore_8c.html#a41916bf1a6d03cf600325cff1761e93b">mltplySpinCore.c</a></li>
+<li>child_SpinGC_CisAit_TraceProbe()&#160;:&#160;<a class="el" href="expec__trace__internal_8h.html#ae7db368627c24d0c750ebf9ac4885b84">expec_trace_internal.h</a>, <a class="el" href="mltplySpinCore_8c.html#ae7db368627c24d0c750ebf9ac4885b84">mltplySpinCore.c</a></li>
 <li>childfopenALL()&#160;:&#160;<a class="el" href="FileIO_8c.html#adf3a2fbb0cb2da9f3e7de620894a4e3c">FileIO.c</a>, <a class="el" href="FileIO_8h.html#adf3a2fbb0cb2da9f3e7de620894a4e3c">FileIO.h</a></li>
 <li>childfopenMPI()&#160;:&#160;<a class="el" href="FileIO_8c.html#a7d23a0790b28a52d128e0b93bc832cfb">FileIO.c</a>, <a class="el" href="FileIO_8h.html#a7d23a0790b28a52d128e0b93bc832cfb">FileIO.h</a></li>
+<li>choose_block_rows()&#160;:&#160;<a class="el" href="symmetry__correlation_8c.html#ae2862cc292443d727e6d6f29cec7f8c3">symmetry_correlation.c</a></li>
 <li>CisAisCisAis_element()&#160;:&#160;<a class="el" href="mltplyHubbardCore_8h.html#a11d6c70cb9712ea9ee9e16ef11e15c87">mltplyHubbardCore.h</a>, <a class="el" href="mltplyHubbardCore_8c.html#a11d6c70cb9712ea9ee9e16ef11e15c87">mltplyHubbardCore.c</a></li>
+<li>CisAisCisAis_element_map()&#160;:&#160;<a class="el" href="mltplyHubbardCore_8c.html#a122925c2ac8b790771141180633ed82c">mltplyHubbardCore.c</a></li>
+<li>CisAisCisAis_element_TraceProbe()&#160;:&#160;<a class="el" href="expec__trace__internal_8h.html#ac091d75adaca68ddd47394fbb99b07e1">expec_trace_internal.h</a>, <a class="el" href="mltplyHubbardCore_8c.html#ac091d75adaca68ddd47394fbb99b07e1">mltplyHubbardCore.c</a></li>
 <li>CisAisCisAis_spin_element()&#160;:&#160;<a class="el" href="mltplySpinCore_8h.html#a71ab37f19c6244a83c3d2d6c275452a8">mltplySpinCore.h</a>, <a class="el" href="mltplySpinCore_8c.html#a71ab37f19c6244a83c3d2d6c275452a8">mltplySpinCore.c</a></li>
+<li>CisAisCisAis_spin_element_map()&#160;:&#160;<a class="el" href="mltplySpinCore_8c.html#a94e13abc311abd6e8775a12d542d90eb">mltplySpinCore.c</a></li>
+<li>CisAisCisAis_spin_element_TraceProbe()&#160;:&#160;<a class="el" href="expec__trace__internal_8h.html#adc9f2bbb831cc2b2ccb69890405f2e8b">expec_trace_internal.h</a>, <a class="el" href="mltplySpinCore_8c.html#adc9f2bbb831cc2b2ccb69890405f2e8b">mltplySpinCore.c</a></li>
 <li>CisAisCitAiu_spin_element()&#160;:&#160;<a class="el" href="mltplySpinCore_8h.html#a9a8a69658a5e3ac7a20d41897d4c924b">mltplySpinCore.h</a></li>
 <li>CisAisCjtAku_element()&#160;:&#160;<a class="el" href="mltplyHubbardCore_8h.html#a07e4ce09990f3232fa53b3710fa71e7e">mltplyHubbardCore.h</a>, <a class="el" href="mltplyHubbardCore_8c.html#a07e4ce09990f3232fa53b3710fa71e7e">mltplyHubbardCore.c</a></li>
+<li>CisAisCjtAku_element_map()&#160;:&#160;<a class="el" href="mltplyHubbardCore_8c.html#ab5ccf8c4f1999a89bdd783f6b2fc0e86">mltplyHubbardCore.c</a></li>
+<li>CisAisCjtAku_element_TraceProbe()&#160;:&#160;<a class="el" href="expec__trace__internal_8h.html#a832c811d30778bcceac13498a9a3ca84">expec_trace_internal.h</a>, <a class="el" href="mltplyHubbardCore_8c.html#a832c811d30778bcceac13498a9a3ca84">mltplyHubbardCore.c</a></li>
 <li>CisAitCiuAiu_spin_element()&#160;:&#160;<a class="el" href="mltplySpinCore_8h.html#a51041879d0e2877713d258bdb75a4a3a">mltplySpinCore.h</a></li>
 <li>CisAitCiuAiv_spin_element()&#160;:&#160;<a class="el" href="mltplySpinCore_8h.html#ac766ce55fe9babc7d681df8c2f8c5d41">mltplySpinCore.h</a></li>
 <li>CisAjt()&#160;:&#160;<a class="el" href="mltplyHubbardCore_8h.html#aaf0a9a1a4862be39ce011d0acf118928">mltplyHubbardCore.h</a>, <a class="el" href="mltplyHubbardCore_8c.html#aaf0a9a1a4862be39ce011d0acf118928">mltplyHubbardCore.c</a></li>
 <li>CisAjt_Hermite()&#160;:&#160;<a class="el" href="mltplySpinless_8c.html#a162f2fe45333cc6109443ee589f29fec">mltplySpinless.c</a></li>
+<li>CisAjt_map()&#160;:&#160;<a class="el" href="mltplyHubbardCore_8c.html#ad2de503405d7acaaa7a573879c8030c8">mltplyHubbardCore.c</a></li>
+<li>CisAjt_TraceProbe()&#160;:&#160;<a class="el" href="expec__trace__internal_8h.html#a6835f45827d97814c692e70c4f11d338">expec_trace_internal.h</a>, <a class="el" href="mltplyHubbardCore_8c.html#a6835f45827d97814c692e70c4f11d338">mltplyHubbardCore.c</a></li>
 <li>CisAjtCkuAku_element()&#160;:&#160;<a class="el" href="mltplyHubbardCore_8h.html#a3f79243dd53c39df1978a6ed3aaf8c6d">mltplyHubbardCore.h</a>, <a class="el" href="mltplyHubbardCore_8c.html#a3f79243dd53c39df1978a6ed3aaf8c6d">mltplyHubbardCore.c</a></li>
+<li>CisAjtCkuAku_element_map()&#160;:&#160;<a class="el" href="mltplyHubbardCore_8c.html#a80386aa0d7b5a793cbf98a45db54d5f5">mltplyHubbardCore.c</a></li>
+<li>CisAjtCkuAku_element_TraceProbe()&#160;:&#160;<a class="el" href="expec__trace__internal_8h.html#a21d35545675f4e13723e80e64f395763">expec_trace_internal.h</a>, <a class="el" href="mltplyHubbardCore_8c.html#a21d35545675f4e13723e80e64f395763">mltplyHubbardCore.c</a></li>
 <li>CisAjtCkuAlv_element()&#160;:&#160;<a class="el" href="mltplyHubbardCore_8h.html#a8f2f4539a1f2464a47dcaed32a366903">mltplyHubbardCore.h</a>, <a class="el" href="mltplyHubbardCore_8c.html#a8f2f4539a1f2464a47dcaed32a366903">mltplyHubbardCore.c</a></li>
+<li>CisAjtCkuAlv_element_map()&#160;:&#160;<a class="el" href="mltplyHubbardCore_8c.html#a87189a3ea284b89e3f2a1e1a091d317f">mltplyHubbardCore.c</a></li>
+<li>CisAjtCkuAlv_element_TraceProbe()&#160;:&#160;<a class="el" href="expec__trace__internal_8h.html#a5410e962c615e3676849b277221f1041">expec_trace_internal.h</a>, <a class="el" href="mltplyHubbardCore_8c.html#a5410e962c615e3676849b277221f1041">mltplyHubbardCore.c</a></li>
+<li>classify_data_row()&#160;:&#160;<a class="el" href="restart__output__core_8c.html#aae063ff386d8e3e57eee1e125f0bd7ec">restart_output_core.c</a></li>
 <li>ClassifyNBodyInterAllTerms()&#160;:&#160;<a class="el" href="nbody__interall_8h.html#a0d0f4d9c25724773dd9ea3e6d9c1de23">nbody_interall.h</a>, <a class="el" href="nbody__interall_8c.html#a0d0f4d9c25724773dd9ea3e6d9c1de23">nbody_interall.c</a></li>
+<li>clear_storage()&#160;:&#160;<a class="el" href="symmetry__hamiltonian__io_8c.html#ab8c955a86d04a2a4f7226ee8067b7879">symmetry_hamiltonian_io.c</a></li>
+<li>close_green_file()&#160;:&#160;<a class="el" href="expec__cisajscktaltdc_8c.html#a8878a245a21435be6a166e7a5c9c35a3">expec_cisajscktaltdc.c</a></li>
+<li>collect()&#160;:&#160;<a class="el" href="symmetry__kondo__terms_8c.html#abfac332f5c42bb606d57d8e59381a9d4">symmetry_kondo_terms.c</a></li>
+<li>collect_block()&#160;:&#160;<a class="el" href="symmetry__correlation_8c.html#a38563f53502061fbc8ef4bd45e32bc5c">symmetry_correlation.c</a></li>
+<li>collect_polynomial()&#160;:&#160;<a class="el" href="symmetry__terms_8c.html#ad88a758b4e17b68ca0b9f7fb8f246b07">symmetry_terms.c</a></li>
 <li>comp()&#160;:&#160;<a class="el" href="eigenIO_8c.html#a895487ee9f7a8dc7cbccdcfa23cd8c40">eigenIO.c</a></li>
-<li>compare_ulong()&#160;:&#160;<a class="el" href="sz_8h.html#a6b08e0fd9e16a6ea84c201abe54ec187">sz.h</a>, <a class="el" href="sz_8c.html#a6b08e0fd9e16a6ea84c201abe54ec187">sz.c</a></li>
+<li>compare()&#160;:&#160;<a class="el" href="symmetry__kondo__terms_8c.html#a5ca4cf7d126d1b70e95de936dbf5079d">symmetry_kondo_terms.c</a></li>
+<li>compare_group_entries()&#160;:&#160;<a class="el" href="symmetry__sector_8c.html#a61f49c978dd360cc6e920e44b9843121">symmetry_sector.c</a></li>
+<li>compare_monomials()&#160;:&#160;<a class="el" href="symmetry__terms_8c.html#a4f5b6cdc6cf3e4023191d1acd3d1aa90">symmetry_terms.c</a></li>
+<li>compare_tuple()&#160;:&#160;<a class="el" href="symmetry__correlation_8c.html#a77826e150b773c9a7d838b120b18f517">symmetry_correlation.c</a></li>
+<li>compare_ulong()&#160;:&#160;<a class="el" href="sz_8h.html#a6b08e0fd9e16a6ea84c201abe54ec187">sz.h</a>, <a class="el" href="symmetry__correlation_8c.html#a67bbb62e4aed6e3a4230fb7066c8925a">symmetry_correlation.c</a>, <a class="el" href="sz_8c.html#a6b08e0fd9e16a6ea84c201abe54ec187">sz.c</a></li>
+<li>compare_unresolved_request_key()&#160;:&#160;<a class="el" href="symmetry__matvec__plan_8c.html#ad8526ed131320cf7e59fa77373f14b42">symmetry_matvec_plan.c</a></li>
+<li>CompareInterAllDiagonalImag()&#160;:&#160;<a class="el" href="readdef_8c.html#a3018b538a9d930c3b34223ebf02e6008">readdef.c</a></li>
+<li>CompareInterAllKey()&#160;:&#160;<a class="el" href="readdef_8c.html#a8087c6a898a7605067aeadf4f0dfd610">readdef.c</a></li>
+<li>CompareInterAllRowOrder()&#160;:&#160;<a class="el" href="readdef_8c.html#a6e086e864b1d53aec380c0b4a36d3078">readdef.c</a></li>
 <li>ComputeInterAllOrigin()&#160;:&#160;<a class="el" href="mltplyMPIBatched_8h.html#a4875e93815be871ef21aaa3f74402284">mltplyMPIBatched.h</a>, <a class="el" href="mltplyMPIBatched_8c.html#a4875e93815be871ef21aaa3f74402284">mltplyMPIBatched.c</a></li>
+<li>ComputeSymmetryBasisDigest()&#160;:&#160;<a class="el" href="symmetry__basis_8h.html#abc7c0ae431b0f2587cd4596948030d36">symmetry_basis.h</a>, <a class="el" href="symmetry__basis_8c.html#abc7c0ae431b0f2587cd4596948030d36">symmetry_basis.c</a></li>
+<li>ComputeSymmetryFermionGCDimension()&#160;:&#160;<a class="el" href="symmetry__state__enumerator_8h.html#a8279b70daec454fac7fcdce6ac550d7a">symmetry_state_enumerator.h</a>, <a class="el" href="symmetry__state__enumerator_8c.html#a8279b70daec454fac7fcdce6ac550d7a">symmetry_state_enumerator.c</a></li>
+<li>ComputeSymmetryGroupDigest()&#160;:&#160;<a class="el" href="symmetry__sector_8h.html#a864cdbbd69f9abeb2dbb4c30f240de22">symmetry_sector.h</a>, <a class="el" href="symmetry__sector_8c.html#a864cdbbd69f9abeb2dbb4c30f240de22">symmetry_sector.c</a></li>
+<li>ComputeSymmetryHamiltonianDigest()&#160;:&#160;<a class="el" href="symmetry__sector_8h.html#ab263ee775708858df57b601fbf21acb1">symmetry_sector.h</a>, <a class="el" href="symmetry__sector_8c.html#ab263ee775708858df57b601fbf21acb1">symmetry_sector.c</a></li>
+<li>ComputeSymmetryKondoDimension()&#160;:&#160;<a class="el" href="symmetry__state__enumerator_8h.html#a91ca778fb0f9037b003b0eadbb1ec9ce">symmetry_state_enumerator.h</a>, <a class="el" href="symmetry__state__enumerator_8c.html#a91ca778fb0f9037b003b0eadbb1ec9ce">symmetry_state_enumerator.c</a></li>
+<li>ComputeSymmetryKondoSpaceDigest()&#160;:&#160;<a class="el" href="symmetry__sector_8h.html#a7bb01b52927f4f7ac375eea9b31c0d22">symmetry_sector.h</a>, <a class="el" href="symmetry__sector_8c.html#a7bb01b52927f4f7ac375eea9b31c0d22">symmetry_sector.c</a></li>
+<li>ComputeSymmetryNConservedDimension()&#160;:&#160;<a class="el" href="symmetry__state__enumerator_8h.html#a7a78c0b10c4bd29c3b88b5b6075d8ff0">symmetry_state_enumerator.h</a>, <a class="el" href="symmetry__state__enumerator_8c.html#a7a78c0b10c4bd29c3b88b5b6075d8ff0">symmetry_state_enumerator.c</a></li>
+<li>ComputeSymmetrySectorDigest()&#160;:&#160;<a class="el" href="symmetry__sector_8h.html#a1cfb83ddd21deabb61a9d37676a87db1">symmetry_sector.h</a>, <a class="el" href="symmetry__sector_8c.html#a1cfb83ddd21deabb61a9d37676a87db1">symmetry_sector.c</a></li>
+<li>configure_full_input_vector()&#160;:&#160;<a class="el" href="symmetry__matvec__plan_8c.html#ac44226e5788604c567ce6e4fdae3bf4a">symmetry_matvec_plan.c</a></li>
+<li>consistent_header()&#160;:&#160;<a class="el" href="symmetry__checkpoint_8c.html#adb5cf7757a2d0e7e589e28a537e59df3">symmetry_checkpoint.c</a></li>
+<li>const_entry_offset()&#160;:&#160;<a class="el" href="symmetry__mpi__exchange_8c.html#a192f0771b277d22920708d0cb39a9ce1">symmetry_mpi_exchange.c</a></li>
 <li>convert_c0o1()&#160;:&#160;<a class="el" href="dSFMT_8c.html#a3d69e801f1ee2fbdc3b596fab46e179e">dSFMT.c</a></li>
 <li>convert_nbody_general_spin_to_list1()&#160;:&#160;<a class="el" href="nbody__interall_8c.html#a591c0bcd4dbd43a95b13101251a4e3f0">nbody_interall.c</a></li>
 <li>convert_nbodyg_general_spin_to_list1()&#160;:&#160;<a class="el" href="nbody__correlation_8c.html#afcd902ebef5dde26d001f205f8a26723">nbody_correlation.c</a></li>
 <li>convert_o0c1()&#160;:&#160;<a class="el" href="dSFMT_8c.html#a6c110f420568ad02e2709f790d3178ef">dSFMT.c</a></li>
 <li>convert_o0o1()&#160;:&#160;<a class="el" href="dSFMT_8c.html#a9fb54ba8ca524bc29724b333b6a37cc2">dSFMT.c</a></li>
 <li>ConvertToList1GeneralSpin()&#160;:&#160;<a class="el" href="bitcalc_8c.html#a3713f8b19de9694c630c5ca182933b5f">bitcalc.c</a>, <a class="el" href="bitcalc_8h.html#a3713f8b19de9694c630c5ca182933b5f">bitcalc.h</a></li>
+<li>copy_state()&#160;:&#160;<a class="el" href="symmetry__fulldiag_8c.html#a59bb8ae2544b8d3d70cbd4cc5e88df23">symmetry_fulldiag.c</a></li>
+<li>count_entry()&#160;:&#160;<a class="el" href="symmetry__matvec__plan_8c.html#a89ab66bf7d5ef89a8fa4f02a5bc77c4f">symmetry_matvec_plan.c</a></li>
 <li>count_file_lines()&#160;:&#160;<a class="el" href="CalcByCanonicalTPQ_8c.html#aca62ec38a0dcbc8f8c7be0143cbbf95f">CalcByCanonicalTPQ.c</a>, <a class="el" href="CalcByCanonicalTPQ_8h.html#aca62ec38a0dcbc8f8c7be0143cbbf95f">CalcByCanonicalTPQ.h</a></li>
+<li>count_hubbard_coulomb_intra_site()&#160;:&#160;<a class="el" href="symmetry__basis__io_8c.html#af04b71d5b7c2bf7aacea4446100a65c9">symmetry_basis_io.c</a></li>
+<li>count_ising_coulomb_pair()&#160;:&#160;<a class="el" href="symmetry__basis__io_8c.html#a044c1a8761c96c8bd46d42d522d65740">symmetry_basis_io.c</a></li>
+<li>count_ising_hund_pair()&#160;:&#160;<a class="el" href="symmetry__basis__io_8c.html#ad538300a81e71cd02fb9e5bdd42d9812">symmetry_basis_io.c</a></li>
 <li>count_localized_spins()&#160;:&#160;<a class="el" href="sz_8h.html#aa6a5be1419ef664749d7c2b2d4860631">sz.h</a>, <a class="el" href="sz_8c.html#aa6a5be1419ef664749d7c2b2d4860631">sz.c</a></li>
+<li>count_raw_transition()&#160;:&#160;<a class="el" href="symmetry__matvec__plan_8c.html#a601c34147221960b1aab11cbc91a853f">symmetry_matvec_plan.c</a></li>
+<li>count_unresolved_row_transitions()&#160;:&#160;<a class="el" href="symmetry__matvec__plan_8c.html#a90882fafe4fb3487baa640f947e306e0">symmetry_matvec_plan.c</a></li>
+<li>CountSymmetryKondoCompletions()&#160;:&#160;<a class="el" href="symmetry__state__enumerator_8h.html#a9fd376868d6768b572fda3a37b3427ca">symmetry_state_enumerator.h</a>, <a class="el" href="symmetry__state__enumerator_8c.html#a9fd376868d6768b572fda3a37b3427ca">symmetry_state_enumerator.c</a></li>
+<li>csr_agree()&#160;:&#160;<a class="el" href="mltply__csr_8c.html#af2f8a7e82e0180c83a7d484bf23636a1">mltply_csr.c</a></li>
+<li>csr_apply_single()&#160;:&#160;<a class="el" href="mltply__csr_8c.html#abace4f7cf1df810f4427ba559149dcf9">mltply_csr.c</a></li>
+<li>csr_block_free()&#160;:&#160;<a class="el" href="mltply__csr__mpi_8c.html#a7144c4eb31ca3cff9559e7742fabe2de">mltply_csr_mpi.c</a></li>
+<li>csr_ineligible()&#160;:&#160;<a class="el" href="mltply__csr_8c.html#a329dd65607ccaddc6cf2f499ca1940d2">mltply_csr.c</a></li>
+<li>csr_memory_limit()&#160;:&#160;<a class="el" href="mltply__csr_8c.html#ac6f5cf785e91dfeb77fb257d6977f2c1">mltply_csr.c</a></li>
+<li>csr_mpi_across()&#160;:&#160;<a class="el" href="mltply__csr__mpi_8c.html#aaa0ce1ee6376624b95066ece8006ac7c">mltply_csr_mpi.c</a></li>
+<li>csr_mpi_all()&#160;:&#160;<a class="el" href="mltply__csr__mpi_8c.html#a7f57cb4c51d6f04c84c41762af74e5ed">mltply_csr_mpi.c</a></li>
+<li>csr_mpi_block()&#160;:&#160;<a class="el" href="mltply__csr__mpi_8c.html#a068d67f40b869a657c44d2f5edb04ee5">mltply_csr_mpi.c</a></li>
+<li>csr_mpi_cmp_mask()&#160;:&#160;<a class="el" href="mltply__csr__mpi_8c.html#a195713e26251e02d9b3ca56d613a0b8e">mltply_csr_mpi.c</a></li>
+<li>csr_mpi_collect()&#160;:&#160;<a class="el" href="mltply__csr__mpi_8c.html#ab0d3ad387464406fd501cde20c51355e">mltply_csr_mpi.c</a></li>
+<li>csr_mpi_debug()&#160;:&#160;<a class="el" href="mltply__csr__mpi_8c.html#a7dee0b0d9a32d40a3df62aeafb13615a">mltply_csr_mpi.c</a></li>
+<li>csr_mpi_find()&#160;:&#160;<a class="el" href="mltply__csr__mpi_8c.html#a97539e099770c1b98cc647dd9e522722">mltply_csr_mpi.c</a></li>
+<li>csr_mpi_fits()&#160;:&#160;<a class="el" href="mltply__csr__mpi_8c.html#a92d257c0b12f9e2c797bee82c6714ee7">mltply_csr_mpi.c</a></li>
+<li>csr_mpi_masks()&#160;:&#160;<a class="el" href="mltply__csr__mpi_8c.html#ac5b848d6262fa2be40e0a2e03d497778">mltply_csr_mpi.c</a></li>
+<li>csr_mpi_partner()&#160;:&#160;<a class="el" href="mltply__csr__mpi_8c.html#a9cd12a34704598650c72312c42b68e1c">mltply_csr_mpi.c</a></li>
+<li>csr_mpi_row()&#160;:&#160;<a class="el" href="mltply__csr__mpi_8c.html#afc5847b161fded4ba520825e65149f3b">mltply_csr_mpi.c</a></li>
+<li>csr_mpi_test_fail_here()&#160;:&#160;<a class="el" href="mltply__csr__mpi_8c.html#a5aea97f94e41ce7939840d9555a06e01">mltply_csr_mpi.c</a></li>
+<li>csr_rand()&#160;:&#160;<a class="el" href="mltply__csr_8c.html#a8d5c550640bda065d97f73abeca24b95">mltply_csr.c</a></li>
+<li>csr_ranks_on_node()&#160;:&#160;<a class="el" href="mltply__csr_8c.html#aee2a015a6756364fe25fc74c520ccc48">mltply_csr.c</a></li>
+<li>csr_report_fallback()&#160;:&#160;<a class="el" href="mltply__csr_8c.html#a21f1468c5bc8ff2ed8b741d8976b1d5d">mltply_csr.c</a></li>
+<li>csr_selfcheck_if_requested()&#160;:&#160;<a class="el" href="mltply__csr_8c.html#a66b8db6ea9b5e7ec94bc136b05084ec6">mltply_csr.c</a></li>
+<li>csr_setup_mpi()&#160;:&#160;<a class="el" href="mltply__csr_8c.html#aa25f44d07bdccf0d545d694b872c317b">mltply_csr.c</a></li>
+<li>csr_site_across()&#160;:&#160;<a class="el" href="mltply__csr_8c.html#a24ebc207d909f1ef87d85d32bcffff4c">mltply_csr.c</a></li>
+<li>csr_stored_dim()&#160;:&#160;<a class="el" href="mltply__csr_8c.html#a6bacb68a0822f42db29781351f9a65bb">mltply_csr.c</a></li>
+<li>csr_terms_across_processes()&#160;:&#160;<a class="el" href="mltply__csr_8c.html#a95b83a57141de449f11d7be7668b8804">mltply_csr.c</a></li>
+<li>csr_test_fail_here()&#160;:&#160;<a class="el" href="mltply__csr_8c.html#a3f8d2243a71f799122d3f7dd98658fbb">mltply_csr.c</a></li>
+<li>csr_time_dependent()&#160;:&#160;<a class="el" href="mltply__csr_8c.html#a35e9527cbd9458c71606bb89033cbf9b">mltply_csr.c</a></li>
+<li>CsrMpiApply()&#160;:&#160;<a class="el" href="mltply__csr__mpi_8h.html#abcf21b7dd1bda64688c8bc624c3b41af">mltply_csr_mpi.h</a>, <a class="el" href="mltply__csr__mpi_8c.html#abcf21b7dd1bda64688c8bc624c3b41af">mltply_csr_mpi.c</a></li>
+<li>CsrMpiBuild()&#160;:&#160;<a class="el" href="mltply__csr__mpi_8h.html#a9d0a402ce903adc02c7dbb3ffc749b2c">mltply_csr_mpi.h</a>, <a class="el" href="mltply__csr__mpi_8c.html#a9d0a402ce903adc02c7dbb3ffc749b2c">mltply_csr_mpi.c</a></li>
+<li>CsrMpiExchangeAcross()&#160;:&#160;<a class="el" href="mltply__csr__mpi_8h.html#a29429553302ae556bd191705ea922ab0">mltply_csr_mpi.h</a>, <a class="el" href="mltply__csr__mpi_8c.html#a29429553302ae556bd191705ea922ab0">mltply_csr_mpi.c</a></li>
+<li>CsrMpiFree()&#160;:&#160;<a class="el" href="mltply__csr__mpi_8h.html#a914c29cd0ab44eea117c489aa2b0d690">mltply_csr_mpi.h</a>, <a class="el" href="mltply__csr__mpi_8c.html#a914c29cd0ab44eea117c489aa2b0d690">mltply_csr_mpi.c</a></li>
+<li>CsrMpiInterAllAcross()&#160;:&#160;<a class="el" href="mltply__csr__mpi_8h.html#a7e7b0a4e350cb0d2593e36fe86bb9226">mltply_csr_mpi.h</a>, <a class="el" href="mltply__csr__mpi_8c.html#a7e7b0a4e350cb0d2593e36fe86bb9226">mltply_csr_mpi.c</a></li>
+<li>CsrTestFailRank()&#160;:&#160;<a class="el" href="mltply__csr__mpi_8h.html#a7dc6de1c9a87e019e0eb7b426ba51d9b">mltply_csr_mpi.h</a></li>
+<li>ctpq_expectation_status()&#160;:&#160;<a class="el" href="CalcByCanonicalTPQ_8c.html#ae371d2d468c31b68d83ff81d1bf4d5c3">CalcByCanonicalTPQ.c</a></li>
+<li>ctpq_output_close()&#160;:&#160;<a class="el" href="CalcByCanonicalTPQ_8c.html#ae1e924afd3dc8e180af59177a844b836">CalcByCanonicalTPQ.c</a></li>
+<li>ctpq_output_open()&#160;:&#160;<a class="el" href="CalcByCanonicalTPQ_8c.html#a7f2f1fb69931a7df59054fd38ba67ccf">CalcByCanonicalTPQ.c</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

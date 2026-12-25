@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>List file for the input files &#8212; HΦ Documentation 3.7.2 documentation</title>
+    <title>List file for the input files &#8212; HΦ Documentation 4.0.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=9814fe92" />
-    <script src="../../_static/documentation_options.js?v=b11cb048"></script>
+    <script src="../../_static/documentation_options.js?v=3304f9e4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -48,6 +48,7 @@ OneBodyG zcisajs.def
 AnomalousG zanomalousg.def
 TwoBodyG zcisajscktaltdc.def
 NBodyG znbodyg.def
+TransSym qptransidx.def
 </pre></div>
 </div>
 <section id="file-format">
@@ -73,12 +74,19 @@ keywords.</p>
 <ul class="simple">
 <li><p>After setting keywords at [string01], the half-width state is needed
 for writing a filename. You can set the filename freely.</p></li>
+<li><p>Each nonempty, non-comment line must contain a keyword and a filename
+separated by whitespace. A line with only one of these is an error.
+Filenames cannot contain whitespace.</p></li>
+<li><p>A filename can contain at most 199 bytes. Each line, including comments
+and trailing text, can contain at most 255 bytes excluding the newline.
+Longer filenames or lines are rejected rather than truncated.</p></li>
 <li><p>Keywords for input files are shown in <a class="reference internal" href="#table-4-2"><span class="std std-numref">Table 4.2</span></a></p></li>
 <li><p>Essential keywords are “CalcMod”, “ModPara”, and “LocSpin”.</p></li>
 <li><p>Keywords can be set in random order.</p></li>
 <li><p>If the keywords or filenames are incorrect, the program is
 terminated.</p></li>
-<li><p>When the head of a line is &quot;#”, the line is skipped.</p></li>
+<li><p>Blank lines and lines whose first non-whitespace character is <code class="docutils literal notranslate"><span class="pre">#</span></code> are
+skipped.</p></li>
 </ul>
 <span id="table-4-2"></span><table class="docutils align-default" id="id1">
 <caption><span class="caption-number">Table 4.2 </span><span class="caption-text">List of the definition files</span><a class="headerlink" href="#id1" title="Link to this table">¶</a></caption>
@@ -101,70 +109,73 @@ terminated.</p></li>
 <tr class="row-even"><td><p>LocSpin</p></td>
 <td><p>Configurations of the local spins for Hamiltonian</p></td>
 </tr>
-<tr class="row-odd"><td><p>Trans</p></td>
+<tr class="row-odd"><td><p>TransSym</p></td>
+<td><p>Symmetry sector (a group of site permutations and its one-dimensional characters)</p></td>
+</tr>
+<tr class="row-even"><td><p>Trans</p></td>
 <td><p>Transfer and chemical potential for Hamiltonian</p></td>
 </tr>
-<tr class="row-even"><td><p>AnomalousTerm</p></td>
+<tr class="row-odd"><td><p>AnomalousTerm</p></td>
 <td><p>Anomalous pair Hamiltonian terms for HubbardGC</p></td>
 </tr>
-<tr class="row-odd"><td><p>InterAll</p></td>
+<tr class="row-even"><td><p>InterAll</p></td>
 <td><p>Two-body interactions for Hamiltonian</p></td>
 </tr>
-<tr class="row-even"><td><p>NBodyInterAll</p></td>
+<tr class="row-odd"><td><p>NBodyInterAll</p></td>
 <td><p>Generic N-body interactions for Hamiltonian</p></td>
 </tr>
-<tr class="row-odd"><td><p>CoulombIntra</p></td>
+<tr class="row-even"><td><p>CoulombIntra</p></td>
 <td><p>CoulombIntra interactions</p></td>
 </tr>
-<tr class="row-even"><td><p>CoulombInter</p></td>
+<tr class="row-odd"><td><p>CoulombInter</p></td>
 <td><p>CoulombInter interactions</p></td>
 </tr>
-<tr class="row-odd"><td><p>Hund</p></td>
+<tr class="row-even"><td><p>Hund</p></td>
 <td><p>Hund couplings</p></td>
 </tr>
-<tr class="row-even"><td><p>PairHop</p></td>
+<tr class="row-odd"><td><p>PairHop</p></td>
 <td><p>Pair hopping couplings</p></td>
 </tr>
-<tr class="row-odd"><td><p>Exchange</p></td>
+<tr class="row-even"><td><p>Exchange</p></td>
 <td><p>Exchange couplings</p></td>
 </tr>
-<tr class="row-even"><td><p>Ising</p></td>
+<tr class="row-odd"><td><p>Ising</p></td>
 <td><p>Ising interactions</p></td>
 </tr>
-<tr class="row-odd"><td><p>PairLift</p></td>
+<tr class="row-even"><td><p>PairLift</p></td>
 <td><p>Pair lift couplings</p></td>
 </tr>
-<tr class="row-even"><td><p>OneBodyG</p></td>
+<tr class="row-odd"><td><p>OneBodyG</p></td>
 <td><p>Output components for one-body Green’s functions <span class="math notranslate nohighlight">\(\langle c_{i\sigma}^{\dagger}c_{j\sigma}\rangle\)</span></p></td>
 </tr>
-<tr class="row-odd"><td><p>AnomalousG</p></td>
+<tr class="row-even"><td><p>AnomalousG</p></td>
 <td><p>Output components for anomalous pair Green’s functions <span class="math notranslate nohighlight">\(\langle c_{i\sigma}c_{j\tau}\rangle\)</span> and <span class="math notranslate nohighlight">\(\langle c_{i\sigma}^{\dagger}c_{j\tau}^{\dagger}\rangle\)</span></p></td>
 </tr>
-<tr class="row-even"><td><p>TwoBodyG</p></td>
+<tr class="row-odd"><td><p>TwoBodyG</p></td>
 <td><p>Output components for two-body Green’s functions <span class="math notranslate nohighlight">\(\langle c_{i\sigma}^{\dagger}c_{j\sigma}c_{k\tau}^{\dagger}c_{l\tau}\rangle\)</span></p></td>
 </tr>
-<tr class="row-odd"><td><p>NBodyG</p></td>
+<tr class="row-even"><td><p>NBodyG</p></td>
 <td><p>Output components for generic N-body Green’s functions</p></td>
 </tr>
-<tr class="row-even"><td><p>SingleExcitation</p></td>
+<tr class="row-odd"><td><p>SingleExcitation</p></td>
 <td><p>Operators for generating a single excited state</p></td>
 </tr>
-<tr class="row-odd"><td><p>PairExcitation</p></td>
+<tr class="row-even"><td><p>PairExcitation</p></td>
 <td><p>Operators for generating a pair excited state</p></td>
 </tr>
-<tr class="row-even"><td><p>SingleExcitationBra</p></td>
+<tr class="row-odd"><td><p>SingleExcitationBra</p></td>
 <td><p>Bra single excitation operators for the off-diagonal Green’s function</p></td>
 </tr>
-<tr class="row-odd"><td><p>PairExcitationBra</p></td>
+<tr class="row-even"><td><p>PairExcitationBra</p></td>
 <td><p>Bra pair excitation operators for the off-diagonal Green’s function</p></td>
 </tr>
-<tr class="row-even"><td><p>SpectrumVec</p></td>
+<tr class="row-odd"><td><p>SpectrumVec</p></td>
 <td><p>An input vector to calculate a restart vector</p></td>
 </tr>
-<tr class="row-odd"><td><p>OneBodyTE</p></td>
+<tr class="row-even"><td><p>OneBodyTE</p></td>
 <td><p>Time-dependent transfer integrals</p></td>
 </tr>
-<tr class="row-even"><td><p>TwoBodyTE</p></td>
+<tr class="row-odd"><td><p>TwoBodyTE</p></td>
 <td><p>Time-dependent two-body interactions</p></td>
 </tr>
 </tbody>

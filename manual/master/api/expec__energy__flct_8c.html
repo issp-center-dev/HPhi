@@ -51,7 +51,7 @@ window.MathJax = {
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo_HPhi.png"/></td>
   <td id="projectalign">
-   <div id="projectname">HΦ
+   <div id="projectname">HΦ<span id="projectnumber">&#160;4.0.0</span>
    </div>
    <div id="projectbrief">Quantum Lattice Model Solver</div>
   </td>
@@ -126,6 +126,8 @@ $(function(){initNavTree('expec__energy__flct_8c.html','',''); });
 <code>#include &quot;<a class="el" href="expec__energy__flct_8h_source.html">expec_energy_flct.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="wrapperMPI_8h_source.html">wrapperMPI.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="CalcTime_8h_source.html">CalcTime.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="symmetry__basis_8h_source.html">symmetry_basis.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="symmetry__observables_8h_source.html">symmetry_observables.h</a>&quot;</code><br />
 </div>
 <p><a href="expec__energy__flct_8c_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -135,8 +137,9 @@ Functions</h2></td></tr>
 <tr class="memdesc:a3597e163a6cc1ae642ea4f0d1ecb9ee5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate energy expectation value and variance.  <br /></td></tr>
 <tr class="memitem:a5190964e652d2168e4a87056a7c818a1" id="r_a5190964e652d2168e4a87056a7c818a1"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5190964e652d2168e4a87056a7c818a1">expec_energy_flct_HubbardGC</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>)</td></tr>
 <tr class="memdesc:a5190964e652d2168e4a87056a7c818a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate expected values of energies and physical quantities for Hubbard GC model.  <br /></td></tr>
+<tr class="memitem:a8589613a5bf3f471e1fd9c36edf8ad33" id="r_a8589613a5bf3f471e1fd9c36edf8ad33"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8589613a5bf3f471e1fd9c36edf8ad33">EvaluateHubbardMoments</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, const double complex *<a class="el" href="global_8c.html#ad7960e15bbb3ec77e0480d11807de888">vec</a>)</td></tr>
+<tr class="memdesc:a8589613a5bf3f471e1fd9c36edf8ad33"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate expected values of energies and physical quantities for Hubbard model.  <br /></td></tr>
 <tr class="memitem:a49070eb7a382598d158bcedd6ebbde47" id="r_a49070eb7a382598d158bcedd6ebbde47"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a49070eb7a382598d158bcedd6ebbde47">expec_energy_flct_Hubbard</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>)</td></tr>
-<tr class="memdesc:a49070eb7a382598d158bcedd6ebbde47"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate expected values of energies and physical quantities for Hubbard model.  <br /></td></tr>
 <tr class="memitem:a52105e4ac736e6c832ae28eee5debb9d" id="r_a52105e4ac736e6c832ae28eee5debb9d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a52105e4ac736e6c832ae28eee5debb9d">expec_energy_flct_HalfSpinGC</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>)</td></tr>
 <tr class="memdesc:a52105e4ac736e6c832ae28eee5debb9d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate expected values of energies and physical quantities for Half-SpinGC model.  <br /></td></tr>
 <tr class="memitem:a302e00fd432c5c485541733fb42988a1" id="r_a302e00fd432c5c485541733fb42988a1"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a302e00fd432c5c485541733fb42988a1">expec_energy_flct_GeneralSpinGC</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>)</td></tr>
@@ -147,6 +150,10 @@ Functions</h2></td></tr>
 <tr class="memdesc:aa950c0d24e077e4320072a0531bed635"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate expected values of energies and physical quantities for General-Spin model.  <br /></td></tr>
 <tr class="memitem:a03ed7328be35ca2198a43ec4c0f5e879" id="r_a03ed7328be35ca2198a43ec4c0f5e879"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a03ed7328be35ca2198a43ec4c0f5e879">expec_energy_flct_SpinlessFermionGC</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>)</td></tr>
 <tr class="memdesc:a03ed7328be35ca2198a43ec4c0f5e879"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate expected values of particle number for SpinlessFermionGC model.  <br /></td></tr>
+<tr class="memitem:a72ec2be1e256b6d78aee2f7c122c4de0" id="r_a72ec2be1e256b6d78aee2f7c122c4de0"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a72ec2be1e256b6d78aee2f7c122c4de0">EnergyFlctCoeff_Hubbard</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, long int k, double *D, double *N, double *S)</td></tr>
+<tr class="memitem:a810621cb87e895c8bc1ee95c2c4967c0" id="r_a810621cb87e895c8bc1ee95c2c4967c0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a810621cb87e895c8bc1ee95c2c4967c0">EnergyFlctCoeff_HubbardGC</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, long int k, double *D, double *N, double *S)</td></tr>
+<tr class="memitem:ad56c198726c3d5351d697c7d8a0c8372" id="r_ad56c198726c3d5351d697c7d8a0c8372"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad56c198726c3d5351d697c7d8a0c8372">EnergyFlctCoeff_HalfSpinGC</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, long int k, double *S)</td></tr>
+<tr class="memitem:aa348e819403959bb072b168e2144d4e3" id="r_aa348e819403959bb072b168e2144d4e3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa348e819403959bb072b168e2144d4e3">EnergyFlctCoeff_GeneralSpinGC</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, long int k, double *S)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Compute energy expectation value and energy fluctuation (variance). </p>
@@ -166,6 +173,196 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
 <p class="definition">Definition in file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="aa348e819403959bb072b168e2144d4e3" name="aa348e819403959bb072b168e2144d4e3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa348e819403959bb072b168e2144d4e3">&#9670;&#160;</a></span>EnergyFlctCoeff_GeneralSpinGC()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void EnergyFlctCoeff_GeneralSpinGC </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structBindStruct.html">BindStruct</a> *</td>          <td class="paramname"><span class="paramname"><em>X</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">long int</td>          <td class="paramname"><span class="paramname"><em>k</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double *</td>          <td class="paramname"><span class="paramname"><em>S</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00883">883</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
+
+<p class="reference">References <a class="el" href="bitcalc_8c_source.html#l00496">GetLocal2Sz()</a>, <a class="el" href="global_8c_source.html#l00204">myrank</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="expec__energy__flct_8c_source.html#l00452">expec_energy_flct_GeneralSpinGC()</a>, and <a class="el" href="expec__trace__ham_8c_source.html#l00287">trace_fill_diag()</a>.</p>
+
+</div>
+</div>
+<a id="ad56c198726c3d5351d697c7d8a0c8372" name="ad56c198726c3d5351d697c7d8a0c8372"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad56c198726c3d5351d697c7d8a0c8372">&#9670;&#160;</a></span>EnergyFlctCoeff_HalfSpinGC()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void EnergyFlctCoeff_HalfSpinGC </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structBindStruct.html">BindStruct</a> *</td>          <td class="paramname"><span class="paramname"><em>X</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">long int</td>          <td class="paramname"><span class="paramname"><em>k</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double *</td>          <td class="paramname"><span class="paramname"><em>S</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00846">846</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
+
+<p class="reference">References <a class="el" href="global_8c_source.html#l00204">myrank</a>, <a class="el" href="bitcalc_8c_source.html#l00539">pop()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="expec__energy__flct_8c_source.html#l00409">expec_energy_flct_HalfSpinGC()</a>, and <a class="el" href="expec__trace__ham_8c_source.html#l00287">trace_fill_diag()</a>.</p>
+
+</div>
+</div>
+<a id="a72ec2be1e256b6d78aee2f7c122c4de0" name="a72ec2be1e256b6d78aee2f7c122c4de0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a72ec2be1e256b6d78aee2f7c122c4de0">&#9670;&#160;</a></span>EnergyFlctCoeff_Hubbard()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int EnergyFlctCoeff_Hubbard </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structBindStruct.html">BindStruct</a> *</td>          <td class="paramname"><span class="paramname"><em>X</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">long int</td>          <td class="paramname"><span class="paramname"><em>k</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double *</td>          <td class="paramname"><span class="paramname"><em>D</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double *</td>          <td class="paramname"><span class="paramname"><em>N</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double *</td>          <td class="paramname"><span class="paramname"><em>S</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00697">697</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
+
+<p class="reference">References <a class="el" href="global_8c_source.html#l00148">list_1</a>, <a class="el" href="global_8c_source.html#l00204">myrank</a>, <a class="el" href="bitcalc_8c_source.html#l00539">pop()</a>, <a class="el" href="symmetry__basis_8h_source.html#l00013">SymmetryBasisVector::rep_state</a>, <a class="el" href="symmetry__basis_8h_source.html#l00116">SymmetryBasisLocalEntry()</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="expec__energy__flct_8c_source.html#l00324">EvaluateHubbardMoments()</a>, and <a class="el" href="expec__trace__ham_8c_source.html#l00287">trace_fill_diag()</a>.</p>
+
+</div>
+</div>
+<a id="a810621cb87e895c8bc1ee95c2c4967c0" name="a810621cb87e895c8bc1ee95c2c4967c0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a810621cb87e895c8bc1ee95c2c4967c0">&#9670;&#160;</a></span>EnergyFlctCoeff_HubbardGC()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void EnergyFlctCoeff_HubbardGC </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structBindStruct.html">BindStruct</a> *</td>          <td class="paramname"><span class="paramname"><em>X</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">long int</td>          <td class="paramname"><span class="paramname"><em>k</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double *</td>          <td class="paramname"><span class="paramname"><em>D</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double *</td>          <td class="paramname"><span class="paramname"><em>N</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double *</td>          <td class="paramname"><span class="paramname"><em>S</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00779">779</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
+
+<p class="reference">References <a class="el" href="global_8c_source.html#l00204">myrank</a>, <a class="el" href="bitcalc_8c_source.html#l00539">pop()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="expec__energy__flct_8c_source.html#l00270">expec_energy_flct_HubbardGC()</a>, and <a class="el" href="expec__trace__ham_8c_source.html#l00287">trace_fill_diag()</a>.</p>
+
+</div>
+</div>
+<a id="a8589613a5bf3f471e1fd9c36edf8ad33" name="a8589613a5bf3f471e1fd9c36edf8ad33"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8589613a5bf3f471e1fd9c36edf8ad33">&#9670;&#160;</a></span>EvaluateHubbardMoments()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int EvaluateHubbardMoments </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structBindStruct.html">BindStruct</a> *</td>          <td class="paramname"><span class="paramname"><em>X</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const double complex *</td>          <td class="paramname"><span class="paramname"><em>vec</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Calculate expected values of energies and physical quantities for Hubbard model. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">X</td><td>[in, out] X Struct to get information about file header names, dimension of hirbert space, calc type and output physical quantities. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">0</td><td>normally finished. </td></tr>
+    <tr><td class="paramname">-1</td><td>abnormally finished. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00324">324</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
+
+<p class="reference">References <a class="el" href="expec__energy__flct_8c_source.html#l00697">EnergyFlctCoeff_Hubbard()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00445">SumMPI_d()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00485">SumMPI_i()</a>, <a class="el" href="symmetry__basis_8c_source.html#l01453">SymmetryBasisOwnedStorageReady()</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00146">vec</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="expec__energy__flct_8c_source.html#l00400">expec_energy_flct_Hubbard()</a>, and <a class="el" href="expec__totalspin_8c_source.html#l00681">expec_totalSz()</a>.</p>
+
+</div>
+</div>
 <a id="a3597e163a6cc1ae642ea4f0d1ecb9ee5" name="a3597e163a6cc1ae642ea4f0d1ecb9ee5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3597e163a6cc1ae642ea4f0d1ecb9ee5">&#9670;&#160;</a></span>expec_energy_flct()</h2>
 
@@ -204,11 +401,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dd>
 Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00068">68</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00070">70</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
 
-<p class="reference">References <a class="el" href="LogMessage_8c_source.html#l00103">cExpecEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00102">cExpecStart</a>, <a class="el" href="global_8c_source.html#l00023">cFileNameTimeKeep</a>, <a class="el" href="DefCommon_8h_source.html#l00025">CG</a>, <a class="el" href="LogMessage_8c_source.html#l00139">cLogExpecEnergyEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00138">cLogExpecEnergyStart</a>, <a class="el" href="DefCommon_8h_source.html#l00027">cTPQ</a>, <a class="el" href="LogMessage_8c_source.html#l00105">cTPQExpecEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00104">cTPQExpecStart</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00553">expec_energy_flct_GeneralSpinGC()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00481">expec_energy_flct_HalfSpinGC()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00358">expec_energy_flct_Hubbard()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00238">expec_energy_flct_HubbardGC()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00724">expec_energy_flct_SpinlessFermionGC()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="DefCommon_8h_source.html#l00024">FullDiag</a>, <a class="el" href="bitcalc_8c_source.html#l00091">GetSplitBitByModel()</a>, <a class="el" href="DefCommon_8h_source.html#l00031">Hubbard</a>, <a class="el" href="DefCommon_8h_source.html#l00034">HubbardGC</a>, <a class="el" href="DefCommon_8h_source.html#l00033">Kondo</a>, <a class="el" href="DefCommon_8h_source.html#l00036">KondoGC</a>, <a class="el" href="DefCommon_8h_source.html#l00022">Lanczos</a>, <a class="el" href="mltplyCommon_8h_source.html#l00021">M_ENERGY</a>, <a class="el" href="mltply_8c_source.html#l00084">mltply()</a>, <a class="el" href="DefCommon_8h_source.html#l00032">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00035">SpinGC</a>, <a class="el" href="DefCommon_8h_source.html#l00038">SpinlessFermion</a>, <a class="el" href="DefCommon_8h_source.html#l00039">SpinlessFermionGC</a>, <a class="el" href="time_8c_source.html#l00071">StartTimer()</a>, <a class="el" href="global_8c_source.html#l00193">stdoutMPI</a>, <a class="el" href="global_8c_source.html#l00159">step_i</a>, <a class="el" href="time_8c_source.html#l00083">StopTimer()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00278">SumMPI_dc()</a>, <a class="el" href="DefCommon_8h_source.html#l00026">TimeEvolution</a>, <a class="el" href="log_8c_source.html#l00042">TimeKeeper()</a>, <a class="el" href="log_8c_source.html#l00078">TimeKeeperWithStep()</a>, <a class="el" href="DefCommon_8h_source.html#l00040">tJ</a>, <a class="el" href="DefCommon_8h_source.html#l00041">tJGC</a>, <a class="el" href="DefCommon_8h_source.html#l00023">TPQCalc</a>, <a class="el" href="global_8c_source.html#l00131">v0</a>, <a class="el" href="global_8c_source.html#l00132">v1</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="LogMessage_8c_source.html#l00103">cExpecEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00102">cExpecStart</a>, <a class="el" href="global_8c_source.html#l00023">cFileNameTimeKeep</a>, <a class="el" href="DefCommon_8h_source.html#l00025">CG</a>, <a class="el" href="LogMessage_8c_source.html#l00139">cLogExpecEnergyEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00138">cLogExpecEnergyStart</a>, <a class="el" href="DefCommon_8h_source.html#l00027">cTPQ</a>, <a class="el" href="LogMessage_8c_source.html#l00105">cTPQExpecEnd</a>, <a class="el" href="LogMessage_8c_source.html#l00104">cTPQExpecStart</a>, <a class="el" href="symmetry__observables_8c_source.html#l00070">EvaluateSymmetrySpinlessGCMoments()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00452">expec_energy_flct_GeneralSpinGC()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00409">expec_energy_flct_HalfSpinGC()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00400">expec_energy_flct_Hubbard()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00270">expec_energy_flct_HubbardGC()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00614">expec_energy_flct_SpinlessFermionGC()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="DefCommon_8h_source.html#l00024">FullDiag</a>, <a class="el" href="bitcalc_8c_source.html#l00091">GetSplitBitByModel()</a>, <a class="el" href="global_8c_source.html#l00172">Ham</a>, <a class="el" href="DefCommon_8h_source.html#l00049">Hubbard</a>, <a class="el" href="DefCommon_8h_source.html#l00052">HubbardGC</a>, <a class="el" href="DefCommon_8h_source.html#l00055">HubbardNConserved</a>, <a class="el" href="DefCommon_8h_source.html#l00051">Kondo</a>, <a class="el" href="DefCommon_8h_source.html#l00054">KondoGC</a>, <a class="el" href="DefCommon_8h_source.html#l00061">KondoNConserved</a>, <a class="el" href="DefCommon_8h_source.html#l00022">Lanczos</a>, <a class="el" href="mltplyCommon_8h_source.html#l00021">M_ENERGY</a>, <a class="el" href="mltply_8c_source.html#l00092">mltply()</a>, <a class="el" href="DefCommon_8h_source.html#l00050">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00053">SpinGC</a>, <a class="el" href="DefCommon_8h_source.html#l00056">SpinlessFermion</a>, <a class="el" href="DefCommon_8h_source.html#l00057">SpinlessFermionGC</a>, <a class="el" href="time_8c_source.html#l00696">StartTimer()</a>, <a class="el" href="global_8c_source.html#l00209">stdoutMPI</a>, <a class="el" href="global_8c_source.html#l00166">step_i</a>, <a class="el" href="time_8c_source.html#l00708">StopTimer()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00422">SumMPI_dc()</a>, <a class="el" href="DefCommon_8h_source.html#l00026">TimeEvolution</a>, <a class="el" href="log_8c_source.html#l00042">TimeKeeper()</a>, <a class="el" href="log_8c_source.html#l00078">TimeKeeperWithStep()</a>, <a class="el" href="DefCommon_8h_source.html#l00058">tJ</a>, <a class="el" href="DefCommon_8h_source.html#l00059">tJGC</a>, <a class="el" href="DefCommon_8h_source.html#l00060">tJNConserved</a>, <a class="el" href="DefCommon_8h_source.html#l00023">TPQCalc</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00138">v0</a>, <a class="el" href="global_8c_source.html#l00139">v1</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcByCanonicalTPQ_8c_source.html#l00055">CalcByCanonicalTPQ()</a>, <a class="el" href="CalcByLanczos_8c_source.html#l00085">CalcByLanczos()</a>, <a class="el" href="CalcByTEM_8c_source.html#l00094">CalcByTEM()</a>, <a class="el" href="CalcByTPQ_8c_source.html#l00093">CalcByTPQ()</a>, <a class="el" href="FirstMultiply_8c_source.html#l00041">FirstMultiply()</a>, and <a class="el" href="phys_8c_source.html#l00078">phys()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcByTEM_8c_source.html#l00335">calc_by_tem()</a>, <a class="el" href="CalcByCanonicalTPQ_8c_source.html#l00120">CalcByCanonicalTPQ()</a>, <a class="el" href="CalcByLanczos_8c_source.html#l00088">CalcByLanczos()</a>, <a class="el" href="CalcByTPQ_8c_source.html#l00161">CalcByTPQ()</a>, <a class="el" href="FirstMultiply_8c_source.html#l00042">FirstMultiply()</a>, <a class="el" href="phys_8c_source.html#l00137">phys()</a>, and <a class="el" href="phys__distributed__local_8c_source.html#l00096">phys_stateparallel_local_loop()</a>.</p>
 
 </div>
 </div>
@@ -242,9 +439,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00674">674</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00564">564</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
 
-<p class="reference">References <a class="el" href="bitcalc_8c_source.html#l00496">GetLocal2Sz()</a>, <a class="el" href="global_8c_source.html#l00141">list_1</a>, <a class="el" href="global_8c_source.html#l00190">myrank</a>, <a class="el" href="wrapperMPI_8c_source.html#l00295">SumMPI_d()</a>, <a class="el" href="global_8c_source.html#l00131">v0</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="bitcalc_8c_source.html#l00496">GetLocal2Sz()</a>, <a class="el" href="global_8c_source.html#l00148">list_1</a>, <a class="el" href="global_8c_source.html#l00204">myrank</a>, <a class="el" href="wrapperMPI_8c_source.html#l00445">SumMPI_d()</a>, <a class="el" href="global_8c_source.html#l00138">v0</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 </div>
 </div>
@@ -278,11 +475,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00553">553</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00452">452</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
 
-<p class="reference">References <a class="el" href="bitcalc_8c_source.html#l00496">GetLocal2Sz()</a>, <a class="el" href="global_8c_source.html#l00190">myrank</a>, <a class="el" href="wrapperMPI_8c_source.html#l00295">SumMPI_d()</a>, <a class="el" href="global_8c_source.html#l00131">v0</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="expec__energy__flct_8c_source.html#l00883">EnergyFlctCoeff_GeneralSpinGC()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00445">SumMPI_d()</a>, <a class="el" href="global_8c_source.html#l00138">v0</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="expec__energy__flct_8c_source.html#l00068">expec_energy_flct()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="expec__energy__flct_8c_source.html#l00070">expec_energy_flct()</a>.</p>
 
 </div>
 </div>
@@ -316,9 +513,9 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00601">601</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00491">491</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
 
-<p class="reference">References <a class="el" href="global_8c_source.html#l00141">list_1</a>, <a class="el" href="global_8c_source.html#l00190">myrank</a>, <a class="el" href="bitcalc_8c_source.html#l00539">pop()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00295">SumMPI_d()</a>, <a class="el" href="global_8c_source.html#l00131">v0</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="global_8c_source.html#l00148">list_1</a>, <a class="el" href="global_8c_source.html#l00204">myrank</a>, <a class="el" href="bitcalc_8c_source.html#l00539">pop()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00445">SumMPI_d()</a>, <a class="el" href="global_8c_source.html#l00138">v0</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 </div>
 </div>
@@ -352,11 +549,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00481">481</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00409">409</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
 
-<p class="reference">References <a class="el" href="global_8c_source.html#l00190">myrank</a>, <a class="el" href="bitcalc_8c_source.html#l00539">pop()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00295">SumMPI_d()</a>, <a class="el" href="global_8c_source.html#l00131">v0</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="expec__energy__flct_8c_source.html#l00846">EnergyFlctCoeff_HalfSpinGC()</a>, <a class="el" href="symmetry__observables_8c_source.html#l00008">EvaluateSymmetrySpinGCMoments()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00445">SumMPI_d()</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00138">v0</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="expec__energy__flct_8c_source.html#l00068">expec_energy_flct()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="expec__energy__flct_8c_source.html#l00070">expec_energy_flct()</a>.</p>
 
 </div>
 </div>
@@ -375,26 +572,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p>Calculate expected values of energies and physical quantities for Hubbard model. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">X</td><td>[in, out] X Struct to get information about file header names, dimension of hirbert space, calc type and output physical quantities. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="retval"><dt>Return values</dt><dd>
-  <table class="retval">
-    <tr><td class="paramname">0</td><td>normally finished. </td></tr>
-    <tr><td class="paramname">-1</td><td>abnormally finished. </td></tr>
-  </table>
-  </dd>
-</dl>
+<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00400">400</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00358">358</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
+<p class="reference">References <a class="el" href="expec__energy__flct_8c_source.html#l00324">EvaluateHubbardMoments()</a>, <a class="el" href="global_8c_source.html#l00138">v0</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">References <a class="el" href="global_8c_source.html#l00141">list_1</a>, <a class="el" href="global_8c_source.html#l00190">myrank</a>, <a class="el" href="bitcalc_8c_source.html#l00539">pop()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00295">SumMPI_d()</a>, <a class="el" href="global_8c_source.html#l00131">v0</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
-
-<p class="reference">Referenced by <a class="el" href="expec__energy__flct_8c_source.html#l00068">expec_energy_flct()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="expec__energy__flct_8c_source.html#l00070">expec_energy_flct()</a>.</p>
 
 </div>
 </div>
@@ -428,11 +610,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00238">238</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00270">270</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
 
-<p class="reference">References <a class="el" href="global_8c_source.html#l00190">myrank</a>, <a class="el" href="bitcalc_8c_source.html#l00539">pop()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00295">SumMPI_d()</a>, <a class="el" href="global_8c_source.html#l00131">v0</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="expec__energy__flct_8c_source.html#l00779">EnergyFlctCoeff_HubbardGC()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00445">SumMPI_d()</a>, <a class="el" href="global_8c_source.html#l00138">v0</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="expec__energy__flct_8c_source.html#l00068">expec_energy_flct()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="expec__energy__flct_8c_source.html#l00070">expec_energy_flct()</a>.</p>
 
 </div>
 </div>
@@ -465,11 +647,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00724">724</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="expec__energy__flct_8c_source.html#l00614">614</a> of file <a class="el" href="expec__energy__flct_8c_source.html">expec_energy_flct.c</a>.</p>
 
-<p class="reference">References <a class="el" href="global_8c_source.html#l00190">myrank</a>, <a class="el" href="bitcalc_8c_source.html#l00539">pop()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00295">SumMPI_d()</a>, <a class="el" href="global_8c_source.html#l00131">v0</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="global_8c_source.html#l00204">myrank</a>, <a class="el" href="bitcalc_8c_source.html#l00539">pop()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00445">SumMPI_d()</a>, <a class="el" href="global_8c_source.html#l00138">v0</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="expec__energy__flct_8c_source.html#l00068">expec_energy_flct()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="expec__energy__flct_8c_source.html#l00070">expec_energy_flct()</a>.</p>
 
 </div>
 </div>

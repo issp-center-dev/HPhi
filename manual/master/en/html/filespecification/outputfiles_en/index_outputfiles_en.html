@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>4.3. Output files &#8212; HΦ Documentation 3.7.2 documentation</title>
+    <title>4.3. Output files &#8212; HΦ Documentation 4.0.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=9814fe92" />
-    <script src="../../_static/documentation_options.js?v=b11cb048"></script>
+    <script src="../../_static/documentation_options.js?v=3304f9e4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -170,6 +170,9 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="Flct_en.html"><span class="doc">Flct.dat</span></a></p></td>
 <td><p>Fluctuations during time evolution</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="TEKrylov_en.html"><span class="doc">TEKrylov.dat</span></a></p></td>
+<td><p>Cost of the time steps of the Krylov subspace method</p></td>
+</tr>
 </tbody>
 </table>
 <p><strong>Physical Quantities</strong></p>
@@ -231,6 +234,9 @@
 <tr class="row-even"><td><p><a class="reference internal" href="excitedvec_en.html"><span class="doc">zvo_excited*.dat</span></a></p></td>
 <td><p>Excited state vector</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="restart_en.html"><span class="doc">v3 restart manifest and vectors</span></a></p></td>
+<td><p>Atomic solver-continuation checkpoints</p></td>
+</tr>
 </tbody>
 </table>
 <p><strong>Dynamical Green’s Functions</strong></p>
@@ -247,6 +253,12 @@
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="DynamicalGreen_en.html"><span class="doc">zvo_DynamicalGreen.dat</span></a></p></td>
 <td><p>Dynamical Green’s function data</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="SSEigen_en.html"><span class="doc">zvo_SSEigen.dat</span></a></p></td>
+<td><p>Eigenvalues and weights by the Sakurai-Sugiura method</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="KPMMoments_en.html"><span class="doc">zvo_KPMMoments.dat</span></a></p></td>
+<td><p>Chebyshev moments of the kernel polynomial method</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="TMcomponents_en.html"><span class="doc">zvo_TMcomponents.dat</span></a></p></td>
 <td><p>Tridiagonal matrix components</p></td>
@@ -318,6 +330,7 @@
 <li class="toctree-l1"><a class="reference internal" href="Norm_en.html">Norm.dat</a></li>
 <li class="toctree-l1"><a class="reference internal" href="SS_en.html">SS.dat</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Flct_en.html">Flct.dat</a></li>
+<li class="toctree-l1"><a class="reference internal" href="TEKrylov_en.html">TEKrylov.dat</a></li>
 </ul>
 </div>
 </section>
@@ -342,9 +355,10 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="ham_en.html">ham.dat</a></li>
 <li class="toctree-l1"><a class="reference internal" href="eigenvec_en.html">eigenvec.dat</a></li>
-<li class="toctree-l1"><a class="reference internal" href="tmpvec_en.html">tmpvec.dat</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tmpvec_en.html">tmpvec files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="recalcvec_en.html">recalcvec.dat</a></li>
 <li class="toctree-l1"><a class="reference internal" href="excitedvec_en.html">eigenvec.dat</a></li>
+<li class="toctree-l1"><a class="reference internal" href="restart_en.html">v3 solver restart files</a></li>
 </ul>
 </div>
 </section>
@@ -354,6 +368,8 @@
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="DynamicalGreen_en.html">DynamicalGreen.dat</a></li>
+<li class="toctree-l1"><a class="reference internal" href="SSEigen_en.html">SSEigen.dat</a></li>
+<li class="toctree-l1"><a class="reference internal" href="KPMMoments_en.html">KPMMoments.dat</a></li>
 <li class="toctree-l1"><a class="reference internal" href="TMcomponents_en.html">TMcomponents.dat</a></li>
 <li class="toctree-l1"><a class="reference internal" href="residual_en.html">residual.dat</a></li>
 </ul>

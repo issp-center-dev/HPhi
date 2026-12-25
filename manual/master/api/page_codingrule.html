@@ -51,7 +51,7 @@ window.MathJax = {
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo_HPhi.png"/></td>
   <td id="projectalign">
-   <div id="projectname">HΦ
+   <div id="projectname">HΦ<span id="projectnumber">&#160;4.0.0</span>
    </div>
    <div id="projectbrief">Quantum Lattice Model Solver</div>
   </td>
@@ -183,7 +183,7 @@ OpenMP Parallelization</h1>
 <h1 class="doxsection"><a class="anchor" id="sec_coding_mpi"></a>
 MPI Parallelization</h1>
 <p>For MPI parallelization, use the following wrapper functions:</p><ul>
-<li><a class="el" href="wrapperMPI_8h.html#a9436224cf1cda3468767ab28d9359e9a" title="MPI file I/O (get a line, fgets) wrapper. Only the root node (myrank = 0) reads and broadcast string.">fgetsMPI()</a> instead of <code>fgets</code> </li>
+<li><a class="el" href="wrapperMPI_8h.html#a9436224cf1cda3468767ab28d9359e9a" title="MPI file I/O (get a non-comment line, fgets) wrapper. Only the root node (myrank = 0) reads and broad...">fgetsMPI()</a> instead of <code>fgets</code> </li>
 <li><code>fprintf</code>(<a class="el" href="global_8c.html#abacbc82cf67663cd6f3708f1274ac207" title="File pointer to the standard output defined in InitializeMPI().">stdoutMPI</a>,... instead of <code>printf</code>(...</li>
 <li><a class="el" href="wrapperMPI_8h.html#a2abfe04445bd797efbd04144652cfe0e" title="MPI file I/O (open) wrapper. Only the root node (myrank = 0) should be open/read/write (small) parame...">fopenMPI()</a> instead of <code>fopen</code> </li>
 <li><a class="el" href="wrapperMPI_8h.html#ae0504dbbe2857fc4f3c84ef0b7bc45ed" title="MPI Abortation wrapper.">exitMPI()</a> instead of <code>exit</code> </li>
@@ -220,9 +220,9 @@ Error Handling</h1>
 <div class="line">  fprintf(<a class="code hl_variable" href="global_8c.html#abacbc82cf67663cd6f3708f1274ac207">stdoutMPI</a>, <a class="code hl_variable" href="ErrorMessage_8c.html#abb9ac53c659c65bd8b3fe08113e19a92">cErrFIOpen</a>, filename);</div>
 <div class="line">  <span class="keywordflow">return</span> -1;</div>
 <div class="line">}</div>
-<div class="ttc" id="aErrorMessage_8c_html_abb9ac53c659c65bd8b3fe08113e19a92"><div class="ttname"><a href="ErrorMessage_8c.html#abb9ac53c659c65bd8b3fe08113e19a92">cErrFIOpen</a></div><div class="ttdeci">char * cErrFIOpen</div><div class="ttdoc">Error Message in FileIO.c.</div><div class="ttdef"><b>Definition</b> <a href="ErrorMessage_8c_source.html#l00112">ErrorMessage.c:112</a></div></div>
-<div class="ttc" id="aglobal_8c_html_abacbc82cf67663cd6f3708f1274ac207"><div class="ttname"><a href="global_8c.html#abacbc82cf67663cd6f3708f1274ac207">stdoutMPI</a></div><div class="ttdeci">FILE * stdoutMPI</div><div class="ttdoc">File pointer to the standard output defined in InitializeMPI().</div><div class="ttdef"><b>Definition</b> <a href="global_8c_source.html#l00193">global.c:193</a></div></div>
-<div class="ttc" id="awrapperMPI_8h_html_a2abfe04445bd797efbd04144652cfe0e"><div class="ttname"><a href="wrapperMPI_8h.html#a2abfe04445bd797efbd04144652cfe0e">fopenMPI</a></div><div class="ttdeci">FILE * fopenMPI(const char *FileName, const char *mode)</div><div class="ttdoc">MPI file I/O (open) wrapper. Only the root node (myrank = 0) should be open/read/write (small) parame...</div><div class="ttdef"><b>Definition</b> <a href="wrapperMPI_8c_source.html#l00178">wrapperMPI.c:178</a></div></div>
+<div class="ttc" id="aErrorMessage_8c_html_abb9ac53c659c65bd8b3fe08113e19a92"><div class="ttname"><a href="ErrorMessage_8c.html#abb9ac53c659c65bd8b3fe08113e19a92">cErrFIOpen</a></div><div class="ttdeci">char * cErrFIOpen</div><div class="ttdoc">Error Message in FileIO.c.</div><div class="ttdef"><b>Definition</b> <a href="ErrorMessage_8c_source.html#l00124">ErrorMessage.c:124</a></div></div>
+<div class="ttc" id="aglobal_8c_html_abacbc82cf67663cd6f3708f1274ac207"><div class="ttname"><a href="global_8c.html#abacbc82cf67663cd6f3708f1274ac207">stdoutMPI</a></div><div class="ttdeci">FILE * stdoutMPI</div><div class="ttdoc">File pointer to the standard output defined in InitializeMPI().</div><div class="ttdef"><b>Definition</b> <a href="global_8c_source.html#l00209">global.c:209</a></div></div>
+<div class="ttc" id="awrapperMPI_8h_html_a2abfe04445bd797efbd04144652cfe0e"><div class="ttname"><a href="wrapperMPI_8h.html#a2abfe04445bd797efbd04144652cfe0e">fopenMPI</a></div><div class="ttdeci">FILE * fopenMPI(const char *FileName, const char *mode)</div><div class="ttdoc">MPI file I/O (open) wrapper. Only the root node (myrank = 0) should be open/read/write (small) parame...</div><div class="ttdef"><b>Definition</b> <a href="wrapperMPI_8c_source.html#l00269">wrapperMPI.c:269</a></div></div>
 </div><!-- fragment --></li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="sec_coding_testing"></a>

@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['largelist_0',['LargeList',['../structLargeList.html',1,'']]]
+  ['fermion_0',['Fermion',['../structFermion.html',1,'']]],
+  ['fillentriescontext_1',['FillEntriesContext',['../structFillEntriesContext.html',1,'']]]
 ];

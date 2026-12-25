@@ -51,7 +51,7 @@ window.MathJax = {
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo_HPhi.png"/></td>
   <td id="projectalign">
-   <div id="projectname">HΦ
+   <div id="projectname">HΦ<span id="projectnumber">&#160;4.0.0</span>
    </div>
    <div id="projectbrief">Quantum Lattice Model Solver</div>
   </td>
@@ -127,11 +127,29 @@ Data Fields</h2></td></tr>
 <tr class="memitem:a5efcfbc3b2363b6b3b4858d0d8671816" id="r_a5efcfbc3b2363b6b3b4858d0d8671816"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5efcfbc3b2363b6b3b4858d0d8671816">OutputInterval</a></td></tr>
 <tr class="memitem:a73f4e7970e37930eac2d3c3d6aeeec34" id="r_a73f4e7970e37930eac2d3c3d6aeeec34"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73f4e7970e37930eac2d3c3d6aeeec34">ExpandCoef</a></td></tr>
 <tr class="memitem:a2bcaf7f7110c9af48376a05cf1cf8418" id="r_a2bcaf7f7110c9af48376a05cf1cf8418"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2bcaf7f7110c9af48376a05cf1cf8418">ExpecInterval</a></td></tr>
+<tr class="memitem:a6340d19ad43430886059946e2bea9c87" id="r_a6340d19ad43430886059946e2bea9c87"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6340d19ad43430886059946e2bea9c87">CheckpointInterval</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00032">32</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00034">34</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Field Documentation</h2>
+<a id="a6340d19ad43430886059946e2bea9c87" name="a6340d19ad43430886059946e2bea9c87"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6340d19ad43430886059946e2bea9c87">&#9670;&#160;</a></span>CheckpointInterval</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int ParamList::CheckpointInterval</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>v3 continuation checkpoint period for CG/TPQ/cTPQ (0: end only) </p>
+
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00041">41</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+
+</div>
+</div>
 <a id="a73f4e7970e37930eac2d3c3d6aeeec34" name="a73f4e7970e37930eac2d3c3d6aeeec34"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a73f4e7970e37930eac2d3c3d6aeeec34">&#9670;&#160;</a></span>ExpandCoef</h2>
 
@@ -144,7 +162,7 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00037">37</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00039">39</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -160,7 +178,7 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00038">38</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00040">40</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -176,7 +194,7 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00036">36</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00038">38</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
 
 </div>
 </div>
@@ -192,7 +210,9 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00035">35</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00037">37</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00018">SymmetryTETime()</a>.</p>
 
 </div>
 </div>
@@ -208,7 +228,9 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00034">34</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="struct_8h_source.html#l00036">36</a> of file <a class="el" href="struct_8h_source.html">struct.h</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="symmetry__te_8c_source.html#l00018">SymmetryTETime()</a>.</p>
 
 </div>
 </div>

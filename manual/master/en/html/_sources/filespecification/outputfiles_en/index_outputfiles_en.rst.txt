@@ -101,6 +101,8 @@ Quick Reference
      - Spin-spin correlation during time evolution
    * - :doc:`Flct.dat <Flct_en>`
      - Fluctuations during time evolution
+   * - :doc:`TEKrylov.dat <TEKrylov_en>`
+     - Cost of the time steps of the Krylov subspace method
 
 **Physical Quantities**
 
@@ -143,6 +145,8 @@ Quick Reference
      - Recalculated vector
    * - :doc:`zvo_excited*.dat <excitedvec_en>`
      - Excited state vector
+   * - :doc:`v3 restart manifest and vectors <restart_en>`
+     - Atomic solver-continuation checkpoints
 
 **Dynamical Green's Functions**
 
@@ -155,6 +159,10 @@ Quick Reference
      - Description
    * - :doc:`zvo_DynamicalGreen.dat <DynamicalGreen_en>`
      - Dynamical Green's function data
+   * - :doc:`zvo_SSEigen.dat <SSEigen_en>`
+     - Eigenvalues and weights by the Sakurai-Sugiura method
+   * - :doc:`zvo_KPMMoments.dat <KPMMoments_en>`
+     - Chebyshev moments of the kernel polynomial method
    * - :doc:`zvo_TMcomponents.dat <TMcomponents_en>`
      - Tridiagonal matrix components
    * - :doc:`residual.dat <residual_en>`
@@ -230,6 +238,7 @@ Output files for time evolution calculations.
    Norm_en
    SS_en
    Flct_en
+   TEKrylov_en
 
 Physical Quantities
 ^^^^^^^^^^^^^^^^^^^
@@ -259,6 +268,7 @@ Files containing wave function and vector data.
    tmpvec_en
    recalcvec_en
    excitedvec_en
+   restart_en
 
 Dynamical Green's Functions
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -269,5 +279,7 @@ Output files for dynamical Green's function calculations.
    :maxdepth: 1
 
    DynamicalGreen_en
+   SSEigen_en
+   KPMMoments_en
    TMcomponents_en
    residual_en

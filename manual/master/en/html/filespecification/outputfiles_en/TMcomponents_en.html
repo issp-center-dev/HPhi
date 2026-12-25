@@ -5,18 +5,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>TMcomponents.dat &#8212; HΦ Documentation 3.7.2 documentation</title>
+    <title>TMcomponents.dat &#8212; HΦ Documentation 4.0.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=9814fe92" />
-    <script src="../../_static/documentation_options.js?v=b11cb048"></script>
+    <script src="../../_static/documentation_options.js?v=3304f9e4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="residual.dat" href="residual_en.html" />
-    <link rel="prev" title="DynamicalGreen.dat" href="DynamicalGreen_en.html" />
+    <link rel="prev" title="KPMMoments.dat" href="KPMMoments_en.html" />
    
   <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
   
@@ -36,49 +36,44 @@
             
   <section id="tmcomponents-dat">
 <h1>TMcomponents.dat<a class="headerlink" href="#tmcomponents-dat" title="Link to this heading">¶</a></h1>
-<p>This file is the outputted files for the components of the tridiagonal
-matrix and the norm of the excited state to recalculate the dynamical
-Green’s function by the Lanczos method. The file format is of the binary
-type. An example of the file format is as follows.</p>
+<p>This text file stores the coefficients used by Lanczos or BiCG for
+restart and recalculation. The format depends on the solver.</p>
 <section id="file-name">
-<span id="file-name-22"></span><h2>File name<a class="headerlink" href="#file-name" title="Link to this heading">¶</a></h2>
+<h2>File name<a class="headerlink" href="#file-name" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>##_TMcomponents.dat</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">##_TMComponents.dat</span></code></p></li>
 </ul>
-<p>## indicates [string02] in a ModPara file and $$ is the number of rank.</p>
+<p><code class="docutils literal notranslate"><span class="pre">##</span></code> is <code class="docutils literal notranslate"><span class="pre">CDataFileHead</span></code> in the ModPara file.</p>
 </section>
-<section id="file-format">
-<span id="file-format-46"></span><h2>File format<a class="headerlink" href="#file-format" title="Link to this heading">¶</a></h2>
+<section id="lanczos-file-format">
+<h2>Lanczos file format<a class="headerlink" href="#lanczos-file-format" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>Line 1: [int01]</p></li>
-<li><p>Line 2: [double01]</p></li>
-<li><p>Lines 3-:
-[double02]  [double03].</p></li>
+<li><p>Line 1: <code class="docutils literal notranslate"><span class="pre">step</span></code></p></li>
+<li><p>Line 2: <code class="docutils literal notranslate"><span class="pre">dnorm</span></code></p></li>
+<li><p>The next <code class="docutils literal notranslate"><span class="pre">step</span></code> lines: <code class="docutils literal notranslate"><span class="pre">alpha</span> <span class="pre">beta</span></code></p></li>
+<li><p>Ground-state restart only, final line:
+<code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">nproc</span> <span class="pre">P</span> <span class="pre">nthreads</span> <span class="pre">T</span></code></p></li>
 </ul>
+<p><code class="docutils literal notranslate"><span class="pre">alpha</span></code> and <code class="docutils literal notranslate"><span class="pre">beta</span></code> are the Lanczos tridiagonal components
+<span class="math notranslate nohighlight">\(\alpha_i\)</span> and <span class="math notranslate nohighlight">\(\beta_i\)</span>. The final comment records the MPI
+process and OpenMP thread counts used to write the corresponding
+<code class="docutils literal notranslate"><span class="pre">recalcvec</span></code> files. A ground-state restart rejects a different process
+or thread count. Older files without this comment are accepted with a
+warning and therefore must be restarted with the same environment.</p>
 </section>
-<section id="parameters">
-<span id="parameters-44"></span><h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading">¶</a></h2>
-<ul>
-<li><p>[int01]</p>
-<p><strong>Type :</strong> Int</p>
-<p><strong>Description :</strong> The step for calculating dynamical Green’s
-functions by the Lanczos method <span class="math notranslate nohighlight">\(N_d\)</span>.</p>
-</li>
-<li><p>[double01]</p>
-<p><strong>Type :</strong> Double</p>
-<p><strong>Description :</strong> The value of the norm of the excited state.</p>
-</li>
-<li><p>[double02], [double03]</p>
-<p><strong>Type :</strong> Double</p>
-<div class="line-block">
-<div class="line"><strong>Description :</strong> The value of the components of the tridiagonal
-matrix to recalculate dynamical Green’s functions by the Lanczos
-method <span class="math notranslate nohighlight">\(\alpha_i, \beta_i (i =1,\cdots N_d)\)</span>.
-[double02] is <span class="math notranslate nohighlight">\(\alpha_i\)</span> and
-[double03] is <span class="math notranslate nohighlight">\(\beta_i\)</span>.</div>
-</div>
-</li>
-</ul>
+<section id="bicg-spectrum-coefficients">
+<h2>BiCG spectrum coefficients<a class="headerlink" href="#bicg-spectrum-coefficients" title="Link to this heading">¶</a></h2>
+<p>For BiCG spectra (<code class="docutils literal notranslate"><span class="pre">CalcType=3</span></code>), line 1 gives the number of saved steps.
+Line 2 holds the real and imaginary parts of the seed frequency. Each
+step then stores three complex numbers as real/imaginary pairs:
+<code class="docutils literal notranslate"><span class="pre">alpha</span></code>, <code class="docutils literal notranslate"><span class="pre">beta</span></code> and the residual projected onto the bra.
+With <code class="docutils literal notranslate"><span class="pre">CalcSpec=2</span></code>, HPhi evaluates the saved Krylov projection on the
+requested frequency grid. A singular projected system at a requested
+frequency causes the calculation to fail.</p>
+<p>The reader accepts older files with ten fractional digits on line 2.
+If this rounding changed the seed, regenerate the coefficients with the
+current writer to recover the precision of the original calculation.
+Spectrum files have no environment comment.</p>
 </section>
 </section>
 
@@ -130,7 +125,7 @@ method <span class="math notranslate nohighlight">\(\alpha_i, \beta_i (i =1,\cdo
   <li><a href="../../index.html">Documentation overview</a><ul>
   <li><a href="../fi-index.html"><span class="section-number">4. </span>File specification</a><ul>
   <li><a href="index_outputfiles_en.html"><span class="section-number">4.3. </span>Output files</a><ul>
-      <li>Previous: <a href="DynamicalGreen_en.html" title="previous chapter">DynamicalGreen.dat</a></li>
+      <li>Previous: <a href="KPMMoments_en.html" title="previous chapter">KPMMoments.dat</a></li>
       <li>Next: <a href="residual_en.html" title="next chapter">residual.dat</a></li>
   </ul></li>
   </ul></li>

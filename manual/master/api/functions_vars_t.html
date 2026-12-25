@@ -51,7 +51,7 @@ window.MathJax = {
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo_HPhi.png"/></td>
   <td id="projectalign">
-   <div id="projectname">HΦ
+   <div id="projectname">HΦ<span id="projectnumber">&#160;4.0.0</span>
    </div>
    <div id="projectbrief">Quantum Lattice Model Solver</div>
   </td>
@@ -117,6 +117,10 @@ $(function(){initNavTree('functions_vars_t.html','',''); });
 <div class="textblock">Here is a list of all variables with links to the structures/unions they belong to:</div>
 
 <h3 class="doxsection"><a id="index_t" name="index_t"></a>- t -</h3><ul>
+<li>table&#160;:&#160;<a class="el" href="structCorrelationContext.html#ae01e624d2769a458a674e0edafe38a8b">CorrelationContext</a></li>
+<li>table_bytes&#160;:&#160;<a class="el" href="structSymmetryLocalRepresentativeIndexStats.html#af038391940c96a97ab9db604ce3ae964">SymmetryLocalRepresentativeIndexStats</a></li>
+<li>table_size&#160;:&#160;<a class="el" href="structSymmetryLocalRepresentativeIndex.html#ad12e568b5b7b088f377ec3d8fc80158b">SymmetryLocalRepresentativeIndex</a>, <a class="el" href="structSymmetryLocalRepresentativeIndexStats.html#aabc5a4df1e0495806961db2683277c8d">SymmetryLocalRepresentativeIndexStats</a></li>
+<li>tag&#160;:&#160;<a class="el" href="structSymmetryMpiPayloadDescriptor.html#a0fb6a5e7a1c0ee81169165074d88e5e2">SymmetryMpiPayloadDescriptor</a></li>
 <li>Target_CG_energy&#160;:&#160;<a class="el" href="structPhysList.html#a40e86de11143f54df7a3bf8a4344eb0b">PhysList</a></li>
 <li>Target_energy&#160;:&#160;<a class="el" href="structPhysList.html#ac645797a0a2163227c055f2d3cb612d3">PhysList</a></li>
 <li>TBody&#160;:&#160;<a class="el" href="structDefineList.html#a070611dcb758c4f1ae08c28c441c2456">DefineList</a></li>
@@ -124,11 +128,16 @@ $(function(){initNavTree('functions_vars_t.html','',''); });
 <li>TEInterAll&#160;:&#160;<a class="el" href="structDefineList.html#ae2627c567a1cdccd58798594d07b19f9">DefineList</a></li>
 <li>TEInterAllDiagonal&#160;:&#160;<a class="el" href="structDefineList.html#a55a74bfd4c8248a575441738c827840b">DefineList</a></li>
 <li>TEInterAllOffDiagonal&#160;:&#160;<a class="el" href="structDefineList.html#ae1b11ab6135ae1db683723a1a49ff570">DefineList</a></li>
+<li>temporary_peak_bytes&#160;:&#160;<a class="el" href="structSymmetryUnresolvedMatvecBlock.html#a5ed48868a365b892cc30cb7e34103a77">SymmetryUnresolvedMatvecBlock</a></li>
 <li>tend&#160;:&#160;<a class="el" href="structTimeKeepStruct.html#aa99971131764062c93f2bf54c8a0bb4b">TimeKeepStruct</a></li>
 <li>term_indices&#160;:&#160;<a class="el" href="structMPISpinExchangeGroup.html#a4a916cccef8c10960645d0adcf4750f1">MPISpinExchangeGroup</a></li>
+<li>terms&#160;:&#160;<a class="el" href="structPolynomial.html#ad878f5eb07ac18ec4996c499ed0a6ae8">Polynomial</a></li>
 <li>TETime&#160;:&#160;<a class="el" href="structDefineList.html#af26d0e477bb666f009625a2c5531661b">DefineList</a></li>
 <li>TETransfer&#160;:&#160;<a class="el" href="structDefineList.html#a8b120ff7907dfc198c3475b0e8e35d95">DefineList</a></li>
 <li>TETransferDiagonal&#160;:&#160;<a class="el" href="structDefineList.html#a586f32dbd000db66684ed6eee14bb65f">DefineList</a></li>
+<li>text&#160;:&#160;<a class="el" href="structMatrixReader.html#a7091fa053d44b0c7839eca21addc92d1">MatrixReader</a></li>
+<li>threads&#160;:&#160;<a class="el" href="structCorrelationContext.html#a3e61528b81c7ef48ba642ca3e6ab77a6">CorrelationContext</a>, <a class="el" href="structSymmetryCorrelationStats.html#a1769910aa03ca680a5b532d8ac3f59e0">SymmetryCorrelationStats</a></li>
+<li>time&#160;:&#160;<a class="el" href="structRestartVectorInfo.html#a1b47074543e3e856fa6f6c1ef0736f1d">RestartVectorInfo</a>, <a class="el" href="structSymmetryCheckpointInfo.html#a88adb4fad2a9d2b20d40630283d0c118">SymmetryCheckpointInfo</a></li>
 <li>TimeSlice&#160;:&#160;<a class="el" href="structParamList.html#aad0e0715ccb564b4be2777b36443256a">ParamList</a></li>
 <li>Tinit&#160;:&#160;<a class="el" href="structParamList.html#ac1805a3492715bf55a24b6f6bd2f2b59">ParamList</a></li>
 <li>tmp_isite1&#160;:&#160;<a class="el" href="structMPIInterAllGroup.html#ac0948c43de38afd6e1abec8b0028d00f">MPIInterAllGroup</a></li>
@@ -138,12 +147,22 @@ $(function(){initNavTree('functions_vars_t.html','',''); });
 <li>tmp_J&#160;:&#160;<a class="el" href="structLargeList.html#ac7c192a654ea52b3b7d84c211f2b7f4f">LargeList</a></li>
 <li>tmp_trans&#160;:&#160;<a class="el" href="structLargeList.html#ad48959bc0a579f39cb1c77f7a9ec5dfb">LargeList</a></li>
 <li>tmp_V&#160;:&#160;<a class="el" href="structLargeList.html#ad706dd1a7ccaaa6f4e50cdcde74382a9">LargeList</a></li>
+<li>tmp_v0&#160;:&#160;<a class="el" href="structLegacyApplyContext.html#ad4ef8b65cbae89c6ad166b0328a94456">LegacyApplyContext</a></li>
 <li>tnow&#160;:&#160;<a class="el" href="structTimeKeepStruct.html#a353c263a43f26f4953b3c2b6afc3f99f">TimeKeepStruct</a></li>
+<li>topology_scratch_bytes&#160;:&#160;<a class="el" href="structSymmetryVectorHaloPlan.html#ac4deb6c576c64a66fd1c53dacd96743c">SymmetryVectorHaloPlan</a></li>
 <li>Total2Sz&#160;:&#160;<a class="el" href="structDefineList.html#ac8b32c2127bcd2478184176e302746c0">DefineList</a></li>
 <li>Total2SzMPI&#160;:&#160;<a class="el" href="structDefineList.html#abdd643fce4f7c700323b8cf53e6a13bb">DefineList</a></li>
 <li>Tpow&#160;:&#160;<a class="el" href="structDefineList.html#add52f995b8c9ac337a079d0bbf8ae095">DefineList</a></li>
+<li>tr&#160;:&#160;<a class="el" href="structTraceFilter.html#a4082f3599c940901fe9db88ecdfc8c7c">TraceFilter</a></li>
+<li>transfer&#160;:&#160;<a class="el" href="structSymmetryTEHamiltonian.html#a538270ff7df6abcf871bba5351920bc6">SymmetryTEHamiltonian</a></li>
+<li>transfer_data&#160;:&#160;<a class="el" href="structSymmetryTEHamiltonian.html#a6c72ae42edd322e40a1817899352b1a6">SymmetryTEHamiltonian</a></li>
 <li>transfer_indices&#160;:&#160;<a class="el" href="structMPIDoubleTransferGroup.html#ace19ce60d0c378bfea1b615f7424caec">MPIDoubleTransferGroup</a>, <a class="el" href="structMPITransferGroup.html#a29a914bf7ed28d61c79917f3dc440a7b">MPITransferGroup</a></li>
+<li>transfer_values&#160;:&#160;<a class="el" href="structSymmetryTEHamiltonian.html#afce8377cb30388da13e2816690f44f7c">SymmetryTEHamiltonian</a></li>
+<li>transform_calls&#160;:&#160;<a class="el" href="structSymmetryBasisCollector.html#a78a9e67c1d4f47e53057d0aa13307d37">SymmetryBasisCollector</a></li>
+<li>transition_count&#160;:&#160;<a class="el" href="structSymmetryUnresolvedMatvecBlock.html#a783bd60b8f61f12b1c46bbb32a60c4cc">SymmetryUnresolvedMatvecBlock</a></li>
+<li>transitions&#160;:&#160;<a class="el" href="structSymmetryCorrelationStats.html#a88b49ef6d52b784796e59a241c62216f">SymmetryCorrelationStats</a>, <a class="el" href="structSymmetryUnresolvedMatvecBlock.html#a113f416b3a8c45536e8d67c5e9919755">SymmetryUnresolvedMatvecBlock</a>, <a class="el" href="structUnresolvedRowContext.html#a5b7360eb6db55f39a679ef374e790f1d">UnresolvedRowContext</a></li>
 <li>tstart&#160;:&#160;<a class="el" href="structTimeKeepStruct.html#abb4d510ac3897933e41b1d6610d5807d">TimeKeepStruct</a></li>
+<li>two&#160;:&#160;<a class="el" href="structCsrMpiTerm.html#ab5be44890359e4af6c964727b1a9aecf">CsrMpiTerm</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

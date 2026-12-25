@@ -1,4 +1,6 @@
 var searchData=
 [
-  ['w128_5ft_0',['W128_T',['../unionW128__T.html',1,'']]]
+  ['paramlist_0',['ParamList',['../structParamList.html',1,'']]],
+  ['physlist_1',['PhysList',['../structPhysList.html',1,'']]],
+  ['polynomial_2',['Polynomial',['../structPolynomial.html',1,'']]]
 ];

@@ -5,18 +5,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>6.5. 数値精度 &#8212; HΦ マニュアル 3.7.2 ドキュメント</title>
+    <title>6.5. 数値精度 &#8212; HΦ マニュアル 4.0.0 ドキュメント</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=9814fe92" />
-    <script src="../_static/documentation_options.js?v=28060be6"></script>
+    <script src="../_static/documentation_options.js?v=aa1e424a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/translations.js?v=4755f45a"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <link rel="index" title="索引" href="../genindex.html" />
     <link rel="search" title="検索" href="../search.html" />
-    <link rel="next" title="6.6. リスタート機構" href="restart_ja.html" />
+    <link rel="next" title="6.6. リスタートと状態import" href="restart_ja.html" />
     <link rel="prev" title="6.4. メモリ管理" href="memory_ja.html" />
    
   <link rel="stylesheet" href="../_static/custom.css" type="text/css" />
@@ -81,8 +81,10 @@
 <dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">LanczosEps</span></code></dt><dd><p>収束閾値を制御する整数。Lanczos法では、固有値と一つ前のステップの
 固有値との相対誤差が <span class="math notranslate nohighlight">\(10^{- {\rm LanczosEps}}\)</span> を下回ると収束した
-と判定します（デフォルト: <code class="docutils literal notranslate"><span class="pre">LanczosEps</span> <span class="pre">=</span> <span class="pre">14</span></code>）。 <code class="docutils literal notranslate"><span class="pre">method=&quot;CG&quot;</span></code> の場合は、
-残差ベクトルの2-ノルムが <span class="math notranslate nohighlight">\(10^{- {\rm LanczosEps}/2}\)</span> を下回ると計算を終了します。</p>
+と判定します（デフォルト: <code class="docutils literal notranslate"><span class="pre">LanczosEps</span> <span class="pre">=</span> <span class="pre">14</span></code>）。
+CG は求める状態の残差ノルムの最大値を、固有値の大きさに応じたしきい値と
+比較します。判定式と状態ごとの物理量の確認例は <a class="reference internal" href="../filespecification/standardmode_ja/Parameters_for_the_numerical_condition.html#cg-correlation-convergence"><span class="std std-ref">近接準位における CG の収束と相関の確認</span></a>
+を参照してください。</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">LanczosTarget</span></code></dt><dd><p>収束判定の対象とする固有値を指定する整数（例: <code class="docutils literal notranslate"><span class="pre">1</span></code> で基底状態、
 <code class="docutils literal notranslate"><span class="pre">2</span></code> で第一励起状態）。</p>
@@ -101,6 +103,11 @@
 <li><p>粒子数と <span class="math notranslate nohighlight">\(S_z\)</span> の保存</p></li>
 <li><p>異なる計算方法間の一貫性</p></li>
 </ul>
+<p>分散 halo 行列ベクトル積の試験では、実行ファイル、入力ベクトル、MPI と
+OpenMP の構成、加算順を固定し、同じ計算計画を繰り返してビット単位の一致を
+確認します。独立に計算した和では、コンパイラが積和を1命令にまとめることで
+最終ビットに差が出ることがあります。CG の再開試験では残差の表示桁への
+丸めを考慮し、最終エネルギーはエネルギーファイルを使って別に比較します。</p>
 </section>
 <section id="id7">
 <h2><span class="section-number">6.5.6. </span>推奨事項<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h2>
@@ -163,7 +170,8 @@
 <li class="toctree-l3"><a class="reference internal" href="#id7">6.5.6. 推奨事項</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="restart_ja.html">6.6. リスタート機構</a></li>
+<li class="toctree-l2"><a class="reference internal" href="restart_ja.html">6.6. リスタートと状態import</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parallel_fulldiag_ja.html">6.7. 並列全対角化</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../related/index.html">7. 関連ツール</a></li>
@@ -176,7 +184,7 @@
   <li><a href="../index.html">Documentation overview</a><ul>
   <li><a href="index.html"><span class="section-number">6. </span>技術詳細</a><ul>
       <li>Previous: <a href="memory_ja.html" title="前の章へ"><span class="section-number">6.4. </span>メモリ管理</a></li>
-      <li>Next: <a href="restart_ja.html" title="次の章へ"><span class="section-number">6.6. </span>リスタート機構</a></li>
+      <li>Next: <a href="restart_ja.html" title="次の章へ"><span class="section-number">6.6. </span>リスタートと状態import</a></li>
   </ul></li>
   </ul></li>
 </ul>

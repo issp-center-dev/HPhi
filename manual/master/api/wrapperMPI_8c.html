@@ -51,7 +51,7 @@ window.MathJax = {
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo_HPhi.png"/></td>
   <td id="projectalign">
-   <div id="projectname">HΦ
+   <div id="projectname">HΦ<span id="projectnumber">&#160;4.0.0</span>
    </div>
    <div id="projectbrief">Quantum Lattice Model Solver</div>
   </td>
@@ -123,6 +123,7 @@ $(function(){initNavTree('wrapperMPI_8c.html','',''); });
 <div class="textblock"><code>#include &lt;mpi.h&gt;</code><br />
 <code>#include &lt;errno.h&gt;</code><br />
 <code>#include &lt;time.h&gt;</code><br />
+<code>#include &lt;assert.h&gt;</code><br />
 <code>#include &lt;stdio.h&gt;</code><br />
 <code>#include &lt;stdlib.h&gt;</code><br />
 <code>#include &lt;string.h&gt;</code><br />
@@ -137,21 +138,35 @@ $(function(){initNavTree('wrapperMPI_8c.html','',''); });
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
 <tr class="memitem:a050d09755689d90c2355a4b3b8454013" id="r_a050d09755689d90c2355a4b3b8454013"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a050d09755689d90c2355a4b3b8454013">HPHI_MPI_ABORT_GRACE_MS</a>&#160;&#160;&#160;2000</td></tr>
+<tr class="memitem:afa3bd676d1771bfaa2a69875723a242e" id="r_afa3bd676d1771bfaa2a69875723a242e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afa3bd676d1771bfaa2a69875723a242e">HPHI_MPI_ABORT_DRAIN_MS</a>&#160;&#160;&#160;200</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:aff930f2bd7493b14a01a95dde0397d94" id="r_aff930f2bd7493b14a01a95dde0397d94"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aff930f2bd7493b14a01a95dde0397d94">ExpecLocalEnter</a> (void)</td></tr>
+<tr class="memdesc:aff930f2bd7493b14a01a95dde0397d94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enter ExpecLocal mode. Nesting is a programming error and aborts (assert). Also clears the sticky error flag for the new local-evaluation session.  <br /></td></tr>
+<tr class="memitem:ab0a0f068368d495f801d98957ddff65e" id="r_ab0a0f068368d495f801d98957ddff65e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab0a0f068368d495f801d98957ddff65e">ExpecLocalLeave</a> (void)</td></tr>
+<tr class="memdesc:ab0a0f068368d495f801d98957ddff65e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Leave ExpecLocal mode. Asserts the mode was actually active (leaving without entering is a programming error).  <br /></td></tr>
+<tr class="memitem:af74ccff41fb336651fd0ae1e69c739c0" id="r_af74ccff41fb336651fd0ae1e69c739c0"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af74ccff41fb336651fd0ae1e69c739c0">ExpecLocalActive</a> (void)</td></tr>
+<tr class="memdesc:af74ccff41fb336651fd0ae1e69c739c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read whether ExpecLocal mode is currently active.  <br /></td></tr>
+<tr class="memitem:a0526428f7152437bfb0ba396db59aa17" id="r_a0526428f7152437bfb0ba396db59aa17"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0526428f7152437bfb0ba396db59aa17">ExpecLocalSetError</a> (void)</td></tr>
+<tr class="memdesc:a0526428f7152437bfb0ba396db59aa17"><td class="mdescLeft">&#160;</td><td class="mdescRight">Record a deferred ExpecLocal error (e.g. a defensive raw-MPI guard fired). Always defined regardless of <a class="el" href="#af74ccff41fb336651fd0ae1e69c739c0" title="Read whether ExpecLocal mode is currently active.">ExpecLocalActive()</a>, so guard call sites never need to special-case it.  <br /></td></tr>
+<tr class="memitem:a2e8c8c683b658389145e337fd4c6fd9a" id="r_a2e8c8c683b658389145e337fd4c6fd9a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2e8c8c683b658389145e337fd4c6fd9a">ExpecLocalError</a> (void)</td></tr>
+<tr class="memdesc:a2e8c8c683b658389145e337fd4c6fd9a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the sticky ExpecLocal error flag accumulated since the last <a class="el" href="#aff930f2bd7493b14a01a95dde0397d94" title="Enter ExpecLocal mode. Nesting is a programming error and aborts (assert). Also clears the sticky err...">ExpecLocalEnter()</a>. Always defined regardless of <a class="el" href="#af74ccff41fb336651fd0ae1e69c739c0" title="Read whether ExpecLocal mode is currently active.">ExpecLocalActive()</a>.  <br /></td></tr>
 <tr class="memitem:a24d222d1062d1a2dc4d9aacb506c5c8d" id="r_a24d222d1062d1a2dc4d9aacb506c5c8d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a24d222d1062d1a2dc4d9aacb506c5c8d">InitializeMPI</a> (int argc, char *argv[])</td></tr>
 <tr class="memdesc:a24d222d1062d1a2dc4d9aacb506c5c8d"><td class="mdescLeft">&#160;</td><td class="mdescRight">MPI initialization wrapper Process ID (<a class="el" href="global_8c.html#aa8a2431e50f9fc7d8c78af300d5f3bee" title="Process ID, defined in InitializeMPI().">myrank</a>), Number of processes (<a class="el" href="global_8c.html#ae68326adc3b3862f1162832f70727b06" title="Number of processors, defined in InitializeMPI().">nproc</a>), Number of threads (<a class="el" href="global_8c.html#a2b6a46c4274b223ea03fb4a7b80f4a5a" title="Number of Threads, defined in InitializeMPI().">nthreads</a>), and pointer to the standard output (<a class="el" href="global_8c.html#abacbc82cf67663cd6f3708f1274ac207" title="File pointer to the standard output defined in InitializeMPI().">stdoutMPI</a>) are specified here.  <br /></td></tr>
 <tr class="memitem:ab01492e7612823a34a325619f46862e5" id="r_ab01492e7612823a34a325619f46862e5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab01492e7612823a34a325619f46862e5">FinalizeMPI</a> ()</td></tr>
 <tr class="memdesc:ab01492e7612823a34a325619f46862e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">MPI Finitialization wrapper.  <br /></td></tr>
-<tr class="memitem:a13ee7c4da96cd6e6e892c73f5a384cde" id="r_a13ee7c4da96cd6e6e892c73f5a384cde"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a13ee7c4da96cd6e6e892c73f5a384cde">WaitAbortGrace</a> (void)</td></tr>
-<tr class="memdesc:a13ee7c4da96cd6e6e892c73f5a384cde"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sleep for <a class="el" href="#a050d09755689d90c2355a4b3b8454013">HPHI_MPI_ABORT_GRACE_MS</a> milliseconds. The sleep is resumed if a signal interrupts it; the launcher's kill signal terminates the process anyway.  <br /></td></tr>
+<tr class="memitem:a5da9b73989ae4be4a3c09a7232cc424a" id="r_a5da9b73989ae4be4a3c09a7232cc424a"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5da9b73989ae4be4a3c09a7232cc424a">WaitAbortGrace</a> (long ms)</td></tr>
+<tr class="memdesc:a5da9b73989ae4be4a3c09a7232cc424a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sleep for <code>ms</code> milliseconds. The sleep is resumed if a signal interrupts it; the launcher's kill signal terminates the process anyway.  <br /></td></tr>
 <tr class="memitem:ae0504dbbe2857fc4f3c84ef0b7bc45ed" id="r_ae0504dbbe2857fc4f3c84ef0b7bc45ed"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae0504dbbe2857fc4f3c84ef0b7bc45ed">exitMPI</a> (int errorcode)</td></tr>
 <tr class="memdesc:ae0504dbbe2857fc4f3c84ef0b7bc45ed"><td class="mdescLeft">&#160;</td><td class="mdescRight">MPI Abortation wrapper.  <br /></td></tr>
 <tr class="memitem:a2abfe04445bd797efbd04144652cfe0e" id="r_a2abfe04445bd797efbd04144652cfe0e"><td class="memItemLeft" align="right" valign="top">FILE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2abfe04445bd797efbd04144652cfe0e">fopenMPI</a> (const char *FileName, const char *mode)</td></tr>
 <tr class="memdesc:a2abfe04445bd797efbd04144652cfe0e"><td class="mdescLeft">&#160;</td><td class="mdescRight">MPI file I/O (open) wrapper. Only the root node (<a class="el" href="global_8c.html#aa8a2431e50f9fc7d8c78af300d5f3bee" title="Process ID, defined in InitializeMPI().">myrank</a> = 0) should be open/read/write (small) parameter files.  <br /></td></tr>
+<tr class="memitem:aaeae5e7752af34cdc8ac7f828a4c1497" id="r_aaeae5e7752af34cdc8ac7f828a4c1497"><td class="memItemLeft" align="right" valign="top">static char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaeae5e7752af34cdc8ac7f828a4c1497">fgetsMPIImpl</a> (char *InputString, int maxcount, FILE *fp, int skip_comments)</td></tr>
 <tr class="memitem:a9436224cf1cda3468767ab28d9359e9a" id="r_a9436224cf1cda3468767ab28d9359e9a"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9436224cf1cda3468767ab28d9359e9a">fgetsMPI</a> (char *InputString, int maxcount, FILE *fp)</td></tr>
-<tr class="memdesc:a9436224cf1cda3468767ab28d9359e9a"><td class="mdescLeft">&#160;</td><td class="mdescRight">MPI file I/O (get a line, fgets) wrapper. Only the root node (<a class="el" href="global_8c.html#aa8a2431e50f9fc7d8c78af300d5f3bee" title="Process ID, defined in InitializeMPI().">myrank</a> = 0) reads and broadcast string.  <br /></td></tr>
+<tr class="memdesc:a9436224cf1cda3468767ab28d9359e9a"><td class="mdescLeft">&#160;</td><td class="mdescRight">MPI file I/O (get a non-comment line, fgets) wrapper. Only the root node (<a class="el" href="global_8c.html#aa8a2431e50f9fc7d8c78af300d5f3bee" title="Process ID, defined in InitializeMPI().">myrank</a> = 0) reads and broadcasts the string.  <br /></td></tr>
+<tr class="memitem:a099e95b0342590904014b1518b46cdbe" id="r_a099e95b0342590904014b1518b46cdbe"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a099e95b0342590904014b1518b46cdbe">fgetsMPIAllowComments</a> (char *InputString, int maxcount, FILE *fp)</td></tr>
+<tr class="memdesc:a099e95b0342590904014b1518b46cdbe"><td class="mdescLeft">&#160;</td><td class="mdescRight">MPI file I/O wrapper that preserves blank and comment lines. Only the root node (<a class="el" href="global_8c.html#aa8a2431e50f9fc7d8c78af300d5f3bee" title="Process ID, defined in InitializeMPI().">myrank</a> = 0) reads and broadcasts the string.  <br /></td></tr>
 <tr class="memitem:a1de4e228440442f34d491eedd7973622" id="r_a1de4e228440442f34d491eedd7973622"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1de4e228440442f34d491eedd7973622">BarrierMPI</a> ()</td></tr>
 <tr class="memdesc:a1de4e228440442f34d491eedd7973622"><td class="mdescLeft">&#160;</td><td class="mdescRight">MPI barrier wrapper.  <br /></td></tr>
 <tr class="memitem:a0de87e095a8bdcba6824486057417362" id="r_a0de87e095a8bdcba6824486057417362"><td class="memItemLeft" align="right" valign="top">unsigned long int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0de87e095a8bdcba6824486057417362">MaxMPI_li</a> (unsigned long int idim)</td></tr>
@@ -166,12 +181,22 @@ Functions</h2></td></tr>
 <tr class="memdesc:afd4574e9353708ef2aa039a1721440b8"><td class="mdescLeft">&#160;</td><td class="mdescRight">MPI wrapper function to obtain sum of unsigned long integer across processes.  <br /></td></tr>
 <tr class="memitem:aeab38d65c1c82094276a9b250b9a5049" id="r_aeab38d65c1c82094276a9b250b9a5049"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeab38d65c1c82094276a9b250b9a5049">SumMPI_i</a> (int idim)</td></tr>
 <tr class="memdesc:aeab38d65c1c82094276a9b250b9a5049"><td class="mdescLeft">&#160;</td><td class="mdescRight">MPI wrapper function to obtain sum of integer across processes.  <br /></td></tr>
+<tr class="memitem:ad03fb793bdd71c39a37c76a8e8fd56de" id="r_ad03fb793bdd71c39a37c76a8e8fd56de"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad03fb793bdd71c39a37c76a8e8fd56de">BcastMPI_i</a> (int root, int idim)</td></tr>
+<tr class="memdesc:ad03fb793bdd71c39a37c76a8e8fd56de"><td class="mdescLeft">&#160;</td><td class="mdescRight">MPI wrapper function to broadcast an integer across processes.  <br /></td></tr>
 <tr class="memitem:a6c950c3f54e22b4572174c6cd4ce36b0" id="r_a6c950c3f54e22b4572174c6cd4ce36b0"><td class="memItemLeft" align="right" valign="top">unsigned long int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c950c3f54e22b4572174c6cd4ce36b0">BcastMPI_li</a> (int root, unsigned long int idim)</td></tr>
 <tr class="memdesc:a6c950c3f54e22b4572174c6cd4ce36b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">MPI wrapper function to broadcast unsigned long integer across processes.  <br /></td></tr>
 <tr class="memitem:a26d9f2a4d2828fca2b8d6d45cea697a2" id="r_a26d9f2a4d2828fca2b8d6d45cea697a2"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a26d9f2a4d2828fca2b8d6d45cea697a2">NormMPI_dc</a> (unsigned long int idim, double complex *_v1)</td></tr>
 <tr class="memdesc:a26d9f2a4d2828fca2b8d6d45cea697a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute norm of process-distributed vector \(|{\bf v}_1|^2\).  <br /></td></tr>
 <tr class="memitem:a5af83380d39b0c221d6d1e7f572e3d6d" id="r_a5af83380d39b0c221d6d1e7f572e3d6d"><td class="memItemLeft" align="right" valign="top">double complex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5af83380d39b0c221d6d1e7f572e3d6d">VecProdMPI</a> (long unsigned int ndim, double complex *<a class="el" href="global_8c.html#a9fbff38d5659324379db905b39b7625e">v1</a>, double complex *<a class="el" href="global_8c.html#a97fbc83d45f0e9674962f580b99ce67d">v2</a>)</td></tr>
 <tr class="memdesc:a5af83380d39b0c221d6d1e7f572e3d6d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute conjugate scaler product of process-distributed vector \({\bf v}_1^* \cdot {\bf v}_2\).  <br /></td></tr>
+<tr class="memitem:a0e077e31a1de6b8b8480877821aa97ca" id="r_a0e077e31a1de6b8b8480877821aa97ca"><td class="memItemLeft" align="right" valign="top">unsigned long int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0e077e31a1de6b8b8480877821aa97ca">ExscanMPI_li</a> (unsigned long int value)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a5d92fa390560441bb8da433ad269c2ff" id="r_a5d92fa390560441bb8da433ad269c2ff"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5d92fa390560441bb8da433ad269c2ff">iExpecLocal</a> = 0</td></tr>
+<tr class="memdesc:a5d92fa390560441bb8da433ad269c2ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">ExpecLocal mode flag (phase 3a). ON/OFF only via <a class="el" href="#aff930f2bd7493b14a01a95dde0397d94" title="Enter ExpecLocal mode. Nesting is a programming error and aborts (assert). Also clears the sticky err...">ExpecLocalEnter()</a>/ <a class="el" href="#ab0a0f068368d495f801d98957ddff65e" title="Leave ExpecLocal mode. Asserts the mode was actually active (leaving without entering is a programmin...">ExpecLocalLeave()</a>; every other function in this file must use the ExpecLocal*() accessors below, never this variable directly, so the invariant (no nesting, no stray writes) stays enforceable in one place.  <br /></td></tr>
+<tr class="memitem:a1970e9b1657b8f90f17891a0062fd7da" id="r_a1970e9b1657b8f90f17891a0062fd7da"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1970e9b1657b8f90f17891a0062fd7da">iExpecLocalError</a> = 0</td></tr>
+<tr class="memdesc:a1970e9b1657b8f90f17891a0062fd7da"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sticky ExpecLocal error flag (phase 3a). Set by <a class="el" href="#a0526428f7152437bfb0ba396db59aa17" title="Record a deferred ExpecLocal error (e.g. a defensive raw-MPI guard fired). Always defined regardless ...">ExpecLocalSetError()</a> when a defensive guard fires during the local per-rank evaluation loop; read back by the Mode 1 driver (<a class="el" href="#a2e8c8c683b658389145e337fd4c6fd9a" title="Read the sticky ExpecLocal error flag accumulated since the last ExpecLocalEnter()....">ExpecLocalError()</a>) to fail that state without ever calling <a class="el" href="#ae0504dbbe2857fc4f3c84ef0b7bc45ed" title="MPI Abortation wrapper.">exitMPI()</a> from inside the loop. Cleared on <a class="el" href="#aff930f2bd7493b14a01a95dde0397d94" title="Enter ExpecLocal mode. Nesting is a programming error and aborts (assert). Also clears the sticky err...">ExpecLocalEnter()</a>.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>MPI wrapper functions for portable parallel code. </p>
@@ -195,6 +220,25 @@ Functions</h2></td></tr>
 
 <p class="definition">Definition in file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
 </div><a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
+<a id="afa3bd676d1771bfaa2a69875723a242e" name="afa3bd676d1771bfaa2a69875723a242e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afa3bd676d1771bfaa2a69875723a242e">&#9670;&#160;</a></span>HPHI_MPI_ABORT_DRAIN_MS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define HPHI_MPI_ABORT_DRAIN_MS&#160;&#160;&#160;200</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Time, in milliseconds, that rank 0 waits in <a class="el" href="#ae0504dbbe2857fc4f3c84ef0b7bc45ed" title="MPI Abortation wrapper.">exitMPI()</a> between flushing its output and calling MPI_Abort(). See <a class="el" href="#ae0504dbbe2857fc4f3c84ef0b7bc45ed" title="MPI Abortation wrapper.">exitMPI()</a> for the reason. It must stay well below <a class="el" href="#a050d09755689d90c2355a4b3b8454013">HPHI_MPI_ABORT_GRACE_MS</a> (a build with a drain time that is not shorter than the grace period is refused). The default can be overridden at compile time with <span class="tt">-DHPHI_MPI_ABORT_DRAIN_MS=N</span> (N in milliseconds). </p>
+
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00203">203</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>.</p>
+
+</div>
+</div>
 <a id="a050d09755689d90c2355a4b3b8454013" name="a050d09755689d90c2355a4b3b8454013"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a050d09755689d90c2355a4b3b8454013">&#9670;&#160;</a></span>HPHI_MPI_ABORT_GRACE_MS</h2>
 
@@ -206,11 +250,11 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Grace period, in milliseconds, that MPI ranks other than 0 wait in <a class="el" href="#ae0504dbbe2857fc4f3c84ef0b7bc45ed" title="MPI Abortation wrapper.">exitMPI()</a> before calling MPI_Abort(). See <a class="el" href="#ae0504dbbe2857fc4f3c84ef0b7bc45ed" title="MPI Abortation wrapper.">exitMPI()</a> for the reason. The default can be overridden at compile time with -DHPHI_MPI_ABORT_GRACE_MS=&lt;ms&gt;. </p>
+<p>Grace period, in milliseconds, that MPI ranks other than 0 wait in <a class="el" href="#ae0504dbbe2857fc4f3c84ef0b7bc45ed" title="MPI Abortation wrapper.">exitMPI()</a> before calling MPI_Abort(). See <a class="el" href="#ae0504dbbe2857fc4f3c84ef0b7bc45ed" title="MPI Abortation wrapper.">exitMPI()</a> for the reason. The default can be overridden at compile time with <span class="tt">-DHPHI_MPI_ABORT_GRACE_MS=N</span> (N in milliseconds). </p>
 
-<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00126">126</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00193">193</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="wrapperMPI_8c_source.html#l00133">WaitAbortGrace()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>.</p>
 
 </div>
 </div>
@@ -233,9 +277,49 @@ Functions</h2></td></tr>
 <p>MPI barrier wrapper. </p>
 <dl class="section author"><dt>Author</dt><dd>Mitsuaki Kawamura (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00233">233</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00362">362</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00068">iExpecLocal</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="sz_8c_source.html#l00109">sz()</a>.</p>
+
+</div>
+</div>
+<a id="ad03fb793bdd71c39a37c76a8e8fd56de" name="ad03fb793bdd71c39a37c76a8e8fd56de"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad03fb793bdd71c39a37c76a8e8fd56de">&#9670;&#160;</a></span>BcastMPI_i()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int BcastMPI_i </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>root</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>idim</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>MPI wrapper function to broadcast an integer across processes. </p>
+<dl class="section return"><dt>Returns</dt><dd>Broadcasted value across processes. </dd></dl>
+<dl class="section author"><dt>Author</dt><dd>Mitsuaki Kawamura (The University of Tokyo) </dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">root</td><td>The source process of the broadcast  </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">idim</td><td>Value to be broadcasted </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00505">505</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l01489">CalcSpectrum()</a>, <a class="el" href="CalcSpectrumByKPM_8c_source.html#l00674">CalcSpectrumByKPM()</a>, <a class="el" href="CalcSpectrumByKPM_8c_source.html#l00207">EstimateBounds()</a>, <a class="el" href="restart__checkpoint_8c_source.html#l00308">inspect_vector_header()</a>, <a class="el" href="CalcSpectrumByKPM_8c_source.html#l00338">OutputKPMMoments()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00155">OutputSSEigen()</a>, <a class="el" href="restart__checkpoint_8c_source.html#l00543">read_sector_cross_rank()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00112">read_transsym_metadata()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00338">ReadTMComponents_BiCG()</a>, <a class="el" href="restart__checkpoint_8c_source.html#l00918">RestartImportVector()</a>, <a class="el" href="restart__manifest__io_8c_source.html#l00150">RestartManifestLoad()</a>, <a class="el" href="restart__manifest__io_8c_source.html#l00234">RestartManifestPublish()</a>, <a class="el" href="restart__checkpoint_8c_source.html#l00747">scan_legacy_raw()</a>, <a class="el" href="symmetry__matvec__plan_8c_source.html#l01248">select_halo_reference_mode()</a>, <a class="el" href="symmetry__matvec__plan_8c_source.html#l01195">select_matvec_mode()</a>, <a class="el" href="HPhiMain_8c_source.html#l00721">select_symmetry_basis_layout()</a>, and <a class="el" href="symmetry__matvec__plan_8c_source.html#l01224">select_vector_exchange_mode()</a>.</p>
 
 </div>
 </div>
@@ -269,9 +353,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00346">346</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00524">524</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcByLOBPCG_8c_source.html#l00178">Initialize_wave()</a>, <a class="el" href="Lanczos__EigenVector_8c_source.html#l00087">Lanczos_EigenVector()</a>, and <a class="el" href="Lanczos__EigenValue_8c_source.html#l00534">SetInitialVector()</a>.</p>
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00068">iExpecLocal</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="CalcByLOBPCG_8c_source.html#l00188">Initialize_wave()</a>, <a class="el" href="Lanczos__EigenVector_8c_source.html#l00088">Lanczos_EigenVector()</a>, and <a class="el" href="Lanczos__EigenValue_8c_source.html#l00651">SetInitialVector()</a>.</p>
 
 </div>
 </div>
@@ -291,7 +377,8 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>MPI Abortation wrapper. </p>
-<p>Input errors are usually detected by every rank at (almost) the same point, but only rank 0 prints the diagnostic (<a class="el" href="global_8c.html#abacbc82cf67663cd6f3708f1274ac207" title="File pointer to the standard output defined in InitializeMPI().">stdoutMPI</a> is /dev/null on the other ranks), and when stdout is a pipe or a file that message stays in the stdio buffer until the fflush() below. If another rank reaches MPI_Abort() first, the launcher kills rank 0 before it has printed and flushed, and the diagnostic is lost (observed as an intermittent CI failure of a negative test with 16 ranks). Ranks other than 0 therefore wait <a class="el" href="#a050d09755689d90c2355a4b3b8454013">HPHI_MPI_ABORT_GRACE_MS</a> milliseconds before aborting so that rank 0 goes first. When rank 0 aborts, the launcher terminates the waiting ranks at once, so the full grace period is spent only when rank 0 is not aborting (an error local to another rank), which merely delays the end of the job by that period. </p><dl class="section author"><dt>Author</dt><dd>Mitsuaki Kawamura (The University of Tokyo) </dd></dl>
+<p>Input errors are usually detected by every rank at (almost) the same point, but only rank 0 prints the diagnostic (<a class="el" href="global_8c.html#abacbc82cf67663cd6f3708f1274ac207" title="File pointer to the standard output defined in InitializeMPI().">stdoutMPI</a> is /dev/null on the other ranks), and when stdout is a pipe or a file that message stays in the stdio buffer until the fflush() below. If another rank reaches MPI_Abort() first, the launcher kills rank 0 before it has printed and flushed, and the diagnostic is lost (observed as an intermittent CI failure of a negative test with 16 ranks). Ranks other than 0 therefore wait <a class="el" href="#a050d09755689d90c2355a4b3b8454013">HPHI_MPI_ABORT_GRACE_MS</a> milliseconds before aborting so that rank 0 goes first. When rank 0 aborts, the launcher terminates the waiting ranks at once, so the full grace period is spent only when rank 0 is not aborting (an error local to another rank), which merely delays the end of the job by that period.</p>
+<p>Flushing is not enough for rank 0 itself: its output reaches the terminal or the log file through the launcher, while MPI_Abort() tells the launcher to stop through another channel. The launcher may act on the abort request and exit before it has forwarded the text which rank 0 wrote just before (observed with MPICH's Hydra: mpiexec exited without reading the diagnostic which its proxy had already passed on, so the message and the reason of the abort were missing in a few percent of the runs). Rank 0 therefore waits <a class="el" href="#afa3bd676d1771bfaa2a69875723a242e">HPHI_MPI_ABORT_DRAIN_MS</a> milliseconds after the flush, which leaves the launcher time to forward the output, and only then aborts. </p><dl class="section author"><dt>Author</dt><dd>Mitsuaki Kawamura (The University of Tokyo) </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">errorcode</td><td>Error-code to be returned as that of this program </td></tr>
@@ -299,11 +386,169 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00157">157</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00246">246</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
 
-<p class="reference">References <a class="el" href="global_8c_source.html#l00190">myrank</a>, and <a class="el" href="wrapperMPI_8c_source.html#l00133">WaitAbortGrace()</a>.</p>
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00203">HPHI_MPI_ABORT_DRAIN_MS</a>, <a class="el" href="wrapperMPI_8c_source.html#l00193">HPHI_MPI_ABORT_GRACE_MS</a>, <a class="el" href="global_8c_source.html#l00204">myrank</a>, and <a class="el" href="wrapperMPI_8c_source.html#l00212">WaitAbortGrace()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="anomalous__pair_8c_source.html#l00478">calc_anomalousg_term_hubbardgc()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01305">calc_nbodyg_term()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01272">calc_nbodyg_term_general_spin_gc()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01144">calc_nbodyg_term_hubbard()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01104">calc_nbodyg_term_hubbardgc()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01334">calc_nbodyg_term_spin()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01228">calc_nbodyg_term_spinless()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01188">calc_nbodyg_term_spinlessgc()</a>, <a class="el" href="CalcByCanonicalTPQ_8c_source.html#l00055">CalcByCanonicalTPQ()</a>, <a class="el" href="CalcByLanczos_8c_source.html#l00085">CalcByLanczos()</a>, <a class="el" href="CalcByLOBPCG_8c_source.html#l00708">CalcByLOBPCG()</a>, <a class="el" href="CalcByTEM_8c_source.html#l00094">CalcByTEM()</a>, <a class="el" href="CalcByTPQ_8c_source.html#l00093">CalcByTPQ()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00098">CalcOneSpectrum()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00957">CalcSpectrum()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00371">CalcSpectrumByBiCG()</a>, <a class="el" href="CalcSpectrumByLanczos_8c_source.html#l00043">CalcSpectrumByLanczos()</a>, <a class="el" href="CalcSpectrumByTPQ_8c_source.html#l00135">CalcSpectrumByTPQ()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00632">CalcSpectrumMultiBra()</a>, <a class="el" href="CheckMPI_8c_source.html#l00069">CheckMPI()</a>, <a class="el" href="CheckMPI_8c_source.html#l00536">CheckMPI_Summary()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01649">child_Ajt_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01563">child_Cis_MPI()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l01347">child_CisAit_GeneralSpin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l02109">child_CisAit_spin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l01712">child_CisAitCjuAjv_GeneralSpin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l01933">child_CisAitCjuAjv_GeneralSpin_MPIsingle()</a>, <a class="el" href="mltplyMPIHubbard_8c_source.html#l00169">child_CisAjt_MPIdouble()</a>, <a class="el" href="mltplyMPIHubbard_8c_source.html#l00621">child_CisAjt_MPIsingle()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01134">child_CisAjtCkuAku_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00914">child_CisAjtCkuAlv_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01499">child_GC_Ajt_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01429">child_GC_Cis_MPI()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l00886">child_GC_CisAisCjuAjv_GeneralSpin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l01422">child_GC_CisAisCjuAjv_GeneralSpin_MPIsingle()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l00217">child_GC_CisAisCjuAjv_spin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l00665">child_GC_CisAisCjuAjv_spin_MPIsingle()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l01183">child_GC_CisAit_GeneralSpin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l02030">child_GC_CisAit_spin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l00103">child_GC_CisAitCiuAiv_spin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l00550">child_GC_CisAitCiuAiv_spin_MPIsingle()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l00960">child_GC_CisAitCjuAju_GeneralSpin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l00320">child_GC_CisAitCjuAju_spin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l01036">child_GC_CisAitCjuAjv_GeneralSpin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l01574">child_GC_CisAitCjuAjv_GeneralSpin_MPIsingle()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00802">child_GC_CisAjt_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00350">child_GC_CisAjtCkuAku_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00548">child_GC_CisAjtCkuAlv_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbard_8c_source.html#l00093">child_GC_general_hopp_MPIdouble()</a>, <a class="el" href="mltplyMPIHubbard_8c_source.html#l00274">child_GC_general_hopp_MPIsingle()</a>, <a class="el" href="mltplyMPIHubbard_8c_source.html#l00396">child_general_hopp_MPIdouble()</a>, <a class="el" href="mltplyMPIHubbard_8c_source.html#l00507">child_general_hopp_MPIsingle()</a>, <a class="el" href="mltplyMPISpin_8c_source.html#l00106">child_general_int_spin_MPIdouble()</a>, <a class="el" href="mltplyMPISpin_8c_source.html#l00267">child_general_int_spin_MPIsingle()</a>, <a class="el" href="mltplyMPISpin_8c_source.html#l00185">child_general_int_spin_TotalS_MPIdouble()</a>, <a class="el" href="diagonalcalc_8c_source.html#l00243">diagonalcalcForTE()</a>, <a class="el" href="dSFMT_8c_source.html#l00657">dsfmt_chk_init_by_array()</a>, <a class="el" href="dSFMT_8c_source.html#l00626">dsfmt_chk_init_gen_rand()</a>, <a class="el" href="CalcByLOBPCG_8c_source.html#l00178">Initialize_wave()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00068">InitializeMPI()</a>, <a class="el" href="HPhiMain_8c_source.html#l00647">main()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l01384">MakeExcitedList()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00261">MaxMPI_d()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00244">MaxMPI_li()</a>, <a class="el" href="anomalous__pair_8c_source.html#l00369">multiply_anomalous_term()</a>, <a class="el" href="nbody__interall_8c_source.html#l01602">multiply_nbody_hubbard_term()</a>, <a class="el" href="nbody__interall_8c_source.html#l01561">multiply_nbody_hubbardgc_term()</a>, <a class="el" href="nbody__interall_8c_source.html#l01300">multiply_nbody_pair()</a>, <a class="el" href="nbody__interall_8c_source.html#l01337">multiply_nbody_pair_general_spin_gc()</a>, <a class="el" href="nbody__interall_8c_source.html#l01375">multiply_nbody_pair_spin()</a>, <a class="el" href="nbody__interall_8c_source.html#l01249">multiply_nbody_pair_spin_general_spin()</a>, <a class="el" href="nbody__interall_8c_source.html#l01688">multiply_nbody_spinless_term()</a>, <a class="el" href="nbody__interall_8c_source.html#l01647">multiply_nbody_spinlessgc_term()</a>, <a class="el" href="CalcByLOBPCG_8c_source.html#l00325">Output_restart()</a>, <a class="el" href="phys_8c_source.html#l00078">phys()</a>, <a class="el" href="sz_8c_source.html#l01798">Read_sz()</a>, <a class="el" href="readdef_8c_source.html#l01274">ReadDefFileIdxPara()</a>, <a class="el" href="readdef_8c_source.html#l00495">ReadNBodyLineMPI()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00295">SumMPI_d()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00278">SumMPI_dc()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00329">SumMPI_i()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00312">SumMPI_li()</a>, <a class="el" href="sz_8c_source.html#l00109">sz()</a>, <a class="el" href="mltplyMPIBatched_8c_source.html#l02384">X_child_GC_CisAitCiuAiv_spin_MPIsingle_batched()</a>, <a class="el" href="mltplyMPIBatched_8c_source.html#l01284">X_child_GC_general_hopp_MPIdouble_batched()</a>, <a class="el" href="mltplyMPIBatched_8c_source.html#l00830">X_child_GC_general_hopp_MPIsingle_batched()</a>, <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00384">X_child_GC_general_hopp_SpinlessFermion_MPIdouble()</a>, <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00497">X_child_GC_general_hopp_SpinlessFermion_MPIsingle()</a>, <a class="el" href="mltplyMPIBatched_8c_source.html#l00344">X_child_GC_general_hopp_SpinlessFermion_MPIsingle_batched()</a>, <a class="el" href="mltplyMPIBatched_8c_source.html#l01727">X_child_GC_InterAll_Hubbard_MPI_batched()</a>, <a class="el" href="mltplyMPIBatched_8c_source.html#l01985">X_child_general_hopp_MPIdouble_batched()</a>, <a class="el" href="mltplyMPIBatched_8c_source.html#l00957">X_child_general_hopp_MPIsingle_batched()</a>, <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00064">X_child_general_hopp_Spinless_MPIdouble()</a>, <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00180">X_child_general_hopp_Spinless_MPIsingle()</a>, <a class="el" href="mltplyMPIBatched_8c_source.html#l00478">X_child_general_hopp_Spinless_MPIsingle_batched()</a>, <a class="el" href="mltplyMPIBatched_8c_source.html#l02652">X_child_general_int_spin_MPIsingle_batched()</a>, <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00678">X_CisAjt_SpinlessFermion_MPI()</a>, <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00915">X_CisAjtCkuAlv_SpinlessFermion_MPI()</a>, <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00777">X_GC_CisAjt_SpinlessFermion_MPI()</a>, and <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l01045">X_GC_CisAjtCkuAlv_SpinlessFermion_MPI()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="restart__checkpoint_8c_source.html#l00132">allreduce_xor_sum()</a>, <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00673">ApplySpinlessOneBody()</a>, <a class="el" href="restart__checkpoint_8c_source.html#l00141">bcast_words()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00505">BcastMPI_i()</a>, <a class="el" href="CalcSpectrumByKPM_8c_source.html#l00084">BcastRoot_d()</a>, <a class="el" href="TEKrylov_8c_source.html#l00067">BcastRoot_d()</a>, <a class="el" href="TEKrylov_8c_source.html#l00057">BcastRoot_i()</a>, <a class="el" href="restart__checkpoint_8c_source.html#l00061">build_identity()</a>, <a class="el" href="anomalous__pair_8c_source.html#l00512">calc_anomalousg_term_hubbardgc()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01393">calc_nbodyg_term()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01349">calc_nbodyg_term_general_spin_gc()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01188">calc_nbodyg_term_hubbard()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01137">calc_nbodyg_term_hubbardgc()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01433">calc_nbodyg_term_spin()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01294">calc_nbodyg_term_spinless()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01243">calc_nbodyg_term_spinlessgc()</a>, <a class="el" href="CalcByCanonicalTPQ_8c_source.html#l00120">CalcByCanonicalTPQ()</a>, <a class="el" href="CalcByLanczos_8c_source.html#l00088">CalcByLanczos()</a>, <a class="el" href="CalcByLOBPCG_8c_source.html#l00847">CalcByLOBPCG()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00260">CalcOneSpectrum()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l01489">CalcSpectrum()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00531">CalcSpectrumByBiCG()</a>, <a class="el" href="CalcSpectrumByKPM_8c_source.html#l00674">CalcSpectrumByKPM()</a>, <a class="el" href="CalcSpectrumByLanczos_8c_source.html#l00043">CalcSpectrumByLanczos()</a>, <a class="el" href="CalcSpectrumByTPQ_8c_source.html#l00135">CalcSpectrumByTPQ()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00999">CalcSpectrumMultiBra()</a>, <a class="el" href="CheckMPI_8c_source.html#l00069">CheckMPI()</a>, <a class="el" href="CheckMPI_8c_source.html#l00544">CheckMPI_Summary()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01645">child_Ajt_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01559">child_Cis_MPI()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l01347">child_CisAit_GeneralSpin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l02111">child_CisAit_spin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l01714">child_CisAitCjuAjv_GeneralSpin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l01935">child_CisAitCjuAjv_GeneralSpin_MPIsingle()</a>, <a class="el" href="mltplyMPIHubbard_8c_source.html#l00169">child_CisAjt_MPIdouble()</a>, <a class="el" href="mltplyMPIHubbard_8c_source.html#l00619">child_CisAjt_MPIsingle()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01130">child_CisAjtCkuAku_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00912">child_CisAjtCkuAlv_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01495">child_GC_Ajt_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01425">child_GC_Cis_MPI()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l00886">child_GC_CisAisCjuAjv_GeneralSpin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l01424">child_GC_CisAisCjuAjv_GeneralSpin_MPIsingle()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l00217">child_GC_CisAisCjuAjv_spin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l00665">child_GC_CisAisCjuAjv_spin_MPIsingle()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l01183">child_GC_CisAit_GeneralSpin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l02032">child_GC_CisAit_spin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l00103">child_GC_CisAitCiuAiv_spin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l00550">child_GC_CisAitCiuAiv_spin_MPIsingle()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l00960">child_GC_CisAitCjuAju_GeneralSpin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l00320">child_GC_CisAitCjuAju_spin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l01036">child_GC_CisAitCjuAjv_GeneralSpin_MPIdouble()</a>, <a class="el" href="mltplyMPISpinCore_8c_source.html#l01576">child_GC_CisAitCjuAjv_GeneralSpin_MPIsingle()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00800">child_GC_CisAjt_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00350">child_GC_CisAjtCkuAku_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00548">child_GC_CisAjtCkuAlv_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbard_8c_source.html#l00093">child_GC_general_hopp_MPIdouble()</a>, <a class="el" href="mltplyMPIHubbard_8c_source.html#l00274">child_GC_general_hopp_MPIsingle()</a>, <a class="el" href="mltplyMPIHubbard_8c_source.html#l00396">child_general_hopp_MPIdouble()</a>, <a class="el" href="mltplyMPIHubbard_8c_source.html#l00507">child_general_hopp_MPIsingle()</a>, <a class="el" href="mltplyMPISpin_8c_source.html#l00107">child_general_int_spin_MPIdouble()</a>, <a class="el" href="mltplyMPISpin_8c_source.html#l00278">child_general_int_spin_MPIsingle()</a>, <a class="el" href="mltplyMPISpin_8c_source.html#l00191">child_general_int_spin_TotalS_MPIdouble()</a>, <a class="el" href="mltply__csr__mpi_8c_source.html#l00321">csr_mpi_partner()</a>, <a class="el" href="mltply__csr__mpi_8c_source.html#l00661">CsrMpiApply()</a>, <a class="el" href="diagonalcalc_8c_source.html#l00249">diagonalcalcForTE()</a>, <a class="el" href="dSFMT_8c_source.html#l00657">dsfmt_chk_init_by_array()</a>, <a class="el" href="dSFMT_8c_source.html#l00626">dsfmt_chk_init_gen_rand()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00602">ExscanMPI_li()</a>, <a class="el" href="green__output_8c_source.html#l00448">GreenOutputMergePartials()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00132">InitializeMPI()</a>, <a class="el" href="Lanczos__EigenVector_8c_source.html#l00088">Lanczos_EigenVector()</a>, <a class="el" href="HPhiMain_8c_source.html#l00768">main()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l01974">MakeExcitedList()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00400">MaxMPI_d()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00378">MaxMPI_li()</a>, <a class="el" href="mltply_8c_source.html#l00092">mltply()</a>, <a class="el" href="mltply__csr_8c_source.html#l00460">MltplyCsrActive()</a>, <a class="el" href="anomalous__pair_8c_source.html#l00380">multiply_anomalous_term()</a>, <a class="el" href="nbody__interall_8c_source.html#l01599">multiply_nbody_hubbard_term()</a>, <a class="el" href="nbody__interall_8c_source.html#l01558">multiply_nbody_hubbardgc_term()</a>, <a class="el" href="nbody__interall_8c_source.html#l01297">multiply_nbody_pair()</a>, <a class="el" href="nbody__interall_8c_source.html#l01334">multiply_nbody_pair_general_spin_gc()</a>, <a class="el" href="nbody__interall_8c_source.html#l01372">multiply_nbody_pair_spin()</a>, <a class="el" href="nbody__interall_8c_source.html#l01246">multiply_nbody_pair_spin_general_spin()</a>, <a class="el" href="nbody__interall_8c_source.html#l01685">multiply_nbody_spinless_term()</a>, <a class="el" href="nbody__interall_8c_source.html#l01644">multiply_nbody_spinlessgc_term()</a>, <a class="el" href="mpi__partner__basis_8c_source.html#l00093">PartnerBasisPrepare()</a>, <a class="el" href="phys_8c_source.html#l00137">phys()</a>, <a class="el" href="sz_8c_source.html#l01781">Read_sz()</a>, <a class="el" href="readdef_8c_source.html#l01964">ReadDefFileIdxPara()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00578">ReadEigenEnergies()</a>, <a class="el" href="readdef_8c_source.html#l00768">ReadNBodyLineMPI()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00338">ReadTMComponents_BiCG()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l01179">RunMultiOpFiniteTLoop()</a>, <a class="el" href="xsetmem_8c_source.html#l00079">setmem_def()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00445">SumMPI_d()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00422">SumMPI_dc()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00485">SumMPI_i()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00464">SumMPI_li()</a>, <a class="el" href="sz_8c_source.html#l00109">sz()</a>, <a class="el" href="expec__trace__ham_8c_source.html#l00506">trace_ham_collect()</a>, <a class="el" href="expec__trace__finalize_8c_source.html#l00056">TraceFinalizeEnergyPlan()</a>, <a class="el" href="mltplyMPIBatched_8c_source.html#l02385">X_child_GC_CisAitCiuAiv_spin_MPIsingle_batched()</a>, <a class="el" href="mltplyMPIBatched_8c_source.html#l01285">X_child_GC_general_hopp_MPIdouble_batched()</a>, <a class="el" href="mltplyMPIBatched_8c_source.html#l00831">X_child_GC_general_hopp_MPIsingle_batched()</a>, <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00384">X_child_GC_general_hopp_SpinlessFermion_MPIdouble()</a>, <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00497">X_child_GC_general_hopp_SpinlessFermion_MPIsingle()</a>, <a class="el" href="mltplyMPIBatched_8c_source.html#l00345">X_child_GC_general_hopp_SpinlessFermion_MPIsingle_batched()</a>, <a class="el" href="mltplyMPIBatched_8c_source.html#l01728">X_child_GC_InterAll_Hubbard_MPI_batched()</a>, <a class="el" href="mltplyMPIBatched_8c_source.html#l01986">X_child_general_hopp_MPIdouble_batched()</a>, <a class="el" href="mltplyMPIBatched_8c_source.html#l00958">X_child_general_hopp_MPIsingle_batched()</a>, <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00064">X_child_general_hopp_Spinless_MPIdouble()</a>, <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00180">X_child_general_hopp_Spinless_MPIsingle()</a>, <a class="el" href="mltplyMPIBatched_8c_source.html#l00479">X_child_general_hopp_Spinless_MPIsingle_batched()</a>, <a class="el" href="mltplyMPIBatched_8c_source.html#l02653">X_child_general_int_spin_MPIsingle_batched()</a>, <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00802">X_CisAjtCkuAlv_SpinlessFermion_MPI()</a>, and <a class="el" href="mltplyMPISpinlessFermion_8c_source.html#l00932">X_GC_CisAjtCkuAlv_SpinlessFermion_MPI()</a>.</p>
+
+</div>
+</div>
+<a id="af74ccff41fb336651fd0ae1e69c739c0" name="af74ccff41fb336651fd0ae1e69c739c0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af74ccff41fb336651fd0ae1e69c739c0">&#9670;&#160;</a></span>ExpecLocalActive()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int ExpecLocalActive </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Read whether ExpecLocal mode is currently active. </p>
+<dl class="section return"><dt>Returns</dt><dd>Non-zero iff ExpecLocal mode is active. </dd></dl>
+<dl class="section author"><dt>Author</dt><dd>Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00103">103</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00068">iExpecLocal</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="anomalous__pair_8c_source.html#l00512">calc_anomalousg_term_hubbardgc()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01393">calc_nbodyg_term()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01349">calc_nbodyg_term_general_spin_gc()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01188">calc_nbodyg_term_hubbard()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01137">calc_nbodyg_term_hubbardgc()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01433">calc_nbodyg_term_spin()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01294">calc_nbodyg_term_spinless()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01243">calc_nbodyg_term_spinlessgc()</a>, <a class="el" href="mltply_8c_source.html#l00092">mltply()</a>, <a class="el" href="anomalous__pair_8c_source.html#l00380">multiply_anomalous_term()</a>, and <a class="el" href="phys_8c_source.html#l00137">phys()</a>.</p>
+
+</div>
+</div>
+<a id="aff930f2bd7493b14a01a95dde0397d94" name="aff930f2bd7493b14a01a95dde0397d94"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aff930f2bd7493b14a01a95dde0397d94">&#9670;&#160;</a></span>ExpecLocalEnter()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ExpecLocalEnter </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Enter ExpecLocal mode. Nesting is a programming error and aborts (assert). Also clears the sticky error flag for the new local-evaluation session. </p>
+<p>ExpecLocal mode: per-rank, no-communication evaluation of FullDiag observables (phase 3a). While active (between <a class="el" href="wrapperMPI_8h.html#aff930f2bd7493b14a01a95dde0397d94" title="ExpecLocal mode: per-rank, no-communication evaluation of FullDiag observables (phase 3a)....">ExpecLocalEnter()</a> and <a class="el" href="wrapperMPI_8h.html#ab0a0f068368d495f801d98957ddff65e" title="Leave ExpecLocal mode. Asserts the mode was active.">ExpecLocalLeave()</a>), the wrapperMPI reduction/broadcast helpers reachable from the expec_* layer become no-communication pass-throughs and <a class="el" href="wrapperMPI_8h.html#a2abfe04445bd797efbd04144652cfe0e" title="MPI file I/O (open) wrapper. Only the root node (myrank = 0) should be open/read/write (small) parame...">fopenMPI()</a> opens files at the calling rank instead of gating to rank 0. See docs/superpowers/specs/2026-07-11-expec-call-inventory.md for the frozen contract of which calls are hooked this way.</p>
+<dl class="section author"><dt>Author</dt><dd>Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00084">84</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00068">iExpecLocal</a>, and <a class="el" href="wrapperMPI_8c_source.html#l00076">iExpecLocalError</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="phys_8c_source.html#l00137">phys()</a>.</p>
+
+</div>
+</div>
+<a id="a2e8c8c683b658389145e337fd4c6fd9a" name="a2e8c8c683b658389145e337fd4c6fd9a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2e8c8c683b658389145e337fd4c6fd9a">&#9670;&#160;</a></span>ExpecLocalError()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int ExpecLocalError </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Read the sticky ExpecLocal error flag accumulated since the last <a class="el" href="#aff930f2bd7493b14a01a95dde0397d94" title="Enter ExpecLocal mode. Nesting is a programming error and aborts (assert). Also clears the sticky err...">ExpecLocalEnter()</a>. Always defined regardless of <a class="el" href="#af74ccff41fb336651fd0ae1e69c739c0" title="Read whether ExpecLocal mode is currently active.">ExpecLocalActive()</a>. </p>
+<dl class="section return"><dt>Returns</dt><dd>Non-zero iff <a class="el" href="#a0526428f7152437bfb0ba396db59aa17" title="Record a deferred ExpecLocal error (e.g. a defensive raw-MPI guard fired). Always defined regardless ...">ExpecLocalSetError()</a> was called since <a class="el" href="#aff930f2bd7493b14a01a95dde0397d94" title="Enter ExpecLocal mode. Nesting is a programming error and aborts (assert). Also clears the sticky err...">ExpecLocalEnter()</a>. </dd></dl>
+<dl class="section author"><dt>Author</dt><dd>Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00121">121</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00076">iExpecLocalError</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="phys__distributed__local_8c_source.html#l00096">phys_stateparallel_local_loop()</a>.</p>
+
+</div>
+</div>
+<a id="ab0a0f068368d495f801d98957ddff65e" name="ab0a0f068368d495f801d98957ddff65e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0a0f068368d495f801d98957ddff65e">&#9670;&#160;</a></span>ExpecLocalLeave()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ExpecLocalLeave </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Leave ExpecLocal mode. Asserts the mode was actually active (leaving without entering is a programming error). </p>
+<p>Leave ExpecLocal mode. Asserts the mode was active.</p>
+<dl class="section author"><dt>Author</dt><dd>Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00094">94</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00068">iExpecLocal</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="phys_8c_source.html#l00137">phys()</a>.</p>
+
+</div>
+</div>
+<a id="a0526428f7152437bfb0ba396db59aa17" name="a0526428f7152437bfb0ba396db59aa17"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0526428f7152437bfb0ba396db59aa17">&#9670;&#160;</a></span>ExpecLocalSetError()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ExpecLocalSetError </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Record a deferred ExpecLocal error (e.g. a defensive raw-MPI guard fired). Always defined regardless of <a class="el" href="#af74ccff41fb336651fd0ae1e69c739c0" title="Read whether ExpecLocal mode is currently active.">ExpecLocalActive()</a>, so guard call sites never need to special-case it. </p>
+<p>Record a deferred ExpecLocal error (e.g. a defensive guard fired). Always defined, regardless of <a class="el" href="wrapperMPI_8h.html#af74ccff41fb336651fd0ae1e69c739c0" title="Read whether ExpecLocal mode is currently active.">ExpecLocalActive()</a>.</p>
+<dl class="section author"><dt>Author</dt><dd>Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00112">112</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00076">iExpecLocalError</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="anomalous__pair_8c_source.html#l00512">calc_anomalousg_term_hubbardgc()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01393">calc_nbodyg_term()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01349">calc_nbodyg_term_general_spin_gc()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01188">calc_nbodyg_term_hubbard()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01137">calc_nbodyg_term_hubbardgc()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01433">calc_nbodyg_term_spin()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01294">calc_nbodyg_term_spinless()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01243">calc_nbodyg_term_spinlessgc()</a>, and <a class="el" href="anomalous__pair_8c_source.html#l00380">multiply_anomalous_term()</a>.</p>
+
+</div>
+</div>
+<a id="a0e077e31a1de6b8b8480877821aa97ca" name="a0e077e31a1de6b8b8480877821aa97ca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0e077e31a1de6b8b8480877821aa97ca">&#9670;&#160;</a></span>ExscanMPI_li()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned long int ExscanMPI_li </td>
+          <td>(</td>
+          <td class="paramtype">unsigned long int</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00602">602</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>, and <a class="el" href="global_8c_source.html#l00204">myrank</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="restart__checkpoint_8c_source.html#l00047">RestartLocalOffset()</a>.</p>
 
 </div>
 </div>
@@ -331,7 +576,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>MPI file I/O (get a line, fgets) wrapper. Only the root node (<a class="el" href="global_8c.html#aa8a2431e50f9fc7d8c78af300d5f3bee" title="Process ID, defined in InitializeMPI().">myrank</a> = 0) reads and broadcast string. </p>
+<p>MPI file I/O (get a non-comment line, fgets) wrapper. Only the root node (<a class="el" href="global_8c.html#aa8a2431e50f9fc7d8c78af300d5f3bee" title="Process ID, defined in InitializeMPI().">myrank</a> = 0) reads and broadcasts the string. </p>
 <dl class="section return"><dt>Returns</dt><dd>The same as that of fgets </dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Mitsuaki Kawamura (The University of Tokyo) </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
@@ -343,11 +588,108 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00195">195</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00339">339</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
 
-<p class="reference">References <a class="el" href="global_8c_source.html#l00190">myrank</a>.</p>
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00291">fgetsMPIImpl()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00434">GetFileName()</a>, <a class="el" href="input_8c_source.html#l00020">inputHam()</a>, <a class="el" href="sz_8c_source.html#l01798">Read_sz()</a>, <a class="el" href="readdef_8c_source.html#l00247">ReadcalcmodFile()</a>, <a class="el" href="readdef_8c_source.html#l01274">ReadDefFileIdxPara()</a>, <a class="el" href="readdef_8c_source.html#l00579">ReadDefFileNInt()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00399">ReadEigenEnergy()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00535">ReadSingleExcitationSet()</a>, <a class="el" href="Lanczos__EigenValue_8c_source.html#l00659">ReadTMComponents()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00196">ReadTMComponents_BiCG()</a>, <a class="el" href="CalcSpectrumByTPQ_8c_source.html#l00040">ReadTPQData()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l01300">SetOmega()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00769">CheckNoExtraOperatorLines()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00016">read_header_count()</a>, <a class="el" href="sz_8c_source.html#l01781">Read_sz()</a>, <a class="el" href="readdef_8c_source.html#l00424">ReadcalcmodFile()</a>, <a class="el" href="readdef_8c_source.html#l01964">ReadDefFileIdxPara()</a>, <a class="el" href="readdef_8c_source.html#l00979">ReadDefFileNInt()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00578">ReadEigenEnergies()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00896">ReadPairExcitationSet()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00795">ReadSingleExcitationSet()</a>, <a class="el" href="Lanczos__EigenValue_8c_source.html#l00793">ReadTMComponents()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00338">ReadTMComponents_BiCG()</a>, <a class="el" href="CalcSpectrumByTPQ_8c_source.html#l00040">ReadTPQData()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00168">ReadTransSymFile()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l01877">SetOmega()</a>.</p>
+
+</div>
+</div>
+<a id="a099e95b0342590904014b1518b46cdbe" name="a099e95b0342590904014b1518b46cdbe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a099e95b0342590904014b1518b46cdbe">&#9670;&#160;</a></span>fgetsMPIAllowComments()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">char * fgetsMPIAllowComments </td>
+          <td>(</td>
+          <td class="paramtype">char *</td>          <td class="paramname"><span class="paramname"><em>InputString</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>maxcount</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">FILE *</td>          <td class="paramname"><span class="paramname"><em>fp</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>MPI file I/O wrapper that preserves blank and comment lines. Only the root node (<a class="el" href="global_8c.html#aa8a2431e50f9fc7d8c78af300d5f3bee" title="Process ID, defined in InitializeMPI().">myrank</a> = 0) reads and broadcasts the string. </p>
+<dl class="section return"><dt>Returns</dt><dd>The same as that of fgets </dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[out]</td><td class="paramname">InputString</td><td>read line.  </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">maxcount</td><td>Length of string  </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">fp</td><td>file pointer </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00351">351</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00291">fgetsMPIImpl()</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="readdef_8c_source.html#l00686">GetFileName()</a>, and <a class="el" href="Lanczos__EigenValue_8c_source.html#l00793">ReadTMComponents()</a>.</p>
+
+</div>
+</div>
+<a id="aaeae5e7752af34cdc8ac7f828a4c1497" name="aaeae5e7752af34cdc8ac7f828a4c1497"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaeae5e7752af34cdc8ac7f828a4c1497">&#9670;&#160;</a></span>fgetsMPIImpl()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">char * fgetsMPIImpl </td>
+          <td>(</td>
+          <td class="paramtype">char *</td>          <td class="paramname"><span class="paramname"><em>InputString</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>maxcount</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">FILE *</td>          <td class="paramname"><span class="paramname"><em>fp</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>skip_comments</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[out]</td><td class="paramname">InputString</td><td>read line.  </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">maxcount</td><td>Length of string  </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">fp</td><td>file pointer  </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">skip_comments</td><td>Skip blank and comment lines when nonzero. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00291">291</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00068">iExpecLocal</a>, and <a class="el" href="global_8c_source.html#l00204">myrank</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="wrapperMPI_8c_source.html#l00339">fgetsMPI()</a>, and <a class="el" href="wrapperMPI_8c_source.html#l00351">fgetsMPIAllowComments()</a>.</p>
 
 </div>
 </div>
@@ -369,11 +711,11 @@ Functions</h2></td></tr>
 <p>MPI Finitialization wrapper. </p>
 <dl class="section author"><dt>Author</dt><dd>Mitsuaki Kawamura (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00111">111</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00178">178</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
 
-<p class="reference">References <a class="el" href="global_8c_source.html#l00190">myrank</a>, and <a class="el" href="global_8c_source.html#l00193">stdoutMPI</a>.</p>
+<p class="reference">References <a class="el" href="global_8c_source.html#l00204">myrank</a>, and <a class="el" href="global_8c_source.html#l00209">stdoutMPI</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00647">main()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l01384">MakeExcitedList()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00768">main()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l01974">MakeExcitedList()</a>, and <a class="el" href="restart__checkpoint_8c_source.html#l00227">RestartWriteUnit()</a>.</p>
 
 </div>
 </div>
@@ -406,11 +748,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00178">178</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00269">269</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
 
-<p class="reference">References <a class="el" href="global_8c_source.html#l00190">myrank</a>.</p>
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00068">iExpecLocal</a>, and <a class="el" href="global_8c_source.html#l00204">myrank</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="FileIO_8c_source.html#l00027">childfopenMPI()</a>, <a class="el" href="readdef_8c_source.html#l00434">GetFileName()</a>, <a class="el" href="readdef_8c_source.html#l00247">ReadcalcmodFile()</a>, <a class="el" href="readdef_8c_source.html#l01274">ReadDefFileIdxPara()</a>, <a class="el" href="readdef_8c_source.html#l00579">ReadDefFileNInt()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l00535">ReadSingleExcitationSet()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="FileIO_8c_source.html#l00027">childfopenMPI()</a>, <a class="el" href="readdef_8c_source.html#l00686">GetFileName()</a>, <a class="el" href="readdef_8c_source.html#l00424">ReadcalcmodFile()</a>, <a class="el" href="readdef_8c_source.html#l01964">ReadDefFileIdxPara()</a>, <a class="el" href="readdef_8c_source.html#l00979">ReadDefFileNInt()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00896">ReadPairExcitationSet()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00795">ReadSingleExcitationSet()</a>, <a class="el" href="symmetry__basis__io_8c_source.html#l00168">ReadTransSymFile()</a>, and <a class="el" href="symmetry__basis__io_8c_source.html#l00034">ReadTransSymNInt()</a>.</p>
 
 </div>
 </div>
@@ -436,11 +778,11 @@ Functions</h2></td></tr>
 <p>MPI initialization wrapper Process ID (<a class="el" href="global_8c.html#aa8a2431e50f9fc7d8c78af300d5f3bee" title="Process ID, defined in InitializeMPI().">myrank</a>), Number of processes (<a class="el" href="global_8c.html#ae68326adc3b3862f1162832f70727b06" title="Number of processors, defined in InitializeMPI().">nproc</a>), Number of threads (<a class="el" href="global_8c.html#a2b6a46c4274b223ea03fb4a7b80f4a5a" title="Number of Threads, defined in InitializeMPI().">nthreads</a>), and pointer to the standard output (<a class="el" href="global_8c.html#abacbc82cf67663cd6f3708f1274ac207" title="File pointer to the standard output defined in InitializeMPI().">stdoutMPI</a>) are specified here. </p>
 <dl class="section author"><dt>Author</dt><dd>Mitsuaki Kawamura (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00068">68</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00132">132</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
 
-<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00157">exitMPI()</a>, <a class="el" href="global_8c_source.html#l00192">iFlgMPIBatch</a>, <a class="el" href="global_8c_source.html#l00190">myrank</a>, <a class="el" href="global_8c_source.html#l00189">nproc</a>, <a class="el" href="global_8c_source.html#l00191">nthreads</a>, <a class="el" href="splash_8c_source.html#l00025">splash()</a>, and <a class="el" href="global_8c_source.html#l00193">stdoutMPI</a>.</p>
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>, <a class="el" href="global_8c_source.html#l00207">iFlgMPIBasisCache</a>, <a class="el" href="global_8c_source.html#l00206">iFlgMPIBatch</a>, <a class="el" href="global_8c_source.html#l00204">myrank</a>, <a class="el" href="global_8c_source.html#l00203">nproc</a>, <a class="el" href="global_8c_source.html#l00205">nthreads</a>, <a class="el" href="splash_8c_source.html#l00026">splash()</a>, and <a class="el" href="global_8c_source.html#l00209">stdoutMPI</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00647">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00768">main()</a>.</p>
 
 </div>
 </div>
@@ -469,11 +811,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00261">261</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00400">400</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
 
-<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00157">exitMPI()</a>.</p>
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>, and <a class="el" href="wrapperMPI_8c_source.html#l00068">iExpecLocal</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="check_8c_source.html#l00078">check()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="check_8c_source.html#l00079">check()</a>.</p>
 
 </div>
 </div>
@@ -502,11 +844,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00244">244</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00378">378</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
 
-<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00157">exitMPI()</a>.</p>
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>, and <a class="el" href="wrapperMPI_8c_source.html#l00068">iExpecLocal</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcByCanonicalTPQ_8c_source.html#l00055">CalcByCanonicalTPQ()</a>, <a class="el" href="CalcByTPQ_8c_source.html#l00093">CalcByTPQ()</a>, <a class="el" href="check_8c_source.html#l00078">check()</a>, <a class="el" href="PairExSpin_8c_source.html#l00372">GetPairExcitedStateGeneralSpin()</a>, <a class="el" href="PairExSpin_8c_source.html#l00267">GetPairExcitedStateHalfSpin()</a>, <a class="el" href="PairExHubbard_8c_source.html#l00137">GetPairExcitedStateHubbard()</a>, <a class="el" href="SingleExHubbard_8c_source.html#l00034">GetSingleExcitedStateHubbard()</a>, <a class="el" href="SingleExHubbard_8c_source.html#l00110">GetSingleExcitedStateHubbardGC()</a>, <a class="el" href="CalcByLOBPCG_8c_source.html#l00178">Initialize_wave()</a>, and <a class="el" href="xsetmem_8c_source.html#l00217">setmem_large()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="check_8c_source.html#l00079">check()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00554">CheckFiniteTLoopEigenVector()</a>, <a class="el" href="mltply__csr_8c_source.html#l00376">csr_selfcheck_if_requested()</a>, <a class="el" href="PairExSpin_8c_source.html#l00372">GetPairExcitedStateGeneralSpin()</a>, <a class="el" href="PairExSpin_8c_source.html#l00267">GetPairExcitedStateHalfSpin()</a>, <a class="el" href="PairExHubbard_8c_source.html#l00134">GetPairExcitedStateHubbard()</a>, <a class="el" href="SingleExHubbard_8c_source.html#l00034">GetSingleExcitedStateHubbard()</a>, <a class="el" href="SingleExHubbard_8c_source.html#l00110">GetSingleExcitedStateHubbardGC()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00578">ReadEigenEnergies()</a>, <a class="el" href="xsetmem_8c_source.html#l00245">setmem_large()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l01877">SetOmega()</a>, and <a class="el" href="TEKrylov_8c_source.html#l00083">TEKrylovSetup()</a>.</p>
 
 </div>
 </div>
@@ -539,11 +881,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00362">362</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00545">545</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
 
-<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00278">SumMPI_dc()</a>.</p>
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00068">iExpecLocal</a>, and <a class="el" href="wrapperMPI_8c_source.html#l00422">SumMPI_dc()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00098">CalcOneSpectrum()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l00632">CalcSpectrumMultiBra()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrum_8c_source.html#l00260">CalcOneSpectrum()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00999">CalcSpectrumMultiBra()</a>, and <a class="el" href="CalcSpectrumByKPM_8c_source.html#l00207">EstimateBounds()</a>.</p>
 
 </div>
 </div>
@@ -572,11 +914,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00295">295</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00445">445</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
 
-<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00157">exitMPI()</a>.</p>
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>, and <a class="el" href="wrapperMPI_8c_source.html#l00068">iExpecLocal</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CG__EigenVector_8c_source.html#l00030">CG_EigenVector()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00674">expec_energy_flct_GeneralSpin()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00553">expec_energy_flct_GeneralSpinGC()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00601">expec_energy_flct_HalfSpin()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00481">expec_energy_flct_HalfSpinGC()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00358">expec_energy_flct_Hubbard()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00238">expec_energy_flct_HubbardGC()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00724">expec_energy_flct_SpinlessFermionGC()</a>, <a class="el" href="Lanczos__EigenVector_8c_source.html#l00087">Lanczos_EigenVector()</a>, and <a class="el" href="PowerLanczos_8c_source.html#l00020">PowerLanczos()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcByTEM_8c_source.html#l00335">calc_by_tem()</a>, <a class="el" href="CG__EigenVector_8c_source.html#l00030">CG_EigenVector()</a>, <a class="el" href="symmetry__fulldiag_8c_source.html#l00101">check_state()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00324">EvaluateHubbardMoments()</a>, <a class="el" href="symmetry__observables_8c_source.html#l00008">EvaluateSymmetrySpinGCMoments()</a>, <a class="el" href="symmetry__observables_8c_source.html#l00070">EvaluateSymmetrySpinlessGCMoments()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00564">expec_energy_flct_GeneralSpin()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00452">expec_energy_flct_GeneralSpinGC()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00491">expec_energy_flct_HalfSpin()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00409">expec_energy_flct_HalfSpinGC()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00270">expec_energy_flct_HubbardGC()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00614">expec_energy_flct_SpinlessFermionGC()</a>, <a class="el" href="Lanczos__EigenVector_8c_source.html#l00088">Lanczos_EigenVector()</a>, <a class="el" href="PowerLanczos_8c_source.html#l00020">PowerLanczos()</a>, <a class="el" href="restart__checkpoint_8c_source.html#l00543">read_sector_cross_rank()</a>, <a class="el" href="restart__checkpoint_8c_source.html#l00420">read_set_files()</a>, <a class="el" href="restart__checkpoint_8c_source.html#l00853">RestartReadLegacyRaw()</a>, <a class="el" href="TEKrylov_8c_source.html#l00083">TEKrylovSetup()</a>, <a class="el" href="symmetry__checkpoint_8c_source.html#l00158">vector_digest()</a>, and <a class="el" href="restart__checkpoint_8c_source.html#l00186">write_part()</a>.</p>
 
 </div>
 </div>
@@ -605,11 +947,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00278">278</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00422">422</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
 
-<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00157">exitMPI()</a>.</p>
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>, and <a class="el" href="wrapperMPI_8c_source.html#l00068">iExpecLocal</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="anomalous__pair_8c_source.html#l00478">calc_anomalousg_term_hubbardgc()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01305">calc_nbodyg_term()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01272">calc_nbodyg_term_general_spin_gc()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01144">calc_nbodyg_term_hubbard()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01104">calc_nbodyg_term_hubbardgc()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01334">calc_nbodyg_term_spin()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01228">calc_nbodyg_term_spinless()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01188">calc_nbodyg_term_spinlessgc()</a>, <a class="el" href="CalcByLanczos_8c_source.html#l00085">CalcByLanczos()</a>, <a class="el" href="CG__EigenVector_8c_source.html#l00030">CG_EigenVector()</a>, <a class="el" href="expec__cisajs_8c_source.html#l00091">expec_cisajs()</a>, <a class="el" href="expec__cisajs_8c_source.html#l00404">expec_cisajs_Hubbard()</a>, <a class="el" href="expec__cisajs_8c_source.html#l00334">expec_cisajs_HubbardGC()</a>, <a class="el" href="expec__cisajs_8c_source.html#l00737">expec_cisajs_SpinGCGeneral()</a>, <a class="el" href="expec__cisajs_8c_source.html#l00670">expec_cisajs_SpinGCHalf()</a>, <a class="el" href="expec__cisajs_8c_source.html#l00585">expec_cisajs_SpinGeneral()</a>, <a class="el" href="expec__cisajs_8c_source.html#l00524">expec_cisajs_SpinHalf()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00820">expec_cisajscktalt_Hubbard()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00701">expec_cisajscktalt_HubbardGC()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l02026">expec_cisajscktalt_SpinGCGeneral()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l01913">expec_cisajscktalt_SpinGCHalf()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l01263">expec_cisajscktalt_SpinGeneral()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00963">expec_cisajscktalt_SpinHalf()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00113">expec_cisajscktaltdc()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00068">expec_energy_flct()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l01607">expec_Fourbody_SpinGCHalf()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l01383">expec_Sixbody_SpinGCHalf()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l01769">expec_Threebody_SpinGCHalf()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l01098">expec_Threebody_SpinGeneral()</a>, <a class="el" href="FirstMultiply_8c_source.html#l00041">FirstMultiply()</a>, <a class="el" href="Lanczos__EigenValue_8c_source.html#l00085">Lanczos_EigenValue()</a>, <a class="el" href="Lanczos__EigenVector_8c_source.html#l00087">Lanczos_EigenVector()</a>, <a class="el" href="Lanczos__EigenValue_8c_source.html#l00359">Lanczos_GetTridiagonalMatrixComponents()</a>, <a class="el" href="MakeIniVec_8c_source.html#l00041">MakeIniVec()</a>, <a class="el" href="mltply_8c_source.html#l00084">mltply()</a>, <a class="el" href="Multiply_8c_source.html#l00043">Multiply()</a>, <a class="el" href="Multiply_8c_source.html#l00153">MultiplyForCanonicalTPQ()</a>, <a class="el" href="Multiply_8c_source.html#l00080">MultiplyForTEM()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00362">NormMPI_dc()</a>, <a class="el" href="PowerLanczos_8c_source.html#l00020">PowerLanczos()</a>, <a class="el" href="diagonalcalc_8c_source.html#l02019">SetDiagonalTEChemi()</a>, <a class="el" href="diagonalcalc_8c_source.html#l01682">SetDiagonalTEInterAll()</a>, <a class="el" href="diagonalcalc_8c_source.html#l02201">SetDiagonalTETransfer()</a>, <a class="el" href="Lanczos__EigenValue_8c_source.html#l00534">SetInitialVector()</a>, <a class="el" href="expec__totalspin_8c_source.html#l00261">totalspin_Spin()</a>, <a class="el" href="expec__totalspin_8c_source.html#l00454">totalspin_SpinGC()</a>, <a class="el" href="expec__totalspin_8c_source.html#l00718">totalSz_HubbardGC()</a>, <a class="el" href="expec__totalspin_8c_source.html#l00777">totalSz_SpinGC()</a>, and <a class="el" href="wrapperMPI_8c_source.html#l00387">VecProdMPI()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="anomalous__pair_8c_source.html#l00512">calc_anomalousg_term_hubbardgc()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01393">calc_nbodyg_term()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01349">calc_nbodyg_term_general_spin_gc()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01188">calc_nbodyg_term_hubbard()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01137">calc_nbodyg_term_hubbardgc()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01433">calc_nbodyg_term_spin()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01294">calc_nbodyg_term_spinless()</a>, <a class="el" href="nbody__correlation_8c_source.html#l01243">calc_nbodyg_term_spinlessgc()</a>, <a class="el" href="CalcByLanczos_8c_source.html#l00088">CalcByLanczos()</a>, <a class="el" href="CG__EigenVector_8c_source.html#l00030">CG_EigenVector()</a>, <a class="el" href="expec__cisajs_8c_source.html#l00144">expec_cisajs()</a>, <a class="el" href="expec__cisajs_8c_source.html#l00472">expec_cisajs_Hubbard()</a>, <a class="el" href="expec__cisajs_8c_source.html#l00402">expec_cisajs_HubbardGC()</a>, <a class="el" href="expec__cisajs_8c_source.html#l00805">expec_cisajs_SpinGCGeneral()</a>, <a class="el" href="expec__cisajs_8c_source.html#l00738">expec_cisajs_SpinGCHalf()</a>, <a class="el" href="expec__cisajs_8c_source.html#l00653">expec_cisajs_SpinGeneral()</a>, <a class="el" href="expec__cisajs_8c_source.html#l00592">expec_cisajs_SpinHalf()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00792">expec_cisajscktalt_Hubbard()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00673">expec_cisajscktalt_HubbardGC()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l01998">expec_cisajscktalt_SpinGCGeneral()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l01885">expec_cisajscktalt_SpinGCHalf()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l01235">expec_cisajscktalt_SpinGeneral()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00935">expec_cisajscktalt_SpinHalf()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00209">expec_cisajscktaltdc()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00070">expec_energy_flct()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l01579">expec_Fourbody_SpinGCHalf()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l01355">expec_Sixbody_SpinGCHalf()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l01741">expec_Threebody_SpinGCHalf()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l01070">expec_Threebody_SpinGeneral()</a>, <a class="el" href="FirstMultiply_8c_source.html#l00042">FirstMultiply()</a>, <a class="el" href="Lanczos__EigenValue_8c_source.html#l00137">Lanczos_EigenValue()</a>, <a class="el" href="Lanczos__EigenVector_8c_source.html#l00088">Lanczos_EigenVector()</a>, <a class="el" href="Lanczos__EigenValue_8c_source.html#l00476">Lanczos_GetTridiagonalMatrixComponents()</a>, <a class="el" href="MakeIniVec_8c_source.html#l00058">MakeIniVec()</a>, <a class="el" href="mltply_8c_source.html#l00092">mltply()</a>, <a class="el" href="mltply__csr_8c_source.html#l00244">MltplyCsrSelfCheck()</a>, <a class="el" href="Multiply_8c_source.html#l00045">Multiply()</a>, <a class="el" href="Multiply_8c_source.html#l00182">MultiplyForCanonicalTPQ()</a>, <a class="el" href="Multiply_8c_source.html#l00094">MultiplyForTEM()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00545">NormMPI_dc()</a>, <a class="el" href="PowerLanczos_8c_source.html#l00020">PowerLanczos()</a>, <a class="el" href="diagonalcalc_8c_source.html#l02025">SetDiagonalTEChemi()</a>, <a class="el" href="diagonalcalc_8c_source.html#l01688">SetDiagonalTEInterAll()</a>, <a class="el" href="diagonalcalc_8c_source.html#l02207">SetDiagonalTETransfer()</a>, <a class="el" href="Lanczos__EigenValue_8c_source.html#l00651">SetInitialVector()</a>, <a class="el" href="TEKrylov_8c_source.html#l00147">TEKrylovStep()</a>, <a class="el" href="expec__totalspin_8c_source.html#l00263">totalspin_Spin()</a>, <a class="el" href="expec__totalspin_8c_source.html#l00456">totalspin_SpinGC()</a>, <a class="el" href="expec__totalspin_8c_source.html#l00735">totalSz_HubbardGC()</a>, <a class="el" href="expec__totalspin_8c_source.html#l00794">totalSz_SpinGC()</a>, and <a class="el" href="wrapperMPI_8c_source.html#l00578">VecProdMPI()</a>.</p>
 
 </div>
 </div>
@@ -638,11 +980,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00329">329</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00485">485</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
 
-<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00157">exitMPI()</a>.</p>
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>, and <a class="el" href="wrapperMPI_8c_source.html#l00068">iExpecLocal</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CheckMPI_8c_source.html#l00536">CheckMPI_Summary()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="restart__checkpoint_8c_source.html#l00024">agree()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00043">agree_with_root()</a>, <a class="el" href="symmetry__fulldiag_8c_source.html#l00124">allocate_buffers()</a>, <a class="el" href="symmetry__basis_8c_source.html#l00794">BuildRankLocalSymmetryBasisRun()</a>, <a class="el" href="symmetry__basis_8c_source.html#l01104">BuildSymmetryBasisForLayout()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00054">BuildSymmetryHamiltonianIdentity()</a>, <a class="el" href="CalcByTEM_8c_source.html#l00335">calc_by_tem()</a>, <a class="el" href="CalcByCanonicalTPQ_8c_source.html#l00120">CalcByCanonicalTPQ()</a>, <a class="el" href="CalcByFullDiag_8c_source.html#l00033">CalcByFullDiag()</a>, <a class="el" href="CalcByLOBPCG_8c_source.html#l00847">CalcByLOBPCG()</a>, <a class="el" href="CalcByTPQ_8c_source.html#l00161">CalcByTPQ()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00531">CalcSpectrumByBiCG()</a>, <a class="el" href="CalcSpectrumByFullDiag_8c_source.html#l00039">CalcSpectrumByFullDiag()</a>, <a class="el" href="CalcSpectrumByKPM_8c_source.html#l00674">CalcSpectrumByKPM()</a>, <a class="el" href="CalcByLOBPCG_8c_source.html#l00299">cg_checkpoint_write()</a>, <a class="el" href="CalcByLOBPCG_8c_source.html#l00322">cg_restore()</a>, <a class="el" href="symmetry__fulldiag_8c_source.html#l00101">check_state()</a>, <a class="el" href="CheckMPI_8c_source.html#l00544">CheckMPI_Summary()</a>, <a class="el" href="symmetry__sector_8c_source.html#l00243">ComputeSymmetrySectorDigest()</a>, <a class="el" href="CalcByCanonicalTPQ_8c_source.html#l00083">ctpq_output_close()</a>, <a class="el" href="CalcByCanonicalTPQ_8c_source.html#l00064">ctpq_output_open()</a>, <a class="el" href="CalcSpectrumByKPM_8c_source.html#l00207">EstimateBounds()</a>, <a class="el" href="expec__energy__flct_8c_source.html#l00324">EvaluateHubbardMoments()</a>, <a class="el" href="symmetry__observables_8c_source.html#l00008">EvaluateSymmetrySpinGCMoments()</a>, <a class="el" href="symmetry__observables_8c_source.html#l00070">EvaluateSymmetrySpinlessGCMoments()</a>, <a class="el" href="symmetry__checkpoint_8c_source.html#l00075">failure()</a>, <a class="el" href="FirstMultiply_8c_source.html#l00042">FirstMultiply()</a>, <a class="el" href="symmetry__basis_8c_source.html#l01016">gather_symmetry_basis()</a>, <a class="el" href="green__output_8c_source.html#l00125">GreenOutputAgreeError()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00882">InputSymmetryHamiltonian()</a>, <a class="el" href="lapack__diag_8c_source.html#l00261">lapack_diag()</a>, <a class="el" href="CalcByLOBPCG_8c_source.html#l00279">legacy_initialize_wave()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00902">load_column()</a>, <a class="el" href="CalcByLOBPCG_8c_source.html#l00423">LOBPCG_Main()</a>, <a class="el" href="MakeIniVec_8c_source.html#l00058">MakeIniVec()</a>, <a class="el" href="Multiply_8c_source.html#l00045">Multiply()</a>, <a class="el" href="Multiply_8c_source.html#l00182">MultiplyForCanonicalTPQ()</a>, <a class="el" href="Multiply_8c_source.html#l00094">MultiplyForTEM()</a>, <a class="el" href="output_8c_source.html#l00090">output()</a>, <a class="el" href="output_8c_source.html#l00105">outputHam()</a>, <a class="el" href="CalcSpectrumByKPM_8c_source.html#l00636">OutputKPMZeroMoments()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00956">OutputSymmetryHamiltonian()</a>, <a class="el" href="mpi__partner__basis_8c_source.html#l00093">PartnerBasisPrepare()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00282">prepare_panel()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00242">prepare_replicated()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00334">PrepareSymmetryHamiltonian()</a>, <a class="el" href="symmetry__fulldiag_8c_source.html#l00181">ProcessSymmetryFullDiagStates()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00803">ReadFullDiagHamiltonianMatrix()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00338">ReadTMComponents_BiCG()</a>, <a class="el" href="symmetry__te_8c_source.html#l00161">RebuildSymmetryTEPlan()</a>, <a class="el" href="CalcByTEM_8c_source.html#l00237">record_sector_te()</a>, <a class="el" href="tpq__restart_8c_source.html#l00078">recover_green_aggregates()</a>, <a class="el" href="symmetry__basis_8c_source.html#l01532">ReleaseSymmetryBasisRepresentativeDirectoryHeavyStorage()</a>, <a class="el" href="restart__manifest__io_8c_source.html#l00150">RestartManifestLoad()</a>, <a class="el" href="restart__output_8c_source.html#l00008">RestartRecoverTimeSeries()</a>, <a class="el" href="restart__checkpoint_8c_source.html#l00227">RestartWriteUnit()</a>, <a class="el" href="symmetry__te_8c_source.html#l00040">SelectSymmetryTEHamiltonian()</a>, <a class="el" href="CalcByTEM_8c_source.html#l00084">te_open()</a>, <a class="el" href="CalcByTEM_8c_source.html#l00113">te_restore()</a>, <a class="el" href="TEKrylov_8c_source.html#l00083">TEKrylovSetup()</a>, <a class="el" href="TEKrylov_8c_source.html#l00147">TEKrylovStep()</a>, <a class="el" href="CalcByTPQ_8c_source.html#l00100">tpq_output_close()</a>, <a class="el" href="CalcByTPQ_8c_source.html#l00081">tpq_output_open()</a>, <a class="el" href="tpq__restart_8c_source.html#l00024">TPQRestartPlanSets()</a>, <a class="el" href="tpq__restart_8c_source.html#l00097">TPQRestartRecoverOutputs()</a>, <a class="el" href="restart__manifest__io_8c_source.html#l00115">unpack_manifest()</a>, <a class="el" href="symmetry__te_8c_source.html#l00118">ValidateSymmetryTESchedule()</a>, <a class="el" href="CalcByTEM_8c_source.html#l00286">write_raw_te_vector()</a>, <a class="el" href="CalcByTEM_8c_source.html#l00275">write_sector_te_vector()</a>, <a class="el" href="symmetry__fulldiag_8c_source.html#l00161">write_state()</a>, <a class="el" href="symmetry__sector_8c_source.html#l00286">WriteSymmetryCanonicalTPQSchedule()</a>, <a class="el" href="symmetry__sector_8c_source.html#l00362">WriteSymmetryFullDiagCompletion()</a>, and <a class="el" href="symmetry__sector_8c_source.html#l00393">WriteSymmetrySectorManifest()</a>.</p>
 
 </div>
 </div>
@@ -671,11 +1013,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00312">312</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00464">464</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
 
-<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00157">exitMPI()</a>.</p>
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>, and <a class="el" href="wrapperMPI_8c_source.html#l00068">iExpecLocal</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CheckMPI_8c_source.html#l00536">CheckMPI_Summary()</a>, <a class="el" href="CalcByLOBPCG_8c_source.html#l00178">Initialize_wave()</a>, <a class="el" href="Lanczos__EigenValue_8c_source.html#l00085">Lanczos_EigenValue()</a>, <a class="el" href="Lanczos__EigenVector_8c_source.html#l00087">Lanczos_EigenVector()</a>, <a class="el" href="Lanczos__EigenValue_8c_source.html#l00359">Lanczos_GetTridiagonalMatrixComponents()</a>, and <a class="el" href="Lanczos__EigenValue_8c_source.html#l00534">SetInitialVector()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="symmetry__basis_8c_source.html#l01104">BuildSymmetryBasisForLayout()</a>, <a class="el" href="CheckMPI_8c_source.html#l00544">CheckMPI_Summary()</a>, <a class="el" href="CalcByLOBPCG_8c_source.html#l00188">Initialize_wave()</a>, <a class="el" href="Lanczos__EigenValue_8c_source.html#l00137">Lanczos_EigenValue()</a>, <a class="el" href="Lanczos__EigenVector_8c_source.html#l00088">Lanczos_EigenVector()</a>, <a class="el" href="Lanczos__EigenValue_8c_source.html#l00476">Lanczos_GetTridiagonalMatrixComponents()</a>, <a class="el" href="restart__checkpoint_8c_source.html#l00420">read_set_files()</a>, and <a class="el" href="Lanczos__EigenValue_8c_source.html#l00651">SetInitialVector()</a>.</p>
 
 </div>
 </div>
@@ -714,16 +1056,16 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00387">387</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00578">578</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
 
-<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00278">SumMPI_dc()</a>, <a class="el" href="global_8c_source.html#l00132">v1</a>, and <a class="el" href="global_8c_source.html#l00133">v2</a>.</p>
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00068">iExpecLocal</a>, <a class="el" href="wrapperMPI_8c_source.html#l00422">SumMPI_dc()</a>, <a class="el" href="global_8c_source.html#l00139">v1</a>, and <a class="el" href="global_8c_source.html#l00140">v2</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00371">CalcSpectrumByBiCG()</a>, <a class="el" href="CalcByLOBPCG_8c_source.html#l00178">Initialize_wave()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00317">InitShadowRes()</a>, and <a class="el" href="CalcByLOBPCG_8c_source.html#l00358">LOBPCG_Main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00531">CalcSpectrumByBiCG()</a>, <a class="el" href="CalcSpectrumByKPM_8c_source.html#l00674">CalcSpectrumByKPM()</a>, <a class="el" href="CalcSpectrum_8c_source.html#l00999">CalcSpectrumMultiBra()</a>, <a class="el" href="CalcSpectrumByKPM_8c_source.html#l00207">EstimateBounds()</a>, <a class="el" href="CalcByLOBPCG_8c_source.html#l00188">Initialize_wave()</a>, <a class="el" href="CalcSpectrumByBiCG_8c_source.html#l00477">InitShadowRes()</a>, and <a class="el" href="CalcByLOBPCG_8c_source.html#l00423">LOBPCG_Main()</a>.</p>
 
 </div>
 </div>
-<a id="a13ee7c4da96cd6e6e892c73f5a384cde" name="a13ee7c4da96cd6e6e892c73f5a384cde"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a13ee7c4da96cd6e6e892c73f5a384cde">&#9670;&#160;</a></span>WaitAbortGrace()</h2>
+<a id="a5da9b73989ae4be4a3c09a7232cc424a" name="a5da9b73989ae4be4a3c09a7232cc424a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5da9b73989ae4be4a3c09a7232cc424a">&#9670;&#160;</a></span>WaitAbortGrace()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -734,7 +1076,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">void WaitAbortGrace </td>
           <td>(</td>
-          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">long</td>          <td class="paramname"><span class="paramname"><em>ms</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -745,13 +1087,68 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Sleep for <a class="el" href="#a050d09755689d90c2355a4b3b8454013">HPHI_MPI_ABORT_GRACE_MS</a> milliseconds. The sleep is resumed if a signal interrupts it; the launcher's kill signal terminates the process anyway. </p>
+<p>Sleep for <code>ms</code> milliseconds. The sleep is resumed if a signal interrupts it; the launcher's kill signal terminates the process anyway. </p>
 
-<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00133">133</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00212">212</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
 
-<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00126">HPHI_MPI_ABORT_GRACE_MS</a>.</p>
+<p class="reference">Referenced by <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="wrapperMPI_8c_source.html#l00157">exitMPI()</a>.</p>
+</div>
+</div>
+<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="a5d92fa390560441bb8da433ad269c2ff" name="a5d92fa390560441bb8da433ad269c2ff"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5d92fa390560441bb8da433ad269c2ff">&#9670;&#160;</a></span>iExpecLocal</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int iExpecLocal = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>ExpecLocal mode flag (phase 3a). ON/OFF only via <a class="el" href="#aff930f2bd7493b14a01a95dde0397d94" title="Enter ExpecLocal mode. Nesting is a programming error and aborts (assert). Also clears the sticky err...">ExpecLocalEnter()</a>/ <a class="el" href="#ab0a0f068368d495f801d98957ddff65e" title="Leave ExpecLocal mode. Asserts the mode was actually active (leaving without entering is a programmin...">ExpecLocalLeave()</a>; every other function in this file must use the ExpecLocal*() accessors below, never this variable directly, so the invariant (no nesting, no stray writes) stays enforceable in one place. </p>
+
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00068">68</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="wrapperMPI_8c_source.html#l00362">BarrierMPI()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00524">BcastMPI_li()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00103">ExpecLocalActive()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00084">ExpecLocalEnter()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00094">ExpecLocalLeave()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00291">fgetsMPIImpl()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00269">fopenMPI()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00400">MaxMPI_d()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00378">MaxMPI_li()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00545">NormMPI_dc()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00445">SumMPI_d()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00422">SumMPI_dc()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00485">SumMPI_i()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00464">SumMPI_li()</a>, and <a class="el" href="wrapperMPI_8c_source.html#l00578">VecProdMPI()</a>.</p>
+
+</div>
+</div>
+<a id="a1970e9b1657b8f90f17891a0062fd7da" name="a1970e9b1657b8f90f17891a0062fd7da"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1970e9b1657b8f90f17891a0062fd7da">&#9670;&#160;</a></span>iExpecLocalError</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int iExpecLocalError = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Sticky ExpecLocal error flag (phase 3a). Set by <a class="el" href="#a0526428f7152437bfb0ba396db59aa17" title="Record a deferred ExpecLocal error (e.g. a defensive raw-MPI guard fired). Always defined regardless ...">ExpecLocalSetError()</a> when a defensive guard fires during the local per-rank evaluation loop; read back by the Mode 1 driver (<a class="el" href="#a2e8c8c683b658389145e337fd4c6fd9a" title="Read the sticky ExpecLocal error flag accumulated since the last ExpecLocalEnter()....">ExpecLocalError()</a>) to fail that state without ever calling <a class="el" href="#ae0504dbbe2857fc4f3c84ef0b7bc45ed" title="MPI Abortation wrapper.">exitMPI()</a> from inside the loop. Cleared on <a class="el" href="#aff930f2bd7493b14a01a95dde0397d94" title="Enter ExpecLocal mode. Nesting is a programming error and aborts (assert). Also clears the sticky err...">ExpecLocalEnter()</a>. </p>
+
+<p class="definition">Definition at line <a class="el" href="wrapperMPI_8c_source.html#l00076">76</a> of file <a class="el" href="wrapperMPI_8c_source.html">wrapperMPI.c</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="wrapperMPI_8c_source.html#l00084">ExpecLocalEnter()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00121">ExpecLocalError()</a>, and <a class="el" href="wrapperMPI_8c_source.html#l00112">ExpecLocalSetError()</a>.</p>
 
 </div>
 </div>

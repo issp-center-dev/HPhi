@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>2.4. 基本的な使い方 &#8212; HΦ マニュアル 3.7.2 ドキュメント</title>
+    <title>2.4. 基本的な使い方 &#8212; HΦ マニュアル 4.0.0 ドキュメント</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=9814fe92" />
-    <script src="../_static/documentation_options.js?v=28060be6"></script>
+    <script src="../_static/documentation_options.js?v=aa1e424a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/translations.js?v=4755f45a"></script>
@@ -238,11 +238,18 @@ NlocalSpin     3
 </section>
 <section id="id5">
 <h2><span class="section-number">2.4.4. </span>バージョン番号の確認<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h2>
-<p>次のように<code class="docutils literal notranslate"><span class="pre">-v</span></code>オプションをつけて<span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span>を実行すると,
+<p>次のように<code class="docutils literal notranslate"><span class="pre">-v</span></code>(または<code class="docutils literal notranslate"><span class="pre">--version</span></code>)オプションをつけて<span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span>を実行すると,
 バージョン番号を標準出力した後終了します。</p>
 <blockquote>
 <div><p><code class="docutils literal notranslate"><span class="pre">$</span> <span class="pre">PATH/HPhi</span> <span class="pre">-v</span></code></p>
 </div></blockquote>
+<p>バージョン番号は以下の形式で出力され, 終了ステータスは0です。</p>
+<pre class="literal-block">HPhi version 4.0.0 (0123abcd)</pre>
+<p>括弧内はビルドに使った Git コミットのハッシュ値の先頭8桁です。上の例では仮の値を示しています。
+コミットされていない変更がソースにある場合は, <code class="docutils literal notranslate"><span class="pre">(211bd466-dirty)</span></code>のように<code class="docutils literal notranslate"><span class="pre">-dirty</span></code>が付きます
+(バージョン管理の対象でないファイルは考慮しません)。
+リリース版のアーカイブからビルドした場合にもハッシュ値が出力されます。
+ソースを単にコピーした場合など, コミットがわからないときは出力されません。</p>
 </section>
 </section>
 

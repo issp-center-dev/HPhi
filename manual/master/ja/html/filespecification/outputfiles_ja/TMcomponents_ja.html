@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>TMcomponents.dat &#8212; HΦ マニュアル 3.7.2 ドキュメント</title>
+    <title>TMcomponents.dat &#8212; HΦ マニュアル 4.0.0 ドキュメント</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=9814fe92" />
-    <script src="../../_static/documentation_options.js?v=28060be6"></script>
+    <script src="../../_static/documentation_options.js?v=aa1e424a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/translations.js?v=4755f45a"></script>
@@ -17,7 +17,7 @@
     <link rel="index" title="索引" href="../../genindex.html" />
     <link rel="search" title="検索" href="../../search.html" />
     <link rel="next" title="residual.dat" href="residual_ja.html" />
-    <link rel="prev" title="DynamicalGreen.dat" href="DynamicalGreen_ja.html" />
+    <link rel="prev" title="KPMMoments.dat" href="KPMMoments_ja.html" />
    
   <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
   
@@ -37,45 +37,41 @@
             
   <section id="tmcomponents-dat">
 <h1>TMcomponents.dat<a class="headerlink" href="#tmcomponents-dat" title="Link to this heading">¶</a></h1>
-<p>Lanczos法を用いた動的グリーン関数の再計算に必要な三重対角行列の要素と励起状態のノルムが出力されます。
-ファイル名およびファイル形式は以下の通りです。</p>
+<p>Lanczos 法または BiCG 法のリスタートおよび再計算に用いる係数を保存する
+テキストファイルです。形式は計算手法によって異なります。</p>
 <section id="id1">
 <h2>ファイル名<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>##_TMcomponents.dat</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">##_TMComponents.dat</span></code></p></li>
 </ul>
-<p>##はModParaファイル内の[string02]で指定されるヘッダを表します。</p>
+<p><code class="docutils literal notranslate"><span class="pre">##</span></code> はModParaファイルの <code class="docutils literal notranslate"><span class="pre">CDataFileHead</span></code> です。</p>
 </section>
-<section id="id2">
-<h2>ファイル形式<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
+<section id="lanczos">
+<h2>Lanczos 法のファイル形式<a class="headerlink" href="#lanczos" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>1行目：<span class="math notranslate nohighlight">\([\)</span>int01<span class="math notranslate nohighlight">\(]\)</span></p></li>
-<li><p>2行目：<span class="math notranslate nohighlight">\([\)</span>double01<span class="math notranslate nohighlight">\(]\)</span></p></li>
-<li><p>3行目 - <span class="math notranslate nohighlight">\([\)</span>int02<span class="math notranslate nohighlight">\(]\)</span>+3行:
-<span class="math notranslate nohighlight">\([\)</span>double02<span class="math notranslate nohighlight">\(]\)</span>  <span class="math notranslate nohighlight">\([\)</span>double03<span class="math notranslate nohighlight">\(]\)</span></p></li>
+<li><p>1行目: <code class="docutils literal notranslate"><span class="pre">step</span></code></p></li>
+<li><p>2行目: <code class="docutils literal notranslate"><span class="pre">dnorm</span></code></p></li>
+<li><p>続く <code class="docutils literal notranslate"><span class="pre">step</span></code> 行: <code class="docutils literal notranslate"><span class="pre">alpha</span> <span class="pre">beta</span></code></p></li>
+<li><p>基底状態リスタートの場合のみ、最終行:
+<code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">nproc</span> <span class="pre">P</span> <span class="pre">nthreads</span> <span class="pre">T</span></code></p></li>
 </ul>
+<p><code class="docutils literal notranslate"><span class="pre">alpha</span></code> と <code class="docutils literal notranslate"><span class="pre">beta</span></code> はLanczos三重対角行列の要素
+<span class="math notranslate nohighlight">\(\alpha_i\)</span> と <span class="math notranslate nohighlight">\(\beta_i\)</span> です。末尾のコメントには、対応する
+<code class="docutils literal notranslate"><span class="pre">recalcvec</span></code> の保存に使用したMPIプロセス数とOpenMPスレッド数を記録します。
+基底状態リスタートでは、プロセス数またはスレッド数が異なる場合は拒否します。
+この行を持たない旧形式ファイルは警告付きで読み込むため、保存時と同じ実行環境を
+使用してください。</p>
 </section>
-<section id="id3">
-<h2>パラメータ<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h2>
-<ul>
-<li><p><span class="math notranslate nohighlight">\([\)</span>int01<span class="math notranslate nohighlight">\(]\)</span></p>
-<p><strong>形式 :</strong> int型</p>
-<p><strong>説明 :</strong>
-動的グリーン関数の計算に要したステップ数<span class="math notranslate nohighlight">\(N_d\)</span>を表します。</p>
-</li>
-<li><p><span class="math notranslate nohighlight">\([\)</span>double01<span class="math notranslate nohighlight">\(]\)</span></p>
-<p><strong>形式 :</strong> double型</p>
-<p><strong>説明 :</strong> 励起状態のノルムを表します。</p>
-</li>
-<li><p><span class="math notranslate nohighlight">\([\)</span>double02<span class="math notranslate nohighlight">\(]\)</span>, <span class="math notranslate nohighlight">\([\)</span>double03<span class="math notranslate nohighlight">\(]\)</span></p>
-<p><strong>形式 :</strong> double型</p>
-<div class="line-block">
-<div class="line"><strong>説明 :</strong>
-Lanczos法を用いた動的グリーン関数の再計算に必要な三重対角行列の要素<span class="math notranslate nohighlight">\(\alpha_i,~\beta_i~(i =1,\cdots N_d)\)</span>の値を表します。一番最初の成分に計算に使用しない値が入っています。
-<span class="math notranslate nohighlight">\([\)</span>double02<span class="math notranslate nohighlight">\(]\)</span>が<span class="math notranslate nohighlight">\(\alpha_i\)</span>、<span class="math notranslate nohighlight">\([\)</span>double03<span class="math notranslate nohighlight">\(]\)</span>が<span class="math notranslate nohighlight">\(\beta_i\)</span>に対応します。</div>
-</div>
-</li>
-</ul>
+<section id="bicg">
+<h2>BiCG スペクトルの保存係数<a class="headerlink" href="#bicg" title="Link to this heading">¶</a></h2>
+<p>BiCG スペクトル（<code class="docutils literal notranslate"><span class="pre">CalcType=3</span></code>）では、1行目は保存した反復数、
+2行目はシード周波数の実部と虚部です。続く各行には <code class="docutils literal notranslate"><span class="pre">alpha</span></code>、
+<code class="docutils literal notranslate"><span class="pre">beta</span></code>、残差と bra の内積を、それぞれ実部・虚部の順に保存します。
+<code class="docutils literal notranslate"><span class="pre">CalcSpec=2</span></code> は保存した Krylov 空間で指定周波数の応答を計算します。
+その周波数で射影した連立方程式が特異になると、計算はエラー終了します。</p>
+<p>シードを小数点以下10桁で保存した旧ファイルも読み込めます。
+丸めでシードの値が変わっている場合は、現行版で係数を再生成すると
+元の計算の精度を復元できます。スペクトルのファイルには実行環境のコメント行はありません。</p>
 </section>
 </section>
 
@@ -127,7 +123,7 @@ Lanczos法を用いた動的グリーン関数の再計算に必要な三重対�
   <li><a href="../../index.html">Documentation overview</a><ul>
   <li><a href="../fi-index.html"><span class="section-number">4. </span>ファイルフォーマット</a><ul>
   <li><a href="index_outputfiles_ja.html"><span class="section-number">4.3. </span>出力ファイル</a><ul>
-      <li>Previous: <a href="DynamicalGreen_ja.html" title="前の章へ">DynamicalGreen.dat</a></li>
+      <li>Previous: <a href="KPMMoments_ja.html" title="前の章へ">KPMMoments.dat</a></li>
       <li>Next: <a href="residual_ja.html" title="次の章へ">residual.dat</a></li>
   </ul></li>
   </ul></li>

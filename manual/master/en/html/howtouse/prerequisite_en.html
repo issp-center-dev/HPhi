@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>2.1. Prerequisite &#8212; HΦ Documentation 3.7.2 documentation</title>
+    <title>2.1. Prerequisite &#8212; HΦ Documentation 4.0.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=9814fe92" />
-    <script src="../_static/documentation_options.js?v=b11cb048"></script>
+    <script src="../_static/documentation_options.js?v=3304f9e4"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -42,6 +42,9 @@
 <li><p>C/fortran compiler (Intel, Fujitsu, GNU, etc. )</p></li>
 <li><p>BLAS/LAPACK library (Intel MKL, Fujitsu, ATLAS, etc.)</p></li>
 <li><p>MPI library (if you do not use MPI, this is not required).</p></li>
+<li><p>ScaLAPACK library (if you do not use it for full diagonalization, this is not required).</p></li>
+<li><p>MAGMA library (if you do not use it for full diagonalization, this is not required).</p></li>
+<li><p>ELPA library (if you do not use it for full diagonalization, this is not required. The non-threaded variant is required: version 2021.11 or later for CPU execution, and a CUDA-enabled build of version 2023.11.001 or later for GPU execution).</p></li>
 </ul>
 </div></blockquote>
 <div class="admonition tip">
@@ -59,6 +62,26 @@
 </div>
 <p>Please read the manuals of your compiler/library for more information.</p>
 </div>
+<section id="mpi-regression-tests">
+<h2><span class="section-number">2.1.1. </span>MPI regression tests<a class="headerlink" href="#mpi-regression-tests" title="Link to this heading">¶</a></h2>
+<p>The symmetry and restart tests use Python 3.10 or later with NumPy.
+The shell tests use POSIX utilities including <code class="docutils literal notranslate"><span class="pre">awk</span></code>. To run the SpinGC
+and Kondo time-evolution fixtures together, build with MPI and C OpenMP,
+then run from the source directory:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">MPIRUN</span><span class="o">=</span><span class="s2">"mpiexec -np 4"</span><span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">2</span><span class="w"> </span>ctest<span class="w"> </span>--test-dir<span class="w"> </span>build<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output-on-failure<span class="w"> </span>-R<span class="w"> </span><span class="s1">'^symmetry_(spingc|kondo)_te$'</span>
+</pre></div>
+</div>
+<p>SpinGC supports 1, 4 and 16 ranks in this fixture. Kondo supports 1, 2, 4
+and 16. CTest reports other positive rank counts as skipped. With multiple
+threads, the SpinGC test checks the thread count reported by HPhi.</p>
+<p>For FullDiag tests, <code class="docutils literal notranslate"><span class="pre">HPHI_FD_REQUIRE_BACKENDS=LAPACK,ScaLAPACK,ELPA</span></code>
+requires a successful numerical comparison using each listed backend.
+Build with the corresponding libraries and use at least two ranks for
+distributed backends. <code class="docutils literal notranslate"><span class="pre">HPHI_FD_CASES=boundary</span></code> selects the small symmetry
+sectors in the sector FullDiag tests. The Spin sector has dimension 10.
+The raw spinless test also exercises a grand-canonical basis of dimension 32.</p>
+</section>
 </section>
 
 
@@ -86,7 +109,10 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../introduction_en.html">1. What is <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span>?</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="ho-index.html">2. How to use <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span></a><ul class="current">
-<li class="toctree-l2 current"><a class="current reference internal" href="#">2.1. Prerequisite</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">2.1. Prerequisite</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#mpi-regression-tests">2.1.1. MPI regression tests</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="installation_en.html">2.2. Installation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="directorystructure_en.html">2.3. Directory structure</a></li>
 <li class="toctree-l2"><a class="reference internal" href="basicusage_en.html">2.4. Basic usage</a></li>

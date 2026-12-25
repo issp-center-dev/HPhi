@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>5.1. Lanczos method &#8212; HΦ Documentation 3.7.2 documentation</title>
+    <title>5.1. Lanczos method &#8212; HΦ Documentation 4.0.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=9814fe92" />
-    <script src="../_static/documentation_options.js?v=b11cb048"></script>
+    <script src="../_static/documentation_options.js?v=3304f9e4"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -77,15 +77,15 @@ we successively generate the normalized orthogonal basis
 <span class="math notranslate nohighlight">\(\boldsymbol{v}_{0},\dots,\boldsymbol{v}_{n-1}\)</span> from the Krylov subspace <span class="math notranslate nohighlight">\(\mathcal{K}_{n}(\hat{\mathcal H },\boldsymbol{x}_{0})\)</span>.
 We define an initial vector and associated components as
 <span class="math notranslate nohighlight">\(\boldsymbol{v}_{0} =\boldsymbol{x}_{0}/|\boldsymbol{x}_{0}|\)</span>,
-<span class="math notranslate nohighlight">\(\beta_{0}=0,\boldsymbol{x}_{-1}=0\)</span>.
+<span class="math notranslate nohighlight">\(\beta_{0}=0,\boldsymbol{v}_{-1}=0\)</span>.
 From this initial condition,
 we can obtain the normalized orthogonal basis:</p>
 <div class="math notranslate nohighlight" id="equation-algorithm-lanczos-en-2">
 <span class="eqno">(5.3)<a class="headerlink" href="#equation-algorithm-lanczos-en-2" title="Link to this equation">¶</a></span>\[\begin{split}\alpha_{k} &amp;= (\hat{\mathcal H }\boldsymbol{v}_{k},\boldsymbol{v}_{k}), \\
 \boldsymbol{w}   &amp;= \hat{\mathcal H }\boldsymbol{v}_{k}-\beta_{k}\boldsymbol{v}_{k-1}-\alpha_{k}\boldsymbol{v}_{k}, \\
 \beta_{k+1} &amp;= |\boldsymbol{w}|, \\
-\boldsymbol{v}_{k+1} &amp;= \frac{\boldsymbol{v}_{k}}{|\boldsymbol{v}_{k}|}.\\\end{split}\]</div>
-<p>From these definitions, it it obvious that <span class="math notranslate nohighlight">\(\alpha_{k}\)</span>, <span class="math notranslate nohighlight">\(\beta_{k}\)</span> are real numbers.</p>
+\boldsymbol{v}_{k+1} &amp;= \frac{\boldsymbol{w}}{\beta_{k+1}}\quad(\beta_{k+1}&gt;0).\\\end{split}\]</div>
+<p>It follows that <span class="math notranslate nohighlight">\(\alpha_{k}\)</span>, <span class="math notranslate nohighlight">\(\beta_{k}\)</span> are real numbers.</p>
 <p>In the subspace spanned by these normalized orthogonal basis,
 the Hamiltonian is transformed as</p>
 <div class="math notranslate nohighlight" id="equation-algorithm-lanczos-en-3">
@@ -172,19 +172,13 @@ the initial vector is given by using a random generator, i.e., the coefficients 
 </section>
 <section id="convergence-condition">
 <h3><strong>Convergence condition</strong><a class="headerlink" href="#convergence-condition" title="Link to this heading">¶</a></h3>
-<p>In <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span>,
-we use <code class="docutils literal notranslate"><span class="pre">dsyev</span></code> (routine of LAPACK)
-for diagonalization of <span class="math notranslate nohighlight">\(T_{n}\)</span>.
-We use the energy of the first excited state of <span class="math notranslate nohighlight">\(T_{n}\)</span>
-as the criterion of convergence.
-In the standard setting,
-after five Lanczos steps,
-we diagonalize <span class="math notranslate nohighlight">\(T_{n}\)</span> every two Lanczos steps.
-If the energy of the first excited states coincides with
-the previous energy within the specified accuracy,
-the Lanczos iteration finishes.
-The accuracy of the convergence can be specified by
-<code class="docutils literal notranslate"><span class="pre">CDataFileHead</span></code>(ModPara file in the expert mode).</p>
+<p>In the ordinary basis HPhi diagonalizes the tridiagonal matrix
+<span class="math notranslate nohighlight">\(T_n\)</span> and tracks the eigenvalue selected by <code class="docutils literal notranslate"><span class="pre">LanczosTarget</span></code>.
+The iteration converges when the absolute change since the previous
+check divided by the absolute value of the current eigenvalue is below
+<span class="math notranslate nohighlight">\(10^{-\mathrm{LanczosEps}}\)</span>. For a zero eigenvalue HPhi uses
+the absolute change. Iteration also stops when the Krylov subspace
+cannot be extended. See <a class="reference internal" href="../filespecification/expertmode_en/ModPara_file_en.html#subsec-modpara"><span class="std std-ref">ModPara</span></a> for the settings.</p>
 <p>After obtaining the eigenvalues,
 we again perform the Lanczos iteration
 to obtain the eigenvector.

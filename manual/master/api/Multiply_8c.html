@@ -51,7 +51,7 @@ window.MathJax = {
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo_HPhi.png"/></td>
   <td id="projectalign">
-   <div id="projectname">HΦ
+   <div id="projectname">HΦ<span id="projectnumber">&#160;4.0.0</span>
    </div>
    <div id="projectbrief">Quantum Lattice Model Solver</div>
   </td>
@@ -125,6 +125,8 @@ $(function(){initNavTree('Multiply_8c.html','',''); });
 <code>#include &quot;<a class="el" href="Multiply_8h_source.html">Multiply.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="wrapperMPI_8h_source.html">wrapperMPI.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="mltply_8h_source.html">mltply.h</a>&quot;</code><br />
+<code>#include &lt;limits.h&gt;</code><br />
+<code>#include &lt;math.h&gt;</code><br />
 </div>
 <p><a href="Multiply_8c_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -186,11 +188,11 @@ Kota Ido (The University of Tokyo)</dd></dl>
 <dd>
 Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Multiply_8c_source.html#l00042">42</a> of file <a class="el" href="Multiply_8c_source.html">Multiply.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Multiply_8c_source.html#l00044">44</a> of file <a class="el" href="Multiply_8c_source.html">Multiply.c</a>.</p>
 
-<p class="reference">References <a class="el" href="global_8c_source.html#l00160">global_norm</a>, <a class="el" href="global_8c_source.html#l00157">LargeValue</a>, <a class="el" href="wrapperMPI_8c_source.html#l00278">SumMPI_dc()</a>, <a class="el" href="global_8c_source.html#l00131">v0</a>, <a class="el" href="global_8c_source.html#l00132">v1</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="global_8c_source.html#l00167">global_norm</a>, <a class="el" href="global_8c_source.html#l00164">LargeValue</a>, <a class="el" href="global_8c_source.html#l00209">stdoutMPI</a>, <a class="el" href="wrapperMPI_8c_source.html#l00422">SumMPI_dc()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00485">SumMPI_i()</a>, <a class="el" href="global_8c_source.html#l00138">v0</a>, <a class="el" href="global_8c_source.html#l00139">v1</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcByTPQ_8c_source.html#l00093">CalcByTPQ()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcByTPQ_8c_source.html#l00161">CalcByTPQ()</a>.</p>
 
 </div>
 </div>
@@ -228,11 +230,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Multiply_8c_source.html#l00152">152</a> of file <a class="el" href="Multiply_8c_source.html">Multiply.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Multiply_8c_source.html#l00181">181</a> of file <a class="el" href="Multiply_8c_source.html">Multiply.c</a>.</p>
 
-<p class="reference">References <a class="el" href="global_8c_source.html#l00160">global_norm</a>, <a class="el" href="mltply_8c_source.html#l00084">mltply()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00278">SumMPI_dc()</a>, <a class="el" href="global_8c_source.html#l00131">v0</a>, <a class="el" href="global_8c_source.html#l00132">v1</a>, <a class="el" href="global_8c_source.html#l00133">v2</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="global_8c_source.html#l00167">global_norm</a>, <a class="el" href="mltply_8c_source.html#l00092">mltply()</a>, <a class="el" href="global_8c_source.html#l00209">stdoutMPI</a>, <a class="el" href="wrapperMPI_8c_source.html#l00422">SumMPI_dc()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00485">SumMPI_i()</a>, <a class="el" href="global_8c_source.html#l00138">v0</a>, <a class="el" href="global_8c_source.html#l00139">v1</a>, <a class="el" href="global_8c_source.html#l00140">v2</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcByCanonicalTPQ_8c_source.html#l00055">CalcByCanonicalTPQ()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcByCanonicalTPQ_8c_source.html#l00120">CalcByCanonicalTPQ()</a>.</p>
 
 </div>
 </div>
@@ -252,7 +254,7 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 </div><div class="memdoc">
 
 <p>Function of multiplying Hamiltonian for Time Evolution. </p>
-<p>Make \( |v_0 \rangle = |\psi(t+dt) \rangle \) from \( |v_1 \rangle = | \psi(t) \rangle  \) and \( |v_0 \rangle = H |\psi(t) \rangle \). </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Make \( |v_0 \rangle = |\psi(t+dt) \rangle \) from \( |v_1 \rangle = |\psi(t) \rangle \) using the selected Hamiltonian. v0 and v2 are workspace; v1 is overwritten during propagation. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">X</td><td>[in] data list for calculation (idim_max and TimeSlice)</td></tr>
   </table>
@@ -266,11 +268,11 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Multiply_8c_source.html#l00079">79</a> of file <a class="el" href="Multiply_8c_source.html">Multiply.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Multiply_8c_source.html#l00093">93</a> of file <a class="el" href="Multiply_8c_source.html">Multiply.c</a>.</p>
 
-<p class="reference">References <a class="el" href="global_8c_source.html#l00160">global_norm</a>, <a class="el" href="mltply_8c_source.html#l00084">mltply()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00278">SumMPI_dc()</a>, <a class="el" href="global_8c_source.html#l00131">v0</a>, <a class="el" href="global_8c_source.html#l00132">v1</a>, <a class="el" href="global_8c_source.html#l00133">v2</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="global_8c_source.html#l00167">global_norm</a>, <a class="el" href="mltply_8c_source.html#l00092">mltply()</a>, <a class="el" href="global_8c_source.html#l00209">stdoutMPI</a>, <a class="el" href="wrapperMPI_8c_source.html#l00422">SumMPI_dc()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00485">SumMPI_i()</a>, <a class="el" href="global_8c_source.html#l00138">v0</a>, <a class="el" href="global_8c_source.html#l00139">v1</a>, <a class="el" href="global_8c_source.html#l00140">v2</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="CalcByTEM_8c_source.html#l00094">CalcByTEM()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="CalcByTEM_8c_source.html#l00335">calc_by_tem()</a>, and <a class="el" href="TEKrylov_8c_source.html#l00147">TEKrylovStep()</a>.</p>
 
 </div>
 </div>

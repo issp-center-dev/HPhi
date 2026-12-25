@@ -5,14 +5,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>2.2. Installation &#8212; HΦ Documentation 3.7.2 documentation</title>
+    <title>2.2. Installation &#8212; HΦ Documentation 4.0.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=9814fe92" />
-    <script src="../_static/documentation_options.js?v=b11cb048"></script>
+    <script src="../_static/documentation_options.js?v=3304f9e4"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="2.3. Directory structure" href="directorystructure_en.html" />
@@ -36,58 +35,54 @@
             
   <section id="installation">
 <h1><span class="section-number">2.2. </span>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h1>
-<p>You can download <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span> at the following location.</p>
-<p><a class="reference external" href="https://github.com/issp-center-dev/HPhi/releases">https://github.com/issp-center-dev/HPhi/releases</a></p>
-<p>You can obtain the <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span> directory by typing</p>
-<p><code class="docutils literal notranslate"><span class="pre">$</span> <span class="pre">tar</span> <span class="pre">xzvf</span> <span class="pre">HPhi-xxx.tar.gz</span></code></p>
-<p><span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span> can be installed by using cmake.
-We can compile <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span> as:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>cd $HOME/build/hphi
-cmake -DCONFIG=gcc $PathTohphi
-make
-</pre></div>
-</div>
+<p>Install CMake, C99 and Fortran compilers, BLAS and LAPACK. MPI is
+optional. Download the HPhi release archive from
+<a class="reference external" href="https://github.com/issp-center-dev/HPhi/releases">GitHub Releases</a>.
+It includes StdFace and the PDF manuals. GitHub’s automatic source
+archives omit the StdFace submodule.</p>
+<pre class="literal-block">tar xzf HPhi-4.0.0.tar.gz
+cd HPhi-4.0.0
+mkdir build &amp;&amp; cd build
+cmake .. -DCMAKE_BUILD_TYPE=Release
+cmake --build . --parallel 4
+./src/HPhi -v</pre>
+<p>To disable MPI explicitly, add <code class="docutils literal notranslate"><span class="pre">-DENABLE_MPI=OFF</span></code> to the configuration
+command. Use a separate build directory for each compiler configuration.</p>
 <p>To use ScaLAPACK library for full diagonalization, the cmake option <code class="docutils literal notranslate"><span class="pre">-DUSE_SCALAPACK=ON</span></code> is needed.
-Here, we set a path to <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span> as <code class="docutils literal notranslate"><span class="pre">$PathTohphi</span></code>
-and to a build directory as <code class="docutils literal notranslate"><span class="pre">$HOME/build/hphi</span></code>.
-After compilation, <code class="docutils literal notranslate"><span class="pre">src</span></code> folder is constructed below a <code class="docutils literal notranslate"><span class="pre">$HOME/build/hphi</span></code>
-folder and we obtain an executable <code class="docutils literal notranslate"><span class="pre">HPhi</span></code> in <code class="docutils literal notranslate"><span class="pre">src/</span></code> directory.
-When no MPI library exists in the system, an executable <code class="docutils literal notranslate"><span class="pre">HPhi</span></code>
-is automatically compiled without an MPI library.</p>
-<p>In the above example,
-we compile <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span> by using a gcc compiler.
-We can select a compiler by using the following options:</p>
-<blockquote>
-<div><ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">sekirei</span></code> : ISSP system-B &quot;sekirei&quot;</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">sekirei_acc</span></code>: ISSP system-B &quot;sekirei&quot; (for using MAGMA library)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">fujitsu</span></code> : Fujitsu compiler</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">intel</span></code> : Intel compiler + Linux PC</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">gcc</span></code> : GCC compiler + Linux PC.</p></li>
+To use ELPA library for full diagonalization, the cmake option <code class="docutils literal notranslate"><span class="pre">-DUSE_ELPA=ON</span></code> is needed
+(ELPA requires ScaLAPACK and MPI; <code class="docutils literal notranslate"><span class="pre">USE_SCALAPACK</span></code> is enabled automatically).
+If ELPA is installed in a non-standard path, specify its location via <code class="docutils literal notranslate"><span class="pre">-DELPA_ROOT=/path/to/elpa</span></code>
+(individual overrides <code class="docutils literal notranslate"><span class="pre">ELPA_INCLUDE_DIR</span></code>/<code class="docutils literal notranslate"><span class="pre">ELPA_LIBRARY</span></code> are also supported).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Platform notes for ELPA builds (verified on an AMD EPYC + Mellanox
+InfiniBand cluster with Intel oneAPI 2022 / Intel MPI 2021.7; both
+issues were actually encountered and diagnosed on the ISSP
+supercomputer kugui):</p>
+<ul class="simple">
+<li><p>On CPUs <strong>without AVX-512</strong> (e.g. AMD EPYC Rome/Milan), configure
+ELPA itself with <code class="docutils literal notranslate"><span class="pre">--disable-avx512</span> <span class="pre">--disable-avx512-kernels</span></code>.
+ELPA compiles AVX-512 kernels regardless of the build host and its
+runtime kernel selection may pick one, crashing with an illegal
+instruction (SIGILL) inside the 2-stage solver
+(<code class="docutils literal notranslate"><span class="pre">single_hh_trafo_*_AVX512_*</span></code>) for larger matrices, while small
+matrices (1-stage path) appear to work.</p></li>
+<li><p>With <strong>Intel MPI</strong> on Mellanox (mlx/UCX provider), multi-rank
+FullDiag runs with <code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code> 1 or 2 may deadlock in the
+observable-collection step (<code class="docutils literal notranslate"><span class="pre">MPI_Gatherv</span></code>) with the default
+tuned algorithm. Set <code class="docutils literal notranslate"><span class="pre">I_MPI_ADJUST_GATHERV=3</span></code> (works multi-node)
+or <code class="docutils literal notranslate"><span class="pre">I_MPI_FABRICS=shm</span></code> (single node only) as a workaround.</p></li>
 </ul>
-</div></blockquote>
-<p>An example of compiling <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span> by using the Intel compiler is shown as follows:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>mkdir ./build
-cd ./build
-cmake -DCONFIG=intel ../
-make
-</pre></div>
 </div>
-<p>After compilation,
-<code class="docutils literal notranslate"><span class="pre">src</span></code> folder is created below the <code class="docutils literal notranslate"><span class="pre">build</span></code> folder and
-an execute <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span> in the <code class="docutils literal notranslate"><span class="pre">src</span></code> folder.
-Please note that we must delete the <code class="docutils literal notranslate"><span class="pre">build</span></code> folder and
-repeat the above operations when we change the compiler.</p>
+<p>Configuration files in <code class="docutils literal notranslate"><span class="pre">config/</span></code> can select a compiler, for example
+<code class="docutils literal notranslate"><span class="pre">cmake</span> <span class="pre">..</span> <span class="pre">-DCONFIG=gcc</span></code> for GCC or <code class="docutils literal notranslate"><span class="pre">cmake</span> <span class="pre">..</span> <span class="pre">-DCONFIG=intel</span></code> for
+Intel compilers.</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
-<div class="line-block">
-<div class="line">CMake automatically trys to download StdFace package (<a class="reference external" href="https://github.com/issp-center-dev/StdFace">https://github.com/issp-center-dev/StdFace</a>, parser for standard mode),</div>
-<div class="line">but this may fail due to network problem (e.g., IP unreachable)</div>
-<div class="line">In such a case, please run <code class="docutils literal notranslate"><span class="pre">sh</span> <span class="pre">src/StdFace/download.sh</span></code> to download manually.</div>
-<div class="line"><br /></div>
-<div class="line">If you want to use StdFace downloaded into another directory,</div>
-<div class="line">pass <code class="docutils literal notranslate"><span class="pre">-DSTDFACE_DIR=&lt;path_to_stdface&gt;</span></code> to cmake command.</div>
-</div>
+<p>For a Git checkout, run <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">submodule</span> <span class="pre">update</span> <span class="pre">--init</span> <span class="pre">--recursive</span></code>
+in the repository root to obtain the matching StdFace revision.
+CMake also runs this command by default in a checkout. For a separate
+copy, pass <code class="docutils literal notranslate"><span class="pre">-DSTDFACE_DIR=/path/to/StdFace</span></code> when configuring HPhi.</p>
 </div>
 </section>
 

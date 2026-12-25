@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>PairExcitationBra file &#8212; HΦ Documentation 3.7.2 documentation</title>
+    <title>PairExcitationBra file &#8212; HΦ Documentation 4.0.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=9814fe92" />
-    <script src="../../_static/documentation_options.js?v=b11cb048"></script>
+    <script src="../../_static/documentation_options.js?v=3304f9e4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -40,7 +40,7 @@
 <span class="math notranslate nohighlight">\(B|\phi\rangle\)</span>, used to compute the <em>off-diagonal</em> dynamical Green’s
 function</p>
 <div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-pairexcitationbra-file-en-0">
-<span class="eqno">(4.24)<a class="headerlink" href="#equation-filespecification-expertmode-en-pairexcitationbra-file-en-0" title="Link to this equation">¶</a></span>\[G_{BA}(z) = \langle \phi | B^{\dagger} \frac{1}{z-H} A | \phi \rangle ,\]</div>
+<span class="eqno">(4.35)<a class="headerlink" href="#equation-filespecification-expertmode-en-pairexcitationbra-file-en-0" title="Link to this equation">¶</a></span>\[G_{BA}(z) = \langle \phi | B^{\dagger} \frac{1}{z-H} A | \phi \rangle ,\]</div>
 <p>where the ket operator <span class="math notranslate nohighlight">\(A\)</span> is given in
 <a class="reference internal" href="PairExcitation_file_en.html"><span class="doc">PairExcitation</span></a>. If this file is omitted, the
 ordinary diagonal Green’s function (<span class="math notranslate nohighlight">\(B=A\)</span>) is calculated.</p>
@@ -63,18 +63,27 @@ NPairExcitationBra    1
 <a class="reference internal" href="PairExcitation_file_en.html"><span class="doc">PairExcitation</span></a> file.</p></li>
 <li><p>The operator written here is <span class="math notranslate nohighlight">\(B\)</span>, <strong>not</strong> <span class="math notranslate nohighlight">\(B^{\dagger}\)</span>. The
 computed quantity is <span class="math notranslate nohighlight">\(\langle\phi|B^{\dagger}(z-H)^{-1}A|\phi\rangle\)</span>.</p></li>
-<li><p>The off-diagonal Green’s function is available only with the shifted BiCG
-method (<code class="docutils literal notranslate"><span class="pre">method=&quot;CG&quot;</span></code>) and <code class="docutils literal notranslate"><span class="pre">CalcSpec=&quot;Normal&quot;</span></code> (restart/save spectrum
-modes are not supported together with a bra operator).</p></li>
+<li><p>The off-diagonal Green’s function requires <code class="docutils literal notranslate"><span class="pre">method=&quot;CG&quot;</span></code> and
+<code class="docutils literal notranslate"><span class="pre">CalcSpec=&quot;Normal&quot;</span></code>. It is computed either by the shifted BiCG method
+(the restart/save spectrum modes are not supported together with a bra
+operator), or by the kernel polynomial method (<code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span>
+in ModPara, see <a class="reference internal" href="ModPara_file_en.html#subsec-modpara-kpm"><span class="std std-ref">Kernel polynomial method (spectrum from Chebyshev moments)</span></a>) for one bra set. The kernel
+polynomial method saves the moments, and the spectrum can be recomputed
+from them with <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> 2 after removing the bra file from the namelist.</p></li>
 <li><p>The ket (<a class="reference internal" href="PairExcitation_file_en.html"><span class="doc">PairExcitation</span></a>) and bra operators
 must map <span class="math notranslate nohighlight">\(|\phi\rangle\)</span> into the <strong>same</strong> excited Hilbert sector (the
 same change of particle number and <span class="math notranslate nohighlight">\(S_z\)</span>). All operators within one
 file must also share the same sector change. Otherwise the program is
 terminated.</p></li>
-<li><p>Supported models: Hubbard, Spin, and SpinGC. (Other models are not yet
+<li><p>Supported models: Hubbard, HubbardGC, Spin, and SpinGC. (Other models are not yet
 supported for the off-diagonal Green’s function; the program is terminated for
 them.) <code class="docutils literal notranslate"><span class="pre">SingleExcitationBra</span></code> and <code class="docutils literal notranslate"><span class="pre">PairExcitationBra</span></code> cannot be specified
 at the same time.</p></li>
+<li><p>Several bra sets can be projected from one BiCG solve with <code class="docutils literal notranslate"><span class="pre">SpectrumNumBra</span></code>
+<span class="math notranslate nohighlight">\(&gt;1\)</span> (and several ket sets with <code class="docutils literal notranslate"><span class="pre">SpectrumNumOp</span></code> <span class="math notranslate nohighlight">\(&gt;1\)</span>) in the
+finite-temperature loop (<code class="docutils literal notranslate"><span class="pre">SpectrumLoopExct</span></code>); the additional sets are read
+from <code class="docutils literal notranslate"><span class="pre">pair_ex_bra_&lt;b&gt;.def</span></code> (and <code class="docutils literal notranslate"><span class="pre">pair_ex_&lt;op&gt;.def</span></code>). See
+<a class="reference internal" href="ModPara_file_en.html#subsec-modpara"><span class="std std-ref">ModPara</span></a>.</p></li>
 </ul>
 </section>
 </section>

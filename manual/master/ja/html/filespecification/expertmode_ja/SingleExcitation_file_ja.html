@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>SingleExcitation指定ファイル &#8212; HΦ マニュアル 3.7.2 ドキュメント</title>
+    <title>SingleExcitation指定ファイル &#8212; HΦ マニュアル 4.0.0 ドキュメント</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=9814fe92" />
-    <script src="../../_static/documentation_options.js?v=28060be6"></script>
+    <script src="../../_static/documentation_options.js?v=aa1e424a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/translations.js?v=4755f45a"></script>
@@ -108,7 +108,7 @@ NSingle         24
 <section id="id3">
 <h2>使用ルール<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h2>
 <p>本ファイルを使用するにあたってのルールは以下の通りです。</p>
-<ul class="simple">
+<ul>
 <li><p>行数固定で読み込みを行う為、ヘッダの省略はできません。</p></li>
 <li><p>成分が重複して指定された場合にはエラー終了します。</p></li>
 <li><p><span class="math notranslate nohighlight">\([\)</span>int01<span class="math notranslate nohighlight">\(]\)</span>と定義されている一体励起演算子の総数が異なる場合はエラー終了します。</p></li>
@@ -117,7 +117,12 @@ NSingle         24
 指定した場合、追加の ket 演算子セット<code class="docutils literal notranslate"><span class="pre">1</span></code>...<span class="math notranslate nohighlight">\((M-1)\)</span>は実行
 ディレクトリの<code class="docutils literal notranslate"><span class="pre">single_ex_1.def</span></code>...<code class="docutils literal notranslate"><span class="pre">single_ex_</span></code><span class="math notranslate nohighlight">\((M-1)\)</span><code class="docutils literal notranslate"><span class="pre">.def</span></code>から
 読み込まれます。これらのファイルは本ページで説明する形式と全く同じです
-(セット<code class="docutils literal notranslate"><span class="pre">0</span></code>は namelist で指定する本<code class="docutils literal notranslate"><span class="pre">SingleExcitation</span></code>ファイルです)。</p></li>
+(セット<code class="docutils literal notranslate"><span class="pre">0</span></code>は namelist で指定する本<code class="docutils literal notranslate"><span class="pre">SingleExcitation</span></code>ファイルです)。</p>
+<p>Hubbard 模型で <code class="docutils literal notranslate"><span class="pre">Ncond</span></code> のみを固定した場合、ket・bra の各セットで上向きと
+下向きの生成演算子を重ね合わせることができます。消滅演算子も同様です。
+1回の計算で指定する全セットの励起先は同じ粒子数
+<span class="math notranslate nohighlight">\(N+1\)</span> または <span class="math notranslate nohighlight">\(N-1\)</span> に揃えてください。</p>
+</li>
 </ul>
 </section>
 </section>

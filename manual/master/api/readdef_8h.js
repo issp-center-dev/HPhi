@@ -35,10 +35,11 @@ var readdef_8h =
     [ "KWTETwoBody", "readdef_8h.html#a488b99a1cdf61853f68459931809dafb", null ],
     [ "KWThreeBodyG", "readdef_8h.html#a0b5a5f10f43377c8eff5dca5a223a4f9", null ],
     [ "KWTrans", "readdef_8h.html#a2c0182ed0879ed77605bad50257a4ab4", null ],
+    [ "KWTransSym", "readdef_8h.html#ab35a3854f5b43eff279b487408fe40aa", null ],
     [ "KWTwoBodyG", "readdef_8h.html#a29080adba0beae1a58d46e118c9b6587", null ],
     [ "STANDARD_DRY_MODE", "readdef_8h.html#a3e9479b8fafaed7f4cf48d8d4aab5696", null ],
     [ "STANDARD_MODE", "readdef_8h.html#a23b69654944d1c87648c834b701467fa", null ],
-    [ "ArrangeInterAllOffDiagonal", "readdef_8h.html#a321ace04a85b891db02aa66da0c451cf", null ],
+    [ "ArrangeInterAllOffDiagonal", "readdef_8h.html#ae52c48c2d659ca69c2eed3aed89776c9", null ],
     [ "CheckFormatForKondoInt", "readdef_8h.html#a530ff519fae4063e6f2e08a11316d5ea", null ],
     [ "CheckFormatForKondoTrans", "readdef_8h.html#a0057627ab0081ddfbeecb79e7e2a5c2a", null ],
     [ "CheckFormatForSpinInt", "readdef_8h.html#afbe7cae20c834c11ef23ad8a1674ac6d", null ],
@@ -58,8 +59,11 @@ var readdef_8h =
     [ "GetFileNameByKW", "readdef_8h.html#aaec5cf09e748516c67d072daff674224", null ],
     [ "InitializeInteractionNum", "readdef_8h.html#a1422ba60c3e8b188b44a30ed63e4ce68", null ],
     [ "JudgeDefType", "readdef_8h.html#a8bc4135515c28a940d030463bb568a9d", null ],
+    [ "ReadDefFileError", "readdef_8h.html#a21479192d729f0d76654f014b63b6d7a", null ],
     [ "ReadDefFileIdxPara", "readdef_8h.html#a052f987ad0a4602ab76d31af1c257e30", null ],
     [ "ReadDefFileNInt", "readdef_8h.html#a17c76a94fb506b26d2c69919ff9d5cd1", null ],
     [ "ResetInteractionNum", "readdef_8h.html#a4eaefb0cf68dd2e8cb6cc64b831d67da", null ],
-    [ "SetConvergenceFactor", "readdef_8h.html#a961b43e36e61cc013d0188dc268707a2", null ]
+    [ "SetConvergenceFactor", "readdef_8h.html#a961b43e36e61cc013d0188dc268707a2", null ],
+    [ "ValidateRestartKeys", "readdef_8h.html#a24066f873acdf6945b137920c1a61afe", null ],
+    [ "ValidateTEKrylovKeys", "readdef_8h.html#abdb6e5f0f99ca92b5e5908e3e0d647dc", null ]
 ];

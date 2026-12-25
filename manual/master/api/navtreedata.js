@@ -132,7 +132,7 @@ var NAVTREE =
         [ "Typedefs", "globals_type.html", null ],
         [ "Enumerations", "globals_enum.html", null ],
         [ "Enumerator", "globals_eval.html", null ],
-        [ "Macros", "globals_defs.html", null ]
+        [ "Macros", "globals_defs.html", "globals_defs" ]
       ] ]
     ] ]
   ] ]
@@ -141,17 +141,26 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "CG__EigenVector_8c.html",
-"ErrorMessage_8c.html#addee1ce117b507077302516340e8254f",
-"LogMessage_8c_source.html",
-"anomalous__pair_8c.html#a682f56ffddf188d7b149de2787542318",
-"expec__cisajscktaltdc_8c.html#a918ce8a912fe44cd3f9e49f6b8ca0581",
-"global_8h.html#a1e2e45bf7e1194670acdd42d8616ccac",
-"input_8h_source.html",
-"mltplyMPIHubbardCore_8h.html#a83e98ae3ddd808f1d94ed8096640cadf",
-"mltplySpinless_8c.html#a6e1a2e61e6dce012c583d5e35fd1c7b7",
-"page_time.html",
-"structDefineList.html#a296a9f1862705cdd8feb8ca88b4fec98",
-"structMPITransferGroup.html#a94b622ddd93fcbffeb7a5ce0fdc5d596"
+"DefCommon_8h.html#a8b5b43d9dde3ea703966c023f8e43467",
+"Lanczos__EigenValue_8c.html#a8fd8da74bd3866447f14f0dc376561f2",
+"PairExSpin_8h.html#a2f6b55fdcb27cf896b57002ebcab4372",
+"dSFMT_8c.html#a2bad2f5ded750e7c250a121cdb61166e",
+"expec__trace_8h.html#af148089b1d0b7f303a03ea935a05a72c",
+"global_8c.html#adf9901daf13954565adbafef1701e98c",
+"globals_s.html",
+"mltplyHubbardCore_8h.html#a07e4ce09990f3232fa53b3710fa71e7e",
+"mltplyMPISpinCore_8h.html#a913ec05e9063efd9b36eefe62d7c74a6",
+"mltply__csr__mpi_8c.html#ac5b848d6262fa2be40e0a2e03d497778",
+"page_codingrule.html#subsec_functions",
+"restart__checkpoint_8h.html#ab46a4253602a851b3047520569dcf7b0a0ce2d86cc49219844ce7a1a24fdd6fb7",
+"structCsrBlock.html#a44326304b410f33d02c5c783e1ed9474",
+"structDefineList.html#af372c92b1568ed0bc19e2454076b6536",
+"structSectorShift.html#a8dfaa39a50d2a06f6831a9b6512dd2cd",
+"structSymmetryMatvecPlan.html#abe86b64be0390368456ef36c7ca7088b",
+"structTraceFilter.html#a514175ddd4950d3f38ba8f066fbb771c",
+"symmetry__diagonal_8h.html#aa102f210ff274f577ec7b7c53fbe505a",
+"symmetry__matvec__plan_8c.html#ad1ea0ec53d23edec435d574b07ea8d5a",
+"symmetry__vector__halo_8c.html#a6e1bd2fc8ea746c3dc38b410bdd3103f"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

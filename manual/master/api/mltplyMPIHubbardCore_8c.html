@@ -51,7 +51,7 @@ window.MathJax = {
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo_HPhi.png"/></td>
   <td id="projectalign">
-   <div id="projectname">HΦ
+   <div id="projectname">HΦ<span id="projectnumber">&#160;4.0.0</span>
    </div>
    <div id="projectbrief">Quantum Lattice Model Solver</div>
   </td>
@@ -144,7 +144,7 @@ Functions</h2></td></tr>
 <tr class="memitem:ad7c739742ce1cad082947c7f647d1289" id="r_ad7c739742ce1cad082947c7f647d1289"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad7c739742ce1cad082947c7f647d1289">CheckBit_PairPE</a> (int org_isite1, int org_isigma1, int org_isite3, int org_isigma3, struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, long unsigned int orgbit)</td></tr>
 <tr class="memdesc:ad7c739742ce1cad082947c7f647d1289"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check the occupation of both site 1 and site 3.  <br /></td></tr>
 <tr class="memitem:a81ceaf1edd9e416156a2430f36ca6de3" id="r_a81ceaf1edd9e416156a2430f36ca6de3"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a81ceaf1edd9e416156a2430f36ca6de3">GetSgnInterAll</a> (unsigned long int isite1, unsigned long int isite2, unsigned long int isite3, unsigned long int isite4, int *Fsgn, struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, unsigned long int orgbit, unsigned long int *offbit)</td></tr>
-<tr class="memdesc:a81ceaf1edd9e416156a2430f36ca6de3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the index of final wavefunction associated to \(c_{4}^\dagger c_{3}c_{2}^\dagger c_{1}\), and Fermion sign.  <br /></td></tr>
+<tr class="memdesc:a81ceaf1edd9e416156a2430f36ca6de3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the index of final wavefunction associated to \(c_{4}^\dagger c_{3}c_{2}^\dagger c_{1}\), and <a class="el" href="structFermion.html">Fermion</a> sign.  <br /></td></tr>
 <tr class="memitem:ab11c8a29700b11b3343b9ffa6b4dd47c" id="r_ab11c8a29700b11b3343b9ffa6b4dd47c"><td class="memItemLeft" align="right" valign="top">double complex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab11c8a29700b11b3343b9ffa6b4dd47c">child_GC_CisAisCjtAjt_Hubbard_MPI</a> (int org_isite1, int org_ispin1, int org_isite3, int org_ispin3, double complex tmp_V, struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, double complex *tmp_v0, double complex *tmp_v1)</td></tr>
 <tr class="memdesc:ab11c8a29700b11b3343b9ffa6b4dd47c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute \(c_{is}^\dagger c_{is} c_{jt}^\dagger c_{jt}\) term of grandcanonical Hubbard system.  <br /></td></tr>
 <tr class="memitem:a527b2d541af241eef676ab3ca6eaa494" id="r_a527b2d541af241eef676ab3ca6eaa494"><td class="memItemLeft" align="right" valign="top">double complex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a527b2d541af241eef676ab3ca6eaa494">child_GC_CisAjtCkuAku_Hubbard_MPI</a> (int org_isite1, int org_ispin1, int org_isite2, int org_ispin2, int org_isite3, int org_ispin3, double complex tmp_V, struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>, double complex *tmp_v0, double complex *tmp_v1)</td></tr>
@@ -224,7 +224,7 @@ Functions</h2></td></tr>
 
 <p class="reference">References <a class="el" href="global_8h_source.html#l00025">FALSE</a>, and <a class="el" href="global_8h_source.html#l00026">TRUE</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00095">CheckBit_InterAllPE()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00159">CheckBit_PairPE()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01352">child_CisAis_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00836">child_CisAisCjtAjt_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01134">child_CisAjtCkuAku_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00728">child_GC_CisAis_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00270">child_GC_CisAisCjtAjt_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00350">child_GC_CisAjtCkuAku_Hubbard_MPI()</a>, and <a class="el" href="mltplyMPIBatched_8c_source.html#l01372">ComputeInterAllOrigin()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00095">CheckBit_InterAllPE()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00159">CheckBit_PairPE()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01348">child_CisAis_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00834">child_CisAisCjtAjt_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01130">child_CisAjtCkuAku_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00726">child_GC_CisAis_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00270">child_GC_CisAisCjtAjt_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00350">child_GC_CisAjtCkuAku_Hubbard_MPI()</a>, and <a class="el" href="mltplyMPIBatched_8c_source.html#l01373">ComputeInterAllOrigin()</a>.</p>
 
 </div>
 </div>
@@ -267,7 +267,7 @@ Functions</h2></td></tr>
 
 <p class="reference">References <a class="el" href="global_8h_source.html#l00025">FALSE</a>, and <a class="el" href="global_8h_source.html#l00026">TRUE</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00095">CheckBit_InterAllPE()</a>, and <a class="el" href="mltplyMPIBatched_8c_source.html#l01372">ComputeInterAllOrigin()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00095">CheckBit_InterAllPE()</a>, and <a class="el" href="mltplyMPIBatched_8c_source.html#l01373">ComputeInterAllOrigin()</a>.</p>
 
 </div>
 </div>
@@ -358,7 +358,7 @@ Functions</h2></td></tr>
 
 <p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00075">CheckBit_Ajt()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00055">CheckBit_Cis()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00038">CheckPE()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01134">child_CisAjtCkuAku_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00914">child_CisAjtCkuAlv_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00350">child_GC_CisAjtCkuAku_Hubbard_MPI()</a>, and <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00548">child_GC_CisAjtCkuAlv_Hubbard_MPI()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01130">child_CisAjtCkuAku_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00912">child_CisAjtCkuAlv_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00350">child_GC_CisAjtCkuAku_Hubbard_MPI()</a>, and <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00548">child_GC_CisAjtCkuAlv_Hubbard_MPI()</a>.</p>
 
 </div>
 </div>
@@ -419,7 +419,7 @@ Functions</h2></td></tr>
 
 <p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00075">CheckBit_Ajt()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00038">CheckPE()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00836">child_CisAisCjtAjt_Hubbard_MPI()</a>, and <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00270">child_GC_CisAisCjtAjt_Hubbard_MPI()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00834">child_CisAisCjtAjt_Hubbard_MPI()</a>, and <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00270">child_GC_CisAisCjtAjt_Hubbard_MPI()</a>.</p>
 
 </div>
 </div>
@@ -456,7 +456,7 @@ Functions</h2></td></tr>
 
 <p class="reference">References <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00095">CheckBit_InterAllPE()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00159">CheckBit_PairPE()</a>, <a class="el" href="mltplyMPIBatched_8c_source.html#l01372">ComputeInterAllOrigin()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00820">expec_cisajscktalt_Hubbard()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00701">expec_cisajscktalt_HubbardGC()</a>, <a class="el" href="mltplyHubbard_8c_source.html#l00169">mltplyHubbard()</a>, and <a class="el" href="mltplyHubbard_8c_source.html#l00436">mltplyHubbardGC()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00095">CheckBit_InterAllPE()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00159">CheckBit_PairPE()</a>, <a class="el" href="mltplyMPIBatched_8c_source.html#l01373">ComputeInterAllOrigin()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00792">expec_cisajscktalt_Hubbard()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00673">expec_cisajscktalt_HubbardGC()</a>, <a class="el" href="mltplyHubbard_8c_source.html#l00169">mltplyHubbard()</a>, and <a class="el" href="mltplyHubbard_8c_source.html#l00436">mltplyHubbardGC()</a>.</p>
 
 </div>
 </div>
@@ -567,9 +567,9 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01649">1649</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01645">1645</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
 
-<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00157">exitMPI()</a>, <a class="el" href="bitcalc_8c_source.html#l00214">GetOffComp()</a>, <a class="el" href="global_8c_source.html#l00148">list_1_org</a>, <a class="el" href="global_8c_source.html#l00149">list_1buf_org</a>, <a class="el" href="global_8c_source.html#l00190">myrank</a>, and <a class="el" href="bitcalc_8c_source.html#l00386">SgnBit()</a>.</p>
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>, <a class="el" href="bitcalc_8c_source.html#l00214">GetOffComp()</a>, <a class="el" href="global_8c_source.html#l00155">list_1_org</a>, <a class="el" href="global_8c_source.html#l00156">list_1buf_org</a>, <a class="el" href="global_8c_source.html#l00204">myrank</a>, and <a class="el" href="bitcalc_8c_source.html#l00386">SgnBit()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="SingleExHubbard_8c_source.html#l00034">GetSingleExcitedStateHubbard()</a>.</p>
 
@@ -682,9 +682,9 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01563">1563</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01559">1559</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
 
-<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00157">exitMPI()</a>, <a class="el" href="bitcalc_8c_source.html#l00214">GetOffComp()</a>, <a class="el" href="global_8c_source.html#l00148">list_1_org</a>, <a class="el" href="global_8c_source.html#l00149">list_1buf_org</a>, <a class="el" href="global_8c_source.html#l00190">myrank</a>, and <a class="el" href="bitcalc_8c_source.html#l00386">SgnBit()</a>.</p>
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>, <a class="el" href="bitcalc_8c_source.html#l00214">GetOffComp()</a>, <a class="el" href="global_8c_source.html#l00155">list_1_org</a>, <a class="el" href="global_8c_source.html#l00156">list_1buf_org</a>, <a class="el" href="global_8c_source.html#l00204">myrank</a>, and <a class="el" href="bitcalc_8c_source.html#l00386">SgnBit()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="SingleExHubbard_8c_source.html#l00034">GetSingleExcitedStateHubbard()</a>.</p>
 
@@ -740,11 +740,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01352">1352</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01348">1348</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
 
-<p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00075">CheckBit_Ajt()</a>, <a class="el" href="mltplyHubbardCore_8c_source.html#l00337">child_CisAis()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8c_source.html#l00141">list_1</a>, <a class="el" href="mltplyCommon_8h_source.html#l00025">M_CALCSPEC</a>, <a class="el" href="mltplyCommon_8h_source.html#l00020">M_MLTPLY</a>, <a class="el" href="global_8c_source.html#l00190">myrank</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00075">CheckBit_Ajt()</a>, <a class="el" href="mltplyHubbardCore_8c_source.html#l00359">child_CisAis()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8c_source.html#l00148">list_1</a>, <a class="el" href="mltplyCommon_8h_source.html#l00025">M_CALCSPEC</a>, <a class="el" href="mltplyCommon_8h_source.html#l00020">M_MLTPLY</a>, <a class="el" href="global_8c_source.html#l00204">myrank</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00914">child_CisAjtCkuAlv_Hubbard_MPI()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00912">child_CisAjtCkuAlv_Hubbard_MPI()</a>.</p>
 
 </div>
 </div>
@@ -813,11 +813,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00836">836</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00834">834</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
 
-<p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00075">CheckBit_Ajt()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00159">CheckBit_PairPE()</a>, <a class="el" href="global_8c_source.html#l00141">list_1</a>, <a class="el" href="mltplyCommon_8h_source.html#l00025">M_CALCSPEC</a>, <a class="el" href="mltplyCommon_8h_source.html#l00020">M_MLTPLY</a>, <a class="el" href="global_8c_source.html#l00190">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00075">CheckBit_Ajt()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00159">CheckBit_PairPE()</a>, <a class="el" href="global_8c_source.html#l00148">list_1</a>, <a class="el" href="mltplyCommon_8h_source.html#l00025">M_CALCSPEC</a>, <a class="el" href="mltplyCommon_8h_source.html#l00020">M_MLTPLY</a>, <a class="el" href="global_8c_source.html#l00204">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00914">child_CisAjtCkuAlv_Hubbard_MPI()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00820">expec_cisajscktalt_Hubbard()</a>, and <a class="el" href="mltplyHubbard_8c_source.html#l00169">mltplyHubbard()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00912">child_CisAjtCkuAlv_Hubbard_MPI()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00792">expec_cisajscktalt_Hubbard()</a>, and <a class="el" href="mltplyHubbard_8c_source.html#l00169">mltplyHubbard()</a>.</p>
 
 </div>
 </div>
@@ -898,11 +898,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01327">1327</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01323">1323</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
 
-<p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01134">child_CisAjtCkuAku_Hubbard_MPI()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01130">child_CisAjtCkuAku_Hubbard_MPI()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00914">child_CisAjtCkuAlv_Hubbard_MPI()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00820">expec_cisajscktalt_Hubbard()</a>, and <a class="el" href="mltplyHubbard_8c_source.html#l00169">mltplyHubbard()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00912">child_CisAjtCkuAlv_Hubbard_MPI()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00792">expec_cisajscktalt_Hubbard()</a>, and <a class="el" href="mltplyHubbard_8c_source.html#l00169">mltplyHubbard()</a>.</p>
 
 </div>
 </div>
@@ -983,11 +983,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01134">1134</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01130">1130</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
 
-<p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00075">CheckBit_Ajt()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00095">CheckBit_InterAllPE()</a>, <a class="el" href="mltplyHubbardCore_8c_source.html#l00354">CisAjt()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00157">exitMPI()</a>, <a class="el" href="bitcalc_8c_source.html#l00214">GetOffComp()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00198">GetSgnInterAll()</a>, <a class="el" href="global_8c_source.html#l00141">list_1</a>, <a class="el" href="global_8c_source.html#l00142">list_1buf</a>, <a class="el" href="global_8c_source.html#l00144">list_2_1</a>, <a class="el" href="global_8c_source.html#l00145">list_2_2</a>, <a class="el" href="mltplyCommon_8h_source.html#l00025">M_CALCSPEC</a>, <a class="el" href="mltplyCommon_8h_source.html#l00023">M_CORR</a>, <a class="el" href="mltplyCommon_8h_source.html#l00020">M_MLTPLY</a>, <a class="el" href="global_8c_source.html#l00190">myrank</a>, <a class="el" href="bitcalc_8c_source.html#l00386">SgnBit()</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00134">v1buf</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00075">CheckBit_Ajt()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00095">CheckBit_InterAllPE()</a>, <a class="el" href="mltplyHubbardCore_8c_source.html#l00410">CisAjt()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>, <a class="el" href="bitcalc_8c_source.html#l00214">GetOffComp()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00198">GetSgnInterAll()</a>, <a class="el" href="global_8c_source.html#l00148">list_1</a>, <a class="el" href="global_8c_source.html#l00149">list_1buf</a>, <a class="el" href="global_8c_source.html#l00151">list_2_1</a>, <a class="el" href="global_8c_source.html#l00152">list_2_2</a>, <a class="el" href="mltplyCommon_8h_source.html#l00025">M_CALCSPEC</a>, <a class="el" href="mltplyCommon_8h_source.html#l00023">M_CORR</a>, <a class="el" href="mltplyCommon_8h_source.html#l00020">M_MLTPLY</a>, <a class="el" href="global_8c_source.html#l00204">myrank</a>, <a class="el" href="bitcalc_8c_source.html#l00386">SgnBit()</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00141">v1buf</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01327">child_CisAisCjtAku_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00914">child_CisAjtCkuAlv_Hubbard_MPI()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00820">expec_cisajscktalt_Hubbard()</a>, and <a class="el" href="mltplyHubbard_8c_source.html#l00169">mltplyHubbard()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01323">child_CisAisCjtAku_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00912">child_CisAjtCkuAlv_Hubbard_MPI()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00792">expec_cisajscktalt_Hubbard()</a>, and <a class="el" href="mltplyHubbard_8c_source.html#l00169">mltplyHubbard()</a>.</p>
 
 </div>
 </div>
@@ -1080,11 +1080,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00914">914</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00912">912</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
 
-<p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00095">CheckBit_InterAllPE()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01352">child_CisAis_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00836">child_CisAisCjtAjt_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01327">child_CisAisCjtAku_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01134">child_CisAjtCkuAku_Hubbard_MPI()</a>, <a class="el" href="mltplyHubbardCore_8c_source.html#l00480">child_GC_CisAjt()</a>, <a class="el" href="mltplyHubbardCore_8c_source.html#l00354">CisAjt()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00157">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="bitcalc_8c_source.html#l00214">GetOffComp()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00198">GetSgnInterAll()</a>, <a class="el" href="global_8c_source.html#l00141">list_1</a>, <a class="el" href="global_8c_source.html#l00142">list_1buf</a>, <a class="el" href="global_8c_source.html#l00144">list_2_1</a>, <a class="el" href="global_8c_source.html#l00145">list_2_2</a>, <a class="el" href="mltplyCommon_8h_source.html#l00025">M_CALCSPEC</a>, <a class="el" href="mltplyCommon_8h_source.html#l00023">M_CORR</a>, <a class="el" href="mltplyCommon_8h_source.html#l00020">M_MLTPLY</a>, <a class="el" href="global_8c_source.html#l00190">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00134">v1buf</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00095">CheckBit_InterAllPE()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01348">child_CisAis_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00834">child_CisAisCjtAjt_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01323">child_CisAisCjtAku_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01130">child_CisAjtCkuAku_Hubbard_MPI()</a>, <a class="el" href="mltplyHubbardCore_8c_source.html#l00579">child_GC_CisAjt()</a>, <a class="el" href="mltplyHubbardCore_8c_source.html#l00410">CisAjt()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="bitcalc_8c_source.html#l00214">GetOffComp()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00198">GetSgnInterAll()</a>, <a class="el" href="global_8c_source.html#l00148">list_1</a>, <a class="el" href="global_8c_source.html#l00149">list_1buf</a>, <a class="el" href="global_8c_source.html#l00151">list_2_1</a>, <a class="el" href="global_8c_source.html#l00152">list_2_2</a>, <a class="el" href="mltplyCommon_8h_source.html#l00025">M_CALCSPEC</a>, <a class="el" href="mltplyCommon_8h_source.html#l00023">M_CORR</a>, <a class="el" href="mltplyCommon_8h_source.html#l00020">M_MLTPLY</a>, <a class="el" href="global_8c_source.html#l00204">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00141">v1buf</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00820">expec_cisajscktalt_Hubbard()</a>, and <a class="el" href="mltplyHubbard_8c_source.html#l00169">mltplyHubbard()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00792">expec_cisajscktalt_Hubbard()</a>, and <a class="el" href="mltplyHubbard_8c_source.html#l00169">mltplyHubbard()</a>.</p>
 
 </div>
 </div>
@@ -1157,9 +1157,9 @@ Youhei Yamaji (The University of Tokyo) </dd></dl>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01499">1499</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01495">1495</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
 
-<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00157">exitMPI()</a>, <a class="el" href="global_8c_source.html#l00190">myrank</a>, and <a class="el" href="bitcalc_8c_source.html#l00386">SgnBit()</a>.</p>
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>, <a class="el" href="global_8c_source.html#l00204">myrank</a>, and <a class="el" href="bitcalc_8c_source.html#l00386">SgnBit()</a>.</p>
 
 </div>
 </div>
@@ -1232,9 +1232,9 @@ Youhei Yamaji (The University of Tokyo) </dd></dl>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01429">1429</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01425">1425</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
 
-<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00157">exitMPI()</a>, <a class="el" href="global_8c_source.html#l00190">myrank</a>, and <a class="el" href="bitcalc_8c_source.html#l00386">SgnBit()</a>.</p>
+<p class="reference">References <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>, <a class="el" href="global_8c_source.html#l00204">myrank</a>, and <a class="el" href="bitcalc_8c_source.html#l00386">SgnBit()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="SingleExHubbard_8c_source.html#l00110">GetSingleExcitedStateHubbardGC()</a>.</p>
 
@@ -1293,9 +1293,9 @@ Youhei Yamaji (The University of Tokyo) </dd></dl>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00728">728</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00726">726</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
 
-<p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00075">CheckBit_Ajt()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="mltplyCommon_8h_source.html#l00025">M_CALCSPEC</a>, <a class="el" href="mltplyCommon_8h_source.html#l00020">M_MLTPLY</a>, <a class="el" href="global_8c_source.html#l00190">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00075">CheckBit_Ajt()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="mltplyCommon_8h_source.html#l00025">M_CALCSPEC</a>, <a class="el" href="mltplyCommon_8h_source.html#l00020">M_MLTPLY</a>, <a class="el" href="global_8c_source.html#l00204">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00548">child_GC_CisAjtCkuAlv_Hubbard_MPI()</a>.</p>
 
@@ -1368,9 +1368,9 @@ Youhei Yamaji (The University of Tokyo) </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00270">270</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
 
-<p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00075">CheckBit_Ajt()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00159">CheckBit_PairPE()</a>, <a class="el" href="mltplyCommon_8h_source.html#l00025">M_CALCSPEC</a>, <a class="el" href="mltplyCommon_8h_source.html#l00020">M_MLTPLY</a>, <a class="el" href="global_8c_source.html#l00190">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00075">CheckBit_Ajt()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00159">CheckBit_PairPE()</a>, <a class="el" href="mltplyCommon_8h_source.html#l00025">M_CALCSPEC</a>, <a class="el" href="mltplyCommon_8h_source.html#l00020">M_MLTPLY</a>, <a class="el" href="global_8c_source.html#l00204">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00548">child_GC_CisAjtCkuAlv_Hubbard_MPI()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00701">expec_cisajscktalt_HubbardGC()</a>, and <a class="el" href="mltplyHubbard_8c_source.html#l00436">mltplyHubbardGC()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00548">child_GC_CisAjtCkuAlv_Hubbard_MPI()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00673">expec_cisajscktalt_HubbardGC()</a>, and <a class="el" href="mltplyHubbard_8c_source.html#l00436">mltplyHubbardGC()</a>.</p>
 
 </div>
 </div>
@@ -1455,7 +1455,7 @@ Youhei Yamaji (The University of Tokyo) </dd></dl>
 
 <p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00350">child_GC_CisAjtCkuAku_Hubbard_MPI()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00548">child_GC_CisAjtCkuAlv_Hubbard_MPI()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00701">expec_cisajscktalt_HubbardGC()</a>, and <a class="el" href="mltplyHubbard_8c_source.html#l00436">mltplyHubbardGC()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00548">child_GC_CisAjtCkuAlv_Hubbard_MPI()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00673">expec_cisajscktalt_HubbardGC()</a>, and <a class="el" href="mltplyHubbard_8c_source.html#l00436">mltplyHubbardGC()</a>.</p>
 
 </div>
 </div>
@@ -1524,9 +1524,9 @@ Youhei Yamaji (The University of Tokyo) </dd></dl>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00802">802</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00800">800</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
 
-<p class="reference">References <a class="el" href="mltplyMPIHubbard_8c_source.html#l00093">child_GC_general_hopp_MPIdouble()</a>, <a class="el" href="mltplyMPIHubbard_8c_source.html#l00274">child_GC_general_hopp_MPIsingle()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00157">exitMPI()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="mltplyMPIHubbard_8c_source.html#l00093">child_GC_general_hopp_MPIdouble()</a>, <a class="el" href="mltplyMPIHubbard_8c_source.html#l00274">child_GC_general_hopp_MPIsingle()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
 </div>
 </div>
@@ -1609,9 +1609,9 @@ Youhei Yamaji (The University of Tokyo) </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00350">350</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
 
-<p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00075">CheckBit_Ajt()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00095">CheckBit_InterAllPE()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00157">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="mltplyHubbardCore_8c_source.html#l00403">GC_CisAjt()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00198">GetSgnInterAll()</a>, <a class="el" href="mltplyCommon_8h_source.html#l00025">M_CALCSPEC</a>, <a class="el" href="mltplyCommon_8h_source.html#l00023">M_CORR</a>, <a class="el" href="mltplyCommon_8h_source.html#l00020">M_MLTPLY</a>, <a class="el" href="global_8c_source.html#l00190">myrank</a>, <a class="el" href="bitcalc_8c_source.html#l00386">SgnBit()</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00134">v1buf</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00075">CheckBit_Ajt()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00095">CheckBit_InterAllPE()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="mltplyHubbardCore_8c_source.html#l00492">GC_CisAjt()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00198">GetSgnInterAll()</a>, <a class="el" href="mltplyCommon_8h_source.html#l00025">M_CALCSPEC</a>, <a class="el" href="mltplyCommon_8h_source.html#l00023">M_CORR</a>, <a class="el" href="mltplyCommon_8h_source.html#l00020">M_MLTPLY</a>, <a class="el" href="global_8c_source.html#l00204">myrank</a>, <a class="el" href="bitcalc_8c_source.html#l00386">SgnBit()</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00141">v1buf</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00521">child_GC_CisAisCjtAku_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00548">child_GC_CisAjtCkuAlv_Hubbard_MPI()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00701">expec_cisajscktalt_HubbardGC()</a>, and <a class="el" href="mltplyHubbard_8c_source.html#l00436">mltplyHubbardGC()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00521">child_GC_CisAisCjtAku_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00548">child_GC_CisAjtCkuAlv_Hubbard_MPI()</a>, <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00673">expec_cisajscktalt_HubbardGC()</a>, and <a class="el" href="mltplyHubbard_8c_source.html#l00436">mltplyHubbardGC()</a>.</p>
 
 </div>
 </div>
@@ -1706,9 +1706,9 @@ Youhei Yamaji (The University of Tokyo) </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00548">548</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
 
-<p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00095">CheckBit_InterAllPE()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00728">child_GC_CisAis_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00270">child_GC_CisAisCjtAjt_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00521">child_GC_CisAisCjtAku_Hubbard_MPI()</a>, <a class="el" href="mltplyHubbardCore_8c_source.html#l00480">child_GC_CisAjt()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00350">child_GC_CisAjtCkuAku_Hubbard_MPI()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00157">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="mltplyHubbardCore_8c_source.html#l00403">GC_CisAjt()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00198">GetSgnInterAll()</a>, <a class="el" href="mltplyCommon_8h_source.html#l00025">M_CALCSPEC</a>, <a class="el" href="mltplyCommon_8h_source.html#l00023">M_CORR</a>, <a class="el" href="mltplyCommon_8h_source.html#l00020">M_MLTPLY</a>, <a class="el" href="global_8c_source.html#l00190">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00134">v1buf</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00095">CheckBit_InterAllPE()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00726">child_GC_CisAis_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00270">child_GC_CisAisCjtAjt_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00521">child_GC_CisAisCjtAku_Hubbard_MPI()</a>, <a class="el" href="mltplyHubbardCore_8c_source.html#l00579">child_GC_CisAjt()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00350">child_GC_CisAjtCkuAku_Hubbard_MPI()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00246">exitMPI()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="mltplyHubbardCore_8c_source.html#l00492">GC_CisAjt()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00198">GetSgnInterAll()</a>, <a class="el" href="mltplyCommon_8h_source.html#l00025">M_CALCSPEC</a>, <a class="el" href="mltplyCommon_8h_source.html#l00023">M_CORR</a>, <a class="el" href="mltplyCommon_8h_source.html#l00020">M_MLTPLY</a>, <a class="el" href="global_8c_source.html#l00204">myrank</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="global_8c_source.html#l00141">v1buf</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00701">expec_cisajscktalt_HubbardGC()</a>, and <a class="el" href="mltplyHubbard_8c_source.html#l00436">mltplyHubbardGC()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="expec__cisajscktaltdc_8c_source.html#l00673">expec_cisajscktalt_HubbardGC()</a>, and <a class="el" href="mltplyHubbard_8c_source.html#l00436">mltplyHubbardGC()</a>.</p>
 
 </div>
 </div>
@@ -1761,7 +1761,7 @@ Youhei Yamaji (The University of Tokyo) </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p>Compute the index of final wavefunction associated to \(c_{4}^\dagger c_{3}c_{2}^\dagger c_{1}\), and Fermion sign. </p>
+<p>Compute the index of final wavefunction associated to \(c_{4}^\dagger c_{3}c_{2}^\dagger c_{1}\), and <a class="el" href="structFermion.html">Fermion</a> sign. </p>
 <dl class="section return"><dt>Returns</dt><dd>1 if relevant, 0 if irrelevant </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -1769,7 +1769,7 @@ Youhei Yamaji (The University of Tokyo) </dd></dl>
     <tr><td class="paramdir">[in]</td><td class="paramname">isite2</td><td>Site 2  </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">isite3</td><td>Site 3  </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">isite4</td><td>Site 4  </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">Fsgn</td><td>Fermion sign  </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">Fsgn</td><td><a class="el" href="structFermion.html">Fermion</a> sign  </td></tr>
     <tr><td class="paramdir">[in,out]</td><td class="paramname">X</td><td></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">orgbit</td><td>Index of the initial state  </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">offbit</td><td>Index of the final state </td></tr>
@@ -1779,9 +1779,9 @@ Youhei Yamaji (The University of Tokyo) </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00198">198</a> of file <a class="el" href="mltplyMPIHubbardCore_8c_source.html">mltplyMPIHubbardCore.c</a>.</p>
 
-<p class="reference">References <a class="el" href="mltplyHubbardCore_8c_source.html#l00480">child_GC_CisAjt()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="mltplyHubbardCore_8c_source.html#l00579">child_GC_CisAjt()</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01134">child_CisAjtCkuAku_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00914">child_CisAjtCkuAlv_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00350">child_GC_CisAjtCkuAku_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00548">child_GC_CisAjtCkuAlv_Hubbard_MPI()</a>, and <a class="el" href="mltplyMPIBatched_8c_source.html#l01727">X_child_GC_InterAll_Hubbard_MPI_batched()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l01130">child_CisAjtCkuAku_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00912">child_CisAjtCkuAlv_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00350">child_GC_CisAjtCkuAku_Hubbard_MPI()</a>, <a class="el" href="mltplyMPIHubbardCore_8c_source.html#l00548">child_GC_CisAjtCkuAlv_Hubbard_MPI()</a>, and <a class="el" href="mltplyMPIBatched_8c_source.html#l01728">X_child_GC_InterAll_Hubbard_MPI_batched()</a>.</p>
 
 </div>
 </div>

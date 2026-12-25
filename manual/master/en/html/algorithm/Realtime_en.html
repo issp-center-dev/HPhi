@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>5.5. Real time evolution method &#8212; HΦ Documentation 3.7.2 documentation</title>
+    <title>5.5. Real time evolution method &#8212; HΦ Documentation 4.0.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=9814fe92" />
-    <script src="../_static/documentation_options.js?v=b11cb048"></script>
+    <script src="../_static/documentation_options.js?v=3304f9e4"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -38,13 +38,233 @@
 <h1><span class="section-number">5.5. </span>Real time evolution method<a class="headerlink" href="#real-time-evolution-method" title="Link to this heading">¶</a></h1>
 <p>In <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span>, real time evolution calculation is done by using the following relation</p>
 <div class="math notranslate nohighlight" id="equation-algorithm-realtime-en-0">
-<span class="eqno">(5.20)<a class="headerlink" href="#equation-algorithm-realtime-en-0" title="Link to this equation">¶</a></span>\[|\Phi (t_n)\rangle = \exp (-i {\cal H}  \Delta t_n)|\Phi (t_{n-1})\rangle,\]</div>
+<span class="eqno">(5.19)<a class="headerlink" href="#equation-algorithm-realtime-en-0" title="Link to this equation">¶</a></span>\[|\Phi (t_n)\rangle = \exp (-i {\cal H}  \Delta t_n)|\Phi (t_{n-1})\rangle,\]</div>
 <p>where <span class="math notranslate nohighlight">\(|\Phi(t_0)\rangle\)</span> is an initial wave function and <span class="math notranslate nohighlight">\(t_n = \sum_{j=1}^n  \Delta t_j\)</span>.
 In calculation, we approximate <span class="math notranslate nohighlight">\(\exp (-i {\cal H}  \Delta t_n)\)</span> as</p>
 <div class="math notranslate nohighlight" id="equation-algorithm-realtime-en-1">
-<span class="eqno">(5.21)<a class="headerlink" href="#equation-algorithm-realtime-en-1" title="Link to this equation">¶</a></span>\[\exp (-i {\cal H}  \Delta t_n) =\sum_{l=0}^m \frac{1}{l!}(-i {\cal H}  \Delta t_n)^l .\]</div>
-<p>Here, the cut-off integer <span class="math notranslate nohighlight">\(m\)</span> can be set by <cite>ExpandCoef</cite> in <cite>ModPara</cite>.
-We can judge whether the expansion order is enough or not by checking the norm conservation <span class="math notranslate nohighlight">\(\langle \Phi (t_n)|\Phi (t_n)\rangle=1\)</span> and energy conservation <span class="math notranslate nohighlight">\(\langle \Phi (t_n)|\hat{\cal H}|\Phi (t_n)\rangle=E\)</span>.</p>
+<span class="eqno">(5.20)<a class="headerlink" href="#equation-algorithm-realtime-en-1" title="Link to this equation">¶</a></span>\[\exp (-i {\cal H}  \Delta t_n) =\sum_{l=0}^m \frac{1}{l!}(-i {\cal H}  \Delta t_n)^l .\]</div>
+<p>Here, the cut-off integer <span class="math notranslate nohighlight">\(m\)</span> is set by <code class="docutils literal notranslate"><span class="pre">ExpandCoef</span></code> in <code class="docutils literal notranslate"><span class="pre">ModPara</span></code>.
+Each step is normalized; <code class="docutils literal notranslate"><span class="pre">Norm.dat</span></code> reports the norm before that
+normalization. Check this value and convergence with increasing
+<code class="docutils literal notranslate"><span class="pre">ExpandCoef</span></code> to assess polynomial truncation. Energy conservation is an
+additional check only for a time-independent Hamiltonian.</p>
+<section id="krylov-subspace-method">
+<span id="sec-realtime-krylov"></span><h2><span class="section-number">5.5.1. </span>Krylov subspace method<a class="headerlink" href="#krylov-subspace-method" title="Link to this heading">¶</a></h2>
+<p>With <code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code> <span class="math notranslate nohighlight">\(= m &gt; 0\)</span> in <code class="docutils literal notranslate"><span class="pre">ModPara</span></code>
+(<a class="reference internal" href="../filespecification/expertmode_en/ModPara_file_en.html#subsec-modpara-tekrylov"><span class="std std-ref">TEKrylovDim</span></a>), the propagator of each time step is
+applied by the Krylov subspace method <a class="footnote-reference brackets" href="#krylov" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> instead of by the Taylor expansion,
+with the routines <code class="docutils literal notranslate"><span class="pre">komega_expm_init</span></code> and <code class="docutils literal notranslate"><span class="pre">komega_expm_update</span></code> of the bundled
+<span class="math notranslate nohighlight">\(K\omega\)</span> library. An orthonormal basis <span class="math notranslate nohighlight">\(V_k\)</span> of the Krylov subspace</p>
+<div class="math notranslate nohighlight" id="equation-algorithm-realtime-en-2">
+<span class="eqno">(5.21)<a class="headerlink" href="#equation-algorithm-realtime-en-2" title="Link to this equation">¶</a></span>\[{\rm span}\{|\Phi\rangle, {\cal H}|\Phi\rangle, \cdots, {\cal H}^{k-1}|\Phi\rangle\}
+\qquad (k \le m)\]</div>
+<p>of the state <span class="math notranslate nohighlight">\(|\Phi\rangle = |\Phi(t_{n-1})\rangle\)</span> is built by the Lanczos process with full
+orthogonalization, one product with the Hamiltonian per dimension, and</p>
+<div class="math notranslate nohighlight" id="equation-algorithm-realtime-en-3">
+<span class="eqno">(5.22)<a class="headerlink" href="#equation-algorithm-realtime-en-3" title="Link to this equation">¶</a></span>\[\exp (-i {\cal H} \tau)|\Phi\rangle \approx
+\| \Phi \| \, V_k \exp (-i T_k \tau)\, {\boldsymbol e}_1, \qquad T_k = V_k^\dagger {\cal H} V_k ,\]</div>
+<p>where the exponential of the real symmetric tridiagonal matrix <span class="math notranslate nohighlight">\(T_k\)</span> is computed by
+diagonalization. After each product the error of covering the whole remaining part of the time
+step is estimated; the dimension is increased until the estimate is within the tolerance.
+If this is not the case at <span class="math notranslate nohighlight">\(k = m\)</span>, the largest part <span class="math notranslate nohighlight">\(\tau\)</span> of the remaining time whose estimate
+is within its share of the tolerance is done (a sub-step), and a new subspace is built from
+the result. The method thus chooses the number of the products in each time step from the
+tolerance <code class="docutils literal notranslate"><span class="pre">TEKrylovTol</span></code>, where the Taylor expansion has a fixed order:</p>
+<ul class="simple">
+<li><p>The tolerance is that of the error of one time step <span class="math notranslate nohighlight">\(\Delta t_n\)</span> relative to the norm of the state.
+The errors of the steps add up; after <span class="math notranslate nohighlight">\(N\)</span> steps the error is about <span class="math notranslate nohighlight">\(N\)</span> times that of
+one step at most. The sum of the estimates of the sub-steps of each step is written to
+<code class="docutils literal notranslate"><span class="pre">TEKrylov.dat</span></code> (<a class="reference internal" href="../filespecification/outputfiles_en/TEKrylov_en.html#subsec-tekrylov"><span class="std std-ref">TEKrylov.dat</span></a>). It is an estimate, not a rigorous bound, and it does not
+contain the rounding errors: tolerances below about <span class="math notranslate nohighlight">\(10^{-14}\)</span> are not meaningful.</p></li>
+<li><p>The approximation is unitary in exact arithmetic: the norm in <code class="docutils literal notranslate"><span class="pre">Norm.dat</span></code> stays one to the
+rounding error, whatever the tolerance is. It therefore does <strong>not</strong> show the error, as it does for
+the Taylor expansion; check the accuracy by repeating a calculation with another tolerance.</p></li>
+<li><p>A time step which is too long for the Taylor expansion of a given order makes that expansion
+diverge. The Krylov subspace method divides it into sub-steps instead. It stops with a message
+when a time step would take more than <code class="docutils literal notranslate"><span class="pre">TEKrylovMaxIter</span></code> products, or when no part of the time step
+can be done within the tolerance in <code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code> dimensions (and when the Hamiltonian is found not
+to be Hermitian, a non-finite number appears, or the diagonalization in the subspace fails).</p></li>
+<li><p>The method keeps <span class="math notranslate nohighlight">\(m\)</span> vectors of the dimension of the Hilbert space in addition to the three
+vectors of the Taylor expansion, and each product is followed by an orthogonalization against the
+vectors built so far in the sub-step (of the order of <span class="math notranslate nohighlight">\(k\)</span> inner products and vector updates after the
+<span class="math notranslate nohighlight">\(k\)</span>-th product). When the product with the Hamiltonian is cheap, the gain in time is therefore smaller
+than the gain in the number of the products.</p></li>
+<li><p>For a time-dependent Hamiltonian, both methods sample the Hamiltonian at the same time in each step
+(see the next section). They approximate the same exponential and agree up to the errors of the
+two propagators. Tightening the Krylov tolerance reduces the error in this exponential.
+The time discretization remains first order for a general smooth drive.</p></li>
+<li><p>The output, the observables and the restart are those of the Taylor expansion. A calculation can be
+restarted with the other method. The symmetry-sector time evolution (<code class="docutils literal notranslate"><span class="pre">TransSym</span></code>) is supported.</p></li>
+</ul>
+<p>The following table shows the number of the products with the Hamiltonian for a quench of the 10-site
+Hubbard chain at half filling (<span class="math notranslate nohighlight">\(U/t = 4 \rightarrow 2\)</span>, dimension 63504) up to <span class="math notranslate nohighlight">\(t = 2\)</span>, and the error of the
+final state (the 2-norm of the difference from a reference computed with the Taylor expansion of the order 40
+and <span class="math notranslate nohighlight">\(\Delta t = 0.05\)</span>, which agrees with the Krylov subspace method with the tolerance <span class="math notranslate nohighlight">\(10^{-14}\)</span>
+to <span class="math notranslate nohighlight">\(1.3 \times 10^{-13}\)</span>). <code class="docutils literal notranslate"><span class="pre">TEKrylovTol</span></code> is <span class="math notranslate nohighlight">\(10^{-12}\)</span> unless noted. Both methods need one more
+product per step for the energy.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>method</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\Delta t\)</span></p></th>
+<th class="head"><p>products per step</p></th>
+<th class="head"><p>products in total</p></th>
+<th class="head"><p>error at <span class="math notranslate nohighlight">\(t = 2\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Taylor, order 10</p></td>
+<td><p>0.05</p></td>
+<td><p>10</p></td>
+<td><p>400</p></td>
+<td><p><span class="math notranslate nohighlight">\(9 \times 10^{-11}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>Taylor, order 10</p></td>
+<td><p>0.1</p></td>
+<td><p>10</p></td>
+<td><p>200</p></td>
+<td><p><span class="math notranslate nohighlight">\(7 \times 10^{-8}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>Taylor, order 10</p></td>
+<td><p>0.2</p></td>
+<td><p>10</p></td>
+<td><p>100</p></td>
+<td><p><span class="math notranslate nohighlight">\(5 \times 10^{-5}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>Taylor, order 20</p></td>
+<td><p>0.2</p></td>
+<td><p>20</p></td>
+<td><p>200</p></td>
+<td><p><span class="math notranslate nohighlight">\(9 \times 10^{-12}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>Taylor, order 20</p></td>
+<td><p>0.5</p></td>
+<td><p>20</p></td>
+<td><p>80</p></td>
+<td><p><span class="math notranslate nohighlight">\(9 \times 10^{-3}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>Taylor, order 40</p></td>
+<td><p>0.5</p></td>
+<td><p>40</p></td>
+<td><p>160</p></td>
+<td><p><span class="math notranslate nohighlight">\(3 \times 10^{-14}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>Taylor, order 40</p></td>
+<td><p>1</p></td>
+<td><p>40</p></td>
+<td><p>80</p></td>
+<td><p>1.3 (norm 5)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Krylov, <span class="math notranslate nohighlight">\(m = 20\)</span></p></td>
+<td><p>0.05</p></td>
+<td><p>10</p></td>
+<td><p>400</p></td>
+<td><p><span class="math notranslate nohighlight">\(4 \times 10^{-12}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>Krylov, <span class="math notranslate nohighlight">\(m = 20\)</span></p></td>
+<td><p>0.2</p></td>
+<td><p>15</p></td>
+<td><p>150</p></td>
+<td><p><span class="math notranslate nohighlight">\(7 \times 10^{-12}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>Krylov, <span class="math notranslate nohighlight">\(m = 20\)</span></p></td>
+<td><p>0.5</p></td>
+<td><p>34 (2 sub-steps)</p></td>
+<td><p>136</p></td>
+<td><p><span class="math notranslate nohighlight">\(5 \times 10^{-13}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>Krylov, <span class="math notranslate nohighlight">\(m = 40\)</span></p></td>
+<td><p>0.5</p></td>
+<td><p>22</p></td>
+<td><p>88</p></td>
+<td><p><span class="math notranslate nohighlight">\(2 \times 10^{-12}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>Krylov, <span class="math notranslate nohighlight">\(m = 40\)</span></p></td>
+<td><p>1</p></td>
+<td><p>31</p></td>
+<td><p>62</p></td>
+<td><p><span class="math notranslate nohighlight">\(2 \times 10^{-12}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>Krylov, <span class="math notranslate nohighlight">\(m = 40\)</span></p></td>
+<td><p>2</p></td>
+<td><p>64 (2 sub-steps)</p></td>
+<td><p>64</p></td>
+<td><p><span class="math notranslate nohighlight">\(1 \times 10^{-13}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>Krylov, <span class="math notranslate nohighlight">\(m = 20\)</span>, <code class="docutils literal notranslate"><span class="pre">TEKrylovTol</span></code> <span class="math notranslate nohighlight">\(= 10^{-9}\)</span></p></td>
+<td><p>0.2</p></td>
+<td><p>13</p></td>
+<td><p>130</p></td>
+<td><p><span class="math notranslate nohighlight">\(1 \times 10^{-9}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>Krylov, <span class="math notranslate nohighlight">\(m = 40\)</span>, <code class="docutils literal notranslate"><span class="pre">TEKrylovTol</span></code> <span class="math notranslate nohighlight">\(= 10^{-9}\)</span></p></td>
+<td><p>1</p></td>
+<td><p>27</p></td>
+<td><p>54</p></td>
+<td><p><span class="math notranslate nohighlight">\(8 \times 10^{-10}\)</span></p></td>
+</tr>
+</tbody>
+</table>
+<p>For an error of <span class="math notranslate nohighlight">\(10^{-11}\)</span> the Taylor expansion needs 160 - 200 products here when the order and the time step
+are chosen well, and 400 with the order 10; the Krylov subspace method needs 62 - 150 without such a choice,
+the fewer the longer the time step is. At short time steps (<span class="math notranslate nohighlight">\(\Delta t = 0.05\)</span> here), which a rapidly varying
+Hamiltonian or a fine output may require, the two methods cost the same.</p>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="krylov" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<p>T. J. Park and J. C. Light, J. Chem. Phys. <strong>85</strong>, 5870 (1986);
+Y. Saad, SIAM J. Numer. Anal. <strong>29</strong>, 209 (1992);
+M. Hochbruck and C. Lubich, SIAM J. Numer. Anal. <strong>34</strong>, 1911 (1997).</p>
+</aside>
+</aside>
+</section>
+<section id="time-dependent-hamiltonians">
+<h2><span class="section-number">5.5.2. </span>Time-dependent Hamiltonians<a class="headerlink" href="#time-dependent-hamiltonians" title="Link to this heading">¶</a></h2>
+<p>Each step uses one selected Hamiltonian for <strong>all</strong> Taylor powers,
+including the first term (and for all the products of the Krylov subspace method). The time conventions are:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> / <code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code>: row 0 records the input state without
+propagation. Row <span class="math notranslate nohighlight">\(n&gt;0\)</span> propagates over
+<span class="math notranslate nohighlight">\(\Delta t_n=t_n-t_{n-1}\)</span> with <span class="math notranslate nohighlight">\(H(t_n)\)</span> (right endpoint),
+then reports the state and observables at <span class="math notranslate nohighlight">\(t_n\)</span>.
+Equal consecutive times do not propagate the state.</p></li>
+<li><p>Raw-basis expert <code class="docutils literal notranslate"><span class="pre">Laser</span></code>: step <span class="math notranslate nohighlight">\(n\)</span> uses
+<span class="math notranslate nohighlight">\(H(T_{\mathrm{init}}+n\Delta t)\)</span> and propagates for <code class="docutils literal notranslate"><span class="pre">TimeSlice</span></code>,
+including step 0. Its output time is
+<span class="math notranslate nohighlight">\(T_{\mathrm{init}}+(n+1)\Delta t\)</span>; energy uses the Hamiltonian
+selected for that step.</p></li>
+<li><p>Symmetry-sector <code class="docutils literal notranslate"><span class="pre">Laser</span></code>: row 0 records the input state at <code class="docutils literal notranslate"><span class="pre">Tinit</span></code>.
+Subsequent rows use the right-endpoint convention, as described in the
+<code class="docutils literal notranslate"><span class="pre">TransSym</span></code> file specification.</p></li>
+</ul>
+<p>Standard-mode <code class="docutils literal notranslate"><span class="pre">PumpType</span></code> inputs that generate <code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> or
+<code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code> follow the time-table convention, including laser pumps.
+The raw expert <code class="docutils literal notranslate"><span class="pre">Laser</span></code> convention is distinct.</p>
+<p>Increasing <code class="docutils literal notranslate"><span class="pre">ExpandCoef</span></code> improves the approximation of a frozen-H
+exponential. It does not raise the order of the time discretization:
+endpoint sampling is generally first order for smooth time-dependent H.
+Compare successively smaller time steps at a fixed final time as well.
+The same holds for the Krylov subspace method.
+For example, <span class="math notranslate nohighlight">\(H(t)=(1+t)K\)</span> has the exact propagator
+<span class="math notranslate nohighlight">\(\exp[-iK(T+T^2/2)]\)</span>; the right-endpoint error is proportional to
+the step size even with a sufficiently high Taylor order.</p>
+</section>
+<section id="compatibility-of-earlier-te-results">
+<h2><span class="section-number">5.5.3. </span>Compatibility of earlier TE results<a class="headerlink" href="#compatibility-of-earlier-te-results" title="Link to this heading">¶</a></h2>
+<p>Releases 3.0.0 through 3.7.2 reused, in raw TE, the previous step’s
+<span class="math notranslate nohighlight">\(H\psi\)</span> for the first Taylor term while applying the current H to
+higher powers. A step that started without a prepared <span class="math notranslate nohighlight">\(H\psi\)</span> did
+not propagate the state. This happened in the first step of a new raw expert
+<code class="docutils literal notranslate"><span class="pre">Laser</span></code> run, and in the first step after resuming a raw TE run with
+<code class="docutils literal notranslate"><span class="pre">ReStart</span></code> = 2 or 3, even for a static Hamiltonian.
+The correction changes time-dependent trajectories and resumed static
+trajectories. Uninterrupted static time-table propagation is unchanged.
+The correction preserves the time conventions described above.</p>
+<p>The checkpoint format is unchanged. A resumed calculation now builds
+<span class="math notranslate nohighlight">\(H\psi\)</span> from the selected Hamiltonian and the saved state.
+Reading a checkpoint produced by an earlier binary cannot undo errors
+already accumulated in that state. Recompute affected trajectories from
+their original initial state when corrected results are required.</p>
+</section>
 </section>
 
 
@@ -79,7 +299,12 @@ We can judge whether the expansion order is enough or not by checking the norm c
 <li class="toctree-l2"><a class="reference internal" href="FullDiagonalization_en.html">5.2. Full Diagonalization method</a></li>
 <li class="toctree-l2"><a class="reference internal" href="TPQ_en.html">5.3. Finite-temperature calculations by the TPQ method</a></li>
 <li class="toctree-l2"><a class="reference internal" href="DynamicalGreen_en.html">5.4. Dynamical Green’s function</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">5.5. Real time evolution method</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">5.5. Real time evolution method</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#krylov-subspace-method">5.5.1. Krylov subspace method</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#time-dependent-hamiltonians">5.5.2. Time-dependent Hamiltonians</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#compatibility-of-earlier-te-results">5.5.3. Compatibility of earlier TE results</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="Bogoliubov_en.html">5.6. Bogoliubov representation</a></li>
 </ul>
 </li>

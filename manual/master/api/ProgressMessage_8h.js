@@ -17,6 +17,8 @@ var ProgressMessage_8h =
     [ "cLogLanczos_EigenVecStart", "ProgressMessage_8h.html#a6572e9673ba9f57d1d130588f297c8bf", null ],
     [ "cLogTEM_End", "ProgressMessage_8h.html#aa4a862f2e1dd7fcbf606c8f2557c21cf", null ],
     [ "cLogTEM_Start", "ProgressMessage_8h.html#afe044f8c788d7d223452a22efa0fea1e", null ],
+    [ "cLogTEMKrylov_End", "ProgressMessage_8h.html#adcff97126c45b9469abc84fb5a714e53", null ],
+    [ "cLogTEMKrylov_Start", "ProgressMessage_8h.html#a6b446b84c074ce33e388a8d97d33ce62", null ],
     [ "cLogTPQ_End", "ProgressMessage_8h.html#afff08dbfb07429e856032de6b49834c5", null ],
     [ "cLogTPQ_Start", "ProgressMessage_8h.html#a789420c7696b87ddb08664ab8c19ac50", null ],
     [ "cProEndCalcDiag", "ProgressMessage_8h.html#aa9b014668d49071579d00f54698ae5d2", null ],

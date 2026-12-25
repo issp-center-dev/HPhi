@@ -51,7 +51,7 @@ window.MathJax = {
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo_HPhi.png"/></td>
   <td id="projectalign">
-   <div id="projectname">HΦ
+   <div id="projectname">HΦ<span id="projectnumber">&#160;4.0.0</span>
    </div>
    <div id="projectbrief">Quantum Lattice Model Solver</div>
   </td>
@@ -121,6 +121,10 @@ $(function(){initNavTree('CalcByFullDiag_8c.html','',''); });
 <code>#include &quot;<a class="el" href="input_8h_source.html">input.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="wrapperMPI_8h_source.html">wrapperMPI.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="CalcTime_8h_source.html">CalcTime.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="makeHamSym_8h_source.html">makeHamSym.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="symmetry__fulldiag_8h_source.html">symmetry_fulldiag.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="symmetry__hamiltonian__io_8h_source.html">symmetry_hamiltonian_io.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="symmetry__sector_8h_source.html">symmetry_sector.h</a>&quot;</code><br />
 </div>
 <p><a href="CalcByFullDiag_8c_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -160,11 +164,11 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="CalcByFullDiag_8c_source.html#l00026">26</a> of file <a class="el" href="CalcByFullDiag_8c_source.html">CalcByFullDiag.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="CalcByFullDiag_8c_source.html#l00033">33</a> of file <a class="el" href="CalcByFullDiag_8c_source.html">CalcByFullDiag.c</a>.</p>
 
-<p class="reference">References <a class="el" href="ProgressMessage_8c_source.html#l00062">cLogFinish</a>, <a class="el" href="ProgressMessage_8c_source.html#l00058">cLogFullDiag_End</a>, <a class="el" href="ProgressMessage_8c_source.html#l00061">cLogFullDiag_ExpecValue_End</a>, <a class="el" href="ProgressMessage_8c_source.html#l00060">cLogFullDiag_ExpecValue_Start</a>, <a class="el" href="ProgressMessage_8c_source.html#l00050">cLogFullDiag_InputHam_End</a>, <a class="el" href="ProgressMessage_8c_source.html#l00049">cLogFullDiag_InputHam_Start</a>, <a class="el" href="ProgressMessage_8c_source.html#l00054">cLogFullDiag_OutputHam_End</a>, <a class="el" href="ProgressMessage_8c_source.html#l00053">cLogFullDiag_OutputHam_Start</a>, <a class="el" href="ProgressMessage_8c_source.html#l00047">cLogFullDiag_SetHam_End</a>, <a class="el" href="ProgressMessage_8c_source.html#l00046">cLogFullDiag_SetHam_Start</a>, <a class="el" href="ProgressMessage_8c_source.html#l00057">cLogFullDiag_Start</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="input_8c_source.html#l00020">inputHam()</a>, <a class="el" href="lapack__diag_8c_source.html#l00035">lapack_diag()</a>, <a class="el" href="makeHam_8c_source.html#l00057">makeHam()</a>, <a class="el" href="output_8c_source.html#l00027">output()</a>, <a class="el" href="output_8c_source.html#l00075">outputHam()</a>, <a class="el" href="phys_8c_source.html#l00078">phys()</a>, <a class="el" href="time_8c_source.html#l00071">StartTimer()</a>, <a class="el" href="global_8c_source.html#l00193">stdoutMPI</a>, <a class="el" href="time_8c_source.html#l00083">StopTimer()</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="ProgressMessage_8c_source.html#l00062">cLogFinish</a>, <a class="el" href="ProgressMessage_8c_source.html#l00058">cLogFullDiag_End</a>, <a class="el" href="ProgressMessage_8c_source.html#l00061">cLogFullDiag_ExpecValue_End</a>, <a class="el" href="ProgressMessage_8c_source.html#l00060">cLogFullDiag_ExpecValue_Start</a>, <a class="el" href="ProgressMessage_8c_source.html#l00050">cLogFullDiag_InputHam_End</a>, <a class="el" href="ProgressMessage_8c_source.html#l00049">cLogFullDiag_InputHam_Start</a>, <a class="el" href="ProgressMessage_8c_source.html#l00054">cLogFullDiag_OutputHam_End</a>, <a class="el" href="ProgressMessage_8c_source.html#l00053">cLogFullDiag_OutputHam_Start</a>, <a class="el" href="ProgressMessage_8c_source.html#l00047">cLogFullDiag_SetHam_End</a>, <a class="el" href="ProgressMessage_8c_source.html#l00046">cLogFullDiag_SetHam_Start</a>, <a class="el" href="ProgressMessage_8c_source.html#l00057">cLogFullDiag_Start</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00021">SymmetryHamiltonianInfo::from_file</a>, <a class="el" href="input_8c_source.html#l00019">inputHam()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00882">InputSymmetryHamiltonian()</a>, <a class="el" href="lapack__diag_8c_source.html#l00261">lapack_diag()</a>, <a class="el" href="makeHam_8c_source.html#l00128">makeHam()</a>, <a class="el" href="makeHamSym_8c_source.html#l00024">makeHamSym()</a>, <a class="el" href="symmetry__hamiltonian__io_8h_source.html#l00020">SymmetryHamiltonianInfo::matrix_digest</a>, <a class="el" href="output_8c_source.html#l00090">output()</a>, <a class="el" href="output_8c_source.html#l00105">outputHam()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00956">OutputSymmetryHamiltonian()</a>, <a class="el" href="phys_8c_source.html#l00137">phys()</a>, <a class="el" href="symmetry__hamiltonian__io_8c_source.html#l00334">PrepareSymmetryHamiltonian()</a>, <a class="el" href="symmetry__fulldiag_8c_source.html#l00181">ProcessSymmetryFullDiagStates()</a>, <a class="el" href="time_8c_source.html#l00696">StartTimer()</a>, <a class="el" href="global_8c_source.html#l00209">stdoutMPI</a>, <a class="el" href="time_8c_source.html#l00708">StopTimer()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00485">SumMPI_i()</a>, <a class="el" href="symmetry__sector_8h_source.html#l00035">SYM_FD_CORRELATIONS</a>, <a class="el" href="symmetry__sector_8h_source.html#l00035">SYM_FD_EIGENVALUES</a>, <a class="el" href="symmetry__sector_8h_source.html#l00036">SYM_FD_EIGENVECTORS</a>, <a class="el" href="symmetry__sector_8c_source.html#l00323">SymmetryFullDiagOutputMask()</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, <a class="el" href="symmetry__sector_8c_source.html#l00362">WriteSymmetryFullDiagCompletion()</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00647">main()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00768">main()</a>.</p>
 
 </div>
 </div>

@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>6. Technical Details &#8212; HΦ Documentation 3.7.2 documentation</title>
+    <title>6. Technical Details &#8212; HΦ Documentation 4.0.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=9814fe92" />
-    <script src="../_static/documentation_options.js?v=b11cb048"></script>
+    <script src="../_static/documentation_options.js?v=3304f9e4"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -50,11 +50,13 @@
 <li class="toctree-l2"><a class="reference internal" href="MPI_en.html#overview">6.2.1. Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MPI_en.html#site-classification">6.2.2. Site Classification</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MPI_en.html#mpi-communication-patterns">6.2.3. MPI Communication Patterns</a></li>
-<li class="toctree-l2"><a class="reference internal" href="MPI_en.html#batched-mpi-communication">6.2.4. Batched MPI Communication</a></li>
-<li class="toctree-l2"><a class="reference internal" href="MPI_en.html#spinlessfermion-off-diagonal-two-body-green-s-function">6.2.5. SpinlessFermion Off-diagonal Two-body Green’s Function</a></li>
-<li class="toctree-l2"><a class="reference internal" href="MPI_en.html#behavior-of-mpi-required-tests-ctest">6.2.6. Behavior of MPI-required Tests (ctest)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="MPI_en.html#fermion-sign">6.2.7. Fermion Sign</a></li>
-<li class="toctree-l2"><a class="reference internal" href="MPI_en.html#process-number-requirements">6.2.8. Process Number Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MPI_en.html#site-numbering-for-nearest-neighbor-spin-exchange">6.2.4. Site numbering for nearest-neighbor spin exchange</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MPI_en.html#batched-mpi-communication">6.2.5. Batched MPI Communication</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MPI_en.html#distributed-symmetry-temporary-memory-policy">6.2.6. Distributed symmetry temporary-memory policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MPI_en.html#spinlessfermion-off-diagonal-two-body-green-s-function">6.2.7. SpinlessFermion Off-diagonal Two-body Green’s Function</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MPI_en.html#behavior-of-mpi-required-tests-ctest">6.2.8. Behavior of MPI-required Tests (ctest)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MPI_en.html#fermion-sign">6.2.9. Fermion Sign</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MPI_en.html#process-number-requirements">6.2.10. Process Number Requirements</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="openmp_en.html">6.3. OpenMP Parallelization</a><ul>
@@ -82,15 +84,22 @@
 <li class="toctree-l2"><a class="reference internal" href="precision_en.html#recommendations">6.5.6. Recommendations</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="restart_en.html">6.6. Restart Mechanism</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="restart_en.html#overview">6.6.1. Overview</a></li>
-<li class="toctree-l2"><a class="reference internal" href="restart_en.html#restart-files">6.6.2. Restart Files</a></li>
-<li class="toctree-l2"><a class="reference internal" href="restart_en.html#input-output-settings">6.6.3. Input/Output Settings</a></li>
-<li class="toctree-l2"><a class="reference internal" href="restart_en.html#usage-examples">6.6.4. Usage Examples</a></li>
-<li class="toctree-l2"><a class="reference internal" href="restart_en.html#file-format">6.6.5. File Format</a></li>
-<li class="toctree-l2"><a class="reference internal" href="restart_en.html#mpi-considerations">6.6.6. MPI Considerations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="restart_en.html#common-issues">6.6.7. Common Issues</a></li>
-<li class="toctree-l2"><a class="reference internal" href="restart_en.html#best-practices">6.6.8. Best Practices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="restart_en.html">6.6. Restart and state import</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="restart_en.html#solver-continuation">6.6.1. Solver continuation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="restart_en.html#validation-limits">6.6.2. Validation limits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="restart_en.html#state-import">6.6.3. State import</a></li>
+<li class="toctree-l2"><a class="reference internal" href="restart_en.html#changing-the-mpi-process-count">6.6.4. Changing the MPI process count</a></li>
+<li class="toctree-l2"><a class="reference internal" href="restart_en.html#legacy-and-spectrum-behavior">6.6.5. Legacy and spectrum behavior</a></li>
+<li class="toctree-l2"><a class="reference internal" href="restart_en.html#output-recovery">6.6.6. Output recovery</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="parallel_fulldiag_en.html">6.7. Parallel full diagonalization</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="parallel_fulldiag_en.html#computation-pipeline">6.7.1. Computation pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parallel_fulldiag_en.html#distributed-hamiltonian-generation-solver-3">6.7.2. Distributed Hamiltonian generation (Solver 3)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parallel_fulldiag_en.html#diagonalization-with-elpa">6.7.3. Diagonalization with ELPA</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parallel_fulldiag_en.html#state-task-parallel-observable-evaluation-expecmode-1">6.7.4. State-task-parallel observable evaluation (ExpecMode 1)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parallel_fulldiag_en.html#trace-kernel-evaluation-expecmode-2">6.7.5. Trace-kernel evaluation (ExpecMode 2)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parallel_fulldiag_en.html#speed-comparison">6.7.6. Speed comparison</a></li>
 </ul>
 </li>
 </ul>
@@ -131,7 +140,8 @@
 <li class="toctree-l2"><a class="reference internal" href="openmp_en.html">6.3. OpenMP Parallelization</a></li>
 <li class="toctree-l2"><a class="reference internal" href="memory_en.html">6.4. Memory Management</a></li>
 <li class="toctree-l2"><a class="reference internal" href="precision_en.html">6.5. Numerical Precision</a></li>
-<li class="toctree-l2"><a class="reference internal" href="restart_en.html">6.6. Restart Mechanism</a></li>
+<li class="toctree-l2"><a class="reference internal" href="restart_en.html">6.6. Restart and state import</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parallel_fulldiag_en.html">6.7. Parallel full diagonalization</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../related/index.html">7. Related Tools</a></li>

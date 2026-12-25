@@ -1,12 +1,17 @@
 var searchData=
 [
-  ['lanczos_5feigenvalue_0',['Lanczos_EigenValue',['../Lanczos__EigenValue_8h.html#adffde20ad3202934fdc77cfa37472529',1,'Lanczos_EigenValue(struct BindStruct *X):&#160;Lanczos_EigenValue.c'],['../Lanczos__EigenValue_8c.html#adffde20ad3202934fdc77cfa37472529',1,'Lanczos_EigenValue(struct BindStruct *X):&#160;Lanczos_EigenValue.c']]],
-  ['lanczos_5feigenvector_1',['Lanczos_EigenVector',['../Lanczos__EigenVector_8h.html#a4575347f442614960b1d0555ab1d1ffe',1,'Lanczos_EigenVector(struct BindStruct *X):&#160;Lanczos_EigenVector.c'],['../Lanczos__EigenVector_8c.html#a4575347f442614960b1d0555ab1d1ffe',1,'Lanczos_EigenVector(struct BindStruct *X):&#160;Lanczos_EigenVector.c']]],
-  ['lanczos_5fgettridiagonalmatrixcomponents_2',['Lanczos_GetTridiagonalMatrixComponents',['../Lanczos__EigenValue_8h.html#ac536f009abb3f064667c505d46e9455f',1,'Lanczos_GetTridiagonalMatrixComponents(struct BindStruct *X, double *alpha, double *beta, double complex *_v1, unsigned long int *Lanczos_step):&#160;Lanczos_EigenValue.c'],['../Lanczos__EigenValue_8c.html#a06b0f00d313fd60d4156393dcb0e50b8',1,'Lanczos_GetTridiagonalMatrixComponents(struct BindStruct *X, double *_alpha, double *_beta, double complex *tmp_v1, unsigned long int *liLanczos_step):&#160;Lanczos_EigenValue.c']]],
-  ['lapack_5fdiag_3',['lapack_diag',['../lapack__diag_8h.html#a21085cc1f3c40e6b673bf469e6584836',1,'lapack_diag(struct BindStruct *X):&#160;lapack_diag.c'],['../lapack__diag_8c.html#a21085cc1f3c40e6b673bf469e6584836',1,'lapack_diag(struct BindStruct *X):&#160;lapack_diag.c']]],
-  ['li_5f1d_5fallocate_4',['li_1d_allocate',['../setmemory_8c.html#a1d3db8dc3975c9439a7945dcbb2c324e',1,'li_1d_allocate(const long unsigned int N):&#160;setmemory.c'],['../setmemory_8h.html#a1d3db8dc3975c9439a7945dcbb2c324e',1,'li_1d_allocate(const long unsigned int N):&#160;setmemory.c']]],
-  ['li_5f2d_5fallocate_5',['li_2d_allocate',['../setmemory_8c.html#ac0357c4725bd7fd94c76acde19f4cc57',1,'li_2d_allocate(const long unsigned int N, const long unsigned int M):&#160;setmemory.c'],['../setmemory_8h.html#ac0357c4725bd7fd94c76acde19f4cc57',1,'li_2d_allocate(const long unsigned int N, const long unsigned int M):&#160;setmemory.c']]],
-  ['lobpcg_5fmain_6',['LOBPCG_Main',['../CalcByLOBPCG_8c.html#abf636cac2045e948fae38a03ed72e14d',1,'CalcByLOBPCG.c']]],
-  ['lui_5f1d_5fallocate_7',['lui_1d_allocate',['../setmemory_8c.html#a541c7f55b58e28698f1f5a378c721650',1,'lui_1d_allocate(const long unsigned int N):&#160;setmemory.c'],['../setmemory_8h.html#a541c7f55b58e28698f1f5a378c721650',1,'lui_1d_allocate(const long unsigned int N):&#160;setmemory.c']]],
-  ['lz_8',['Lz',['../PowerLanczos_8h.html#a01b67823b598ecf0f8453e68f29b691e',1,'Lz(struct BindStruct *X, double alpha, double *Lz_Ene, double *Lz_Var, double E1, double E2, double E3, double E4):&#160;PowerLanczos.c'],['../PowerLanczos_8c.html#a01b67823b598ecf0f8453e68f29b691e',1,'Lz(struct BindStruct *X, double alpha, double *Lz_Ene, double *Lz_Var, double E1, double E2, double E3, double E4):&#160;PowerLanczos.c']]]
+  ['keep_5fbelow_0',['keep_below',['../tpq__restart_8c.html#a9e88402f79f003480891592be8ddb46c',1,'tpq_restart.c']]],
+  ['kondo_5fbinomial_1',['kondo_binomial',['../symmetry__state__enumerator_8c.html#aceaf06a2bbbf16879984e1a76869df79',1,'symmetry_state_enumerator.c']]],
+  ['kondo_5fcompletions_2',['kondo_completions',['../symmetry__state__enumerator_8c.html#abd4c4a86fc4a4da9b2fe12f7c3b85260',1,'symmetry_state_enumerator.c']]],
+  ['kondo_5fdiagnostic_5fstream_3',['kondo_diagnostic_stream',['../symmetry__kondo_8c.html#a895eaf7fd27031c49799e24e18c2bed2',1,'symmetry_kondo.c']]],
+  ['kondo_5ferror_4',['kondo_error',['../symmetry__kondo_8c.html#a777e47e933fa76b29d9a1696dbec6a9a',1,'symmetry_kondo.c']]],
+  ['kondo_5fstate_5fat_5',['kondo_state_at',['../symmetry__state__enumerator_8c.html#a914a0756ed0a5316e8bb9f4313e43a81',1,'symmetry_state_enumerator.c']]],
+  ['kondo_5fword_5fwidth_5fvalid_6',['kondo_word_width_valid',['../symmetry__kondo_8c.html#a5f712232d3fa3a7d34a081bd21e2e76a',1,'symmetry_kondo.c']]],
+  ['kpmloadfile_7',['KPMLoadFile',['../CalcSpectrumByKPM_8c.html#a7cd5a99390fa611f51a1117f37d5ee93',1,'CalcSpectrumByKPM.c']]],
+  ['kpmparsedouble_8',['KPMParseDouble',['../CalcSpectrumByKPM_8c.html#a4ee4510ed4e0529c099e6a865960498a',1,'CalcSpectrumByKPM.c']]],
+  ['kpmparseint_9',['KPMParseInt',['../CalcSpectrumByKPM_8c.html#aa40d42db6a8adc38316c135ab6706a67',1,'CalcSpectrumByKPM.c']]],
+  ['kpmparsemoments_10',['KPMParseMoments',['../CalcSpectrumByKPM_8c.html#ac0b971460caed79ac47f858594677466',1,'CalcSpectrumByKPM.c']]],
+  ['kpmscale_11',['KPMScale',['../CalcSpectrumByKPM_8c.html#a9ed9fa78208a3f0c28c215b1262b2412',1,'CalcSpectrumByKPM.c']]],
+  ['kpmskipblank_12',['KPMSkipBlank',['../CalcSpectrumByKPM_8c.html#adc752dc06aeacb50fcfb88e81fab330a',1,'CalcSpectrumByKPM.c']]],
+  ['kpmtokenend_13',['KPMTokenEnd',['../CalcSpectrumByKPM_8c.html#a3020f7a8b05492c8e2d34b8e9b301f60',1,'CalcSpectrumByKPM.c']]]
 ];

@@ -5,17 +5,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>6.5. Numerical Precision &#8212; HΦ Documentation 3.7.2 documentation</title>
+    <title>6.5. Numerical Precision &#8212; HΦ Documentation 4.0.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=9814fe92" />
-    <script src="../_static/documentation_options.js?v=b11cb048"></script>
+    <script src="../_static/documentation_options.js?v=3304f9e4"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="6.6. Restart Mechanism" href="restart_en.html" />
+    <link rel="next" title="6.6. Restart and state import" href="restart_en.html" />
     <link rel="prev" title="6.4. Memory Management" href="memory_en.html" />
    
   <link rel="stylesheet" href="../_static/custom.css" type="text/css" />
@@ -83,8 +83,9 @@ through reorthogonalization.</p>
 the iteration is judged to have converged when the relative error
 between an eigenvalue and that of the previous step becomes smaller
 than <span class="math notranslate nohighlight">\(10^{- {\tt LanczosEps}}\)</span> (default: <code class="docutils literal notranslate"><span class="pre">LanczosEps</span> <span class="pre">=</span> <span class="pre">14</span></code>).
-For <code class="docutils literal notranslate"><span class="pre">method=&quot;CG&quot;</span></code>, the calculation finishes when the 2-norm of the
-residual vector becomes smaller than <span class="math notranslate nohighlight">\(10^{- {\tt LanczosEps}/2}\)</span>.</p>
+CG compares the largest residual norm of the requested states with an
+energy-scaled threshold. See <a class="reference internal" href="../filespecification/standardmode_en/Parameters_for_the_numerical_condition.html#cg-correlation-convergence"><span class="std std-ref">Checking CG convergence near closely spaced levels</span></a> for the
+criterion and a comparison of state-resolved observables.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">LanczosTarget</span></code></dt><dd><p>Integer giving the target eigenvalue used to judge convergence
 (e.g. <code class="docutils literal notranslate"><span class="pre">1</span></code> for the ground state, <code class="docutils literal notranslate"><span class="pre">2</span></code> for the first excited state).</p>
@@ -104,6 +105,12 @@ once the threshold above is reached.</p>
 <li><p>Conservation of particle number and <span class="math notranslate nohighlight">\(S_z\)</span></p></li>
 <li><p>Consistency between different calculation methods</p></li>
 </ul>
+<p>The distributed halo matrix-vector test compares repeated applications of the
+same plan bit for bit for a fixed executable, input vector, MPI and OpenMP
+configuration, and summation order. An independently evaluated sum can differ
+in its last bits when the compiler contracts a multiply and add. CG restart
+comparisons allow rounding in the printed residual and separately check the final
+energies from the energy file.</p>
 </section>
 <section id="recommendations">
 <h2><span class="section-number">6.5.6. </span>Recommendations<a class="headerlink" href="#recommendations" title="Link to this heading">¶</a></h2>
@@ -166,7 +173,8 @@ to the developers with a minimal reproducing example.</p>
 <li class="toctree-l3"><a class="reference internal" href="#recommendations">6.5.6. Recommendations</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="restart_en.html">6.6. Restart Mechanism</a></li>
+<li class="toctree-l2"><a class="reference internal" href="restart_en.html">6.6. Restart and state import</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parallel_fulldiag_en.html">6.7. Parallel full diagonalization</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../related/index.html">7. Related Tools</a></li>
@@ -179,7 +187,7 @@ to the developers with a minimal reproducing example.</p>
   <li><a href="../index.html">Documentation overview</a><ul>
   <li><a href="index.html"><span class="section-number">6. </span>Technical Details</a><ul>
       <li>Previous: <a href="memory_en.html" title="previous chapter"><span class="section-number">6.4. </span>Memory Management</a></li>
-      <li>Next: <a href="restart_en.html" title="next chapter"><span class="section-number">6.6. </span>Restart Mechanism</a></li>
+      <li>Next: <a href="restart_en.html" title="next chapter"><span class="section-number">6.6. </span>Restart and state import</a></li>
   </ul></li>
   </ul></li>
 </ul>

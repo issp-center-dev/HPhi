@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>TransSym file &#8212; HΦ Documentation 4.0.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=9814fe92" />
+    <script src="../../_static/documentation_options.js?v=3304f9e4"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Trans file" href="Trans_file_en.html" />
+    <link rel="prev" title="LocSpin file" href="LocSpin_file_en.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="transsym-file">
+<span id="subsec-transsym"></span><h1>TransSym file<a class="headerlink" href="#transsym-file" title="Link to this heading">¶</a></h1>
+<p>This file restricts the calculation to one symmetry sector. It defines a
+group <span class="math notranslate nohighlight">\(G\)</span> of site permutations and a one-dimensional character
+<span class="math notranslate nohighlight">\(\chi(g)\)</span> (a complex number of unit modulus) for every element
+<span class="math notranslate nohighlight">\(g\)</span>. HPhi then works in the basis of symmetry-adapted states</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-transsym-file-en-0">
+<span class="eqno">(4.12)<a class="headerlink" href="#equation-filespecification-expertmode-en-transsym-file-en-0" title="Link to this equation">¶</a></span>\[|r;\chi\rangle \propto \sum_{g\in G}\chi(g)^{*}\,T_g|r\rangle ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(T_g\)</span> moves the content of each site <span class="math notranslate nohighlight">\(i\)</span> to the site
+<span class="math notranslate nohighlight">\(g(i)\)</span> and <span class="math notranslate nohighlight">\(|r\rangle\)</span> runs over the representative
+configurations. Every state of the sector satisfies
+<span class="math notranslate nohighlight">\(T_g|\psi\rangle=\chi(g)|\psi\rangle\)</span>, and the dimension of the
+Hilbert space is reduced by roughly the order of the group. The sector
+dimension is printed in the log as <code class="docutils literal notranslate"><span class="pre">Symmetry</span> <span class="pre">basis:</span> <span class="pre">raw_dim=...</span> <span class="pre">sector_dim=...</span></code>.</p>
+<p>The group is not restricted to translations. Reflections, rotations, and
+their products with translations can be given in the same way, as long as
+the Hamiltonian is invariant under every operation and the representation
+is one-dimensional (abelian groups, or a one-dimensional irreducible
+representation of a larger group). For a two-dimensional irreducible
+representation, restrict the group to an abelian subgroup.</p>
+<p>Standard mode writes this file as <code class="docutils literal notranslate"><span class="pre">qptransidx.def</span></code> when <code class="docutils literal notranslate"><span class="pre">MomentumIndex</span></code>
+is given (see <a class="reference internal" href="../standardmode_en/Parameters_for_conserved_quantities_en.html"><span class="doc">the MomentumIndex parameter</span></a>).
+For a chain of length <span class="math notranslate nohighlight">\(L\)</span> it contains the <span class="math notranslate nohighlight">\(L\)</span> translations with
+<span class="math notranslate nohighlight">\(\chi(T^{g})=\exp(-2\pi i m g/L)\)</span>, which the <code class="docutils literal notranslate"><span class="pre">MomentumIndex</span></code> section
+labels as the momentum <span class="math notranslate nohighlight">\(k=2\pi m/L\)</span>.</p>
+<p>An example of the file format (translations of a 6-site ring with
+<code class="docutils literal notranslate"><span class="pre">MomentumIndex</span> <span class="pre">=</span> <span class="pre">1</span></code>) is as follows.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># MomentumIndex 1
+=============================================
+NQPTrans          6
+=============================================
+======== TrIdx_TrWeight_and_TrIdx_i_xi ======
+=============================================
+0  1.000000000000000  0.000000000000000
+1  0.500000000000000 -0.866025403784439
+2 -0.500000000000000 -0.866025403784439
+3 -1.000000000000000  0.000000000000000
+4 -0.500000000000000  0.866025403784439
+5  0.500000000000000  0.866025403784439
+0 0 0 1
+0 1 1 1
+...
+1 0 1 1
+1 1 2 1
+...
+5 5 4 1
+</pre></div>
+</div>
+<p>The following example is the reflection <span class="math notranslate nohighlight">\(i\to 5-i\)</span> of the same ring,
+with the character <span class="math notranslate nohighlight">\(-1\)</span> (odd parity).</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>=============================================
+NQPTrans          2
+=============================================
+======== TrIdx_TrWeight_and_TrIdx_i_xi ======
+=============================================
+0  1.0
+1 -1.0
+0 0 0 1
+0 1 1 1
+0 2 2 1
+0 3 3 1
+0 4 4 1
+0 5 5 1
+1 0 5 1
+1 1 4 1
+1 2 3 1
+1 3 2 1
+1 4 1 1
+1 5 0 1
+</pre></div>
+</div>
+<section id="file-format">
+<h2>File format<a class="headerlink" href="#file-format" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Line 1: Header</p></li>
+<li><p>Line 2: [string01] [int01]</p></li>
+<li><p>Lines 3-5: Header</p></li>
+<li><p>Next [int01] lines: [int02] [double01] [double02]</p></li>
+<li><p>Next [int01] <span class="math notranslate nohighlight">\(\times\)</span> <code class="docutils literal notranslate"><span class="pre">Nsite</span></code> lines: [int02] [int03] [int04] [int05]</p></li>
+</ul>
+<p>Lines that start with <code class="docutils literal notranslate"><span class="pre">#</span></code> and empty lines are skipped wherever they
+appear and do not count in the line numbers above.</p>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading">¶</a></h2>
+<ul>
+<li><p>[string01]</p>
+<p><strong>Type :</strong> String (a blank parameter is not allowed)</p>
+<p><strong>Description :</strong> A keyword for the number of symmetry operations.
+Specify <code class="docutils literal notranslate"><span class="pre">NQPTrans</span></code> (case-insensitive).</p>
+</li>
+<li><p>[int01]</p>
+<p><strong>Type :</strong> Int (a blank parameter is not allowed)</p>
+<p><strong>Description :</strong> The number of symmetry operations, i.e., the order of
+the group.</p>
+</li>
+<li><p>[int02]</p>
+<p><strong>Type :</strong> Int (a blank parameter is not allowed)</p>
+<p><strong>Description :</strong> An integer giving the index of a symmetry operation
+(<span class="math notranslate nohighlight">\(0&lt;=\)</span> [int02] <span class="math notranslate nohighlight">\(&lt;\)</span> [int01]).</p>
+</li>
+<li><p>[double01], [double02]</p>
+<p><strong>Type :</strong> Double ([double02] can be omitted)</p>
+<p><strong>Description :</strong> The real and imaginary parts of the character
+<span class="math notranslate nohighlight">\(\chi(g)\)</span> of the operation [int02]. When [double02] is omitted,
+the imaginary part is zero.</p>
+</li>
+<li><p>[int03]</p>
+<p><strong>Type :</strong> Int (a blank parameter is not allowed)</p>
+<p><strong>Description :</strong> A site index (<span class="math notranslate nohighlight">\(0&lt;=\)</span> [int03] <span class="math notranslate nohighlight">\(&lt;\)</span> <code class="docutils literal notranslate"><span class="pre">Nsite</span></code>).</p>
+</li>
+<li><p>[int04]</p>
+<p><strong>Type :</strong> Int (a blank parameter is not allowed)</p>
+<p><strong>Description :</strong> The site to which the operation [int02] moves the
+site [int03] (<span class="math notranslate nohighlight">\(0&lt;=\)</span> [int04] <span class="math notranslate nohighlight">\(&lt;\)</span> <code class="docutils literal notranslate"><span class="pre">Nsite</span></code>).</p>
+</li>
+<li><p>[int05]</p>
+<p><strong>Type :</strong> Int (a blank parameter is not allowed)</p>
+<p><strong>Description :</strong> Reserved for anti-periodic boundary conditions.
+In this version it must be <code class="docutils literal notranslate"><span class="pre">1</span></code>.</p>
+</li>
+</ul>
+</section>
+<section id="metadata">
+<h2>Metadata<a class="headerlink" href="#metadata" title="Link to this heading">¶</a></h2>
+<p>A comment line of the form <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">MomentumIndex</span></code> [int06] records the
+<code class="docutils literal notranslate"><span class="pre">MomentumIndex</span></code> that generated the file. [int06] must be a non-negative
+integer representable by the C <code class="docutils literal notranslate"><span class="pre">int</span></code> type (at most <code class="docutils literal notranslate"><span class="pre">INT_MAX</span></code>).
+Standard mode writes it as the first line, and HPhi reports it in
+the log as <code class="docutils literal notranslate"><span class="pre">TransSym</span> <span class="pre">metadata:</span> <span class="pre">MomentumIndex=</span></code>[int06]. The value is not
+used by the calculation in this version. Other comment lines are ignored.</p>
+</section>
+<section id="use-rules">
+<h2>Use rules<a class="headerlink" href="#use-rules" title="Link to this heading">¶</a></h2>
+<ul>
+<li><p>Headers cannot be omitted.</p></li>
+<li><p>Every operation must be a bijection of the sites, and every pair of
+[int02] and [int03] must be given exactly once.</p></li>
+<li><p>The operations must form a group: they must contain the identity,
+and the composition of any two operations must be one of them.
+The characters must have unit modulus and be multiplicative,
+<span class="math notranslate nohighlight">\(\chi(gh)=\chi(g)\chi(h)\)</span>, with <span class="math notranslate nohighlight">\(\chi(e)=1\)</span> for the identity.</p></li>
+<li><p>The Hamiltonian must be invariant under every operation. Each term is
+mapped by the operation and compared with the original terms; a
+mismatch terminates the program with
+<code class="docutils literal notranslate"><span class="pre">TransSym</span> <span class="pre">Hamiltonian</span> <span class="pre">invariance</span> <span class="pre">failed</span></code>.</p></li>
+<li><p>For <code class="docutils literal notranslate"><span class="pre">SpinlessFermion</span></code>, <code class="docutils literal notranslate"><span class="pre">Hubbard</span></code>, and <code class="docutils literal notranslate"><span class="pre">tJ</span></code>, the sign of the fermion
+permutation is taken into account automatically. For example, a
+reflection that exchanges occupied orbitals contributes a factor
+<span class="math notranslate nohighlight">\(-1\)</span>, so the dimensions of the even and odd sectors differ from
+the counting for spins.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">Lanczos</span></code>, <code class="docutils literal notranslate"><span class="pre">CG</span></code>, <code class="docutils literal notranslate"><span class="pre">TPQ</span></code> (microcanonical TPQ), <code class="docutils literal notranslate"><span class="pre">cTPQ</span></code>, <code class="docutils literal notranslate"><span class="pre">FullDiag</span></code>, and <code class="docutils literal notranslate"><span class="pre">TimeEvolution</span></code> methods support <code class="docutils literal notranslate"><span class="pre">Spin</span></code> with
+<span class="math notranslate nohighlight">\(S=1/2\)</span> and fixed <code class="docutils literal notranslate"><span class="pre">2Sz</span></code>, <code class="docutils literal notranslate"><span class="pre">SpinlessFermion</span></code> with fixed <code class="docutils literal notranslate"><span class="pre">Ncond</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">Hubbard</span></code> / <code class="docutils literal notranslate"><span class="pre">tJ</span></code> with fixed <code class="docutils literal notranslate"><span class="pre">Nup</span></code> and <code class="docutils literal notranslate"><span class="pre">Ndown</span></code>.
+<code class="docutils literal notranslate"><span class="pre">Hubbard</span></code> / <code class="docutils literal notranslate"><span class="pre">tJ</span></code> with only <code class="docutils literal notranslate"><span class="pre">Ncond</span></code> fixed, spin-one-half <code class="docutils literal notranslate"><span class="pre">SpinGC</span></code>
+without fixed Sz, and <code class="docutils literal notranslate"><span class="pre">HubbardGC</span></code> / <code class="docutils literal notranslate"><span class="pre">SpinlessFermionGC</span></code> with pair terms
+and an optional particle-number parity are also supported as described below.
+Expert-mode Hamiltonian terms are:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Spin</span></code>: longitudinal <code class="docutils literal notranslate"><span class="pre">Trans</span></code> (local diagonal fields), <code class="docutils literal notranslate"><span class="pre">Exchange</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Ising</span></code>, <code class="docutils literal notranslate"><span class="pre">CoulombInter</span></code>, <code class="docutils literal notranslate"><span class="pre">Hund</span></code>, and fixed-Sz <code class="docutils literal notranslate"><span class="pre">InterAll</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SpinlessFermion</span></code>: <code class="docutils literal notranslate"><span class="pre">Trans</span></code> (including on-site potentials),
+<code class="docutils literal notranslate"><span class="pre">CoulombInter</span></code>, and <code class="docutils literal notranslate"><span class="pre">InterAll</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Hubbard</span></code>: spin-conserving <code class="docutils literal notranslate"><span class="pre">Trans</span></code>, <code class="docutils literal notranslate"><span class="pre">CoulombIntra</span></code>, <code class="docutils literal notranslate"><span class="pre">CoulombInter</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Hund</span></code>, <code class="docutils literal notranslate"><span class="pre">Ising</span></code>, <code class="docutils literal notranslate"><span class="pre">Exchange</span></code>, <code class="docutils literal notranslate"><span class="pre">PairHop</span></code>, and fixed-spin <code class="docutils literal notranslate"><span class="pre">InterAll</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tJ</span></code>: the same terms as <code class="docutils literal notranslate"><span class="pre">Hubbard</span></code>, projected onto configurations
+without double occupancy. <code class="docutils literal notranslate"><span class="pre">CoulombIntra</span></code> and <code class="docutils literal notranslate"><span class="pre">PairHop</span></code> then vanish.
+The raw dimension is
+<span class="math notranslate nohighlight">\(\binom{N_{\rm site}}{N_\uparrow}\binom{N_{\rm site}-N_\uparrow}{N_\downarrow}\)</span>.
+Both replicated and distributed basis layouts are supported, including
+MPI sizes that cannot be used with raw site decomposition.</p></li>
+</ul>
+<p>Extended terms are combined after fermionic normal ordering or local Spin
+matrix-unit reduction. This accounts for permutation signs, contractions,
+duplicate terms, and cancellations between families before checking
+invariance and conserved quantum numbers. The coefficient tolerance is
+<span class="math notranslate nohighlight">\(10^{-10}\)</span>. For these canonical models, <code class="docutils literal notranslate"><span class="pre">PairLift</span></code>, <code class="docutils literal notranslate"><span class="pre">NBodyInterAll</span></code>, and anomalous
+terms remain unsupported. SpinGC supports <code class="docutils literal notranslate"><span class="pre">PairLift</span></code> as described below. The raw spinless solver still rejects off-diagonal <code class="docutils literal notranslate"><span class="pre">InterAll</span></code>;
+this extension applies to <code class="docutils literal notranslate"><span class="pre">TransSym</span></code>. Standard-mode generation is unchanged.</p>
+<p>For spin-one-half <code class="docutils literal notranslate"><span class="pre">SpinGC</span></code> and <code class="docutils literal notranslate"><span class="pre">Spin</span></code> with <code class="docutils literal notranslate"><span class="pre">2Sz=0</span></code>, the global spin
+flip <span class="math notranslate nohighlight">\(P_x=\prod_i\sigma^x_i\)</span> can be added to the group with
+<code class="docutils literal notranslate"><span class="pre">SpinFlipParity</span></code> (<a class="reference internal" href="#subsec-transsymspinflip"><span class="std std-ref">Global spin flip Px (spin one-half, expert mode)</span></a>).</p>
+<p>Correlation functions (<code class="docutils literal notranslate"><span class="pre">OneBodyG</span></code>, <code class="docutils literal notranslate"><span class="pre">TwoBodyG</span></code>, <code class="docutils literal notranslate"><span class="pre">ThreeBodyG</span></code>,
+<code class="docutils literal notranslate"><span class="pre">FourBodyG</span></code>, <code class="docutils literal notranslate"><span class="pre">SixBodyG</span></code>, and <code class="docutils literal notranslate"><span class="pre">NBodyG</span></code>) are computed in the sector for
+<code class="docutils literal notranslate"><span class="pre">Lanczos</span></code>, <code class="docutils literal notranslate"><span class="pre">CG</span></code>, <code class="docutils literal notranslate"><span class="pre">TPQ</span></code>, <code class="docutils literal notranslate"><span class="pre">cTPQ</span></code>, <code class="docutils literal notranslate"><span class="pre">TimeEvolution</span></code> and, for every
+eigenstate, <code class="docutils literal notranslate"><span class="pre">FullDiag</span></code>. The values are
+the exact expectation values in the sector; rows that are mapped onto each
+other by a symmetry operation have the same value, and an operator that
+leaves the sector gives zero. For canonical <code class="docutils literal notranslate"><span class="pre">Spin</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ThreeBodyG</span></code>/<code class="docutils literal notranslate"><span class="pre">FourBodyG</span></code>/<code class="docutils literal notranslate"><span class="pre">SixBodyG</span></code> are rejected at startup as in the
+raw basis; <code class="docutils literal notranslate"><span class="pre">NBodyG</span></code> expresses the same products. <code class="docutils literal notranslate"><span class="pre">AnomalousG</span></code> is
+available only in the fermion grand-canonical sectors below, and spectrum
+calculations are not supported together with this file. CG,
+mTPQ, cTPQ and TimeEvolution support v3 solver continuation across MPI
+process counts, including metadata layout 0/1 changes.
+Eigenvector I/O is available for CG and
+TimeEvolution through the sector checkpoint format below; FullDiag can
+export every eigenstate in that format. Hamiltonian input and output are
+available for FullDiag only, through the identified sector matrix file
+(<a class="reference internal" href="../outputfiles_en/ham_en.html#subsec-ham"><span class="std std-ref">ham.dat</span></a>). Unsupported
+combinations terminate with an error.</p>
+</li>
+</ul>
+</section>
+<section id="hubbard-and-tj-sectors-with-fixed-particle-number-only-expert-mode">
+<h2>Hubbard and tJ sectors with fixed particle number only (expert mode)<a class="headerlink" href="#hubbard-and-tj-sectors-with-fixed-particle-number-only-expert-mode" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">CalcModel=0</span></code> (Hubbard) or <code class="docutils literal notranslate"><span class="pre">CalcModel=9</span></code> (tJ) with <code class="docutils literal notranslate"><span class="pre">TransSym</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Ncond</span></code>, and without <code class="docutils literal notranslate"><span class="pre">2Sz</span></code>, <code class="docutils literal notranslate"><span class="pre">Nup</span></code> and <code class="docutils literal notranslate"><span class="pre">Ndown</span></code>, selects a
+spatial-symmetry sector in which only the particle number
+<span class="math notranslate nohighlight">\(N=\)</span> <code class="docutils literal notranslate"><span class="pre">Ncond</span></code> is fixed. Total <span class="math notranslate nohighlight">\(S_z\)</span> is not fixed, so the
+Hamiltonian may contain spin-mixing <code class="docutils literal notranslate"><span class="pre">Trans</span></code> terms (spin-orbit-type hopping,
+transverse fields) and <code class="docutils literal notranslate"><span class="pre">InterAll</span></code> terms that change <span class="math notranslate nohighlight">\(S_z\)</span>, such as
+<span class="math notranslate nohighlight">\(S^+_iS^+_j\)</span>. When <code class="docutils literal notranslate"><span class="pre">Ncond</span></code> is given together with <code class="docutils literal notranslate"><span class="pre">2Sz</span></code>, or with
+both <code class="docutils literal notranslate"><span class="pre">Nup</span></code> and <code class="docutils literal notranslate"><span class="pre">Ndown</span></code> whose sum equals <code class="docutils literal notranslate"><span class="pre">Ncond</span></code>, the fixed-<span class="math notranslate nohighlight">\(S_z\)</span>
+<code class="docutils literal notranslate"><span class="pre">Hubbard</span></code> / <code class="docutils literal notranslate"><span class="pre">tJ</span></code> sector above is used. If <code class="docutils literal notranslate"><span class="pre">2Sz</span></code> is omitted and both
+<code class="docutils literal notranslate"><span class="pre">Nup</span></code> and <code class="docutils literal notranslate"><span class="pre">Ndown</span></code> are specified with <code class="docutils literal notranslate"><span class="pre">Ncond</span></code>, their sum must equal
+<code class="docutils literal notranslate"><span class="pre">Ncond</span></code>; otherwise the input is rejected. When <code class="docutils literal notranslate"><span class="pre">Ncond</span></code> and <code class="docutils literal notranslate"><span class="pre">2Sz</span></code> are
+both specified, the existing canonical input handling determines <code class="docutils literal notranslate"><span class="pre">Nup</span></code>
+and <code class="docutils literal notranslate"><span class="pre">Ndown</span></code> from those two values.</p>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-number">Table 4.3 </span><span class="caption-text">Fixed-N sectors</span><a class="headerlink" href="#id1" title="Link to this table">¶</a></caption>
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 26.0%" />
+<col style="width: 52.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Space</p></th>
+<th class="head"><p>Particle number</p></th>
+<th class="head"><p>Dimension before projection</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>HubbardNConserved (internal model 6)</p></td>
+<td><p><span class="math notranslate nohighlight">\(1\leq N\leq 2N_{\rm site}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\binom{2N_{\rm site}}{N}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>tJNConserved (internal model 11)</p></td>
+<td><p><span class="math notranslate nohighlight">\(1\leq N\leq N_{\rm site}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\binom{N_{\rm site}}{N}2^N\)</span> (no doubly occupied site)</p></td>
+</tr>
+</tbody>
+</table>
+<p>Both require <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;</span> <span class="pre">Nsite</span> <span class="pre">&lt;=</span> <span class="pre">CHAR_BIT*sizeof(unsigned</span> <span class="pre">long)/2</span></code>. As in the
+raw basis, <code class="docutils literal notranslate"><span class="pre">Ncond=0</span></code> is rejected; empty symmetry sectors are rejected as
+well. States use the two-bit site encoding and the fermion permutation sign of
+<code class="docutils literal notranslate"><span class="pre">Hubbard</span></code> / <code class="docutils literal notranslate"><span class="pre">tJ</span></code> above, and the tJ projection is applied to the result of a
+whole operator product.</p>
+<p>The supported Hamiltonian families are those of <code class="docutils literal notranslate"><span class="pre">Hubbard</span></code> / <code class="docutils literal notranslate"><span class="pre">tJ</span></code> above
+without the spin restriction: <code class="docutils literal notranslate"><span class="pre">Trans</span></code> (including spin-mixing and complex
+terms), <code class="docutils literal notranslate"><span class="pre">CoulombIntra</span></code>, <code class="docutils literal notranslate"><span class="pre">CoulombInter</span></code>, <code class="docutils literal notranslate"><span class="pre">Hund</span></code>, <code class="docutils literal notranslate"><span class="pre">Ising</span></code>, <code class="docutils literal notranslate"><span class="pre">Exchange</span></code>,
+<code class="docutils literal notranslate"><span class="pre">PairHop</span></code> and <code class="docutils literal notranslate"><span class="pre">InterAll</span></code>. Hermiticity and group invariance are checked for
+the whole normal-ordered Hamiltonian; every product of creation-annihilation
+pairs conserves <span class="math notranslate nohighlight">\(N\)</span>. <code class="docutils literal notranslate"><span class="pre">PairLift</span></code>, <code class="docutils literal notranslate"><span class="pre">NBodyInterAll</span></code>, anomalous terms and
+<code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> remain unsupported.</p>
+<p>All six methods, the six correlation formats (spin-flip operators included),
+state import/export, the FullDiag sector matrix file, v3 continuation across
+process counts and both basis layouts are available as for the fixed-<span class="math notranslate nohighlight">\(S_z\)</span>
+sectors. <code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> / <code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code> may mix spins at every time if they keep
+the symmetry. In the energy, TPQ and TE outputs, <span class="math notranslate nohighlight">\(N\)</span> and <span class="math notranslate nohighlight">\(N^2\)</span> equal
+<code class="docutils literal notranslate"><span class="pre">Ncond</span></code> and its square, while <span class="math notranslate nohighlight">\(S_z\)</span>, <span class="math notranslate nohighlight">\(S_z^2\)</span> and the doublon
+number are computed from the state (the doublon number is zero for tJ).</p>
+<p>State files keep version 1, phase 1 and 28 header words. The model word (6 or
+11) and the particle number identify the space, and <code class="docutils literal notranslate"><span class="pre">nup</span></code> / <code class="docutils literal notranslate"><span class="pre">ndown</span></code> are 0;
+v3 restart files and the matrix file have <code class="docutils literal notranslate"><span class="pre">fixed_flags</span></code> 0. The sector
+manifest records <code class="docutils literal notranslate"><span class="pre">model=HubbardNConserved</span></code> or <code class="docutils literal notranslate"><span class="pre">model=tJNConserved</span></code>,
+<code class="docutils literal notranslate"><span class="pre">fixed_quantities=ncond</span></code> and <code class="docutils literal notranslate"><span class="pre">fixed_ne</span></code>. Files of a fixed-<span class="math notranslate nohighlight">\(S_z\)</span>
+sector, another particle number, the other model or another momentum are
+rejected even when the dimensions agree.</p>
+</section>
+<section id="fermion-grand-canonical-sectors-with-pair-terms-expert-mode">
+<h2>Fermion grand-canonical sectors with pair terms (expert mode)<a class="headerlink" href="#fermion-grand-canonical-sectors-with-pair-terms-expert-mode" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">CalcModel=3</span></code> (HubbardGC) or <code class="docutils literal notranslate"><span class="pre">CalcModel=8</span></code> (SpinlessFermionGC) with
+<code class="docutils literal notranslate"><span class="pre">TransSym</span></code> selects a spatial-symmetry sector of the grand-canonical space, in
+which neither the particle number <span class="math notranslate nohighlight">\(N\)</span> nor <span class="math notranslate nohighlight">\(S_z\)</span> is fixed. Omit
+<code class="docutils literal notranslate"><span class="pre">Ncond</span></code>, <code class="docutils literal notranslate"><span class="pre">2Sz</span></code>, <code class="docutils literal notranslate"><span class="pre">Nup</span></code> and <code class="docutils literal notranslate"><span class="pre">Ndown</span></code>; explicit values, including zero, are
+rejected. The optional <code class="docutils literal notranslate"><span class="pre">ParticleParity</span></code> of the ModPara file also fixes
+<span class="math notranslate nohighlight">\((-1)^N\)</span>:</p>
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-number">Table 4.4 </span><span class="caption-text">Fermion GC sectors</span><a class="headerlink" href="#id2" title="Link to this table">¶</a></caption>
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 22.0%" />
+<col style="width: 48.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">ParticleParity</span></code></p></th>
+<th class="head"><p>Particle numbers</p></th>
+<th class="head"><p>Dimension before projection</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0 (default)</p></td>
+<td><p>all <span class="math notranslate nohighlight">\(N\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(2^M\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>even <span class="math notranslate nohighlight">\(N\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(2^{M-1}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>-1</p></td>
+<td><p>odd <span class="math notranslate nohighlight">\(N\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(2^{M-1}\)</span></p></td>
+</tr>
+</tbody>
+</table>
+<p>Here <span class="math notranslate nohighlight">\(M=2N_{\rm site}\)</span> for HubbardGC and <span class="math notranslate nohighlight">\(M=N_{\rm site}\)</span> for
+SpinlessFermionGC. The full space requires <span class="math notranslate nohighlight">\(M\leq\)</span>
+<code class="docutils literal notranslate"><span class="pre">CHAR_BIT*sizeof(unsigned</span> <span class="pre">long)-2</span></code> and one parity <span class="math notranslate nohighlight">\(M\leq\)</span>
+<code class="docutils literal notranslate"><span class="pre">CHAR_BIT*sizeof(unsigned</span> <span class="pre">long)-1</span></code> (at most 31 HubbardGC sites on 64-bit
+systems). Site permutations keep <span class="math notranslate nohighlight">\(N\)</span>, so each momentum sector splits into
+its even and odd parts; their dimensions add up to the full sector but are not
+equal in general. A nonzero <code class="docutils literal notranslate"><span class="pre">ParticleParity</span></code> without <code class="docutils literal notranslate"><span class="pre">TransSym</span></code> or with
+another model is an error.</p>
+<p>The Hamiltonian may contain the families of <code class="docutils literal notranslate"><span class="pre">Hubbard</span></code> (HubbardGC) or
+<code class="docutils literal notranslate"><span class="pre">SpinlessFermion</span></code> (SpinlessFermionGC) above, including spin-mixing terms, and
+the pair terms <span class="math notranslate nohighlight">\(c_ic_j\)</span> and <span class="math notranslate nohighlight">\(c^\dagger_ic^\dagger_j\)</span> of the
+<a class="reference internal" href="AnomalousTerm_file_en.html#subsec-anomalousterm"><span class="std std-ref">AnomalousTerm file</span></a> (adjacent Hermitian conjugate
+pairs; the spin index is 0 for SpinlessFermionGC). A pair changes <span class="math notranslate nohighlight">\(N\)</span> by
+two and keeps <span class="math notranslate nohighlight">\((-1)^N\)</span>. Every operator acts on a state from the right with
+its fermion sign, and the group invariance is checked for the whole
+normal-ordered Hamiltonian including the pairs.</p>
+<p>All six methods are available. FullDiag builds the pairs into the dense sector
+matrix with LAPACK, ScaLAPACK and ELPA. In TimeEvolution the pair coefficients
+are static; <code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> / <code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code> drive the other terms and must keep
+the symmetry at every time, and <code class="docutils literal notranslate"><span class="pre">Laser</span></code> is rejected. The six correlation formats and <code class="docutils literal notranslate"><span class="pre">AnomalousG</span></code>
+(<a class="reference internal" href="../outputfiles_en/AnomalousG_en.html#subsec-anomalousgoutput"><span class="std std-ref">AnomalousG.dat</span></a>) are evaluated in the sector with the file names
+and formats of the raw calculation, also when the Hamiltonian has no pair terms
+(for example, for a TE state that mixes particle numbers). <span class="math notranslate nohighlight">\(N\)</span>,
+<span class="math notranslate nohighlight">\(N^2\)</span>, <span class="math notranslate nohighlight">\(S_z\)</span>, <span class="math notranslate nohighlight">\(S_z^2\)</span> and the doublon number are computed from
+the state. <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> is not supported.</p>
+<p>State files use version 2, phase 1 and 30 header words: the model word is 3 or
+8, <code class="docutils literal notranslate"><span class="pre">nup</span></code>, <code class="docutils literal notranslate"><span class="pre">ndown</span></code>, <code class="docutils literal notranslate"><span class="pre">ne</span></code> and the local-site mask are 0, and the fixed-quantity
+flags are 0, 4 or 12 for all, even or odd <span class="math notranslate nohighlight">\(N\)</span> (bit 2 selects a parity,
+bit 3 the odd one). The v3 restart files and the matrix file (<code class="docutils literal notranslate"><span class="pre">fixed_flags</span></code>)
+carry the same values. The sector manifest records <code class="docutils literal notranslate"><span class="pre">model=HubbardGC</span></code> or
+<code class="docutils literal notranslate"><span class="pre">model=SpinlessFermionGC</span></code>, <code class="docutils literal notranslate"><span class="pre">fixed_quantities=none</span></code>, <code class="docutils literal notranslate"><span class="pre">particle_parity</span></code>
+(<code class="docutils literal notranslate"><span class="pre">full</span></code>, <code class="docutils literal notranslate"><span class="pre">even</span></code> or <code class="docutils literal notranslate"><span class="pre">odd</span></code>), the number of pair rows as <code class="docutils literal notranslate"><span class="pre">anomalous:</span></code> in
+<code class="docutils literal notranslate"><span class="pre">term_scope</span></code>, and a <code class="docutils literal notranslate"><span class="pre">hphi-parsed-hamiltonian-fnv1a64-v4</span></code> digest that includes
+the pair terms. Files of another parity, a fixed-<span class="math notranslate nohighlight">\(N\)</span> sector, the other
+model or another momentum are rejected even when the dimensions agree. A state
+of the same sector may be imported with other pair coefficients (a quench); a
+v3 continuation reports such a change as <code class="docutils literal notranslate"><span class="pre">hamiltonian_changed=yes</span></code>.</p>
+<p>Without <code class="docutils literal notranslate"><span class="pre">TransSym</span></code>, <code class="docutils literal notranslate"><span class="pre">AnomalousTerm</span></code> and <code class="docutils literal notranslate"><span class="pre">AnomalousG</span></code> keep their raw scope
+(HubbardGC only; see those files).</p>
+</section>
+<section id="kondo-sectors-spin-one-half-expert-mode">
+<h2>Kondo sectors (spin one-half, expert mode)<a class="headerlink" href="#kondo-sectors-spin-one-half-expert-mode" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">TransSym</span></code> supports the following three Kondo spaces. <code class="docutils literal notranslate"><span class="pre">Nsite</span></code> counts
+both the <span class="math notranslate nohighlight">\(L\)</span> localized-spin sites and the <span class="math notranslate nohighlight">\(C\)</span> conduction sites.
+<code class="docutils literal notranslate"><span class="pre">LocSpin</span></code> must mark each localized spin as spin one-half (value 1) and
+each conduction site as 0. Every group operation must preserve this mask;
+localized and conduction sites need not be contiguous or alternate.</p>
+<table class="docutils align-default" id="id3">
+<caption><span class="caption-number">Table 4.5 </span><span class="caption-text">Kondo input and fixed quantities</span><a class="headerlink" href="#id3" title="Link to this table">¶</a></caption>
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 39.0%" />
+<col style="width: 37.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Space</p></th>
+<th class="head"><p>Expert input</p></th>
+<th class="head"><p>Fixed quantities</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kondo</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CalcModel=2</span></code>, <code class="docutils literal notranslate"><span class="pre">Ncond</span></code> and <code class="docutils literal notranslate"><span class="pre">2Sz</span></code>; alternatively both <code class="docutils literal notranslate"><span class="pre">Nup</span></code> and <code class="docutils literal notranslate"><span class="pre">Ndown</span></code></p></td>
+<td><p>Conduction number and total spin z component</p></td>
+</tr>
+<tr class="row-odd"><td><p>KondoNConserved</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CalcModel=2</span></code> and <code class="docutils literal notranslate"><span class="pre">Ncond</span></code>; omit <code class="docutils literal notranslate"><span class="pre">2Sz</span></code>, <code class="docutils literal notranslate"><span class="pre">Nup</span></code>, <code class="docutils literal notranslate"><span class="pre">Ndown</span></code></p></td>
+<td><p>Conduction number only (internal model 12)</p></td>
+</tr>
+<tr class="row-even"><td><p>KondoGC</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CalcModel=5</span></code>; omit all four quantum-number keywords</p></td>
+<td><p>Neither particle number nor spin z component</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">Ncond</span></code> counts conduction electrons, whereas <code class="docutils literal notranslate"><span class="pre">Nup</span></code> and <code class="docutils literal notranslate"><span class="pre">Ndown</span></code> include
+one spin occupation per localized site. Thus
+<span class="math notranslate nohighlight">\(N_\uparrow+N_\downarrow=L+N_{\rm cond}\)</span> and
+<span class="math notranslate nohighlight">\(N_\uparrow-N_\downarrow=2S_z\)</span>. Redundant explicit values must agree;
+zero is an explicit value, not an omitted keyword. Even explicit zero is
+forbidden for the four quantum-number keywords in KondoGC. The conduction
+range is <span class="math notranslate nohighlight">\(0\leq N_{\rm cond}\leq2C\)</span>. Before symmetry projection the
+NConserved and GC dimensions are <span class="math notranslate nohighlight">\(2^L\binom{2C}{N_{\rm cond}}\)</span> and
+<span class="math notranslate nohighlight">\(2^L4^C\)</span>; fixed-Sz Kondo additionally restricts total spin. Empty
+physical spaces and empty symmetry sectors are rejected. Kondo and
+KondoNConserved require <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;</span> <span class="pre">Nsite</span> <span class="pre">&lt;=</span> <span class="pre">CHAR_BIT*sizeof(unsigned</span> <span class="pre">long)/2</span></code>;
+KondoGC requires the strict upper inequality.</p>
+<section id="physical-translations-and-operators">
+<h3>Physical translations and operators<a class="headerlink" href="#physical-translations-and-operators" title="Link to this heading">¶</a></h3>
+<p>Each site occupies two bits (up, down); a localized site has exactly one
+occupied bit. Let <span class="math notranslate nohighlight">\(F_g\)</span> be the full orbital permutation including
+its fermion sign and <span class="math notranslate nohighlight">\(\epsilon_L(g)\)</span> the parity of the permutation
+of localized sites. The physical operation is</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-transsym-file-en-1">
+<span class="eqno">(4.13)<a class="headerlink" href="#equation-filespecification-expertmode-en-transsym-file-en-1" title="Link to this equation">¶</a></span>\[T_{\rm phys}(g)=\epsilon_L(g)F_g,\qquad
+\chi(g)=\exp(-2\pi i m g/P),\qquad k=2\pi m/P.\]</div>
+<p>The physical momentum requires no extra shift for an even number of
+localized spins. Projected states use <span class="math notranslate nohighlight">\(\overline{\chi(g)}\)</span> and the
+smallest representative word has a positive real coefficient.</p>
+<p>Supported families are conduction <code class="docutils literal notranslate"><span class="pre">Trans</span></code> (including complex hopping),
+on-site localized <code class="docutils literal notranslate"><span class="pre">Trans</span></code>, <code class="docutils literal notranslate"><span class="pre">CoulombIntra</span></code>, <code class="docutils literal notranslate"><span class="pre">CoulombInter</span></code>, <code class="docutils literal notranslate"><span class="pre">Hund</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Ising</span></code>, <code class="docutils literal notranslate"><span class="pre">Exchange</span></code>, <code class="docutils literal notranslate"><span class="pre">PairHop</span></code> and <code class="docutils literal notranslate"><span class="pre">InterAll</span></code>. Localized operators
+must be on-site matrix units <span class="math notranslate nohighlight">\(E_i^{ab}\)</span>; hopping into, out of, or
+between localized sites is rejected. <code class="docutils literal notranslate"><span class="pre">CoulombIntra</span></code> vanishes on localized sites; <code class="docutils literal notranslate"><span class="pre">PairHop</span></code> requires
+conduction sites. Mixed spin/conduction products are reduced with the
+localized matrix algebra and conduction anticommutation rules before
+checking Hermiticity, group invariance and the model’s fixed quantities.
+Transverse and compensating spin flips are permitted when those checks
+allow them. Dedicated <code class="docutils literal notranslate"><span class="pre">PairLift</span></code> input is unsupported; allowed pair-spin
+products can be written as <code class="docutils literal notranslate"><span class="pre">InterAll</span></code>. An empty Hamiltonian is valid.</p>
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-number">Table 4.6 </span><span class="caption-text">Kondo sector method and feature support (all three spaces)</span><a class="headerlink" href="#id4" title="Link to this table">¶</a></caption>
+<colgroup>
+<col style="width: 19.0%" />
+<col style="width: 28.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 17.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Method (CalcType)</p></th>
+<th class="head"><p>Result</p></th>
+<th class="head"><p>Correlations</p></th>
+<th class="head"><p>State import/export</p></th>
+<th class="head"><p>Basis layout</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Lanczos (0)</p></td>
+<td><p>Low-energy states</p></td>
+<td><p>All six formats</p></td>
+<td><p>No / No</p></td>
+<td><p>Both</p></td>
+</tr>
+<tr class="row-odd"><td><p>mTPQ (1)</p></td>
+<td><p>Single-sector samples</p></td>
+<td><p>All six formats</p></td>
+<td><p>No / No</p></td>
+<td><p>Both</p></td>
+</tr>
+<tr class="row-even"><td><p>FullDiag (2)</p></td>
+<td><p>All sector eigenvalues and eigenstates</p></td>
+<td><p>All six formats, every state</p></td>
+<td><p>No / All states</p></td>
+<td><p>Replicated</p></td>
+</tr>
+<tr class="row-odd"><td><p>CG / LOBCG (3)</p></td>
+<td><p>Low-energy states (recommended)</p></td>
+<td><p>All six formats</p></td>
+<td><p>Yes / Yes</p></td>
+<td><p>Both</p></td>
+</tr>
+<tr class="row-even"><td><p>TimeEvolution (4)</p></td>
+<td><p>Static or driven evolution</p></td>
+<td><p>All six formats</p></td>
+<td><p>Required / Optional</p></td>
+<td><p>Both</p></td>
+</tr>
+<tr class="row-odd"><td><p>cTPQ (5)</p></td>
+<td><p>Single-sector samples</p></td>
+<td><p>All six formats</p></td>
+<td><p>No / No</p></td>
+<td><p>Both</p></td>
+</tr>
+</tbody>
+</table>
+<p>Both layouts mean <code class="docutils literal notranslate"><span class="pre">replicated</span></code> and <code class="docutils literal notranslate"><span class="pre">distributed</span></code>. CG, mTPQ, cTPQ and
+TimeEvolution support v3 continuation across process counts and metadata
+layout 0/1 changes;
+this is separate from the state import/export column. MPI ranks with no
+owned sector rows still participate in collective operations and state I/O.
+FullDiag supports LAPACK (<code class="docutils literal notranslate"><span class="pre">Solver=0</span></code>), ScaLAPACK (1) and ELPA (3) when
+built with those backends; the process-grid restrictions below apply.
+The six correlation formats are <code class="docutils literal notranslate"><span class="pre">OneBodyG</span></code>, <code class="docutils literal notranslate"><span class="pre">TwoBodyG</span></code>, <code class="docutils literal notranslate"><span class="pre">ThreeBodyG</span></code>,
+<code class="docutils literal notranslate"><span class="pre">FourBodyG</span></code>, <code class="docutils literal notranslate"><span class="pre">SixBodyG</span></code> and <code class="docutils literal notranslate"><span class="pre">NBodyG</span></code>. Spin indices are 0 or 1;
+localized factors must be on-site. Both legacy and aggregate outputs are
+available. These are within-sector expectations, not inter-sector amplitudes.</p>
+<p>Particle-number columns retain <span class="math notranslate nohighlight">\(N=L+N_{\rm cond}\)</span> (including <code class="docutils literal notranslate"><span class="pre">num</span></code>
+and <code class="docutils literal notranslate"><span class="pre">num2</span></code>); doublon columns count conduction doublons. Total <span class="math notranslate nohighlight">\(S_z\)</span>
+and its second moment are computed from the actual vector. Existing output
+columns are unchanged, and built-in <span class="math notranslate nohighlight">\(S^2\)</span> output is not extended.
+TPQ/cTPQ sample one spatial-symmetry sector, including its fixed quantities;
+one sector is not the full thermal ensemble. Uniform and explicit cTPQ
+inverse-temperature schedules follow the rules below.</p>
+<p>Kondo checkpoints alone use version 2, phase 2 and 30 little-endian 64-bit
+header words: the version-1 fields below followed by <code class="docutils literal notranslate"><span class="pre">local_site_mask</span></code>
+and <code class="docutils literal notranslate"><span class="pre">fixed_quantity_flags</span></code>. Phase 2 denotes the physical translation
+above. Flags are 3 (Kondo), 1 (NConserved), or 0 (GC); GC has zero
+<code class="docutils literal notranslate"><span class="pre">nup/ndown/ne</span></code> header fields. The manifest records the local mask,
+physical-space digest and fixed quantities separately from the Hamiltonian
+digest. The model, physical space, sector and ordering must match for import,
+while the rank count and layout may change. For these v2 files, the payload
+checksum is verified with the saved partition before redistribution and the
+sector digest verifies the basis set. The canonical representative-state sort
+fixes the global basis order. CG evaluates an imported state without
+restarting optimization; TE starts a new time grid and permits a Hamiltonian
+quench.
+All four CG/TE import directions are supported. Non-Kondo checkpoints keep
+version 1 / phase 1 / 28 words unchanged.</p>
+<p><code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> and <code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code> obey the same local-form, fixed-quantity and
+symmetry checks at every used time, before loading a state or writing a
+trajectory. Evolution keeps the basis fixed and uses the right-endpoint
+Taylor rule below. A repeated time does not bypass Hamiltonian validation.
+Twist/APBC can be represented by uniform Peierls phases in conduction
+hopping; the reserved permutation multiplier must still be 1. The chosen
+gauge and site permutation define the physical momentum convention: a
+boundary-only twist is generally not invariant under a plain translation,
+and a gauge change must not be interpreted as the same momentum label
+without transforming the symmetry action. <code class="docutils literal notranslate"><span class="pre">Laser</span></code> uses the existing
+coordinate convention, not coordinates inferred from the localized-site
+mask. It is accepted only when the resulting hopping is invariant at every
+time; for layouts incompatible with those coordinates, supply explicit
+invariant <code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> hopping increments in a consistent gauge.</p>
+<p>General spin, new Standard-mode Kondo momentum generation, <code class="docutils literal notranslate"><span class="pre">NBodyInterAll</span></code>,
+<code class="docutils literal notranslate"><span class="pre">AnomalousTerm</span></code>, <code class="docutils literal notranslate"><span class="pre">AnomalousG</span></code>, <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code>, spin-axis rotations,
+antiunitary operations, and multidimensional irreducible representations
+remain unsupported. Hamiltonian I/O
+is limited to the FullDiag sector matrix file.
+FullDiag additionally excludes vector input,
+distributed basis metadata, MAGMA and nonserial <code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code>.</p>
+</section>
+</section>
+<section id="spingc-sectors-spin-one-half-expert-mode">
+<h2>SpinGC sectors (spin one-half, expert mode)<a class="headerlink" href="#spingc-sectors-spin-one-half-expert-mode" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">CalcModel=4</span></code> with <code class="docutils literal notranslate"><span class="pre">TransSym</span></code> selects a spatial-symmetry sector of the
+complete spin-one-half space, of dimension <span class="math notranslate nohighlight">\(2^{N_{\rm site}}\)</span> before
+projection. It does <strong>not</strong> fix total <span class="math notranslate nohighlight">\(S_z\)</span>. Omit <code class="docutils literal notranslate"><span class="pre">2Sz</span></code>, <code class="docutils literal notranslate"><span class="pre">Nup</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Ndown</span></code> and <code class="docutils literal notranslate"><span class="pre">Ncond</span></code> entirely: even an explicit zero is rejected.
+The site count must satisfy <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;</span> <span class="pre">Nsite</span> <span class="pre">&lt;</span> <span class="pre">CHAR_BIT</span> <span class="pre">*</span> <span class="pre">sizeof(unsigned</span> <span class="pre">long)</span></code>.
+Bit 0 denotes down, bit 1 up, and site 0 is the least significant bit.
+Basis representatives are the smallest bit strings in their orbits; their
+coefficients are positive real in the normalized projected states.
+No full-space state vector is required by the sector solver.</p>
+<p>Supported Hamiltonian families are on-site <code class="docutils literal notranslate"><span class="pre">Trans</span></code> (including transverse
+and complex fields), <code class="docutils literal notranslate"><span class="pre">Ising</span></code>, <code class="docutils literal notranslate"><span class="pre">Exchange</span></code>, <code class="docutils literal notranslate"><span class="pre">CoulombInter</span></code>, <code class="docutils literal notranslate"><span class="pre">Hund</span></code>,
+<code class="docutils literal notranslate"><span class="pre">PairLift</span></code>, and <code class="docutils literal notranslate"><span class="pre">InterAll</span></code> built from on-site spin matrix units, including
+terms that change total <span class="math notranslate nohighlight">\(S_z\)</span>. Hermiticity and group invariance are
+still required. For <span class="math notranslate nohighlight">\(E_i^{ab}=|a\rangle_i\langle b|\)</span>, one real
+<code class="docutils literal notranslate"><span class="pre">PairLift</span></code> row <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">j</span> <span class="pre">J</span></code> means</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-transsym-file-en-2">
+<span class="eqno">(4.14)<a class="headerlink" href="#equation-filespecification-expertmode-en-transsym-file-en-2" title="Link to this equation">¶</a></span>\[J(E_i^{10}E_j^{10}+E_i^{01}E_j^{01}).\]</div>
+<p>There is no additional factor of one-half. Reversed and duplicate rows add;
+a same-site row vanishes. These rules do not relax the fixed-Sz restriction
+of canonical <code class="docutils literal notranslate"><span class="pre">Spin</span></code>.</p>
+<table class="docutils align-default" id="id5">
+<caption><span class="caption-number">Table 4.7 </span><span class="caption-text">SpinGC sector method and feature support</span><a class="headerlink" href="#id5" title="Link to this table">¶</a></caption>
+<colgroup>
+<col style="width: 17.0%" />
+<col style="width: 24.0%" />
+<col style="width: 22.0%" />
+<col style="width: 19.0%" />
+<col style="width: 18.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Method (CalcType)</p></th>
+<th class="head"><p>Result</p></th>
+<th class="head"><p>Correlations</p></th>
+<th class="head"><p>Vector import/export</p></th>
+<th class="head"><p>MPI layout</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Lanczos (0)</p></td>
+<td><p>Low-energy states</p></td>
+<td><p>All six formats</p></td>
+<td><p>No / No</p></td>
+<td><p>Distributed or replicated</p></td>
+</tr>
+<tr class="row-odd"><td><p>mTPQ (1)</p></td>
+<td><p>Single-sector samples</p></td>
+<td><p>All six formats</p></td>
+<td><p>No / No</p></td>
+<td><p>Distributed or replicated</p></td>
+</tr>
+<tr class="row-even"><td><p>FullDiag (2)</p></td>
+<td><p>All sector eigenvalues and eigenstates</p></td>
+<td><p>All six formats, every state</p></td>
+<td><p>No / All states</p></td>
+<td><p>Replicated metadata</p></td>
+</tr>
+<tr class="row-odd"><td><p>CG / LOBCG (3)</p></td>
+<td><p>Low-energy states</p></td>
+<td><p>All six formats</p></td>
+<td><p>Yes / Yes</p></td>
+<td><p>Distributed or replicated</p></td>
+</tr>
+<tr class="row-even"><td><p>TimeEvolution (4)</p></td>
+<td><p>Static or driven evolution</p></td>
+<td><p>All six formats</p></td>
+<td><p>Required / Optional</p></td>
+<td><p>Distributed or replicated</p></td>
+</tr>
+<tr class="row-odd"><td><p>cTPQ (5)</p></td>
+<td><p>Single-sector samples</p></td>
+<td><p>All six formats</p></td>
+<td><p>No / No</p></td>
+<td><p>Distributed or replicated</p></td>
+</tr>
+</tbody>
+</table>
+<p>The six correlation formats are <code class="docutils literal notranslate"><span class="pre">OneBodyG</span></code>, <code class="docutils literal notranslate"><span class="pre">TwoBodyG</span></code>, <code class="docutils literal notranslate"><span class="pre">ThreeBodyG</span></code>,
+<code class="docutils literal notranslate"><span class="pre">FourBodyG</span></code>, <code class="docutils literal notranslate"><span class="pre">SixBodyG</span></code> and <code class="docutils literal notranslate"><span class="pre">NBodyG</span></code>. <code class="docutils literal notranslate"><span class="pre">OneBodyG</span></code> requires on-site
+operators; off-site rows are rejected. Both aggregate and legacy output
+formats are available. FullDiag supports LAPACK (Solver 0, one rank),
+ScaLAPACK (1) and ELPA (3), subject to the restrictions below.</p>
+<p><span class="math notranslate nohighlight">\(S_z=\sum_i S_i^z\)</span> and <span class="math notranslate nohighlight">\(S_z^2\)</span> are evaluated with the actual
+sector vector, not inferred from a fixed quantum number. Existing output
+columns are unchanged: the CG energy file reports <code class="docutils literal notranslate"><span class="pre">Sz</span></code>; TPQ/cTPQ/TE Flct
+files report the first and second magnetization moments. CG does not add a
+new <code class="docutils literal notranslate"><span class="pre">Sz2</span></code> column. mTPQ and cTPQ estimate a <strong>single spatial-symmetry sector</strong>,
+not the full SpinGC thermal ensemble. Summing sectors requires their proper
+statistical weights; a single sector sample is not such a sum.</p>
+<p>CG vector import evaluates supplied states without restarting optimization.
+TE import starts a new time grid; it can use a different Hamiltonian within
+the same sector (quench). Model, sector, global basis order and phase must
+match; the rank count, ownership and metadata layout may change. Neither import
+is solver restart. <code class="docutils literal notranslate"><span class="pre">ReStart</span></code> separately continues CG, mTPQ, cTPQ and
+TimeEvolution from v3 data across process counts and metadata layout 0/1
+changes.
+SpinGC checkpoints retain version 1 with <code class="docutils literal notranslate"><span class="pre">model=4</span></code> and zero <code class="docutils literal notranslate"><span class="pre">nup/ndown/ne</span></code>
+header fields. Their Hamiltonian fingerprint is
+<code class="docutils literal notranslate"><span class="pre">hphi-parsed-hamiltonian-fnv1a64-v3</span></code>, which includes parsed PairLift rows.
+Non-Kondo canonical models retain their v2 fingerprints and existing checkpoint format.
+The manifest has <code class="docutils literal notranslate"><span class="pre">fixed_quantities=none</span></code> and <code class="docutils literal notranslate"><span class="pre">full_dim=2^Nsite</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> and <code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code> may drive SpinGC using the right-endpoint
+Taylor rule described below. Every used slice is checked before propagation.
+<code class="docutils literal notranslate"><span class="pre">Laser</span></code> is rejected; use invariant on-site <code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> or spin-product
+<code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code> entries instead. The global spin flip <span class="math notranslate nohighlight">\(P_x\)</span> is available
+with <code class="docutils literal notranslate"><span class="pre">SpinFlipParity</span></code> (<a class="reference internal" href="#subsec-transsymspinflip"><span class="std std-ref">Global spin flip Px (spin one-half, expert mode)</span></a>). General spin, Boost,
+new Standard-mode SpinGC momentum input, other spin-axis rotations, antiunitary
+operations, multidimensional irreducible representations, and spectrum are unsupported
+(Hamiltonian I/O is limited to the FullDiag sector matrix file). <code class="docutils literal notranslate"><span class="pre">CoulombIntra</span></code>, <code class="docutils literal notranslate"><span class="pre">PairHop</span></code>, <code class="docutils literal notranslate"><span class="pre">NBodyInterAll</span></code> and
+<code class="docutils literal notranslate"><span class="pre">AnomalousG</span></code> are not supported in this SpinGC sector path. FullDiag also
+rejects vector input, distributed basis metadata, MAGMA, and nonserial
+<code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code>.</p>
+<section id="eight-site-transverse-field-cg-example">
+<h3>Eight-site transverse-field CG example<a class="headerlink" href="#eight-site-transverse-field-cg-example" title="Link to this heading">¶</a></h3>
+<p>In an empty directory, save the following standard-library Python code as
+<code class="docutils literal notranslate"><span class="pre">make_input.py</span></code> and run <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">make_input.py</span></code>. It writes portable expert
+input files for <span class="math notranslate nohighlight">\(H=-\sum_{i=0}^7 S_i^x\)</span>, translations with character 1
+(momentum zero), and CG. The positive <code class="docutils literal notranslate"><span class="pre">Trans</span></code> coefficients implement the
+minus sign in HPhi’s transfer convention.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">definition</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">keyword</span><span class="o">=</span><span class="s2">"NData"</span><span class="p">):</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+    <span class="n">header</span> <span class="o">=</span> <span class="s2">"====</span><span class="se">\n</span><span class="si">{}</span><span class="s2"> </span><span class="si">{}</span><span class="se">\n</span><span class="s2">====</span><span class="se">\n</span><span class="s2">====</span><span class="se">\n</span><span class="s2">====</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+        <span class="n">keyword</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="k">if</span> <span class="n">count</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">count</span><span class="p">)</span>
+    <span class="n">Path</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">header</span> <span class="o">+</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+        <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">row</span><span class="p">))</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">))</span>
+
+<span class="n">Path</span><span class="p">(</span><span class="s2">"sym.def"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+    <span class="s2">"CalcMod calc.def</span><span class="se">\n</span><span class="s2">ModPara mod.def</span><span class="se">\n</span><span class="s2">LocSpin loc.def</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="s2">"TransSym group.def</span><span class="se">\n</span><span class="s2">Trans trans.def</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">Path</span><span class="p">(</span><span class="s2">"calc.def"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+    <span class="s2">"CalcType 3</span><span class="se">\n</span><span class="s2">CalcModel 4</span><span class="se">\n</span><span class="s2">OutputMode 0</span><span class="se">\n</span><span class="s2">OutputDataHead 1</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">Path</span><span class="p">(</span><span class="s2">"mod.def"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+    <span class="s2">"====</span><span class="se">\n</span><span class="s2">Model_Parameters 0</span><span class="se">\n</span><span class="s2">====</span><span class="se">\n</span><span class="s2">====</span><span class="se">\n</span><span class="s2">====</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="s2">"CDataFileHead zvo</span><span class="se">\n</span><span class="s2">CParaFileHead zqp</span><span class="se">\n</span><span class="s2">====</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="s2">"Nsite 8</span><span class="se">\n</span><span class="s2">Lanczos_max 400</span><span class="se">\n</span><span class="s2">initial_iv -1</span><span class="se">\n</span><span class="s2">exct 1</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="s2">"LanczosEps 18</span><span class="se">\n</span><span class="s2">LanczosTarget 1</span><span class="se">\n</span><span class="s2">LargeValue 100</span><span class="se">\n</span><span class="s2">PreCG 0</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">definition</span><span class="p">(</span><span class="s2">"loc.def"</span><span class="p">,</span> <span class="p">((</span><span class="n">i</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">)))</span>
+<span class="n">definition</span><span class="p">(</span><span class="s2">"trans.def"</span><span class="p">,</span> <span class="p">((</span><span class="n">i</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]))</span>
+<span class="n">definition</span><span class="p">(</span><span class="s2">"group.def"</span><span class="p">,</span> <span class="p">[(</span><span class="n">g</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">)]</span> <span class="o">+</span>
+           <span class="p">[(</span><span class="n">g</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="n">g</span><span class="p">)</span> <span class="o">%</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">)],</span>
+           <span class="n">count</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">keyword</span><span class="o">=</span><span class="s2">"NQPTrans"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Run <code class="docutils literal notranslate"><span class="pre">HPhi</span> <span class="pre">-e</span> <span class="pre">sym.def</span></code> (or <code class="docutils literal notranslate"><span class="pre">mpiexec</span> <span class="pre">-np</span> <span class="pre">4</span> <span class="pre">HPhi</span> <span class="pre">-e</span> <span class="pre">sym.def</span></code>) with
+<code class="docutils literal notranslate"><span class="pre">OMP_NUM_THREADS=1</span></code>. The converged ground state has <span class="math notranslate nohighlight">\(E=-4\)</span>,
+<span class="math notranslate nohighlight">\(\langle S_z\rangle=0\)</span> and <span class="math notranslate nohighlight">\(\langle S_z^2\rangle=2\)</span>.
+<code class="docutils literal notranslate"><span class="pre">output/zvo_energy.dat</span></code> reports energy and Sz. To reconstruct Sz2 in this
+CG example, request <span class="math notranslate nohighlight">\(S_i^z S_j^z\)</span> via <code class="docutils literal notranslate"><span class="pre">TwoBodyG</span></code> and sum over all
+<span class="math notranslate nohighlight">\(i,j\)</span> (each <span class="math notranslate nohighlight">\(S_i^z=(E_i^{11}-E_i^{00})/2\)</span>).
+This example does not add or require a Standard-mode keyword.</p>
+</section>
+</section>
+<section id="global-spin-flip-px-spin-one-half-expert-mode">
+<span id="subsec-transsymspinflip"></span><h2>Global spin flip Px (spin one-half, expert mode)<a class="headerlink" href="#global-spin-flip-px-spin-one-half-expert-mode" title="Link to this heading">¶</a></h2>
+<p>The global spin flip</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-transsym-file-en-3">
+<span class="eqno">(4.15)<a class="headerlink" href="#equation-filespecification-expertmode-en-transsym-file-en-3" title="Link to this equation">¶</a></span>\[P_x=\prod_{i=0}^{N_{\rm site}-1}\sigma^x_i ,\qquad P_x^2=1,\]</div>
+<p>exchanges up and down at every site with amplitude <span class="math notranslate nohighlight">\(+1\)</span>. It keeps
+<span class="math notranslate nohighlight">\(S^x_i\)</span> and reverses <span class="math notranslate nohighlight">\(S^y_i\)</span> and <span class="math notranslate nohighlight">\(S^z_i\)</span>. <code class="docutils literal notranslate"><span class="pre">SpinFlipParity</span></code>
+of the ModPara file selects its eigenvalue <span class="math notranslate nohighlight">\(p=+1\)</span> or <span class="math notranslate nohighlight">\(p=-1\)</span> inside
+the sector of <code class="docutils literal notranslate"><span class="pre">TransSym</span></code>:</p>
+<table class="docutils align-default" id="id6">
+<caption><span class="caption-number">Table 4.8 </span><span class="caption-text">Models with <code class="docutils literal notranslate"><span class="pre">SpinFlipParity</span></code></span><a class="headerlink" href="#id6" title="Link to this table">¶</a></caption>
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Model</p></th>
+<th class="head"><p>Condition</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SpinGC</span></code> (<code class="docutils literal notranslate"><span class="pre">CalcModel=4</span></code>)</p></td>
+<td><p>spin one-half; <span class="math notranslate nohighlight">\(S_z\)</span> is not fixed</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Spin</span></code> (<code class="docutils literal notranslate"><span class="pre">CalcModel=1</span></code>)</p></td>
+<td><p>spin one-half with <code class="docutils literal notranslate"><span class="pre">2Sz=0</span></code> (<span class="math notranslate nohighlight">\(P_x\)</span> maps <span class="math notranslate nohighlight">\(S_z\)</span> to <span class="math notranslate nohighlight">\(-S_z\)</span>)</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">SpinFlipParity=0</span></code> or no entry keeps the previous sector, its files and its
+digests. A nonzero value requires <code class="docutils literal notranslate"><span class="pre">TransSym</span></code>; to use <span class="math notranslate nohighlight">\(P_x\)</span> alone, give a
+<code class="docutils literal notranslate"><span class="pre">TransSym</span></code> file with only the identity (<code class="docutils literal notranslate"><span class="pre">NQPTrans</span> <span class="pre">1</span></code>, character 1,
+<code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">i</span> <span class="pre">i</span> <span class="pre">1</span></code> for every site). Other values, fermion and Kondo models, general
+spin and <code class="docutils literal notranslate"><span class="pre">Spin</span></code> with <span class="math notranslate nohighlight">\(S_z\neq 0\)</span> are rejected. <span class="math notranslate nohighlight">\(P_x\)</span> is a
+different symmetry from <span class="math notranslate nohighlight">\(P_z=\prod_i\sigma^z_i\)</span>, from the fermion
+<code class="docutils literal notranslate"><span class="pre">ParticleParity</span></code> and from time reversal; the <code class="docutils literal notranslate"><span class="pre">Anti</span></code> column of this file is
+not used for it.</p>
+<p>HPhi extends the group <span class="math notranslate nohighlight">\(G\)</span> of the file to <span class="math notranslate nohighlight">\(G\times Z_2\)</span>. The
+operation <span class="math notranslate nohighlight">\((g,f)\)</span> applies <span class="math notranslate nohighlight">\(T_g\)</span> and then <span class="math notranslate nohighlight">\(P_x^f\)</span>, with</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-transsym-file-en-4">
+<span class="eqno">(4.16)<a class="headerlink" href="#equation-filespecification-expertmode-en-transsym-file-en-4" title="Link to this equation">¶</a></span>\[(g,f)(h,e)=(gh, f\oplus e),\qquad \chi(g,f)=\chi(g)\,p^f,\]</div>
+<p>so the projector is <span class="math notranslate nohighlight">\(\Pi_\chi(1+pP_x)/2\)</span>. The first <span class="math notranslate nohighlight">\(|G|\)</span>
+operations are the file’s ones and the next <span class="math notranslate nohighlight">\(|G|\)</span> are their products
+with <span class="math notranslate nohighlight">\(P_x\)</span>; <code class="docutils literal notranslate"><span class="pre">group_order</span></code> in the manifest and the log is <span class="math notranslate nohighlight">\(2|G|\)</span>.
+Representatives are the smallest words of the <span class="math notranslate nohighlight">\(G\times Z_2\)</span> orbits, with
+positive real coefficients. For each character
+<span class="math notranslate nohighlight">\(D(\chi,+)+D(\chi,-)=D(\chi)\)</span>, but the two dimensions are not equal in
+general: for example, at four sites the Neel words are fixed by translation
+times <span class="math notranslate nohighlight">\(P_x\)</span> and survive only for <span class="math notranslate nohighlight">\((k=0,p=+1)\)</span> and <span class="math notranslate nohighlight">\((k=\pi,p=-1)\)</span>.
+An empty sector stops with <code class="docutils literal notranslate"><span class="pre">TransSym</span> <span class="pre">sector</span> <span class="pre">has</span> <span class="pre">zero</span> <span class="pre">basis</span> <span class="pre">dimension</span></code>.</p>
+<p>The whole Hamiltonian must commute with <span class="math notranslate nohighlight">\(P_x\)</span>. The check maps every local
+unit <span class="math notranslate nohighlight">\(E^{st}_i=|s\rangle_i\langle t|\)</span> to <span class="math notranslate nohighlight">\(E^{1-s,1-t}_i\)</span> (the
+coefficient is not conjugated) and compares the combined terms, so single input
+rows need not be invariant. Transverse fields <span class="math notranslate nohighlight">\(h_xS^x\)</span>, <code class="docutils literal notranslate"><span class="pre">Ising</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Exchange</span></code>, real <code class="docutils literal notranslate"><span class="pre">PairLift</span></code> and products such as
+<span class="math notranslate nohighlight">\(S^y_iS^z_j+S^z_iS^y_j\)</span> are allowed; <span class="math notranslate nohighlight">\(h_zS^z\)</span>, <span class="math notranslate nohighlight">\(h_yS^y\)</span>,
+imaginary <code class="docutils literal notranslate"><span class="pre">PairLift</span></code> coefficients and the <code class="docutils literal notranslate"><span class="pre">Spin</span></code> term
+<span class="math notranslate nohighlight">\(i(S^+_iS^-_j-S^-_iS^+_j)\)</span> are not. A violation is reported as
+<code class="docutils literal notranslate"><span class="pre">TransSym</span> <span class="pre">Hamiltonian</span> <span class="pre">invariance</span> <span class="pre">failed</span> <span class="pre">...</span> <span class="pre">under</span> <span class="pre">op</span></code> <span class="math notranslate nohighlight">\(n\)</span> with
+<span class="math notranslate nohighlight">\(n\geq|G|\)</span>. A transverse field needs <code class="docutils literal notranslate"><span class="pre">SpinGC</span></code>: it does not keep the
+<span class="math notranslate nohighlight">\(S_z\)</span> of a <code class="docutils literal notranslate"><span class="pre">Spin</span></code> sector.</p>
+<p>All six methods are available as for the sectors above, with both basis
+layouts, correlations of all formats, CG/TE vector import and export, FullDiag
+state and Hamiltonian files, and v3 continuation across MPI process counts. In
+a <span class="math notranslate nohighlight">\(P_x\)</span> sector <span class="math notranslate nohighlight">\(\langle S_z\rangle=0\)</span> and the
+energy and Flct files report <code class="docutils literal notranslate"><span class="pre">Sz</span></code> = 0; <span class="math notranslate nohighlight">\(S_z^2\)</span> is evaluated from the
+state. Correlations of operators that change sign under <span class="math notranslate nohighlight">\(P_x\)</span>, such as
+<span class="math notranslate nohighlight">\(S^z_i\)</span> and <span class="math notranslate nohighlight">\(S^y_i\)</span>, vanish, while <span class="math notranslate nohighlight">\(\langle S^x_i\rangle\)</span>
+can be nonzero and <span class="math notranslate nohighlight">\(\langle E^{00}_i\rangle=\langle E^{11}_i\rangle=1/2\)</span>.
+Every <code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code>/<code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code> slice must keep <span class="math notranslate nohighlight">\(P_x\)</span>; a slice with, for
+example, <span class="math notranslate nohighlight">\(h_z(t)\neq 0\)</span> stops the run before propagation. TPQ and cTPQ
+estimate a single <span class="math notranslate nohighlight">\((\chi,p)\)</span> sector, not the full thermal ensemble.
+Transitions between different <span class="math notranslate nohighlight">\(p\)</span> and <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> are not supported.</p>
+<p>State, restart and matrix files keep their formats: <code class="docutils literal notranslate"><span class="pre">Spin</span></code>/<code class="docutils literal notranslate"><span class="pre">SpinGC</span></code> state
+files remain version 1. The group digest becomes
+<code class="docutils literal notranslate"><span class="pre">hphi-group-spinflip-fnv1a64-v1</span></code>, which covers the <span class="math notranslate nohighlight">\(P_x\)</span> flag of each
+operation and <span class="math notranslate nohighlight">\(p\)</span>. Files of the other <span class="math notranslate nohighlight">\(p\)</span>, of another character or
+without <span class="math notranslate nohighlight">\(P_x\)</span> are therefore rejected even when the dimensions agree, and
+files without <code class="docutils literal notranslate"><span class="pre">SpinFlipParity</span></code> keep the <code class="docutils literal notranslate"><span class="pre">hphi-group-fnv1a64-v1</span></code> digest. The
+manifest adds <code class="docutils literal notranslate"><span class="pre">spin_flip_operator=product_sigma_x</span></code>,
+<code class="docutils literal notranslate"><span class="pre">spin_flip_parity=+1</span></code> or <code class="docutils literal notranslate"><span class="pre">-1</span></code> and <code class="docutils literal notranslate"><span class="pre">input_group_order</span></code>; the Hamiltonian
+matrix file adds a comment line with the same operator and parity. Standard
+mode does not write <code class="docutils literal notranslate"><span class="pre">SpinFlipParity</span></code>.</p>
+</section>
+<section id="sector-lanczos-basis-layout">
+<h2>Sector Lanczos basis layout<a class="headerlink" href="#sector-lanczos-basis-layout" title="Link to this heading">¶</a></h2>
+<p>With <code class="docutils literal notranslate"><span class="pre">TransSym</span></code>, sector Lanczos runs in the symmetry-reduced basis. The
+default basis layout is <code class="docutils literal notranslate"><span class="pre">distributed</span></code>: each MPI rank holds only its owned
+rows and the ghost entries required for those rows. Matrix-vector products use
+the existing distributed plan and halo exchange, while vector norms, inner
+products, energy, and variance are combined with MPI reductions. When the
+number of MPI ranks exceeds the sector dimension, some ranks can own zero rows;
+these ranks still participate in the collective operations.</p>
+<p>For developer comparison and diagnosis, set
+<code class="docutils literal notranslate"><span class="pre">HPHI_SYMMETRY_BASIS_LAYOUT=replicated</span></code> to select the rollback layout. This
+setting is not recommended for normal operation. The layout choice does not
+change output filenames or formats, or the sector manifest schema.</p>
+</section>
+<section id="sector-tpq">
+<h2>Sector TPQ<a class="headerlink" href="#sector-tpq" title="Link to this heading">¶</a></h2>
+<p>In expert mode, <code class="docutils literal notranslate"><span class="pre">CalcType=1</span></code> with <code class="docutils literal notranslate"><span class="pre">TransSym</span></code> evolves a random vector within
+the selected symmetry sector using <span class="math notranslate nohighlight">\(l-H_q/N_{\rm site}\)</span>. The default
+basis layout is distributed; <code class="docutils literal notranslate"><span class="pre">HPHI_SYMMETRY_BASIS_LAYOUT=replicated</span></code> selects
+the reference layout. Empty MPI ranks participate in global normalization.
+<code class="docutils literal notranslate"><span class="pre">Lanczos_max</span></code>, <code class="docutils literal notranslate"><span class="pre">NumAve</span></code>, <code class="docutils literal notranslate"><span class="pre">LargeValue</span></code>, <code class="docutils literal notranslate"><span class="pre">initial_iv</span></code>, and <code class="docutils literal notranslate"><span class="pre">InitialVecType</span></code>
+have their usual TPQ meanings. <code class="docutils literal notranslate"><span class="pre">exct</span></code> does not restrict the TPQ sector.
+Standard mode still limits <code class="docutils literal notranslate"><span class="pre">MomentumIndex</span></code> generation to Lanczos and CG.</p>
+<p>All existing SS/Norm/Flct columns are supported, including doublon and its
+second moment for Hubbard. The SS <code class="docutils literal notranslate"><span class="pre">phys_var</span></code> column retains its existing
+meaning <span class="math notranslate nohighlight">\(\langle H^2\rangle\)</span>, not the subtracted variance.
+<code class="docutils literal notranslate"><span class="pre">OutputGreenFormat=1</span></code> selects the usual aggregate files for SS/Norm/Flct and
+for the correlation functions. Correlation functions are recomputed at the TPQ
+evaluation steps selected by <code class="docutils literal notranslate"><span class="pre">ExpecInterval</span></code>; requesting every site pair at
+every step can be expensive for large sectors. v3 restart is available with
+rank redistribution and metadata layout 0/1 changes; state vector
+import/export and spectrum
+remain unavailable for TPQ.</p>
+<p>These results estimate the trace within a <strong>single symmetry sector</strong>; they
+are not a thermal average over the entire fixed-quantum-number space.
+The manifest records <code class="docutils literal notranslate"><span class="pre">ensemble=single_symmetry_sector</span></code>, <code class="docutils literal notranslate"><span class="pre">num_ave</span></code>,
+<code class="docutils literal notranslate"><span class="pre">large_value</span></code>, and <code class="docutils literal notranslate"><span class="pre">initial_vec_type</span></code>. The existing random generator
+depends on MPI ownership and OpenMP threads, so a fixed seed alone does not
+make samples identical across different process/thread counts.</p>
+</section>
+<section id="sector-ctpq">
+<h2>Sector cTPQ<a class="headerlink" href="#sector-ctpq" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">CalcType=5</span></code> uses the same sector storage and outputs as mTPQ. It applies
+<span class="math notranslate nohighlight">\(\sum_{n=0}^{n_{\max}}(-\Delta\beta H_q/2)^n/n!\)</span> and normalizes after
+each step. The Taylor truncation remains the user’s convergence parameter.
+Without <code class="docutils literal notranslate"><span class="pre">InvTemp</span></code>, <span class="math notranslate nohighlight">\(\Delta\beta=1/\mathrm{LargeValue}\)</span>;
+<code class="docutils literal notranslate"><span class="pre">ExpandCoef</span></code> defaults to 10 when omitted. An explicitly supplied order must
+be a positive integer less than <code class="docutils literal notranslate"><span class="pre">INT_MAX</span></code>. Zero or non-finite step norms
+and matrix-vector failures terminate the calculation.</p>
+<p>An <code class="docutils literal notranslate"><span class="pre">InvTemp</span></code> file uses rows <code class="docutils literal notranslate"><span class="pre">beta</span> <span class="pre">nmax</span> <span class="pre">physcal</span> <span class="pre">eigen</span></code>. Beta must start
+at zero and be finite and nondecreasing. Repeated beta values represent a zero step. <code class="docutils literal notranslate"><span class="pre">nmax</span></code> is a positive
+integer less than <code class="docutils literal notranslate"><span class="pre">INT_MAX</span></code>, and both flags are 0 or 1. The order on row
+<code class="docutils literal notranslate"><span class="pre">i</span></code> advances from beta <code class="docutils literal notranslate"><span class="pre">i</span></code> to beta <code class="docutils literal notranslate"><span class="pre">i+1</span></code>; the final order is unused.
+Sector cTPQ rejects any nonzero <code class="docutils literal notranslate"><span class="pre">eigen</span></code> flag, including at the initial or
+final point. Vector I/O remains unsupported. Uniform-schedule cTPQ can use v3
+restart with rank redistribution and metadata layout 0/1 changes;
+<code class="docutils literal notranslate"><span class="pre">InvTemp</span></code> cannot be combined
+with <code class="docutils literal notranslate"><span class="pre">ReStart=2</span></code> or 3.
+For an explicit schedule, correlation functions are written at the initial
+point and at rows whose <code class="docutils literal notranslate"><span class="pre">physcal</span></code> flag is 1. Without <code class="docutils literal notranslate"><span class="pre">InvTemp</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ExpecInterval</span></code> selects the correlation steps. <code class="docutils literal notranslate"><span class="pre">OutputGreenFormat=1</span></code>
+collects all samples and steps into the indexed aggregate correlation files.
+The manifest records <code class="docutils literal notranslate"><span class="pre">canonical_tpq_steps</span></code>, <code class="docutils literal notranslate"><span class="pre">beta_schedule</span></code> and either
+the uniform step/order or all explicit beta/order rows. As for mTPQ, these
+outputs describe a single sector, not the sum over all sectors.</p>
+</section>
+<section id="sector-time-evolution-with-a-static-hamiltonian">
+<h2>Sector time evolution with a static Hamiltonian<a class="headerlink" href="#sector-time-evolution-with-a-static-hamiltonian" title="Link to this heading">¶</a></h2>
+<p>In expert mode, <code class="docutils literal notranslate"><span class="pre">CalcType=4</span></code> evolves a sector checkpoint with a static
+Hamiltonian. For a new imported trajectory set <code class="docutils literal notranslate"><span class="pre">InputEigenVec=1</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ReStart=0</span></code>, a positive integer
+<code class="docutils literal notranslate"><span class="pre">ExpandCoef</span></code>, and <code class="docutils literal notranslate"><span class="pre">SpectrumVec</span> <span class="pre">seed_eigenvec_0</span></code> in the namelist. The
+rank files <code class="docutils literal notranslate"><span class="pre">output/seed_eigenvec_0_rank_&lt;rank&gt;.dat</span></code> must use the sector
+format below. A CG run with <code class="docutils literal notranslate"><span class="pre">OutputEigenVec=1</span></code> provides such files, and so
+does a sector FullDiag run for every eigenstate (see <a class="reference internal" href="../outputfiles_en/eigenvec_en.html#subsec-eigenvec"><span class="std std-ref">eigenvec.dat</span></a>).
+The basis, sector, global order and phase must match; the MPI size and layout
+may change, and the Hamiltonian may differ for a quench. The default layout is
+distributed; replicated remains available through
+<code class="docutils literal notranslate"><span class="pre">HPHI_SYMMETRY_BASIS_LAYOUT=replicated</span></code>.</p>
+<p>Before running TE, preserve all rank files of the CG seed under a separate
+prefix, or change the TE <code class="docutils literal notranslate"><span class="pre">CDataFileHead</span></code>. If the input and output prefixes
+are identical, row-zero output <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;_eigenvec_0_rank_&lt;rank&gt;.dat</span></code>
+overwrites the seed files. The separate sector final filename does not
+prevent this row-zero overwrite.</p>
+<p>Provide a <code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> time grid whose number of terms is zero at every row.
+<code class="docutils literal notranslate"><span class="pre">Lanczos_max</span></code> selects the number of rows. Times must be finite and
+nondecreasing. The first row records the imported state without propagation;
+subsequent rows apply the degree-<code class="docutils literal notranslate"><span class="pre">ExpandCoef</span></code> Taylor polynomial of
+<span class="math notranslate nohighlight">\(\exp[-i H(t_j-t_{j-1})]\)</span>, followed by normalization. Repeated times are
+allowed. The input checkpoint’s solver step and time are recorded as
+provenance, but do not resume its clock. For time-dependent interactions and Peierls driving, see the next section.</p>
+<p><code class="docutils literal notranslate"><span class="pre">SS</span></code>, <code class="docutils literal notranslate"><span class="pre">Norm</span></code> and <code class="docutils literal notranslate"><span class="pre">Flct</span></code> contain sector expectation values. <code class="docutils literal notranslate"><span class="pre">Norm</span></code> is
+the norm before each step’s normalization; Taylor truncation can make it
+differ from one. Increase <code class="docutils literal notranslate"><span class="pre">ExpandCoef</span></code> or reduce the time spacing to check
+convergence.
+Correlation functions are evaluated after propagation at the steps selected
+by <code class="docutils literal notranslate"><span class="pre">ExpecInterval</span></code>. <code class="docutils literal notranslate"><span class="pre">OutputGreenFormat=1</span></code> collects them into files indexed
+by the zero-based time-grid step. Requesting every site pair at every step can
+be expensive for large sectors. v3 <code class="docutils literal notranslate"><span class="pre">ReStart</span></code> continues a saved TE clock
+across process counts and metadata layout 0/1 changes; it does
+not use import provenance as
+the new clock.
+The sector manifest records the actual time grid, Taylor order, and source
+checkpoint’s method, state, step, time and Hamiltonian digest. For a FullDiag
+source it adds <code class="docutils literal notranslate"><span class="pre">source_hamiltonian_kind=sector_matrix_v1</span></code>: that digest
+identifies the diagonalized sector matrix and is not compared with the TE
+Hamiltonian, so the load log reports <code class="docutils literal notranslate"><span class="pre">hamiltonian_changed=unknown</span></code>.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">OutputEigenVec=1</span></code> and positive <code class="docutils literal notranslate"><span class="pre">OutputInterval</span></code>, periodic files are
+<code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;_eigenvec_&lt;step&gt;_rank_&lt;rank&gt;.dat</span></code>; the final file is separately
+named <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;_eigenvec_final_rank_&lt;rank&gt;.dat</span></code>. In these sector headers,
+<code class="docutils literal notranslate"><span class="pre">step</span></code> is the completed zero-based grid row and <code class="docutils literal notranslate"><span class="pre">time</span></code> is that row’s
+physical time. <code class="docutils literal notranslate"><span class="pre">state_index</span></code> retains the imported state’s label.
+The final file does not overwrite row zero. Any of these checkpoints can
+seed a new same-sector run via <code class="docutils literal notranslate"><span class="pre">SpectrumVec</span></code>; this is a new time grid,
+not a restart. Raw TE binary files use their existing, different format.</p>
+</section>
+<section id="time-dependent-sector-hamiltonians">
+<h2>Time-dependent sector Hamiltonians<a class="headerlink" href="#time-dependent-sector-hamiltonians" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> or <code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code> may drive the sector Hamiltonian.
+<code class="docutils literal notranslate"><span class="pre">Laser</span></code> is available for the canonical models and all three Kondo spaces,
+subject to the Kondo geometry/gauge restrictions above; SpinGC, HubbardGC and
+SpinlessFermionGC reject it.
+Use one driving family per calculation. One-body and two-body entries are
+added to the static Hamiltonian; Peierls driving changes the phases of its
+parsed transfer coefficients. Diagonal and off-diagonal terms are supported
+for Spin, SpinlessFermion, Hubbard, tJ, HubbardGC, SpinlessFermionGC and all three
+Kondo spaces, including spinless fermions. The raw
+spinless solver’s diagonal-TE restriction is unchanged.</p>
+<p>Before loading the initial vector or writing time-series data, HPhi checks
+every used time slice for finite coefficients, conserved quantum numbers,
+and invariance under the specified group. A violation at a later time stops
+the run before any propagation. <code class="docutils literal notranslate"><span class="pre">Laser</span></code> uses the nine existing laser
+parameters and times <code class="docutils literal notranslate"><span class="pre">Tinit</span> <span class="pre">+</span> <span class="pre">step</span> <span class="pre">*</span> <span class="pre">TimeSlice</span></code>; finite nonnegative spacing
+is required. The first row records the initial state at <code class="docutils literal notranslate"><span class="pre">Tinit</span></code>. A
+<code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code>/<code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code> file supplies its own finite, nondecreasing grid.</p>
+<p>For the interval ending at <span class="math notranslate nohighlight">\(t_j\)</span>, sector TE freezes the Hamiltonian at
+<span class="math notranslate nohighlight">\(H(t_j)\)</span> and applies its Taylor polynomial to the previous state. All
+powers, including the linear term, use this same matrix. This is a
+right-endpoint piecewise-constant approximation to a continuously varying
+Hamiltonian: increasing Taylor order alone does not remove the time-grid
+error. Check both time spacing and Taylor order. This sector convention is
+separate from the legacy raw dynamic-TE recurrence.</p>
+<p>The current implementation retains the basis representatives, ordering,
+phase and MPI ownership. At each time point it updates the diagonal values,
+recreates the distributed lookup directory from the existing local basis,
+and rebuilds the multiplication plan. This handles terms that appear or
+disappear without enumerating the raw Hilbert space again. It does not yet
+cache a common sparsity pattern or update only plan coefficients. The manifest records <code class="docutils literal notranslate"><span class="pre">te_hamiltonian=time_dependent</span></code>,
+<code class="docutils literal notranslate"><span class="pre">te_integrator=right_endpoint_taylor</span></code>, <code class="docutils literal notranslate"><span class="pre">te_plan_update=rebuild_with_fixed_basis</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">te_hamiltonian_&lt;step&gt;</span></code> for each effective parsed Hamiltonian. The same
+digest is written into that row’s checkpoint header.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span> in <code class="docutils literal notranslate"><span class="pre">ModPara</span></code> (<a class="reference internal" href="ModPara_file_en.html#subsec-modpara-tekrylov"><span class="std std-ref">TEKrylovDim</span></a>)
+the Taylor polynomial of each row, static or time-dependent, is replaced by the Krylov
+subspace method with the same Hamiltonian and the same times. The manifest then also records
+<code class="docutils literal notranslate"><span class="pre">te_krylov_dim</span></code> and <code class="docutils literal notranslate"><span class="pre">te_krylov_tol</span></code> (static and time-dependent runs). <code class="docutils literal notranslate"><span class="pre">te_integrator</span></code> is
+written for time-dependent runs only, as with the Taylor expansion; it is then
+<code class="docutils literal notranslate"><span class="pre">te_integrator=right_endpoint_krylov</span></code> in place of <code class="docutils literal notranslate"><span class="pre">te_integrator=right_endpoint_taylor</span></code>.
+<code class="docutils literal notranslate"><span class="pre">expand_coef</span></code> is still written but not used.</p>
+</section>
+<section id="sector-vector-checkpoints">
+<h2>Sector vector checkpoints<a class="headerlink" href="#sector-vector-checkpoints" title="Link to this heading">¶</a></h2>
+<p>Expert-mode CG accepts <code class="docutils literal notranslate"><span class="pre">OutputEigenVec=1</span></code> and <code class="docutils literal notranslate"><span class="pre">InputEigenVec=1</span></code>.
+Sector FullDiag writes every eigenstate in the same format.
+The files are <code class="docutils literal notranslate"><span class="pre">output/&lt;CDataFileHead&gt;_eigenvec_&lt;state&gt;_rank_&lt;rank&gt;.dat</span></code>
+with zero-based state and rank indices. All ranks write a file, including
+empty owners. Reading requires the same model, fixed quantum numbers,
+group/character, sector, global-index-to-representative mapping, and basis
+phase convention. The MPI rank count, basis layout and local ownership may
+change.
+Legacy raw-basis vector files are rejected. <code class="docutils literal notranslate"><span class="pre">InputEigenVec=2</span></code> remains
+unsupported for this import format. Solver continuation uses the separate v3
+manifest/vector files described in <a class="reference internal" href="../outputfiles_en/restart_en.html#subsec-restart-v3"><span class="std std-ref">v3 solver restart files</span></a>. Those v3 files
+also support state import across rank counts and metadata layout 0/1 changes.
+For old v1/v2 files, HPhi validates the DATA checksum with the saved partition
+before redistribution; the source files must agree on a valid layout, but the
+current layout may differ.
+A CG input run evaluates the supplied states;
+it does not solve for new eigenstates or resume iterations.</p>
+<p>The source Hamiltonian digest is recorded separately and may differ from the
+current Hamiltonian, allowing a same-sector quench. The load log reports this
+change. Such a state import is distinct from a solver restart.
+All metadata is checked collectively before loading vector data into the
+active vector. Truncation, extra data, non-finite values, a squared global
+norm differing from one by more than <span class="math notranslate nohighlight">\(10^{-8}\)</span>, and checksum mismatches
+are rejected. Files from different checkpoint sets cannot be mixed.</p>
+<p>The version-1 binary format is portable across endianness. It consists of
+28 little-endian unsigned 64-bit header words followed by <code class="docutils literal notranslate"><span class="pre">local_dim</span></code>
+pairs of IEEE binary64 real/imaginary values. The unused vector element zero
+is not stored. Header words, in order, are:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>magic version phase scalar model nsite nup ndown ne
+raw_dim sector_dim ranks rank layout offset local_dim group_digest
+sector_count sector_xor sector_sum order_digest hamiltonian_digest
+source_method state_index step time_bits payload_xor payload_sum
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">magic</span></code> is the eight bytes <code class="docutils literal notranslate"><span class="pre">HPHISV1\n</span></code>; version and phase are 1;
+scalar is 128; layout is 0 (replicated) or 1 (distributed). <code class="docutils literal notranslate"><span class="pre">offset</span></code> is
+zero-based. <code class="docutils literal notranslate"><span class="pre">source_method</span></code> uses the CalcType number, and <code class="docutils literal notranslate"><span class="pre">time_bits</span></code>
+is an IEEE binary64 physical time (zero for CG and FullDiag). For
+<code class="docutils literal notranslate"><span class="pre">source_method=2</span></code> (FullDiag), <code class="docutils literal notranslate"><span class="pre">step</span></code> and <code class="docutils literal notranslate"><span class="pre">time_bits</span></code> are zero,
+<code class="docutils literal notranslate"><span class="pre">state_index</span></code> is below the sector dimension, and <code class="docutils literal notranslate"><span class="pre">hamiltonian_digest</span></code>
+holds the <code class="docutils literal notranslate"><span class="pre">hphi-sector-matrix-fnv1a64-v1</span></code> digest of the diagonalized
+matrix (see Sector FullDiag) instead of the parsed Hamiltonian digest. CG and
+TE files keep the parsed digest; the two kinds are never compared. Phase 1 uses the normalized
+<span class="math notranslate nohighlight">\(\sum_g\overline{\chi(g)}T_g|r\rangle\)</span> with the smallest representative
+and a positive real coefficient at that representative.</p>
+<p>Group, sector and Hamiltonian fingerprints use the manifest algorithms.
+The order digest is FNV-1a-64 over each owned entry’s one-based global index,
+representative integer, orbit size and stabilizer size, each encoded in eight
+little-endian bytes. The payload digest starts with rank, offset and local
+length (eight bytes each), followed by the serialized complex coefficients.
+The header stores both XOR and unsigned-modulo-<span class="math notranslate nohighlight">\(2^{64}\)</span> sum of those
+per-rank hashes; these are integrity fingerprints, not cryptographic hashes.
+Each rank writes a temporary <code class="docutils literal notranslate"><span class="pre">.part</span></code> file, and publishes it after all writes
+have completed successfully. Publication errors fail the run; readers verify
+that every rank belongs to the same complete checkpoint set.</p>
+</section>
+<section id="sector-fulldiag">
+<h2>Sector FullDiag<a class="headerlink" href="#sector-fulldiag" title="Link to this heading">¶</a></h2>
+<p>Expert-mode <code class="docutils literal notranslate"><span class="pre">CalcType=2</span></code> computes all eigenvalues within the chosen sector.
+<code class="docutils literal notranslate"><span class="pre">Solver=0</span></code> (LAPACK, one MPI rank), <code class="docutils literal notranslate"><span class="pre">Solver=1</span></code> (ScaLAPACK), and <code class="docutils literal notranslate"><span class="pre">Solver=3</span></code>
+(ELPA) are supported when compiled in. The basis metadata must be replicated;
+<code class="docutils literal notranslate"><span class="pre">HPHI_SYMMETRY_BASIS_LAYOUT=distributed</span></code> is rejected for FullDiag.
+All ranks use the full sector dimension for solver work arrays. ELPA with
+multiple ranks builds only its owned column panel. ScaLAPACK currently builds
+a replicated Hamiltonian but does not allocate the unused replicated
+eigenvector matrix. ELPA rejects a sector smaller than its process grid;
+reduce the rank count in that case.</p>
+<p>The eigenvalues are written to <code class="docutils literal notranslate"><span class="pre">output/&lt;CDataFileHead&gt;_energy_sector.dat</span></code>
+with zero-based indices, accompanied by the sector manifest. This filename
+always has the data-file prefix. Ordinary FullDiag still writes
+<code class="docutils literal notranslate"><span class="pre">Eigenvalue.dat</span></code>. Without correlation requests and with
+<code class="docutils literal notranslate"><span class="pre">OutputEigenVec=0</span></code> only these eigenvalues are produced, and the manifest
+records <code class="docutils literal notranslate"><span class="pre">output_scope=eigenvalues</span></code> as before.</p>
+<p>Requested <code class="docutils literal notranslate"><span class="pre">OneBodyG</span></code>, <code class="docutils literal notranslate"><span class="pre">TwoBodyG</span></code>, <code class="docutils literal notranslate"><span class="pre">ThreeBodyG</span></code>, <code class="docutils literal notranslate"><span class="pre">FourBodyG</span></code>,
+<code class="docutils literal notranslate"><span class="pre">SixBodyG</span></code> and <code class="docutils literal notranslate"><span class="pre">NBodyG</span></code> rows are evaluated for <strong>every</strong> eigenstate in
+energy order, under the operator rules of the model given above. The files
+are <code class="docutils literal notranslate"><span class="pre">&lt;CDataFileHead&gt;_&lt;stem&gt;_eigen&lt;state&gt;.dat</span></code> with the stems <code class="docutils literal notranslate"><span class="pre">cisajs</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cisajscktalt</span></code>, <code class="docutils literal notranslate"><span class="pre">ThreeBody</span></code>, <code class="docutils literal notranslate"><span class="pre">FourBody</span></code>, <code class="docutils literal notranslate"><span class="pre">SixBody</span></code> and <code class="docutils literal notranslate"><span class="pre">NBodyG</span></code>;
+<code class="docutils literal notranslate"><span class="pre">OutputGreenFormat=1</span></code> writes <code class="docutils literal notranslate"><span class="pre">&lt;CDataFileHead&gt;_&lt;stem&gt;_eigen.dat</span></code> whose
+first column is the state. <code class="docutils literal notranslate"><span class="pre">OutputEigenVec=1</span></code> saves every eigenstate as a sector checkpoint
+<code class="docutils literal notranslate"><span class="pre">output/&lt;CDataFileHead&gt;_eigenvec_&lt;state&gt;_rank_&lt;rank&gt;.dat</span></code>; a sector of
+dimension <span class="math notranslate nohighlight">\(D\)</span> on <span class="math notranslate nohighlight">\(P\)</span> ranks gives <span class="math notranslate nohighlight">\(D\times P\)</span> files. These
+states can start a TE run or be re-evaluated by CG, see
+<a class="reference internal" href="../outputfiles_en/eigenvec_en.html#subsec-eigenvec"><span class="std std-ref">eigenvec.dat</span></a>. States within a degenerate level are not unique:
+their order, phase and basis can differ between solvers, rank counts or
+runs. Compare degenerate levels through averages or projectors. Each state
+is processed by all ranks in turn; for distributed solvers it is gathered on
+rank 0 and its owned blocks are scattered.</p>
+<p>With these outputs, or with <code class="docutils literal notranslate"><span class="pre">OutputHam</span></code>/<code class="docutils literal notranslate"><span class="pre">InputHam</span></code>, the sector matrix is
+checked before diagonalization:
+every coefficient must be finite and <span class="math notranslate nohighlight">\(|a-\overline{b}|\le
+10^{-12}\max(1,|a|,|b|)\)</span> must hold for each lower element <span class="math notranslate nohighlight">\(a\)</span> and its
+upper partner <span class="math notranslate nohighlight">\(b\)</span>. The upper triangle is then rebuilt from the lower
+one and diagonal imaginary parts are set to zero; this matrix is passed to
+the solver. Its digest <code class="docutils literal notranslate"><span class="pre">hphi-sector-matrix-fnv1a64-v1</span></code> is FNV-1a 64 over
+little-endian 64-bit words: version 1, <span class="math notranslate nohighlight">\(D\)</span>, then for each column
+<span class="math notranslate nohighlight">\(c=1,\dots,D\)</span> and row <span class="math notranslate nohighlight">\(r=c,\dots,D\)</span> the binary64 bits of the
+real and imaginary parts (zero hashed as +0). It is a provenance
+fingerprint, not a numerical equivalence test. With ELPA on several ranks
+this check broadcasts each column once from its owner, about <span class="math notranslate nohighlight">\(16D^2\)</span>
+bytes per rank in total; replicated storage needs no coefficient
+communication.</p>
+<p>The manifest of such a run has <code class="docutils literal notranslate"><span class="pre">output_scope=requested</span></code>,
+<code class="docutils literal notranslate"><span class="pre">requested_outputs</span></code> (a comma list of <code class="docutils literal notranslate"><span class="pre">eigenvalues</span></code>, <code class="docutils literal notranslate"><span class="pre">correlations</span></code>,
+<code class="docutils literal notranslate"><span class="pre">eigenvectors</span></code> and <code class="docutils literal notranslate"><span class="pre">hamiltonian</span></code>), <code class="docutils literal notranslate"><span class="pre">matrix_source</span></code> (<code class="docutils literal notranslate"><span class="pre">generated</span></code> or
+<code class="docutils literal notranslate"><span class="pre">input</span></code>) and <code class="docutils literal notranslate"><span class="pre">fulldiag_status=pending</span></code>. After every requested output succeeded,
+<code class="docutils literal notranslate"><span class="pre">matrix_digest</span></code>, <code class="docutils literal notranslate"><span class="pre">completed_outputs</span></code> and <code class="docutils literal notranslate"><span class="pre">fulldiag_status=complete</span></code> are
+appended; the last <code class="docutils literal notranslate"><span class="pre">fulldiag_status</span></code> line is the current state. A failed
+run can leave some correlation or vector files, so use the exit status
+together with that line.</p>
+<p><code class="docutils literal notranslate"><span class="pre">OutputHam=1</span></code> writes the checked and canonicalized matrix to
+<code class="docutils literal notranslate"><span class="pre">output/&lt;CDataFileHead&gt;_ham_sector.mtx</span></code> and stops. The format, described in
+<a class="reference internal" href="../outputfiles_en/ham_en.html#subsec-ham"><span class="std std-ref">ham.dat</span></a>, is a Matrix Market lower triangle with 17 significant
+digits and <code class="docutils literal notranslate"><span class="pre">%</span> <span class="pre">HPHI</span></code> identity lines. The file is written as <code class="docutils literal notranslate"><span class="pre">.part</span></code> and
+renamed to its final name only after every write and the close succeeded.
+The manifest’s <code class="docutils literal notranslate"><span class="pre">requested_outputs</span></code> and <code class="docutils literal notranslate"><span class="pre">completed_outputs</span></code> are
+<code class="docutils literal notranslate"><span class="pre">hamiltonian</span></code> alone; no eigenvalues, correlations or eigenstates are
+written. With ELPA on several ranks each column is broadcast from its owner
+for the two passes that count and write the elements.</p>
+<p><code class="docutils literal notranslate"><span class="pre">InputHam=1</span></code> reads that file. The root checks it line by line; identity
+keys that do not match the sector of the current input (including another
+sector of the same dimension) and any format, index or coefficient error stop
+every rank before the diagonalization. The data lines are sent to all ranks
+in fixed-size chunks; with ELPA on several ranks each rank stores only its
+own columns, while the other solvers keep the whole matrix on every rank. A
+repeated coordinate is detected by the unique owner rank of its column. The matrix
+then goes through the same check and canonicalization as a generated one, and
+the <code class="docutils literal notranslate"><span class="pre">matrix_digest</span></code> of the values read is recorded. The manifest has
+<code class="docutils literal notranslate"><span class="pre">matrix_source=input</span></code> and <code class="docutils literal notranslate"><span class="pre">output_scope=requested</span></code> even when only
+eigenvalues are requested. The matrix file can be read with another rank
+count or solver. Eigenstate checkpoints can likewise be imported by CG or TE
+with another rank count or metadata layout; their v1/v2 DATA checksum is
+verified using the saved partition before redistribution. States saved by
+such a run are evaluated with the Hamiltonian of the
+consumer’s definition files when TE or CG uses them.</p>
+<p><code class="docutils literal notranslate"><span class="pre">CalcTimer.dat</span></code> then shows <code class="docutils literal notranslate"><span class="pre">Sector</span> <span class="pre">matrix</span> <span class="pre">input</span></code> [5800], <code class="docutils literal notranslate"><span class="pre">Sector</span> <span class="pre">matrix</span>
+<span class="pre">output</span></code> [5900], <code class="docutils literal notranslate"><span class="pre">Sector</span> <span class="pre">matrix</span> <span class="pre">prepare</span></code> [5600], <code class="docutils literal notranslate"><span class="pre">Sector</span> <span class="pre">states</span></code> [5700]
+and its gather/scatter [5710], correlation [5720] and checkpoint [5730]
+parts; [5800] includes the [5600] that follows the read and is itself part
+of <code class="docutils literal notranslate"><span class="pre">MakeHam</span></code> [5100].</p>
+<p><code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code> other than 0, MAGMA, <code class="docutils literal notranslate"><span class="pre">InputEigenVec</span></code>, <code class="docutils literal notranslate"><span class="pre">ReStart</span></code> and
+<code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> remain unavailable for sector FullDiag.</p>
+</section>
+<section id="sector-manifest">
+<h2>Sector manifest<a class="headerlink" href="#sector-manifest" title="Link to this heading">¶</a></h2>
+<p>After constructing a nonempty symmetry basis and validating the sector options,
+HPhi writes <code class="docutils literal notranslate"><span class="pre">output/symmetry_sector.dat</span></code> before starting the solver. When
+<code class="docutils literal notranslate"><span class="pre">OutputDataHead=1</span></code>, the name is
+<code class="docutils literal notranslate"><span class="pre">output/&lt;CDataFileHead&gt;_symmetry_sector.dat</span></code>. Ordinary runs without <code class="docutils literal notranslate"><span class="pre">TransSym</span></code>
+and definition-file generation with <code class="docutils literal notranslate"><span class="pre">-sdry</span></code> do not write this file.
+An output error terminates the calculation on all MPI ranks.</p>
+<p>The first line is <code class="docutils literal notranslate"><span class="pre">format=HPhiSymmetrySector</span> <span class="pre">version=1</span></code>. Subsequent lines have
+the form <code class="docutils literal notranslate"><span class="pre">key=value</span></code> and record the method, model, site count, fixed quantum
+numbers, full canonical dimension (<code class="docutils literal notranslate"><span class="pre">full_dim</span></code>), sector dimension
+(<code class="docutils literal notranslate"><span class="pre">sector_dim</span></code>), group order, optional <code class="docutils literal notranslate"><span class="pre">momentum_index</span></code>, basis layout,
+MPI ranks, OpenMP thread limit, term counts, and solver parameters.
+The manifest describes the input sector; its presence does not certify solver
+completion or convergence.</p>
+<p>Three versioned fingerprints are included:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">group_digest</span></code>: <code class="docutils literal notranslate"><span class="pre">hphi-group-fnv1a64-v1</span></code> hashes the permutations and
+characters after sorting operations lexicographically by permutation.
+Renumbering operations does not change it. Character components are rounded
+to integer multiples of <span class="math notranslate nohighlight">\(10^{-10}\)</span>; this quantization is not a general
+equivalence test for floating-point inputs near a rounding boundary.
+With <code class="docutils literal notranslate"><span class="pre">SpinFlipParity</span></code>, <code class="docutils literal notranslate"><span class="pre">hphi-group-spinflip-fnv1a64-v1</span></code> also hashes the
+<span class="math notranslate nohighlight">\(P_x\)</span> flag of each operation (sorted after the permutation) and
+<span class="math notranslate nohighlight">\(p\)</span>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sector_digest</span></code>: <code class="docutils literal notranslate"><span class="pre">hphi-sector-multiset-v1:count:xor:sum</span></code> hashes each
+representative state, orbit size, and stabilizer size with FNV-1a 64 and
+combines the hashes without dependence on entry order or MPI ownership.
+Integers use fixed-width little-endian encoding. The sum is modulo
+<span class="math notranslate nohighlight">\(2^{64}\)</span>. Norms and Hamiltonian diagonal values are excluded.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">hamiltonian_digest</span></code>: for canonical models, <code class="docutils literal notranslate"><span class="pre">hphi-parsed-hamiltonian-fnv1a64-v2</span></code> records the
+supported parsed Hamiltonian terms in their stored order, using the exact
+binary64 coefficient bits. Version 2 adds on-site potentials, pair hopping,
+and the split diagonal/off-diagonal InterAll arrays. Equivalent Hamiltonians expressed in different
+term orders or decompositions may have different fingerprints.</p></li>
+</ul>
+<p>Sector identification uses the model, fixed quantum numbers, sector dimension,
+<code class="docutils literal notranslate"><span class="pre">group_digest</span></code>, and <code class="docutils literal notranslate"><span class="pre">sector_digest</span></code> together. Conjugate representations may
+share the same <code class="docutils literal notranslate"><span class="pre">sector_digest</span></code>, so it must not be used alone. Hamiltonian
+changes do not change the sector identity. These fingerprints are diagnostics,
+not collision-free proofs of equivalence, and the order-independent sector
+fingerprint alone does not validate vector-component ordering for checkpoint
+input. Existing calculation outputs and <code class="docutils literal notranslate"><span class="pre">CalcTimerRankStats.dat</span></code> are unchanged.</p>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<p class="logo">
+  <a href="../../index.html">
+    <img class="logo" src="../../_static/logo_HPhi.png" alt="Logo" />
+    
+  </a>
+</p>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction_en.html">1. What is <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span>?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howtouse/ho-index.html">2. How to use <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/tu-index.html">3. Tutorial</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../fi-index.html">4. File specification</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../standardmode_en/index_standardmode_en.html">4.1. Input files for <em>Standard</em> mode</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index_expertmode_en.html">4.2. Input files for <em>Expert</em> mode</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="index_expertmode_en.html#quick-reference">4.2.1. Quick Reference</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index_expertmode_en.html#detailed-specifications">4.2.2. Detailed Specifications</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../outputfiles_en/index_outputfiles_en.html">4.3. Output files</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../algorithm/al-index.html">5. Algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../technical/index.html">6. Technical Details</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../related/index.html">7. Related Tools</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../acknowledgement_en.html">8. Acknowledgement</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../fi-index.html"><span class="section-number">4. </span>File specification</a><ul>
+  <li><a href="index_expertmode_en.html"><span class="section-number">4.2. </span>Input files for <em>Expert</em> mode</a><ul>
+      <li>Previous: <a href="LocSpin_file_en.html" title="previous chapter">LocSpin file</a></li>
+      <li>Next: <a href="Trans_file_en.html" title="next chapter">Trans file</a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2022, The University of Tokyo.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/filespecification/expertmode_en/TransSym_file_en.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

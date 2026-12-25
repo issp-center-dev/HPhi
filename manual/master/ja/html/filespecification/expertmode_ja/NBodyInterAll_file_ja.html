@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>NBodyInterAll指定ファイル &#8212; HΦ マニュアル 3.7.2 ドキュメント</title>
+    <title>NBodyInterAll指定ファイル &#8212; HΦ マニュアル 4.0.0 ドキュメント</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=9814fe92" />
-    <script src="../../_static/documentation_options.js?v=28060be6"></script>
+    <script src="../../_static/documentation_options.js?v=aa1e424a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/translations.js?v=4755f45a"></script>
@@ -40,7 +40,7 @@
 <p>N体相互作用をハミルトニアンに付け加えます。1行で <span class="math notranslate nohighlight">\(N\)</span> 個の因子を指定し、
 以下の項を表します。</p>
 <div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-nbodyinterall-file-ja-0">
-<span class="eqno">(4.9)<a class="headerlink" href="#equation-filespecification-expertmode-ja-nbodyinterall-file-ja-0" title="Link to this equation">¶</a></span>\[\mathcal{H} += V \prod_{p=1}^{N}
+<span class="eqno">(4.20)<a class="headerlink" href="#equation-filespecification-expertmode-ja-nbodyinterall-file-ja-0" title="Link to this equation">¶</a></span>\[\mathcal{H} += V \prod_{p=1}^{N}
 c_{i_p\sigma'_p}^{\dagger} c_{j_p\sigma_p}.\]</div>
 <p>Spin/SpinGC の場合、各因子はフェルミオンの一体演算子ではなく同一サイト上の
 局所スピン行列要素を表すため、<span class="math notranslate nohighlight">\(i_p=j_p\)</span>を満たす必要があります。
@@ -55,6 +55,24 @@ NNBodyInterAll 3
 2 0 0 0 0 1 1 1 1 0.5 0.0
 </pre></div>
 </div>
+<section id="ncg">
+<span id="nbodyinterall-cg"></span><h2>N体項を追加してCG法で計算する場合<a class="headerlink" href="#ncg" title="Link to this heading">¶</a></h2>
+<p>スタンダードモードは、デフォルトでは <code class="docutils literal notranslate"><span class="pre">stan.in</span></code> に含まれる相互作用から
+<code class="docutils literal notranslate"><span class="pre">LargeValue</span></code> を見積もります。生成後にN体項を追加すると、ハミルトニアン全体に対して
+見積もりが小さすぎたり、ゼロのままだったりする場合があります。
+<code class="docutils literal notranslate"><span class="pre">PreCG</span> <span class="pre">1</span></code> と <code class="docutils literal notranslate"><span class="pre">LargeValue</span> <span class="pre">0</span></code> を組み合わせると、LOBPCGが収束しないことがあります。</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">stan.in</span></code> で <code class="docutils literal notranslate"><span class="pre">method</span> <span class="pre">=</span> <span class="pre">&quot;CG&quot;</span></code> を指定し、<code class="docutils literal notranslate"><span class="pre">HPhi</span> <span class="pre">-sdry</span> <span class="pre">stan.in</span></code> で
+エキスパートモードの入力ファイルを生成します。</p></li>
+<li><p>N体項を <code class="docutils literal notranslate"><span class="pre">nbodyinterall.def</span></code> に記述し、<code class="docutils literal notranslate"><span class="pre">namelist.def</span></code> に
+<code class="docutils literal notranslate"><span class="pre">NBodyInterAll</span> <span class="pre">nbodyinterall.def</span></code> の1行を追加します。</p></li>
+<li><p>前処理を使わない場合は、<code class="docutils literal notranslate"><span class="pre">modpara.def</span></code> に <code class="docutils literal notranslate"><span class="pre">PreCG</span> <span class="pre">0</span></code> を指定します（デフォルト）。
+前処理を使う場合は <code class="docutils literal notranslate"><span class="pre">PreCG</span> <span class="pre">1</span></code> とし、追加した項を含むハミルトニアン全体に
+見合う正のエネルギースケール（1サイトあたり）を <code class="docutils literal notranslate"><span class="pre">LargeValue</span></code> に指定します。</p></li>
+<li><p>編集したファイルを使って <code class="docutils literal notranslate"><span class="pre">HPhi</span> <span class="pre">-e</span> <span class="pre">namelist.def</span></code> を実行します。
+スタンダードモードで再生成すると編集内容が上書きされます。</p></li>
+</ol>
+</section>
 <section id="id1">
 <h2>ファイル形式<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
 <p>以下のように行数に応じ異なる形式をとります。</p>
@@ -135,7 +153,7 @@ Spin/SpinGC でも、因子の順序を逆にし、各因子の局所状態イ�
 </div>
 <p>対応する演算子は以下の通りです。</p>
 <div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-nbodyinterall-file-ja-1">
-<span class="eqno">(4.10)<a class="headerlink" href="#equation-filespecification-expertmode-ja-nbodyinterall-file-ja-1" title="Link to this equation">¶</a></span>\[\begin{split}\begin{aligned}
+<span class="eqno">(4.21)<a class="headerlink" href="#equation-filespecification-expertmode-ja-nbodyinterall-file-ja-1" title="Link to this equation">¶</a></span>\[\begin{split}\begin{aligned}
 &amp;(0.25+0.10\mathrm{i})
 c_{0,0}^{\dagger} c_{1,0}
 c_{2,1}^{\dagger} c_{3,1},\\
@@ -151,7 +169,7 @@ c_{1,0}^{\dagger} c_{0,0}.
 <p><span class="math notranslate nohighlight">\(X_i^{ab}=|a\rangle_i\langle b|\)</span> とすると、対応する演算子は以下の通りです。
 スピン1/2の場合、同じペアは <span class="math notranslate nohighlight">\(S^\pm\)</span> を用いても書けます。</p>
 <div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-nbodyinterall-file-ja-2">
-<span class="eqno">(4.11)<a class="headerlink" href="#equation-filespecification-expertmode-ja-nbodyinterall-file-ja-2" title="Link to this equation">¶</a></span>\[\begin{split}\begin{aligned}
+<span class="eqno">(4.22)<a class="headerlink" href="#equation-filespecification-expertmode-ja-nbodyinterall-file-ja-2" title="Link to this equation">¶</a></span>\[\begin{split}\begin{aligned}
 &amp;(0.25+0.10\mathrm{i}) X_0^{1,0} X_2^{0,1}
   =(0.25+0.10\mathrm{i}) S_0^+ S_2^-,\\
 &amp;(0.25-0.10\mathrm{i}) X_2^{1,0} X_0^{0,1}
@@ -164,7 +182,7 @@ c_{1,0}^{\dagger} c_{0,0}.
 </div>
 <p>これは同じエルミート共役ペアに対応します。</p>
 <div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-nbodyinterall-file-ja-3">
-<span class="eqno">(4.12)<a class="headerlink" href="#equation-filespecification-expertmode-ja-nbodyinterall-file-ja-3" title="Link to this equation">¶</a></span>\[\begin{aligned}
+<span class="eqno">(4.23)<a class="headerlink" href="#equation-filespecification-expertmode-ja-nbodyinterall-file-ja-3" title="Link to this equation">¶</a></span>\[\begin{aligned}
 &amp;(0.25-0.10\mathrm{i}) X_0^{0,1} X_2^{1,0}
   =(0.25-0.10\mathrm{i}) S_0^- S_2^+
   =(0.25-0.10\mathrm{i}) S_2^+ S_0^-.
@@ -176,7 +194,6 @@ KondoGC, Kondo, KondoNConserved で使用できます。</p></li>
 <li><p>NBodyInterAll は TimeEvolution では使用できません。</p></li>
 <li><p>NBodyInterAll は HubbardNConserved, tJNConserved, KondoNConserved の
 CalcSpec では使用できません。</p></li>
-<li><p>NBodyInterAll は SpinlessFermion/SpinlessFermionGC の FullDiag では使用できません。</p></li>
 </ul>
 </section>
 </section>

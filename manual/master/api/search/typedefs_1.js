@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['w128_5ft_0',['w128_t',['../dSFMT_8h.html#ab1ee414cba9ca0f33a3716e7a92c2b79',1,'dSFMT.h']]]
+  ['hamcollectsinkfn_0',['HamCollectSinkFn',['../hamstore_8h.html#a7d7f84f8950d1c52a3db18b1bdbbe8d7',1,'hamstore.h']]]
 ];

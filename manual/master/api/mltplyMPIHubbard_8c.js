@@ -1,7 +1,7 @@
 var mltplyMPIHubbard_8c =
 [
     [ "child_CisAjt_MPIdouble", "mltplyMPIHubbard_8c.html#ab0340439381e92bed52e4ea448d44a62", null ],
-    [ "child_CisAjt_MPIsingle", "mltplyMPIHubbard_8c.html#a18d040bbc95fb50a0320779334c18856", null ],
+    [ "child_CisAjt_MPIsingle", "mltplyMPIHubbard_8c.html#ae74e097579563d3896d4ac4b97547d10", null ],
     [ "child_GC_general_hopp_MPIdouble", "mltplyMPIHubbard_8c.html#a4b763c919309e9ccde4b782177847ab0", null ],
     [ "child_GC_general_hopp_MPIsingle", "mltplyMPIHubbard_8c.html#add4b98b87cb542d3c3cdd26c5e515e5c", null ],
     [ "child_general_hopp_MPIdouble", "mltplyMPIHubbard_8c.html#af30a31457fd5a36ec44f8f9e50d43c0e", null ],

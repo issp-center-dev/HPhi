@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+
+<html lang="ja" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>TransSym指定ファイル &#8212; HΦ マニュアル 4.0.0 ドキュメント</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=9814fe92" />
+    <script src="../../_static/documentation_options.js?v=aa1e424a"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/translations.js?v=4755f45a"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="検索" href="../../search.html" />
+    <link rel="next" title="Trans指定ファイル" href="Trans_file_ja.html" />
+    <link rel="prev" title="LocSpin指定ファイル" href="LocSpin_file_ja.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="transsym">
+<span id="subsec-transsym"></span><h1>TransSym指定ファイル<a class="headerlink" href="#transsym" title="Link to this heading">¶</a></h1>
+<p>計算を一つの対称性セクターに制限します。サイト置換の群 <span class="math notranslate nohighlight">\(G\)</span> と、
+各要素 <span class="math notranslate nohighlight">\(g\)</span> に対する1次元指標 <span class="math notranslate nohighlight">\(\chi(g)\)</span> （絶対値1の複素数）を
+指定します。 <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span> は対称化された状態</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-transsym-file-ja-0">
+<span class="eqno">(4.12)<a class="headerlink" href="#equation-filespecification-expertmode-ja-transsym-file-ja-0" title="Link to this equation">¶</a></span>\[|r;\chi\rangle \propto \sum_{g\in G}\chi(g)^{*}\,T_g|r\rangle\]</div>
+<p>を基底として計算します。ここで <span class="math notranslate nohighlight">\(T_g\)</span> は各サイト <span class="math notranslate nohighlight">\(i\)</span> の内容を
+サイト <span class="math notranslate nohighlight">\(g(i)\)</span> へ移す演算子で、 <span class="math notranslate nohighlight">\(|r\rangle\)</span> は代表配置を走ります。
+セクター内のすべての状態は <span class="math notranslate nohighlight">\(T_g|\psi\rangle=\chi(g)|\psi\rangle\)</span>
+を満たし、ヒルベルト空間の次元はおよそ群の位数分の1に縮小されます。
+セクターの次元はログに <code class="docutils literal notranslate"><span class="pre">Symmetry</span> <span class="pre">basis:</span> <span class="pre">raw_dim=...</span> <span class="pre">sector_dim=...</span></code>
+として出力されます。</p>
+<p>群は並進に限りません。ハミルトニアンがすべての操作で不変で、表現が
+1次元である限り（可換群、またはより大きな群の1次元既約表現）、鏡映、
+回転、およびそれらと並進の積も同じ書式で指定できます。2次元既約表現が
+必要な場合は、可換部分群に制限してください。</p>
+<p>スタンダードモードで <code class="docutils literal notranslate"><span class="pre">MomentumIndex</span></code> を指定すると、このファイルが
+<code class="docutils literal notranslate"><span class="pre">qptransidx.def</span></code> として生成されます
+（<a class="reference internal" href="../standardmode_ja/Parameters_for_conserved_quantities_ja.html"><span class="doc">MomentumIndex パラメータ</span></a> を参照）。
+長さ <span class="math notranslate nohighlight">\(L\)</span> の chain では <span class="math notranslate nohighlight">\(L\)</span> 個の並進と指標
+<span class="math notranslate nohighlight">\(\chi(T^{g})=\exp(-2\pi i m g/L)\)</span> が書かれ、 <code class="docutils literal notranslate"><span class="pre">MomentumIndex</span></code> の節では
+これを運動量 <span class="math notranslate nohighlight">\(k=2\pi m/L\)</span> と呼んでいます。</p>
+<p>以下にファイル例を記載します（6サイトのリングの並進、
+<code class="docutils literal notranslate"><span class="pre">MomentumIndex</span> <span class="pre">=</span> <span class="pre">1</span></code>）。</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># MomentumIndex 1
+=============================================
+NQPTrans          6
+=============================================
+======== TrIdx_TrWeight_and_TrIdx_i_xi ======
+=============================================
+0  1.000000000000000  0.000000000000000
+1  0.500000000000000 -0.866025403784439
+2 -0.500000000000000 -0.866025403784439
+3 -1.000000000000000  0.000000000000000
+4 -0.500000000000000  0.866025403784439
+5  0.500000000000000  0.866025403784439
+0 0 0 1
+0 1 1 1
+...
+1 0 1 1
+1 1 2 1
+...
+5 5 4 1
+</pre></div>
+</div>
+<p>次の例は同じリングの鏡映 <span class="math notranslate nohighlight">\(i\to 5-i\)</span> で、指標 <span class="math notranslate nohighlight">\(-1\)</span>
+（奇パリティ）のセクターです。</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>=============================================
+NQPTrans          2
+=============================================
+======== TrIdx_TrWeight_and_TrIdx_i_xi ======
+=============================================
+0  1.0
+1 -1.0
+0 0 0 1
+0 1 1 1
+0 2 2 1
+0 3 3 1
+0 4 4 1
+0 5 5 1
+1 0 5 1
+1 1 4 1
+1 2 3 1
+1 3 2 1
+1 4 1 1
+1 5 0 1
+</pre></div>
+</div>
+<section id="id1">
+<h2>ファイル形式<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<p>以下のように行数に応じ異なる形式をとります。</p>
+<ul class="simple">
+<li><p>1行: ヘッダ(何が書かれても問題ありません)。</p></li>
+<li><p>2行: [string01] [int01]</p></li>
+<li><p>3-5行: ヘッダ(何が書かれても問題ありません)。</p></li>
+<li><p>続く [int01] 行: [int02] [double01] [double02]</p></li>
+<li><p>続く [int01] <span class="math notranslate nohighlight">\(\times\)</span> <code class="docutils literal notranslate"><span class="pre">Nsite</span></code> 行: [int02] [int03] [int04] [int05]</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">#</span></code> で始まる行と空行はどこにあっても読み飛ばされ、上の行数には
+数えません。</p>
+</section>
+<section id="id2">
+<h2>パラメータ<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
+<ul>
+<li><p><span class="math notranslate nohighlight">\([\)</span>string01<span class="math notranslate nohighlight">\(]\)</span></p>
+<p><strong>形式 :</strong> string型 (空白不可)</p>
+<p><strong>説明 :</strong> 対称操作の総数のキーワード名として <code class="docutils literal notranslate"><span class="pre">NQPTrans</span></code> を指定します。
+大文字小文字は区別しません。</p>
+</li>
+<li><p><span class="math notranslate nohighlight">\([\)</span>int01<span class="math notranslate nohighlight">\(]\)</span></p>
+<p><strong>形式 :</strong> int型 (空白不可)</p>
+<p><strong>説明 :</strong> 対称操作の総数、すなわち群の位数を指定します。</p>
+</li>
+<li><p><span class="math notranslate nohighlight">\([\)</span>int02<span class="math notranslate nohighlight">\(]\)</span></p>
+<p><strong>形式 :</strong> int型 (空白不可)</p>
+<p><strong>説明 :</strong> 対称操作の番号を指定します。0以上<span class="math notranslate nohighlight">\([\)</span>int01<span class="math notranslate nohighlight">\(]\)</span>未満です。</p>
+</li>
+<li><p><span class="math notranslate nohighlight">\([\)</span>double01<span class="math notranslate nohighlight">\(]\)</span>, <span class="math notranslate nohighlight">\([\)</span>double02<span class="math notranslate nohighlight">\(]\)</span></p>
+<p><strong>形式 :</strong> double型 (<span class="math notranslate nohighlight">\([\)</span>double02<span class="math notranslate nohighlight">\(]\)</span> は省略可)</p>
+<p><strong>説明 :</strong> 操作<span class="math notranslate nohighlight">\([\)</span>int02<span class="math notranslate nohighlight">\(]\)</span>の指標 <span class="math notranslate nohighlight">\(\chi(g)\)</span>
+の実部と虚部を指定します。<span class="math notranslate nohighlight">\([\)</span>double02<span class="math notranslate nohighlight">\(]\)</span>を省略すると
+虚部は0になります。</p>
+</li>
+<li><p><span class="math notranslate nohighlight">\([\)</span>int03<span class="math notranslate nohighlight">\(]\)</span></p>
+<p><strong>形式 :</strong> int型 (空白不可)</p>
+<p><strong>説明 :</strong> サイト番号を指定します。0以上<code class="docutils literal notranslate"><span class="pre">Nsite</span></code>未満で指定します。</p>
+</li>
+<li><p><span class="math notranslate nohighlight">\([\)</span>int04<span class="math notranslate nohighlight">\(]\)</span></p>
+<p><strong>形式 :</strong> int型 (空白不可)</p>
+<p><strong>説明 :</strong> 操作<span class="math notranslate nohighlight">\([\)</span>int02<span class="math notranslate nohighlight">\(]\)</span>がサイト<span class="math notranslate nohighlight">\([\)</span>int03<span class="math notranslate nohighlight">\(]\)</span>を
+移す先のサイト番号を指定します。0以上<code class="docutils literal notranslate"><span class="pre">Nsite</span></code>未満で指定します。</p>
+</li>
+<li><p><span class="math notranslate nohighlight">\([\)</span>int05<span class="math notranslate nohighlight">\(]\)</span></p>
+<p><strong>形式 :</strong> int型 (空白不可)</p>
+<p><strong>説明 :</strong> 反周期境界条件用に予約されています。本バージョンでは
+<code class="docutils literal notranslate"><span class="pre">1</span></code> を指定してください。</p>
+</li>
+</ul>
+</section>
+<section id="id3">
+<h2>メタデータ<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">MomentumIndex</span></code> <span class="math notranslate nohighlight">\([\)</span>int06<span class="math notranslate nohighlight">\(]\)</span> の形のコメント行は、
+このファイルを生成した <code class="docutils literal notranslate"><span class="pre">MomentumIndex</span></code> を記録します。
+<span class="math notranslate nohighlight">\([\)</span>int06<span class="math notranslate nohighlight">\(]\)</span> は0以上でC言語の <code class="docutils literal notranslate"><span class="pre">int</span></code> 型に収まる整数
+（<code class="docutils literal notranslate"><span class="pre">INT_MAX</span></code> 以下）です。スタンダードモードは
+これを1行目に書き、 <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span> はログに
+<code class="docutils literal notranslate"><span class="pre">TransSym</span> <span class="pre">metadata:</span> <span class="pre">MomentumIndex=</span></code><span class="math notranslate nohighlight">\([\)</span>int06<span class="math notranslate nohighlight">\(]\)</span>
+と出力します。本バージョンでは計算には使われません。
+その他のコメント行は無視されます。</p>
+</section>
+<section id="id4">
+<h2>使用ルール<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h2>
+<p>本ファイルを使用するにあたってのルールは以下の通りです。</p>
+<ul>
+<li><p>ヘッダの省略はできません。</p></li>
+<li><p>各操作はサイトの全単射でなければならず、<span class="math notranslate nohighlight">\([\)</span>int02<span class="math notranslate nohighlight">\(]\)</span>と
+<span class="math notranslate nohighlight">\([\)</span>int03<span class="math notranslate nohighlight">\(]\)</span>の各組はちょうど1回ずつ指定します。</p></li>
+<li><p>操作の集合は群でなければなりません。恒等操作を含み、任意の2つの
+操作の合成がいずれかの操作に一致する必要があります。指標は絶対値1で
+乗法的（<span class="math notranslate nohighlight">\(\chi(gh)=\chi(g)\chi(h)\)</span>）、恒等操作の指標は
+<span class="math notranslate nohighlight">\(\chi(e)=1\)</span> でなければなりません。</p></li>
+<li><p>ハミルトニアンはすべての操作で不変でなければなりません。各項を操作で
+写した結果が元の項と一致しない場合、
+<code class="docutils literal notranslate"><span class="pre">TransSym</span> <span class="pre">Hamiltonian</span> <span class="pre">invariance</span> <span class="pre">failed</span></code> のエラーで終了します。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SpinlessFermion</span></code>、 <code class="docutils literal notranslate"><span class="pre">Hubbard</span></code>、 <code class="docutils literal notranslate"><span class="pre">tJ</span></code> では、フェルミオンの置換に伴う符号は
+自動的に考慮されます。例えば占有軌道を入れ替える鏡映は <span class="math notranslate nohighlight">\(-1\)</span> の
+因子を与えるため、偶・奇セクターの次元はスピン系の数え方とは異なります。</p></li>
+<li><p>対応手法は <code class="docutils literal notranslate"><span class="pre">Lanczos</span></code>、 <code class="docutils literal notranslate"><span class="pre">CG</span></code>、 <code class="docutils literal notranslate"><span class="pre">TPQ</span></code> （microcanonical TPQ）、 <code class="docutils literal notranslate"><span class="pre">cTPQ</span></code>、 <code class="docutils literal notranslate"><span class="pre">FullDiag</span></code>、 <code class="docutils literal notranslate"><span class="pre">TimeEvolution</span></code> です。模型は <span class="math notranslate nohighlight">\(S=1/2\)</span> で <code class="docutils literal notranslate"><span class="pre">2Sz</span></code> を
+固定した <code class="docutils literal notranslate"><span class="pre">Spin</span></code>、 <code class="docutils literal notranslate"><span class="pre">Ncond</span></code> を固定した <code class="docutils literal notranslate"><span class="pre">SpinlessFermion</span></code>、 <code class="docutils literal notranslate"><span class="pre">Nup</span></code> と
+<code class="docutils literal notranslate"><span class="pre">Ndown</span></code> を固定した <code class="docutils literal notranslate"><span class="pre">Hubbard</span></code> / <code class="docutils literal notranslate"><span class="pre">tJ</span></code> です。 <code class="docutils literal notranslate"><span class="pre">Ncond</span></code> だけを固定した
+<code class="docutils literal notranslate"><span class="pre">Hubbard</span></code> / <code class="docutils literal notranslate"><span class="pre">tJ</span></code> 、固定Szを持たないスピン1/2の <code class="docutils literal notranslate"><span class="pre">SpinGC</span></code> 、pair項と
+任意の粒子数偶奇を持つ <code class="docutils literal notranslate"><span class="pre">HubbardGC</span></code> / <code class="docutils literal notranslate"><span class="pre">SpinlessFermionGC</span></code> にも対応します
+（下記参照）。expert mode では次の項に対応します。</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Spin</span></code>: 縦磁場の <code class="docutils literal notranslate"><span class="pre">Trans</span></code>、 <code class="docutils literal notranslate"><span class="pre">Exchange</span></code>、 <code class="docutils literal notranslate"><span class="pre">Ising</span></code>、 <code class="docutils literal notranslate"><span class="pre">CoulombInter</span></code>、
+<code class="docutils literal notranslate"><span class="pre">Hund</span></code>、固定Szを保存する <code class="docutils literal notranslate"><span class="pre">InterAll</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SpinlessFermion</span></code>: サイト内ポテンシャルを含む <code class="docutils literal notranslate"><span class="pre">Trans</span></code>、
+<code class="docutils literal notranslate"><span class="pre">CoulombInter</span></code>、 <code class="docutils literal notranslate"><span class="pre">InterAll</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Hubbard</span></code>: スピンを保存する <code class="docutils literal notranslate"><span class="pre">Trans</span></code>、 <code class="docutils literal notranslate"><span class="pre">CoulombIntra</span></code>、 <code class="docutils literal notranslate"><span class="pre">CoulombInter</span></code>、
+<code class="docutils literal notranslate"><span class="pre">Hund</span></code>、 <code class="docutils literal notranslate"><span class="pre">Ising</span></code>、 <code class="docutils literal notranslate"><span class="pre">Exchange</span></code>、 <code class="docutils literal notranslate"><span class="pre">PairHop</span></code>、固定スピンを保存する <code class="docutils literal notranslate"><span class="pre">InterAll</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tJ</span></code>: <code class="docutils literal notranslate"><span class="pre">Hubbard</span></code> と同じ項を二重占有のない配置へ射影します。
+<code class="docutils literal notranslate"><span class="pre">CoulombIntra</span></code> と <code class="docutils literal notranslate"><span class="pre">PairHop</span></code> の寄与は0になります。raw次元は
+<span class="math notranslate nohighlight">\(\binom{N_{\rm site}}{N_\uparrow}\binom{N_{\rm site}-N_\uparrow}{N_\downarrow}\)</span> です。
+replicated / distributedの両layoutに対応し、rawのサイト分割で使えない
+MPIプロセス数でも実行できます。</p></li>
+</ul>
+<p>拡張項ではフェルミオンの正規順序化、または局所スピン行列の積の簡約後に
+係数を集約します。置換符号、縮約、重複項、family間の相殺を含めて、
+不変性と固定量子数の保存を検査します。係数の許容誤差は <span class="math notranslate nohighlight">\(10^{-10}\)</span> です。
+これらcanonical模型では <code class="docutils literal notranslate"><span class="pre">PairLift</span></code>、 <code class="docutils literal notranslate"><span class="pre">NBodyInterAll</span></code>、異常項は非対応です。
+SpinGCは下記のとおり <code class="docutils literal notranslate"><span class="pre">PairLift</span></code> に対応します。
+spinlessのraw solverでは非対角 <code class="docutils literal notranslate"><span class="pre">InterAll</span></code> は引き続き非対応で、今回の拡張は
+<code class="docutils literal notranslate"><span class="pre">TransSym</span></code> に適用されます。Standard modeの入力生成は変更していません。</p>
+<p>スピン1/2の <code class="docutils literal notranslate"><span class="pre">SpinGC</span></code> と <code class="docutils literal notranslate"><span class="pre">2Sz=0</span></code> の <code class="docutils literal notranslate"><span class="pre">Spin</span></code> では、 <code class="docutils literal notranslate"><span class="pre">SpinFlipParity</span></code> で
+全スピン反転 <span class="math notranslate nohighlight">\(P_x=\prod_i\sigma^x_i\)</span> を群に加えられます
+（<a class="reference internal" href="#subsec-transsymspinflip"><span class="std std-ref">全スピン反転Px（スピン1/2、expert mode）</span></a>）。</p>
+<p>相関関数（<code class="docutils literal notranslate"><span class="pre">OneBodyG</span></code>、<code class="docutils literal notranslate"><span class="pre">TwoBodyG</span></code>、<code class="docutils literal notranslate"><span class="pre">ThreeBodyG</span></code>、<code class="docutils literal notranslate"><span class="pre">FourBodyG</span></code>、
+<code class="docutils literal notranslate"><span class="pre">SixBodyG</span></code>、<code class="docutils literal notranslate"><span class="pre">NBodyG</span></code>）は <code class="docutils literal notranslate"><span class="pre">Lanczos</span></code>、<code class="docutils literal notranslate"><span class="pre">CG</span></code>、<code class="docutils literal notranslate"><span class="pre">TPQ</span></code>、<code class="docutils literal notranslate"><span class="pre">cTPQ</span></code>、
+<code class="docutils literal notranslate"><span class="pre">TimeEvolution</span></code> と、全固有状態についての <code class="docutils literal notranslate"><span class="pre">FullDiag</span></code> でsector内計算されます。
+値はsector内の厳密な期待値で、対称操作で互いに移り合う行は同じ値になり、
+sectorの外へ出る演算子は0になります。canonical <code class="docutils literal notranslate"><span class="pre">Spin</span></code> の
+<code class="docutils literal notranslate"><span class="pre">ThreeBodyG</span></code>/<code class="docutils literal notranslate"><span class="pre">FourBodyG</span></code>/<code class="docutils literal notranslate"><span class="pre">SixBodyG</span></code> はraw基底と同様に起動時に拒否されます。
+同じ積は <code class="docutils literal notranslate"><span class="pre">NBodyG</span></code> で指定できます。<code class="docutils literal notranslate"><span class="pre">AnomalousG</span></code> は下記のフェルミオン
+大正準セクターでだけ使え、スペクトル計算は本ファイルと併用できません。CG、mTPQ、cTPQ、TimeEvolutionはMPI process数を
+変更したv3 solver継続に対応し、metadata layout 0/1の変更も許します。固有ベクトルの入出力は、
+CGとTimeEvolutionで下記のsector checkpoint形式により利用できます。FullDiagは
+全固有状態をこの形式で出力できます。ハミルトニアンの入出力はFullDiagだけで、
+識別情報付きのsector行列ファイル（<a class="reference internal" href="../outputfiles_ja/ham_ja.html#subsec-ham"><span class="std std-ref">ham.dat</span></a>）を使います。
+未対応の組み合わせはエラーで終了します。</p>
+</li>
+</ul>
+</section>
+</section>
+<section id="hubbardtj-expert-mode">
+<h1>粒子数だけを固定したHubbard・tJセクター（expert mode）<a class="headerlink" href="#hubbardtj-expert-mode" title="Link to this heading">¶</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">CalcModel=0</span></code> （Hubbard）または <code class="docutils literal notranslate"><span class="pre">CalcModel=9</span></code> （tJ）で <code class="docutils literal notranslate"><span class="pre">TransSym</span></code> と
+<code class="docutils literal notranslate"><span class="pre">Ncond</span></code> を指定し、 <code class="docutils literal notranslate"><span class="pre">2Sz</span></code>、 <code class="docutils literal notranslate"><span class="pre">Nup</span></code>、 <code class="docutils literal notranslate"><span class="pre">Ndown</span></code> を省略すると、粒子数
+<span class="math notranslate nohighlight">\(N=\)</span> <code class="docutils literal notranslate"><span class="pre">Ncond</span></code> だけを固定した空間対称性セクターになります。全スピンz成分
+<span class="math notranslate nohighlight">\(S_z\)</span> は固定しないため、スピンを混ぜる <code class="docutils literal notranslate"><span class="pre">Trans</span></code> （スピン軌道型のホッピング、
+横磁場）や、 <span class="math notranslate nohighlight">\(S^+_iS^+_j\)</span> のように <span class="math notranslate nohighlight">\(S_z\)</span> を変える <code class="docutils literal notranslate"><span class="pre">InterAll</span></code> を
+ハミルトニアンに含められます。 <code class="docutils literal notranslate"><span class="pre">Ncond</span></code> と <code class="docutils literal notranslate"><span class="pre">2Sz</span></code> を同時に指定した場合、または
+和が <code class="docutils literal notranslate"><span class="pre">Ncond</span></code> に等しい <code class="docutils literal notranslate"><span class="pre">Nup</span></code> と <code class="docutils literal notranslate"><span class="pre">Ndown</span></code> を両方指定した場合は、上記の固定
+<span class="math notranslate nohighlight">\(S_z\)</span> の <code class="docutils literal notranslate"><span class="pre">Hubbard</span></code> / <code class="docutils literal notranslate"><span class="pre">tJ</span></code> セクターになります。 <code class="docutils literal notranslate"><span class="pre">2Sz</span></code> を省略し、
+<code class="docutils literal notranslate"><span class="pre">Ncond</span></code> と <code class="docutils literal notranslate"><span class="pre">Nup</span></code> / <code class="docutils literal notranslate"><span class="pre">Ndown</span></code> を併記した場合は、 <code class="docutils literal notranslate"><span class="pre">Nup+Ndown</span></code> が
+<code class="docutils literal notranslate"><span class="pre">Ncond</span></code> と一致しない入力を拒否します。 <code class="docutils literal notranslate"><span class="pre">Ncond</span></code> と <code class="docutils literal notranslate"><span class="pre">2Sz</span></code> を同時に
+指定した場合は、従来のcanonical入力処理に従い、この2値から <code class="docutils literal notranslate"><span class="pre">Nup</span></code> と
+<code class="docutils literal notranslate"><span class="pre">Ndown</span></code> を決定します。</p>
+<table class="docutils align-default" id="id8">
+<caption><span class="caption-number">表 4.3 </span><span class="caption-text">粒子数を固定したセクター</span><a class="headerlink" href="#id8" title="Link to this table">¶</a></caption>
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 26.0%" />
+<col style="width: 52.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>空間</p></th>
+<th class="head"><p>粒子数</p></th>
+<th class="head"><p>対称性射影前の次元</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>HubbardNConserved（内部model 6）</p></td>
+<td><p><span class="math notranslate nohighlight">\(1\leq N\leq 2N_{\rm site}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\binom{2N_{\rm site}}{N}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>tJNConserved（内部model 11）</p></td>
+<td><p><span class="math notranslate nohighlight">\(1\leq N\leq N_{\rm site}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\binom{N_{\rm site}}{N}2^N\)</span> （二重占有なし）</p></td>
+</tr>
+</tbody>
+</table>
+<p>どちらも <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;</span> <span class="pre">Nsite</span> <span class="pre">&lt;=</span> <span class="pre">CHAR_BIT*sizeof(unsigned</span> <span class="pre">long)/2</span></code> を要求します。
+raw基底と同様に <code class="docutils literal notranslate"><span class="pre">Ncond=0</span></code> は拒否し、空の対称性セクターも拒否します。状態は上記の
+<code class="docutils literal notranslate"><span class="pre">Hubbard</span></code> / <code class="docutils literal notranslate"><span class="pre">tJ</span></code> と同じサイトあたり2 bitの表現とフェルミオン置換符号を使い、
+tJの射影は演算子の積全体を作用させた結果に適用します。</p>
+<p>ハミルトニアンの項は、上記の <code class="docutils literal notranslate"><span class="pre">Hubbard</span></code> / <code class="docutils literal notranslate"><span class="pre">tJ</span></code> の項からスピンの制約を除いた
+ものです。 <code class="docutils literal notranslate"><span class="pre">Trans</span></code> （スピンを混ぜる項・複素係数を含む）、 <code class="docutils literal notranslate"><span class="pre">CoulombIntra</span></code>、
+<code class="docutils literal notranslate"><span class="pre">CoulombInter</span></code>、 <code class="docutils literal notranslate"><span class="pre">Hund</span></code>、 <code class="docutils literal notranslate"><span class="pre">Ising</span></code>、 <code class="docutils literal notranslate"><span class="pre">Exchange</span></code>、 <code class="docutils literal notranslate"><span class="pre">PairHop</span></code>、 <code class="docutils literal notranslate"><span class="pre">InterAll</span></code>
+に対応します。正規順序化したハミルトニアン全体についてHermite性と群不変性を
+検査します。生成・消滅の対の積はすべて <span class="math notranslate nohighlight">\(N\)</span> を保存します。 <code class="docutils literal notranslate"><span class="pre">PairLift</span></code>、
+<code class="docutils literal notranslate"><span class="pre">NBodyInterAll</span></code>、異常項、 <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> は非対応です。</p>
+<p>6つの計算手法、6種類の相関関数（スピン反転演算子を含む）、状態の入出力、
+FullDiagのsector行列ファイル、MPI process数を変更したv3継続、両basis layoutは、
+固定 <span class="math notranslate nohighlight">\(S_z\)</span> のセクターと同様に利用できます。 <code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> / <code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code> は、
+各時刻で対称性を保つ限りスピンを混ぜてかまいません。エネルギー、TPQ、TEの出力では
+<span class="math notranslate nohighlight">\(N\)</span> と <span class="math notranslate nohighlight">\(N^2\)</span> は <code class="docutils literal notranslate"><span class="pre">Ncond</span></code> とその2乗に等しく、 <span class="math notranslate nohighlight">\(S_z\)</span>、
+<span class="math notranslate nohighlight">\(S_z^2\)</span>、二重占有数は状態から計算します（tJでは二重占有数は0です）。</p>
+<p>状態ファイルはversion 1、phase 1、28語のheaderのままです。model語（6または11）と
+粒子数で空間を識別し、 <code class="docutils literal notranslate"><span class="pre">nup</span></code> / <code class="docutils literal notranslate"><span class="pre">ndown</span></code> は0です。v3 restartファイルと行列
+ファイルの <code class="docutils literal notranslate"><span class="pre">fixed_flags</span></code> は0です。sector manifestには
+<code class="docutils literal notranslate"><span class="pre">model=HubbardNConserved</span></code> または <code class="docutils literal notranslate"><span class="pre">model=tJNConserved</span></code>、
+<code class="docutils literal notranslate"><span class="pre">fixed_quantities=ncond</span></code>、 <code class="docutils literal notranslate"><span class="pre">fixed_ne</span></code> を記録します。固定 <span class="math notranslate nohighlight">\(S_z\)</span> の
+セクター、異なる粒子数、もう一方のmodel、異なる運動量のファイルは、次元が一致
+しても拒否します。</p>
+</section>
+<section id="pair-expert-mode">
+<h1>pair項を持つフェルミオン大正準セクター（expert mode）<a class="headerlink" href="#pair-expert-mode" title="Link to this heading">¶</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">CalcModel=3</span></code> （HubbardGC）または <code class="docutils literal notranslate"><span class="pre">CalcModel=8</span></code> （SpinlessFermionGC）で
+<code class="docutils literal notranslate"><span class="pre">TransSym</span></code> を指定すると、粒子数 <span class="math notranslate nohighlight">\(N\)</span> も <span class="math notranslate nohighlight">\(S_z\)</span> も固定しない大正準空間の
+空間対称性セクターになります。 <code class="docutils literal notranslate"><span class="pre">Ncond</span></code>、 <code class="docutils literal notranslate"><span class="pre">2Sz</span></code>、 <code class="docutils literal notranslate"><span class="pre">Nup</span></code>、 <code class="docutils literal notranslate"><span class="pre">Ndown</span></code> は省略して
+ください。0を含め明示的な値は拒否します。ModParaファイルの <code class="docutils literal notranslate"><span class="pre">ParticleParity</span></code> を
+指定すると、さらに <span class="math notranslate nohighlight">\((-1)^N\)</span> を固定します。</p>
+<table class="docutils align-default" id="id9">
+<caption><span class="caption-number">表 4.4 </span><span class="caption-text">フェルミオン大正準セクター</span><a class="headerlink" href="#id9" title="Link to this table">¶</a></caption>
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 22.0%" />
+<col style="width: 48.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">ParticleParity</span></code></p></th>
+<th class="head"><p>粒子数</p></th>
+<th class="head"><p>対称性射影前の次元</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0（既定値）</p></td>
+<td><p>すべての <span class="math notranslate nohighlight">\(N\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(2^M\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>偶数の <span class="math notranslate nohighlight">\(N\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(2^{M-1}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>-1</p></td>
+<td><p>奇数の <span class="math notranslate nohighlight">\(N\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(2^{M-1}\)</span></p></td>
+</tr>
+</tbody>
+</table>
+<p>ここで <span class="math notranslate nohighlight">\(M\)</span> はHubbardGCで <span class="math notranslate nohighlight">\(2N_{\rm site}\)</span>、SpinlessFermionGCで
+<span class="math notranslate nohighlight">\(N_{\rm site}\)</span> です。全空間は <span class="math notranslate nohighlight">\(M\leq\)</span> <code class="docutils literal notranslate"><span class="pre">CHAR_BIT*sizeof(unsigned</span> <span class="pre">long)-2</span></code>、
+偶奇を指定した空間は <span class="math notranslate nohighlight">\(M\leq\)</span> <code class="docutils literal notranslate"><span class="pre">CHAR_BIT*sizeof(unsigned</span> <span class="pre">long)-1</span></code> を要求します
+（64-bit環境のHubbardGCでは31サイトまで）。サイトの置換は <span class="math notranslate nohighlight">\(N\)</span> を保つので、
+各運動量セクターは偶数部分と奇数部分に分かれます。両者の次元の和は偶奇を指定しない
+セクターの次元に等しくなりますが、一般に両者は等しくありません。 <code class="docutils literal notranslate"><span class="pre">TransSym</span></code> なし、
+または他の模型での0以外の <code class="docutils literal notranslate"><span class="pre">ParticleParity</span></code> はエラーです。</p>
+<p>ハミルトニアンには、上記の <code class="docutils literal notranslate"><span class="pre">Hubbard</span></code> （HubbardGC）または <code class="docutils literal notranslate"><span class="pre">SpinlessFermion</span></code>
+（SpinlessFermionGC）の項（スピンを混ぜる項を含む）と、
+<a class="reference internal" href="AnomalousTerm_file_ja.html#subsec-anomalousterm"><span class="std std-ref">AnomalousTermファイル</span></a> のpair項
+<span class="math notranslate nohighlight">\(c_ic_j\)</span>、 <span class="math notranslate nohighlight">\(c^\dagger_ic^\dagger_j\)</span> （隣接するHermite共役の組で指定し、
+SpinlessFermionGCのスピン添字は0）を含められます。pair項は <span class="math notranslate nohighlight">\(N\)</span> を2変え、
+<span class="math notranslate nohighlight">\((-1)^N\)</span> を保ちます。各演算子は右から順にフェルミオン符号付きで状態へ作用し、
+pair項を含めて正規順序化したハミルトニアン全体について群不変性を検査します。</p>
+<p>6つの計算手法すべてに対応します。FullDiagはLAPACK、ScaLAPACK、ELPAで、pair項を
+含むdenseなsector行列を作ります。TimeEvolutionではpair項の係数は時間によらず、
+<code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> / <code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code> はそれ以外の項を駆動し、各時刻で対称性を保つ必要が
+あります。 <code class="docutils literal notranslate"><span class="pre">Laser</span></code> は拒否します。6種類の相関関数と <code class="docutils literal notranslate"><span class="pre">AnomalousG</span></code> （<a class="reference internal" href="../outputfiles_ja/AnomalousG_ja.html#subsec-anomalousgoutput"><span class="std std-ref">AnomalousG.dat</span></a>）は、
+rawの計算と同じファイル名・形式でsector内で計算します。ハミルトニアンにpair項が
+なくても計算します（例えば粒子数の異なる成分を含むTEの状態）。 <span class="math notranslate nohighlight">\(N\)</span>、
+<span class="math notranslate nohighlight">\(N^2\)</span>、 <span class="math notranslate nohighlight">\(S_z\)</span>、 <span class="math notranslate nohighlight">\(S_z^2\)</span>、二重占有数は状態から計算します。
+<code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> は非対応です。</p>
+<p>状態ファイルはversion 2、phase 1、30語のheaderです。model語は3または8、 <code class="docutils literal notranslate"><span class="pre">nup</span></code>、
+<code class="docutils literal notranslate"><span class="pre">ndown</span></code>、 <code class="docutils literal notranslate"><span class="pre">ne</span></code> と局在サイトmaskは0で、固定量flagsはすべての <span class="math notranslate nohighlight">\(N\)</span>、偶数、
+奇数に対してそれぞれ0、4、12です（bit 2が偶奇の指定、bit 3が奇数）。v3 restart
+ファイルと行列ファイル（ <code class="docutils literal notranslate"><span class="pre">fixed_flags</span></code> ）も同じ値を持ちます。sector manifestには
+<code class="docutils literal notranslate"><span class="pre">model=HubbardGC</span></code> または <code class="docutils literal notranslate"><span class="pre">model=SpinlessFermionGC</span></code>、 <code class="docutils literal notranslate"><span class="pre">fixed_quantities=none</span></code>、
+<code class="docutils literal notranslate"><span class="pre">particle_parity</span></code> （ <code class="docutils literal notranslate"><span class="pre">full</span></code> 、 <code class="docutils literal notranslate"><span class="pre">even</span></code> 、 <code class="docutils literal notranslate"><span class="pre">odd</span></code> ）、 <code class="docutils literal notranslate"><span class="pre">term_scope</span></code> 内の
+pair行数 <code class="docutils literal notranslate"><span class="pre">anomalous:</span></code> 、pair項を含む <code class="docutils literal notranslate"><span class="pre">hphi-parsed-hamiltonian-fnv1a64-v4</span></code> の
+digestを記録します。異なる偶奇、粒子数を固定したセクター、もう一方のmodel、異なる
+運動量のファイルは、次元が一致しても拒否します。同じセクターの状態は、pair係数を
+変えたハミルトニアンへ読み込めます（quench）。v3継続ではこの変更を
+<code class="docutils literal notranslate"><span class="pre">hamiltonian_changed=yes</span></code> と表示します。</p>
+<p><code class="docutils literal notranslate"><span class="pre">TransSym</span></code> なしの <code class="docutils literal notranslate"><span class="pre">AnomalousTerm</span></code> と <code class="docutils literal notranslate"><span class="pre">AnomalousG</span></code> の対応範囲は従来どおり
+（HubbardGCのみ）です。各ファイルの説明を参照してください。</p>
+</section>
+<section id="kondo-1-2expert-mode">
+<h1>Kondoセクター（スピン1/2、expert mode）<a class="headerlink" href="#kondo-1-2expert-mode" title="Link to this heading">¶</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">TransSym</span></code> は次の3種類のKondo空間に対応します。 <code class="docutils literal notranslate"><span class="pre">Nsite</span></code> は局在スピンの
+<span class="math notranslate nohighlight">\(L\)</span> サイトと伝導電子の <span class="math notranslate nohighlight">\(C\)</span> サイトの合計です。 <code class="docutils literal notranslate"><span class="pre">LocSpin</span></code> では局在
+スピン1/2を1、伝導サイトを0とします。全群操作はこの配置maskを保存する必要が
+あります。局在・伝導サイトは連続配置でも交互配置でもかまいません。</p>
+<table class="docutils align-default" id="id10">
+<caption><span class="caption-number">表 4.5 </span><span class="caption-text">Kondoの入力と固定量</span><a class="headerlink" href="#id10" title="Link to this table">¶</a></caption>
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 39.0%" />
+<col style="width: 37.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>空間</p></th>
+<th class="head"><p>expert入力</p></th>
+<th class="head"><p>固定量</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kondo</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CalcModel=2</span></code> と <code class="docutils literal notranslate"><span class="pre">Ncond</span></code>, <code class="docutils literal notranslate"><span class="pre">2Sz</span></code>。または <code class="docutils literal notranslate"><span class="pre">Nup</span></code>, <code class="docutils literal notranslate"><span class="pre">Ndown</span></code> の両方</p></td>
+<td><p>伝導電子数と全スピンz成分</p></td>
+</tr>
+<tr class="row-odd"><td><p>KondoNConserved</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CalcModel=2</span></code> と <code class="docutils literal notranslate"><span class="pre">Ncond</span></code>。 <code class="docutils literal notranslate"><span class="pre">2Sz</span></code>, <code class="docutils literal notranslate"><span class="pre">Nup</span></code>, <code class="docutils literal notranslate"><span class="pre">Ndown</span></code> は省略</p></td>
+<td><p>伝導電子数のみ（内部model 12）</p></td>
+</tr>
+<tr class="row-even"><td><p>KondoGC</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CalcModel=5</span></code>。上記4個の量子数keywordは全て省略</p></td>
+<td><p>粒子数・スピンz成分とも固定しない</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">Ncond</span></code> は伝導電子数です。 <code class="docutils literal notranslate"><span class="pre">Nup</span></code>, <code class="docutils literal notranslate"><span class="pre">Ndown</span></code> は局在サイトごとの1個のスピン
+占有も含み、 <span class="math notranslate nohighlight">\(N_\uparrow+N_\downarrow=L+N_{\rm cond}\)</span>、
+<span class="math notranslate nohighlight">\(N_\uparrow-N_\downarrow=2S_z\)</span> です。重複する明示指定は一致が必要です。
+0は省略ではなく明示値で、KondoGCでは上記4個のkeywordに0を指定しても拒否します。
+伝導電子数の範囲は <span class="math notranslate nohighlight">\(0\leq N_{\rm cond}\leq2C\)</span> です。対称性射影前の
+NConservedとGCの次元は <span class="math notranslate nohighlight">\(2^L\binom{2C}{N_{\rm cond}}\)</span> と <span class="math notranslate nohighlight">\(2^L4^C\)</span> で、
+Kondoではさらに全スピンz成分を制限します。空の物理空間・対称性セクターは拒否します。
+KondoとKondoNConservedは <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;</span> <span class="pre">Nsite</span> <span class="pre">&lt;=</span> <span class="pre">CHAR_BIT*sizeof(unsigned</span> <span class="pre">long)/2</span></code>、
+KondoGCは上限を含まない厳密不等号を要求します。</p>
+<section id="id5">
+<h2>物理的並進と演算子<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h2>
+<p>各サイトはup/downの2 bitを使い、局在サイトは必ず1 bitだけ占有します。
+全軌道置換のフェルミオン符号を含む作用を <span class="math notranslate nohighlight">\(F_g\)</span>、局在サイトだけの置換の
+符号を <span class="math notranslate nohighlight">\(\epsilon_L(g)\)</span> とすると、物理的作用は</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-transsym-file-ja-1">
+<span class="eqno">(4.13)<a class="headerlink" href="#equation-filespecification-expertmode-ja-transsym-file-ja-1" title="Link to this equation">¶</a></span>\[T_{\rm phys}(g)=\epsilon_L(g)F_g,\qquad
+\chi(g)=\exp(-2\pi i m g/P),\qquad k=2\pi m/P.\]</div>
+<p>です。局在スピン数が偶数でも物理的運動量に追加のshiftは不要です。射影には
+<span class="math notranslate nohighlight">\(\overline{\chi(g)}\)</span> を使い、最小代表wordの係数を正の実数に固定します。</p>
+<p>対応する項は伝導 <code class="docutils literal notranslate"><span class="pre">Trans</span></code> （複素hoppingを含む）、局在onsite <code class="docutils literal notranslate"><span class="pre">Trans</span></code>、
+<code class="docutils literal notranslate"><span class="pre">CoulombIntra</span></code>、 <code class="docutils literal notranslate"><span class="pre">CoulombInter</span></code>、 <code class="docutils literal notranslate"><span class="pre">Hund</span></code>、 <code class="docutils literal notranslate"><span class="pre">Ising</span></code>、 <code class="docutils literal notranslate"><span class="pre">Exchange</span></code>、
+<code class="docutils literal notranslate"><span class="pre">PairHop</span></code>、 <code class="docutils literal notranslate"><span class="pre">InterAll</span></code> です。局在演算子はonsite行列単位 <span class="math notranslate nohighlight">\(E_i^{ab}\)</span> に
+限り、局在サイトへの・局在サイトからの・局在サイト間のhoppingは拒否します。
+<code class="docutils literal notranslate"><span class="pre">CoulombIntra</span></code> は局在サイトでは0となり、 <code class="docutils literal notranslate"><span class="pre">PairHop</span></code> は伝導サイトを要求します。
+混合項は局在行列代数と
+伝導フェルミオン反交換則で整理してから、Hermiticity・群不変性・固定量の保存を
+検査します。横磁場や補償するスピン反転は、この検査を満たす場合に使えます。
+専用 <code class="docutils literal notranslate"><span class="pre">PairLift</span></code> 入力は非対応ですが、許されるスピン対積は <code class="docutils literal notranslate"><span class="pre">InterAll</span></code> で記述
+できます。空Hamiltonianも有効です。</p>
+<table class="docutils align-default" id="id11">
+<caption><span class="caption-number">表 4.6 </span><span class="caption-text">Kondoセクターの手法と機能（3空間共通）</span><a class="headerlink" href="#id11" title="Link to this table">¶</a></caption>
+<colgroup>
+<col style="width: 19.0%" />
+<col style="width: 28.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 17.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>手法（CalcType）</p></th>
+<th class="head"><p>結果</p></th>
+<th class="head"><p>相関関数</p></th>
+<th class="head"><p>状態import/export</p></th>
+<th class="head"><p>基底layout</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Lanczos (0)</p></td>
+<td><p>低エネルギー状態</p></td>
+<td><p>全6形式</p></td>
+<td><p>不可 / 不可</p></td>
+<td><p>両方</p></td>
+</tr>
+<tr class="row-odd"><td><p>mTPQ (1)</p></td>
+<td><p>単一セクター標本</p></td>
+<td><p>全6形式</p></td>
+<td><p>不可 / 不可</p></td>
+<td><p>両方</p></td>
+</tr>
+<tr class="row-even"><td><p>FullDiag (2)</p></td>
+<td><p>セクターの全固有値・全固有状態</p></td>
+<td><p>全6形式（全状態）</p></td>
+<td><p>不可 / 全状態</p></td>
+<td><p>Replicated</p></td>
+</tr>
+<tr class="row-odd"><td><p>CG / LOBCG (3)</p></td>
+<td><p>低エネルギー状態（推奨）</p></td>
+<td><p>全6形式</p></td>
+<td><p>可 / 可</p></td>
+<td><p>両方</p></td>
+</tr>
+<tr class="row-even"><td><p>TimeEvolution (4)</p></td>
+<td><p>静的・駆動時間発展</p></td>
+<td><p>全6形式</p></td>
+<td><p>必須 / 任意</p></td>
+<td><p>両方</p></td>
+</tr>
+<tr class="row-odd"><td><p>cTPQ (5)</p></td>
+<td><p>単一セクター標本</p></td>
+<td><p>全6形式</p></td>
+<td><p>不可 / 不可</p></td>
+<td><p>両方</p></td>
+</tr>
+</tbody>
+</table>
+<p>両方とは <code class="docutils literal notranslate"><span class="pre">replicated</span></code> と <code class="docutils literal notranslate"><span class="pre">distributed</span></code> です。CG、mTPQ、cTPQ、TimeEvolutionは
+process数を変更したv3継続に対応し、metadata layout 0/1の変更も許します。
+状態import/export欄とは別の機能です。
+所有するセクター行が0のMPI
+rankもcollectiveと状態I/Oへ参加します。FullDiagはbuildに含まれるLAPACK
+（<code class="docutils literal notranslate"><span class="pre">Solver=0</span></code>）、ScaLAPACK（1）、ELPA（3）に対応し、後述のprocess grid制約が
+適用されます。全6形式は <code class="docutils literal notranslate"><span class="pre">OneBodyG</span></code>、 <code class="docutils literal notranslate"><span class="pre">TwoBodyG</span></code>、 <code class="docutils literal notranslate"><span class="pre">ThreeBodyG</span></code>、
+<code class="docutils literal notranslate"><span class="pre">FourBodyG</span></code>、 <code class="docutils literal notranslate"><span class="pre">SixBodyG</span></code>、 <code class="docutils literal notranslate"><span class="pre">NBodyG</span></code> です。spin添字は0または1で、局在因子は
+onsiteに限ります。legacy形式と集約形式に対応します。セクター内の期待値であり、
+セクター間遷移振幅ではありません。</p>
+<p>粒子数の出力（<code class="docutils literal notranslate"><span class="pre">num</span></code>, <code class="docutils literal notranslate"><span class="pre">num2</span></code> を含む）は従来どおり <span class="math notranslate nohighlight">\(N=L+N_{\rm cond}\)</span>
+を使い、doublon列は伝導doublonを数えます。全 <span class="math notranslate nohighlight">\(S_z\)</span> とその2次momentは実際の
+vectorから評価します。既存の出力列は変更せず、組込み <span class="math notranslate nohighlight">\(S^2\)</span> 出力も拡張
+しません。TPQ/cTPQは固定量を含む単一空間対称性セクターを標本化します。単一
+セクターは全熱ensembleではありません。cTPQの一様・明示逆温度scheduleは後述の
+規則に従います。</p>
+<p>Kondoのcheckpointだけはversion 2、phase 2、30個のlittle-endian 64-bit header
+wordを使います。後述のversion 1のfieldに <code class="docutils literal notranslate"><span class="pre">local_site_mask</span></code> と
+<code class="docutils literal notranslate"><span class="pre">fixed_quantity_flags</span></code> を追加したものです。phase 2は上記の物理的並進規約です。
+flagsはKondoが3、NConservedが1、GCが0で、GCの <code class="docutils literal notranslate"><span class="pre">nup/ndown/ne</span></code> fieldは0です。
+manifestは局在mask・物理空間digest・固定量をHamiltonian digestと分離して記録
+します。importでは模型・物理空間・sector・順序の一致が必要ですが、rank数とlayoutは
+変更できます。このv2形式では保存時の分割でpayload checksumを検証した後に再配置し、
+sector digestで基底集合を検証します。global基底順序は代表状態のcanonical sort規則で
+決まります。
+CGはimport状態を評価し、最適化を再開しません。TEは新しい時刻列で開始し、
+Hamiltonian quenchも可能です。CG/TE間の4方向全てのimportに対応します。
+非Kondoのcheckpointはversion 1 / phase 1 / 28 wordのままです。</p>
+<p><code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> と <code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code> は状態読込・時系列出力より前に、全使用時刻で
+同じ局在形式・固定量・対称性の検査を行います。基底を固定し、後述の右端点Taylor則
+で伝播します。同一時刻もHamiltonian検査を省略しません。twist/APBCは伝導hopping
+の一様Peierls位相で表せますが、置換行の予約multiplierは1のままです。ゲージと
+サイト置換が物理的運動量の規約を定めます。境界だけのtwistは通常、単純な並進に
+不変ではなく、ゲージ変換時に対称性作用も変換せず同じ運動量labelと解釈しては
+いけません。 <code class="docutils literal notranslate"><span class="pre">Laser</span></code> は既存の座標規約を使い、局在maskから座標を推定しません。
+全時刻で得られるhoppingが不変な場合だけ使えます。配置がその座標に適合しない
+場合は、整合するゲージで明示的な不変 <code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> hopping増分を指定してください。</p>
+<p>general spin、新しいStandard-modeのKondo運動量生成、 <code class="docutils literal notranslate"><span class="pre">NBodyInterAll</span></code>、
+<code class="docutils literal notranslate"><span class="pre">AnomalousTerm</span></code>、 <code class="docutils literal notranslate"><span class="pre">AnomalousG</span></code>、 <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code>、スピン軸回転、反ユニタリ操作、
+多次元既約表現は非対応です。
+Hamiltonian I/OはFullDiagのsector行列ファイルに限ります。
+FullDiagはさらにベクトル入力、distributed基底metadata、
+MAGMA、nonserial <code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code> を除外します。</p>
+</section>
+</section>
+<section id="spingc-1-2expert-mode">
+<h1>SpinGCセクター（スピン1/2、expert mode）<a class="headerlink" href="#spingc-1-2expert-mode" title="Link to this heading">¶</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">CalcModel=4</span></code> と <code class="docutils literal notranslate"><span class="pre">TransSym</span></code> の組み合わせは、射影前の次元が
+<span class="math notranslate nohighlight">\(2^{N_{\rm site}}\)</span> の全スピン1/2空間から空間対称性のセクターを選びます。
+全 <span class="math notranslate nohighlight">\(S_z\)</span> は固定しません。<code class="docutils literal notranslate"><span class="pre">2Sz</span></code>、<code class="docutils literal notranslate"><span class="pre">Nup</span></code>、<code class="docutils literal notranslate"><span class="pre">Ndown</span></code>、<code class="docutils literal notranslate"><span class="pre">Ncond</span></code> は
+省略してください。値0の明示指定も拒否します。サイト数は
+<code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;</span> <span class="pre">Nsite</span> <span class="pre">&lt;</span> <span class="pre">CHAR_BIT</span> <span class="pre">*</span> <span class="pre">sizeof(unsigned</span> <span class="pre">long)</span></code> を満たす必要があります。
+bit 0が下向き、bit 1が上向きで、site 0が最下位bitです。各軌道の最小bit列を
+代表とし、規格化した射影状態でその係数を正実にします。
+セクターsolverは全空間ベクトルを必要としません。</p>
+<p>対応するHamiltonian項は、横磁場・複素磁場を含むサイト内 <code class="docutils literal notranslate"><span class="pre">Trans</span></code>、
+<code class="docutils literal notranslate"><span class="pre">Ising</span></code>、<code class="docutils literal notranslate"><span class="pre">Exchange</span></code>、<code class="docutils literal notranslate"><span class="pre">CoulombInter</span></code>、<code class="docutils literal notranslate"><span class="pre">Hund</span></code>、<code class="docutils literal notranslate"><span class="pre">PairLift</span></code> と、
+サイト内スピン行列単位の積で表す <code class="docutils literal notranslate"><span class="pre">InterAll</span></code> です。全Szを変える項も使えますが、
+Hermitian性と群の各操作に対する不変性は必要です。
+<span class="math notranslate nohighlight">\(E_i^{ab}=|a\rangle_i\langle b|\)</span> とすると、実数係数の <code class="docutils literal notranslate"><span class="pre">PairLift</span></code> の1行
+<code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">j</span> <span class="pre">J</span></code> は次の項を表します。</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-transsym-file-ja-2">
+<span class="eqno">(4.14)<a class="headerlink" href="#equation-filespecification-expertmode-ja-transsym-file-ja-2" title="Link to this equation">¶</a></span>\[J(E_i^{10}E_j^{10}+E_i^{01}E_j^{01}).\]</div>
+<p>追加の1/2はありません。逆向きの行と重複行は加算され、同一サイトの行は0です。
+canonical <code class="docutils literal notranslate"><span class="pre">Spin</span></code> の固定Sz条件は変更しません。</p>
+<table class="docutils align-default" id="id12">
+<caption><span class="caption-number">表 4.7 </span><span class="caption-text">SpinGCセクターの手法と機能</span><a class="headerlink" href="#id12" title="Link to this table">¶</a></caption>
+<colgroup>
+<col style="width: 17.0%" />
+<col style="width: 24.0%" />
+<col style="width: 22.0%" />
+<col style="width: 19.0%" />
+<col style="width: 18.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>手法 (CalcType)</p></th>
+<th class="head"><p>結果</p></th>
+<th class="head"><p>相関関数</p></th>
+<th class="head"><p>ベクトル読込/出力</p></th>
+<th class="head"><p>MPI layout</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Lanczos (0)</p></td>
+<td><p>低エネルギー状態</p></td>
+<td><p>全6形式</p></td>
+<td><p>不可/不可</p></td>
+<td><p>distributed / replicated</p></td>
+</tr>
+<tr class="row-odd"><td><p>mTPQ (1)</p></td>
+<td><p>単一sectorの標本</p></td>
+<td><p>全6形式</p></td>
+<td><p>不可/不可</p></td>
+<td><p>distributed / replicated</p></td>
+</tr>
+<tr class="row-even"><td><p>FullDiag (2)</p></td>
+<td><p>sectorの全固有値・全固有状態</p></td>
+<td><p>全6形式（全状態）</p></td>
+<td><p>不可/全状態</p></td>
+<td><p>metadataはreplicated</p></td>
+</tr>
+<tr class="row-odd"><td><p>CG / LOBCG (3)</p></td>
+<td><p>低エネルギー状態</p></td>
+<td><p>全6形式</p></td>
+<td><p>可/可</p></td>
+<td><p>distributed / replicated</p></td>
+</tr>
+<tr class="row-even"><td><p>TimeEvolution (4)</p></td>
+<td><p>静的・動的時間発展</p></td>
+<td><p>全6形式</p></td>
+<td><p>必須/任意</p></td>
+<td><p>distributed / replicated</p></td>
+</tr>
+<tr class="row-odd"><td><p>cTPQ (5)</p></td>
+<td><p>単一sectorの標本</p></td>
+<td><p>全6形式</p></td>
+<td><p>不可/不可</p></td>
+<td><p>distributed / replicated</p></td>
+</tr>
+</tbody>
+</table>
+<p>相関の6形式は <code class="docutils literal notranslate"><span class="pre">OneBodyG</span></code>、<code class="docutils literal notranslate"><span class="pre">TwoBodyG</span></code>、<code class="docutils literal notranslate"><span class="pre">ThreeBodyG</span></code>、<code class="docutils literal notranslate"><span class="pre">FourBodyG</span></code>、
+<code class="docutils literal notranslate"><span class="pre">SixBodyG</span></code>、<code class="docutils literal notranslate"><span class="pre">NBodyG</span></code> です。<code class="docutils literal notranslate"><span class="pre">OneBodyG</span></code> はサイト内演算子のみ指定でき、
+サイト間の行は拒否します。aggregate形式と従来形式の両方に対応します。
+FullDiagは下記の制限のもとでLAPACK（Solver 0、1rank）、ScaLAPACK（1）、
+ELPA（3）を使えます。</p>
+<p><span class="math notranslate nohighlight">\(S_z=\sum_i S_i^z\)</span> と <span class="math notranslate nohighlight">\(S_z^2\)</span> は固定量子数から代入せず、実際の
+sectorベクトルで評価します。既存の出力列は変更しません。CGのenergyファイルは
+<code class="docutils literal notranslate"><span class="pre">Sz</span></code> を出力し、TPQ/cTPQ/TEのFlctファイルは磁化の1次・2次モーメントを出力します。
+CGに <code class="docutils literal notranslate"><span class="pre">Sz2</span></code> 列は追加しません。mTPQとcTPQは <strong>単一の空間対称性sector</strong> の
+熱標本であり、全SpinGC空間の熱平均ではありません。sector間の和には適切な統計的
+重みが必要で、単一sectorの標本はその和を表しません。</p>
+<p>CGのベクトル読込は入力状態を評価し、最適化を再開しません。TEの読込は新しい時間列を
+開始し、同一sector内のHamiltonian変更（quench）も許します。模型、sector、global基底
+順序、位相規約は一致させますが、rank数、所有範囲、metadata layoutは変更できます。
+どちらもsolver restartではありません。<code class="docutils literal notranslate"><span class="pre">ReStart</span></code> はこれとは別に、process数とmetadata
+layout 0/1を変更してCG、mTPQ、cTPQ、TimeEvolutionのv3 dataを継続できます。
+SpinGC checkpointもversion 1で、headerは <code class="docutils literal notranslate"><span class="pre">model=4</span></code>、<code class="docutils literal notranslate"><span class="pre">nup/ndown/ne</span></code> は0です。
+Hamiltonian fingerprintは解析済みPairLift行を含む
+<code class="docutils literal notranslate"><span class="pre">hphi-parsed-hamiltonian-fnv1a64-v3</span></code> です。非Kondoのcanonical模型はv2と既存checkpoint形式を
+維持します。manifestは <code class="docutils literal notranslate"><span class="pre">fixed_quantities=none</span></code>、<code class="docutils literal notranslate"><span class="pre">full_dim=2^Nsite</span></code> を記録します。</p>
+<p>SpinGCは <code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> / <code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code> の駆動に対応し、下記の右端Taylor規約を使います。
+使用する全時刻の入力を伝播前に検査します。<code class="docutils literal notranslate"><span class="pre">Laser</span></code> は拒否されます。
+代わりに、群不変なサイト内 <code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> またはスピン積の <code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code> を指定してください。
+全スピン反転 <span class="math notranslate nohighlight">\(P_x\)</span> は <code class="docutils literal notranslate"><span class="pre">SpinFlipParity</span></code> で使えます（<a class="reference internal" href="#subsec-transsymspinflip"><span class="std std-ref">全スピン反転Px（スピン1/2、expert mode）</span></a>）。
+general spin、Boost、新しいStandard-modeのSpinGC運動量入力、その他のスピン軸回転、
+反ユニタリ操作、多次元既約表現、spectrumは対象外です
+（Hamiltonian入出力はFullDiagのsector行列ファイルに限ります）。
+このSpinGC sector経路では <code class="docutils literal notranslate"><span class="pre">CoulombIntra</span></code>、<code class="docutils literal notranslate"><span class="pre">PairHop</span></code>、<code class="docutils literal notranslate"><span class="pre">NBodyInterAll</span></code>、
+<code class="docutils literal notranslate"><span class="pre">AnomalousG</span></code> も非対応です。FullDiagはベクトル入力、distributed基底metadata、
+MAGMAと非serial <code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code> も拒否します。</p>
+<section id="cg">
+<h2>8サイト横磁場のCG例<a class="headerlink" href="#cg" title="Link to this heading">¶</a></h2>
+<p>空のディレクトリで次の標準ライブラリだけを使うPythonコードを <code class="docutils literal notranslate"><span class="pre">make_input.py</span></code> として
+保存し、<code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">make_input.py</span></code> を実行します。
+<span class="math notranslate nohighlight">\(H=-\sum_{i=0}^7 S_i^x\)</span>、characterが1の並進（運動量0）、CGのportableな
+expert入力を生成します。正の <code class="docutils literal notranslate"><span class="pre">Trans</span></code> 係数はHPhiのtransfer規約の負号に対応します。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">definition</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">keyword</span><span class="o">=</span><span class="s2">"NData"</span><span class="p">):</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+    <span class="n">header</span> <span class="o">=</span> <span class="s2">"====</span><span class="se">\n</span><span class="si">{}</span><span class="s2"> </span><span class="si">{}</span><span class="se">\n</span><span class="s2">====</span><span class="se">\n</span><span class="s2">====</span><span class="se">\n</span><span class="s2">====</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+        <span class="n">keyword</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="k">if</span> <span class="n">count</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">count</span><span class="p">)</span>
+    <span class="n">Path</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">header</span> <span class="o">+</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+        <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">row</span><span class="p">))</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">))</span>
+
+<span class="n">Path</span><span class="p">(</span><span class="s2">"sym.def"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+    <span class="s2">"CalcMod calc.def</span><span class="se">\n</span><span class="s2">ModPara mod.def</span><span class="se">\n</span><span class="s2">LocSpin loc.def</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="s2">"TransSym group.def</span><span class="se">\n</span><span class="s2">Trans trans.def</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">Path</span><span class="p">(</span><span class="s2">"calc.def"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+    <span class="s2">"CalcType 3</span><span class="se">\n</span><span class="s2">CalcModel 4</span><span class="se">\n</span><span class="s2">OutputMode 0</span><span class="se">\n</span><span class="s2">OutputDataHead 1</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">Path</span><span class="p">(</span><span class="s2">"mod.def"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+    <span class="s2">"====</span><span class="se">\n</span><span class="s2">Model_Parameters 0</span><span class="se">\n</span><span class="s2">====</span><span class="se">\n</span><span class="s2">====</span><span class="se">\n</span><span class="s2">====</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="s2">"CDataFileHead zvo</span><span class="se">\n</span><span class="s2">CParaFileHead zqp</span><span class="se">\n</span><span class="s2">====</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="s2">"Nsite 8</span><span class="se">\n</span><span class="s2">Lanczos_max 400</span><span class="se">\n</span><span class="s2">initial_iv -1</span><span class="se">\n</span><span class="s2">exct 1</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="s2">"LanczosEps 18</span><span class="se">\n</span><span class="s2">LanczosTarget 1</span><span class="se">\n</span><span class="s2">LargeValue 100</span><span class="se">\n</span><span class="s2">PreCG 0</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">definition</span><span class="p">(</span><span class="s2">"loc.def"</span><span class="p">,</span> <span class="p">((</span><span class="n">i</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">)))</span>
+<span class="n">definition</span><span class="p">(</span><span class="s2">"trans.def"</span><span class="p">,</span> <span class="p">((</span><span class="n">i</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]))</span>
+<span class="n">definition</span><span class="p">(</span><span class="s2">"group.def"</span><span class="p">,</span> <span class="p">[(</span><span class="n">g</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">)]</span> <span class="o">+</span>
+           <span class="p">[(</span><span class="n">g</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="n">g</span><span class="p">)</span> <span class="o">%</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">)],</span>
+           <span class="n">count</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">keyword</span><span class="o">=</span><span class="s2">"NQPTrans"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">OMP_NUM_THREADS=1</span></code> として <code class="docutils literal notranslate"><span class="pre">HPhi</span> <span class="pre">-e</span> <span class="pre">sym.def</span></code>、または
+<code class="docutils literal notranslate"><span class="pre">mpiexec</span> <span class="pre">-np</span> <span class="pre">4</span> <span class="pre">HPhi</span> <span class="pre">-e</span> <span class="pre">sym.def</span></code> を実行します。収束した基底状態は
+<span class="math notranslate nohighlight">\(E=-4\)</span>、<span class="math notranslate nohighlight">\(\langle S_z\rangle=0\)</span>、<span class="math notranslate nohighlight">\(\langle S_z^2\rangle=2\)</span> です。
+<code class="docutils literal notranslate"><span class="pre">output/zvo_energy.dat</span></code> にenergyとSzが出力されます。このCG例でSz2を求めるには、
+<code class="docutils literal notranslate"><span class="pre">TwoBodyG</span></code> で <span class="math notranslate nohighlight">\(S_i^z S_j^z\)</span> を指定して全 <span class="math notranslate nohighlight">\(i,j\)</span> について和を取ります
+（<span class="math notranslate nohighlight">\(S_i^z=(E_i^{11}-E_i^{00})/2\)</span>）。新しいStandard-mode keywordは使いません。</p>
+</section>
+<section id="lanczoslayout">
+<h2>セクター内Lanczosの基底layout<a class="headerlink" href="#lanczoslayout" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">TransSym</span></code> を指定したセクター内Lanczosは、対称性で縮約した基底上で実行します。
+既定の基底layoutは <code class="docutils literal notranslate"><span class="pre">distributed</span></code> で、各MPI rankは担当する行と、その行に必要な
+ghost要素だけを保持します。行列ベクトル積には既存のdistributed planとhalo exchangeを
+使用し、ベクトルnorm、内積、energy、varianceはMPI reductionで集約します。
+MPI rank数がセクター次元より多い場合は担当行が0のrankもありますが、そのrankも
+collective operationに参加します。</p>
+<p>開発者が比較・診断する場合は <code class="docutils literal notranslate"><span class="pre">HPHI_SYMMETRY_BASIS_LAYOUT=replicated</span></code> を指定して
+rollback用layoutを選択できます。この設定は通常運用の推奨値ではありません。
+layoutの選択によって出力ファイル名、出力形式、セクターmanifestのschemaは変わりません。</p>
+</section>
+<section id="tpq">
+<h2>セクター内TPQ<a class="headerlink" href="#tpq" title="Link to this heading">¶</a></h2>
+<p>expert modeで <code class="docutils literal notranslate"><span class="pre">CalcType=1</span></code> と <code class="docutils literal notranslate"><span class="pre">TransSym</span></code> を指定すると、選択したセクター内の
+ランダムベクトルへ <span class="math notranslate nohighlight">\(l-H_q/N_{\rm site}\)</span> を反復して作用させます。
+既定の基底layoutはdistributedで、 <code class="docutils literal notranslate"><span class="pre">HPHI_SYMMETRY_BASIS_LAYOUT=replicated</span></code> により
+参照用layoutを選択できます。要素を持たないMPI rankもglobal normの集約に参加します。
+<code class="docutils literal notranslate"><span class="pre">Lanczos_max</span></code>、 <code class="docutils literal notranslate"><span class="pre">NumAve</span></code>、 <code class="docutils literal notranslate"><span class="pre">LargeValue</span></code>、 <code class="docutils literal notranslate"><span class="pre">initial_iv</span></code>、 <code class="docutils literal notranslate"><span class="pre">InitialVecType</span></code> は
+通常のTPQと同じ意味です。 <code class="docutils literal notranslate"><span class="pre">exct</span></code> によるセクター次元の制限はありません。
+Standard modeの <code class="docutils literal notranslate"><span class="pre">MomentumIndex</span></code> 生成は引き続きLanczosとCGに限られます。</p>
+<p>Hubbardのdoublonとその二乗平均を含む、既存SS/Norm/Flctの全列に対応します。
+SSの <code class="docutils literal notranslate"><span class="pre">phys_var</span></code> 列は従来どおり <span class="math notranslate nohighlight">\(\langle H^2\rangle\)</span> で、
+エネルギー平均の二乗を引いた分散ではありません。
+<code class="docutils literal notranslate"><span class="pre">OutputGreenFormat=1</span></code> によりSS/Norm/Flctと相関関数の集約出力を使えます。
+相関関数は <code class="docutils literal notranslate"><span class="pre">ExpecInterval</span></code> が選ぶTPQ評価stepで再計算されます。大規模sectorで
+全site pairを毎step要求すると高コストになります。v3 restartではprocess数と
+metadata layout 0/1を変更できます。TPQの状態vector import/exportとスペクトルは
+<code class="docutils literal notranslate"><span class="pre">TransSym</span></code> と併用できません。</p>
+<p>計算結果は <strong>単一の対称性セクター内</strong> のtraceを推定します。
+固定量子数空間全体の熱平均ではありません。manifestには
+<code class="docutils literal notranslate"><span class="pre">ensemble=single_symmetry_sector</span></code>、 <code class="docutils literal notranslate"><span class="pre">num_ave</span></code>、 <code class="docutils literal notranslate"><span class="pre">large_value</span></code>、
+<code class="docutils literal notranslate"><span class="pre">initial_vec_type</span></code> を追記します。既存の乱数生成はMPIの要素分担とOpenMP threadに
+依存するため、seedを固定してもprocess/thread数が異なる場合の標本は一致しません。</p>
+</section>
+<section id="ctpq">
+<h2>セクター内cTPQ<a class="headerlink" href="#ctpq" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">CalcType=5</span></code> はmTPQと同じセクター保存方式・出力を使い、
+<span class="math notranslate nohighlight">\(\sum_{n=0}^{n_{\max}}(-\Delta\beta H_q/2)^n/n!\)</span> を作用させて各stepで正規化します。
+Taylor打ち切り次数の収束は利用者が確認してください。
+<code class="docutils literal notranslate"><span class="pre">InvTemp</span></code> を指定しない場合は <span class="math notranslate nohighlight">\(\Delta\beta=1/\mathrm{LargeValue}\)</span> で、
+<code class="docutils literal notranslate"><span class="pre">ExpandCoef</span></code> の省略時既定値は10です。明示指定した次数は正の整数で
+<code class="docutils literal notranslate"><span class="pre">INT_MAX</span></code> 未満に限ります。normがゼロ・非有限の場合とmatvec失敗時は停止します。</p>
+<p><code class="docutils literal notranslate"><span class="pre">InvTemp</span></code> の各行は <code class="docutils literal notranslate"><span class="pre">beta</span> <span class="pre">nmax</span> <span class="pre">physcal</span> <span class="pre">eigen</span></code> です。betaは0から始まり、
+有限値で単調非減少である必要があります。同じbetaの繰り返しは刻み0として扱います。 <code class="docutils literal notranslate"><span class="pre">nmax</span></code> は <code class="docutils literal notranslate"><span class="pre">INT_MAX</span></code> 未満の正の整数、
+両flagは0または1です。行 <code class="docutils literal notranslate"><span class="pre">i</span></code> の次数はbeta <code class="docutils literal notranslate"><span class="pre">i</span></code> から <code class="docutils literal notranslate"><span class="pre">i+1</span></code> への発展に使い、
+最終行の次数は使いません。セクター内cTPQでは初期・最終点も含めて
+<code class="docutils literal notranslate"><span class="pre">eigen</span></code> が非ゼロの行を拒否します。ベクトル入出力は引き続き非対応です。
+一様scheduleのcTPQはprocess数を変更したv3 restartを利用でき、metadata layout 0/1の
+変更も許しますが、
+<code class="docutils literal notranslate"><span class="pre">InvTemp</span></code> は <code class="docutils literal notranslate"><span class="pre">ReStart=2</span></code> または3と組み合わせられません。
+明示scheduleでは初期点と <code class="docutils literal notranslate"><span class="pre">physcal=1</span></code> の行で相関関数を出力します。<code class="docutils literal notranslate"><span class="pre">InvTemp</span></code> を
+指定しない場合は <code class="docutils literal notranslate"><span class="pre">ExpecInterval</span></code> が出力stepを選びます。<code class="docutils literal notranslate"><span class="pre">OutputGreenFormat=1</span></code> は
+全sample・stepを添字付きの相関関数集約ファイルへまとめます。
+manifestには <code class="docutils literal notranslate"><span class="pre">canonical_tpq_steps</span></code>、 <code class="docutils literal notranslate"><span class="pre">beta_schedule</span></code> と、一定刻み・次数または
+全beta・次数行を記録します。mTPQと同様に、全セクターの和ではなく単一セクターの結果です。</p>
+</section>
+<section id="id6">
+<h2>静的ハミルトニアンでのセクター時間発展<a class="headerlink" href="#id6" title="Link to this heading">¶</a></h2>
+<p>expert modeの <code class="docutils literal notranslate"><span class="pre">CalcType=4</span></code> は、保存済みセクターベクトルを静的Hamiltonianで
+時間発展させます。新しいimport軌道では <code class="docutils literal notranslate"><span class="pre">InputEigenVec=1</span></code>、 <code class="docutils literal notranslate"><span class="pre">ReStart=0</span></code>、
+正整数の <code class="docutils literal notranslate"><span class="pre">ExpandCoef</span></code> を
+指定し、namelistへ <code class="docutils literal notranslate"><span class="pre">SpectrumVec</span> <span class="pre">seed_eigenvec_0</span></code> を追加します。
+<code class="docutils literal notranslate"><span class="pre">output/seed_eigenvec_0_rank_&lt;rank&gt;.dat</span></code> は下記のsector形式が必要です。
+CGの <code class="docutils literal notranslate"><span class="pre">OutputEigenVec=1</span></code> で作成できます。セクターFullDiagも全固有状態をこの形式で
+出力します（<a class="reference internal" href="../outputfiles_ja/eigenvec_ja.html#subsec-eigenvec"><span class="std std-ref">eigenvec.dat</span></a> を参照）。基底・sector・global順序・位相規約は
+一致が必要ですが、MPI数とlayoutは変更でき、quenchのためHamiltonianも変更できます。
+既定layoutはdistributed、
+<code class="docutils literal notranslate"><span class="pre">HPHI_SYMMETRY_BASIS_LAYOUT=replicated</span></code> で参照用layoutを選択できます。</p>
+<p>TE実行前にCGのseedを全rank分、別prefixで保存するか、TE側の
+<code class="docutils literal notranslate"><span class="pre">CDataFileHead</span></code> を変更してください。入出力のprefixが同じ場合、row 0の出力
+<code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;_eigenvec_0_rank_&lt;rank&gt;.dat</span></code> がseedを上書きします。
+sectorの最終出力が別名であっても、このrow 0での上書きは防げません。</p>
+<p>全行の項数が0の <code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> で時刻列を指定し、 <code class="docutils literal notranslate"><span class="pre">Lanczos_max</span></code> 行を使用します。
+時刻は有限で単調非減少とします。最初の行は入力状態を伝播せず記録し、以降は
+<span class="math notranslate nohighlight">\(\exp[-iH(t_j-t_{j-1})]\)</span> の <code class="docutils literal notranslate"><span class="pre">ExpandCoef</span></code> 次Taylor多項式を作用させて
+規格化します。同一時刻も許容します。入力checkpointのstep/timeは来歴として
+記録し、新しい時刻列の時計には引き継ぎません。時間依存項とPeierls駆動については次節を参照してください。</p>
+<p><code class="docutils literal notranslate"><span class="pre">SS</span></code> / <code class="docutils literal notranslate"><span class="pre">Norm</span></code> / <code class="docutils literal notranslate"><span class="pre">Flct</span></code> はsector内の期待値を出力します。 <code class="docutils literal notranslate"><span class="pre">Norm</span></code> は各stepの
+規格化前のnormで、Taylor打切りにより1からずれる場合があります。次数を増やすか
+時間間隔を減らして収束を確認してください。相関関数は伝播後、<code class="docutils literal notranslate"><span class="pre">ExpecInterval</span></code> が
+選ぶstepで評価されます。<code class="docutils literal notranslate"><span class="pre">OutputGreenFormat=1</span></code> は0始まりの時刻stepを添字として
+集約ファイルへまとめます。大規模sectorで全site pairを毎step要求すると高コストに
+なります。v3 <code class="docutils literal notranslate"><span class="pre">ReStart</span></code> はprocess数とmetadata layout 0/1を変更して保存済みTE時計を
+継続できます。
+import来歴を新しい時計としては使いません。
+manifestには実際の時刻列・次数と入力checkpointのmethod/state/step/time/H digestを
+記録します。FullDiag由来の場合は <code class="docutils literal notranslate"><span class="pre">source_hamiltonian_kind=sector_matrix_v1</span></code> も
+記録します。このdigestは対角化したsector行列を表し、TEのHamiltonianとは比較
+しないため、読込ログは <code class="docutils literal notranslate"><span class="pre">hamiltonian_changed=unknown</span></code> を表示します。</p>
+<p><code class="docutils literal notranslate"><span class="pre">OutputEigenVec=1</span></code> と正の <code class="docutils literal notranslate"><span class="pre">OutputInterval</span></code> により、周期出力を
+<code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;_eigenvec_&lt;step&gt;_rank_&lt;rank&gt;.dat</span></code>、最終出力を別名
+<code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;_eigenvec_final_rank_&lt;rank&gt;.dat</span></code> に保存します。sector headerの <code class="docutils literal notranslate"><span class="pre">step</span></code> は
+完了した0始まりの時刻行、 <code class="docutils literal notranslate"><span class="pre">time</span></code> はその物理時刻、 <code class="docutils literal notranslate"><span class="pre">state_index</span></code> は入力状態の
+ラベルです。最終出力はrow 0を上書きしません。これらのcheckpointを <code class="docutils literal notranslate"><span class="pre">SpectrumVec</span></code>
+で新しい同一sector計算へ渡せますが、restartではありません。raw TEの既存binary形式とは
+異なります。</p>
+</section>
+<section id="hamiltonian">
+<h2>時間依存するセクターHamiltonian<a class="headerlink" href="#hamiltonian" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> または <code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code> の1種類で駆動できます。
+canonical模型とKondoの3空間では <code class="docutils literal notranslate"><span class="pre">Laser</span></code> も選べます。Kondoには上記の幾何・
+ゲージ制限が適用され、SpinGC、HubbardGC、SpinlessFermionGCでは拒否します。
+one-body/two-body項は静的Hamiltonianへの加算、Peierls駆動は解析済みtransfer係数の
+位相変更です。Spin、SpinlessFermion、Hubbard、tJ、HubbardGC、SpinlessFermionGCと
+Kondoの3空間で対角・非対角項に対応します。
+raw spinless solverの対角TE項に対する制限は変更しません。</p>
+<p>初期vector読込と時系列出力より前に、使用する全時刻について係数の有限性、
+固定量子数の保存、指定群に対する不変性を検査します。後の時刻だけで対称性が
+破れる場合も伝播開始前に停止します。 <code class="docutils literal notranslate"><span class="pre">Laser</span></code> は既存の9パラメータを使い、
+時刻を <code class="docutils literal notranslate"><span class="pre">Tinit</span> <span class="pre">+</span> <span class="pre">step</span> <span class="pre">*</span> <span class="pre">TimeSlice</span></code> とします。時間刻みは有限・非負とし、最初の行は
+<code class="docutils literal notranslate"><span class="pre">Tinit</span></code> における入力状態を伝播せず記録します。 <code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> / <code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code> は
+ファイルの有限・単調非減少の時刻列を使います。</p>
+<p>区間の終点 <span class="math notranslate nohighlight">\(t_j\)</span> のHamiltonian <span class="math notranslate nohighlight">\(H(t_j)\)</span> を固定し、そのTaylor多項式を
+前の状態へ作用させます。一次項を含む全次数で同じ行列を使います。
+連続的な時間依存Hamiltonianに対しては右端点での区分一定近似なので、Taylor次数だけを
+増やしても時間離散化誤差は消えません。時間刻みと次数の両方で収束を確認してください。
+このsectorの規約は、従来のraw動的TEの漸化式とは区別されます。</p>
+<p>現実装は基底の代表状態・順序・位相・MPI分担を保持し、各時刻で対角成分を更新します。
+既存のrank局所基底からlookup directoryを再作成し、行列作用のplanを再構築します。
+raw Hilbert空間を列挙し直す必要がなく、項の出現・消滅にも対応します。
+共通疎構造のcacheやplanの係数だけの更新は、まだ行いません。manifestには <code class="docutils literal notranslate"><span class="pre">te_hamiltonian=time_dependent</span></code>、
+<code class="docutils literal notranslate"><span class="pre">te_integrator=right_endpoint_taylor</span></code>、 <code class="docutils literal notranslate"><span class="pre">te_plan_update=rebuild_with_fixed_basis</span></code> と
+各時刻の実効Hamiltonian digest <code class="docutils literal notranslate"><span class="pre">te_hamiltonian_&lt;step&gt;</span></code> を記録します。
+同じdigestをその行のcheckpoint headerにも記録します。</p>
+<p><code class="docutils literal notranslate"><span class="pre">ModPara</span></code> で <code class="docutils literal notranslate"><span class="pre">TEKrylovDim</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span> (<a class="reference internal" href="ModPara_file_ja.html#subsec-modpara-tekrylov"><span class="std std-ref">TEKrylovDim</span></a>)とすると、
+静的・時間依存のどちらの場合も、各行のTaylor多項式の代わりに、同じHamiltonianと同じ時刻で
+Krylov部分空間法を使います。このときmanifestには <code class="docutils literal notranslate"><span class="pre">te_krylov_dim</span></code> と <code class="docutils literal notranslate"><span class="pre">te_krylov_tol</span></code> も記録します
+(静的・時間依存のどちらの場合も)。 <code class="docutils literal notranslate"><span class="pre">te_integrator</span></code> は、Taylor展開の場合と同じく時間依存の場合にのみ記録され、
+<code class="docutils literal notranslate"><span class="pre">te_integrator=right_endpoint_taylor</span></code> の代わりに <code class="docutils literal notranslate"><span class="pre">te_integrator=right_endpoint_krylov</span></code> となります。
+<code class="docutils literal notranslate"><span class="pre">expand_coef</span></code> も出力されますが、使用されません。</p>
+</section>
+<section id="checkpoint">
+<h2>セクターベクトルcheckpoint<a class="headerlink" href="#checkpoint" title="Link to this heading">¶</a></h2>
+<p>expert modeのCGでは <code class="docutils literal notranslate"><span class="pre">OutputEigenVec=1</span></code> と <code class="docutils literal notranslate"><span class="pre">InputEigenVec=1</span></code> を使えます。
+セクターFullDiagも全固有状態を同じ形式で出力します。
+ファイル名は <code class="docutils literal notranslate"><span class="pre">output/&lt;CDataFileHead&gt;_eigenvec_&lt;state&gt;_rank_&lt;rank&gt;.dat</span></code> で、
+状態・rankの番号は0始まりです。要素を持たないrankもファイルを出力します。
+読込には、模型・固定量子数・群と指標・sector・global indexと代表状態の対応・
+基底位相規約の一致が必要です。MPI rank数、layout、局所分担は変更できます。
+従来のraw基底vectorと <code class="docutils literal notranslate"><span class="pre">InputEigenVec=2</span></code> はこのimport形式では拒否します。
+solver継続には <a class="reference internal" href="../outputfiles_ja/restart_ja.html#subsec-restart-v3"><span class="std std-ref">v3 solver restartファイル</span></a> の別のv3 manifest/vector fileを使います。
+v3はrank数とmetadata layout 0/1を変更した状態importにも対応します。旧v1/v2では
+保存時の分割でDATA checksumを検証してから再配置します。source file一式のlayoutは
+同じ有効値である必要がありますが、現在のlayoutは変更できます。
+CGの入力実行は与えた状態の物理量を評価し、固有状態の再計算や反復再開は行いません。</p>
+<p>生成時のHamiltonian digestは別に記録し、同一sector内のquench用に現在のHamiltonianと
+異なる場合も読み込めます。変更の有無をログへ表示します。この状態読込はsolverのrestartとは別です。
+全rankでmetadataを照合してからvector本体を検査し、成功した場合だけ計算用vectorへ反映します。
+切れたファイル、余分なデータ、非有限値、1から <span class="math notranslate nohighlight">\(10^{-8}\)</span> を超えてずれたglobal normの二乗、
+checksum不一致は拒否します。異なるcheckpoint setのrankファイルも混在できません。</p>
+<p>version 1形式はendiannessに依存しません。28個のlittle-endian unsigned 64-bit wordのheaderに、
+<code class="docutils literal notranslate"><span class="pre">local_dim</span></code> 個のIEEE binary64実部・虚部の組が続きます。添字0の未使用成分は保存しません。
+headerの順序は次のとおりです。</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>magic version phase scalar model nsite nup ndown ne
+raw_dim sector_dim ranks rank layout offset local_dim group_digest
+sector_count sector_xor sector_sum order_digest hamiltonian_digest
+source_method state_index step time_bits payload_xor payload_sum
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">magic</span></code> は8 byteの <code class="docutils literal notranslate"><span class="pre">HPHISV1\n</span></code>、versionとphaseは1、scalarは128、layoutは
+0（replicated）または1（distributed）です。 <code class="docutils literal notranslate"><span class="pre">offset</span></code> は0始まりです。
+<code class="docutils literal notranslate"><span class="pre">source_method</span></code> はCalcType番号、 <code class="docutils literal notranslate"><span class="pre">time_bits</span></code> はIEEE binary64の物理時刻（CGと
+FullDiagでは0）です。 <code class="docutils literal notranslate"><span class="pre">source_method=2</span></code> （FullDiag）では <code class="docutils literal notranslate"><span class="pre">step</span></code> と <code class="docutils literal notranslate"><span class="pre">time_bits</span></code> が0、
+<code class="docutils literal notranslate"><span class="pre">state_index</span></code> はsector次元未満で、 <code class="docutils literal notranslate"><span class="pre">hamiltonian_digest</span></code> には定義ファイルの
+Hamiltonian digestではなく、対角化した行列の <code class="docutils literal notranslate"><span class="pre">hphi-sector-matrix-fnv1a64-v1</span></code>
+digest（セクター内FullDiagの節を参照）を格納します。CG/TEのファイルは従来の
+parsed digestのままで、2種類のdigestを互いに比較することはありません。
+phase 1は最小代表状態に対する正規化済み
+<span class="math notranslate nohighlight">\(\sum_g\overline{\chi(g)}T_g|r\rangle\)</span> で、代表状態の係数を正の実数に固定します。</p>
+<p>群・sector・Hamiltonianのfingerprintはmanifestと同じalgorithmです。order digestは所有成分順に
+1始まりのglobal index・代表整数・orbitサイズ・stabilizerサイズを各8 byteのlittle-endianで
+FNV-1a-64へ入力します。payload digestはrank・offset・局所次元（各8 byte）に続けて
+保存した実部・虚部を入力し、そのrank別hashのXORと <span class="math notranslate nohighlight">\(2^{64}\)</span> を法とする和を記録します。
+これらは整合性検査用fingerprintで、暗号学的hashではありません。
+全rankの <code class="docutils literal notranslate"><span class="pre">.part</span></code> 一時ファイル書込成功後に正式名へ変更します。正式名への変更失敗も
+異常終了とし、readerは全rankが同じcheckpoint setに属することを検査します。</p>
+</section>
+<section id="fulldiag">
+<h2>セクター内FullDiag<a class="headerlink" href="#fulldiag" title="Link to this heading">¶</a></h2>
+<p>expert modeの <code class="docutils literal notranslate"><span class="pre">CalcType=2</span></code> で、選択したセクターの全固有値を計算します。
+buildに含まれていれば <code class="docutils literal notranslate"><span class="pre">Solver=0</span></code> （LAPACK、MPI 1 rank）、 <code class="docutils literal notranslate"><span class="pre">Solver=1</span></code>
+（ScaLAPACK）、 <code class="docutils literal notranslate"><span class="pre">Solver=3</span></code> （ELPA）に対応します。
+基底metadataはreplicatedに限られ、FullDiagでの
+<code class="docutils literal notranslate"><span class="pre">HPHI_SYMMETRY_BASIS_LAYOUT=distributed</span></code> は拒否します。
+solverの作業配列には全rankでセクター全次元を使います。
+複数rankのELPAでは所有するcolumn panelだけを生成します。
+ScaLAPACKは現段階ではHamiltonianを複製しますが、使わない複製固有ベクトル行列は
+確保しません。ELPAではセクター次元がprocess gridより小さければエラーとなるため、
+その場合はrank数を減らしてください。</p>
+<p><code class="docutils literal notranslate"><span class="pre">output/&lt;CDataFileHead&gt;_energy_sector.dat</span></code> へ0始まりの番号と全固有値を出力し、
+セクターmanifestも記録します。この固有値ファイル名は常にprefix付きです。
+通常のFullDiagは従来どおり <code class="docutils literal notranslate"><span class="pre">Eigenvalue.dat</span></code> を出力します。相関の指定がなく
+<code class="docutils literal notranslate"><span class="pre">OutputEigenVec=0</span></code> の場合は固有値だけを出力し、manifestには従来どおり
+<code class="docutils literal notranslate"><span class="pre">output_scope=eigenvalues</span></code> を記録します。</p>
+<p>指定した <code class="docutils literal notranslate"><span class="pre">OneBodyG</span></code>、 <code class="docutils literal notranslate"><span class="pre">TwoBodyG</span></code>、 <code class="docutils literal notranslate"><span class="pre">ThreeBodyG</span></code>、 <code class="docutils literal notranslate"><span class="pre">FourBodyG</span></code>、
+<code class="docutils literal notranslate"><span class="pre">SixBodyG</span></code>、 <code class="docutils literal notranslate"><span class="pre">NBodyG</span></code> の行を、上記の模型ごとの演算子規則のもとで、
+エネルギー順の <strong>全</strong> 固有状態について評価します。ファイルは
+<code class="docutils literal notranslate"><span class="pre">&lt;CDataFileHead&gt;_&lt;stem&gt;_eigen&lt;state&gt;.dat</span></code> で、stemは <code class="docutils literal notranslate"><span class="pre">cisajs</span></code>、
+<code class="docutils literal notranslate"><span class="pre">cisajscktalt</span></code>、 <code class="docutils literal notranslate"><span class="pre">ThreeBody</span></code>、 <code class="docutils literal notranslate"><span class="pre">FourBody</span></code>、 <code class="docutils literal notranslate"><span class="pre">SixBody</span></code>、 <code class="docutils literal notranslate"><span class="pre">NBodyG</span></code> です。
+<code class="docutils literal notranslate"><span class="pre">OutputGreenFormat=1</span></code> では先頭列を状態番号とする
+<code class="docutils literal notranslate"><span class="pre">&lt;CDataFileHead&gt;_&lt;stem&gt;_eigen.dat</span></code> にまとめます。
+<code class="docutils literal notranslate"><span class="pre">OutputEigenVec=1</span></code> は全固有状態をsector checkpoint
+<code class="docutils literal notranslate"><span class="pre">output/&lt;CDataFileHead&gt;_eigenvec_&lt;state&gt;_rank_&lt;rank&gt;.dat</span></code> として保存します。
+次元 <span class="math notranslate nohighlight">\(D\)</span> のsectorを <span class="math notranslate nohighlight">\(P\)</span> rankで計算すると <span class="math notranslate nohighlight">\(D\times P\)</span> 個の
+ファイルになります。保存した状態はTEの初期状態やCGの再評価に使えます
+（<a class="reference internal" href="../outputfiles_ja/eigenvec_ja.html#subsec-eigenvec"><span class="std std-ref">eigenvec.dat</span></a> を参照）。縮退した準位内の状態は一意ではなく、順序・位相・
+基底はsolver、rank数、実行ごとに異なり得ます。縮退準位は平均や射影で比較して
+ください。各状態は全rankで順に処理し、分散solverでは状態をrank 0へ集めてから
+各rankの所有区間を配ります。</p>
+<p>これらの出力または <code class="docutils literal notranslate"><span class="pre">OutputHam</span></code> / <code class="docutils literal notranslate"><span class="pre">InputHam</span></code> を指定すると、対角化の前にsector行列を検査します。全係数が有限で、
+各下三角要素 <span class="math notranslate nohighlight">\(a\)</span> と対応する上三角要素 <span class="math notranslate nohighlight">\(b\)</span> が
+<span class="math notranslate nohighlight">\(|a-\overline{b}|\le 10^{-12}\max(1,|a|,|b|)\)</span> を満たす必要があります。
+その後、下三角から上三角を作り直し、対角の虚部を0にした行列をsolverへ渡します。
+その digest <code class="docutils literal notranslate"><span class="pre">hphi-sector-matrix-fnv1a64-v1</span></code> は、little-endian 64-bit wordとして
+version 1、 <span class="math notranslate nohighlight">\(D\)</span>、続いて列 <span class="math notranslate nohighlight">\(c=1,\dots,D\)</span>・行 <span class="math notranslate nohighlight">\(r=c,\dots,D\)</span> の順に
+実部と虚部のbinary64 bit列（0は+0として）をFNV-1a 64へ入力したものです。
+出自の識別用であり、数値的な同等性の判定ではありません。複数rankのELPAでは、
+この検査のために各列を所有rankから1回ずつ配信し、各rankが合計約 <span class="math notranslate nohighlight">\(16D^2\)</span>
+byteを受信します。replicated storageでは係数の通信を行いません。</p>
+<p>このときmanifestには <code class="docutils literal notranslate"><span class="pre">output_scope=requested</span></code>、 <code class="docutils literal notranslate"><span class="pre">requested_outputs</span></code>
+（ <code class="docutils literal notranslate"><span class="pre">eigenvalues</span></code>・ <code class="docutils literal notranslate"><span class="pre">correlations</span></code>・ <code class="docutils literal notranslate"><span class="pre">eigenvectors</span></code>・ <code class="docutils literal notranslate"><span class="pre">hamiltonian</span></code> の
+comma区切り）、 <code class="docutils literal notranslate"><span class="pre">matrix_source</span></code> （ <code class="docutils literal notranslate"><span class="pre">generated</span></code> または <code class="docutils literal notranslate"><span class="pre">input</span></code> ）、
+<code class="docutils literal notranslate"><span class="pre">fulldiag_status=pending</span></code> を記録します。指定した
+出力がすべて成功すると <code class="docutils literal notranslate"><span class="pre">matrix_digest</span></code>、 <code class="docutils literal notranslate"><span class="pre">completed_outputs</span></code>、
+<code class="docutils literal notranslate"><span class="pre">fulldiag_status=complete</span></code> を追記します。最後の <code class="docutils literal notranslate"><span class="pre">fulldiag_status</span></code> 行が現在の
+状態です。途中で失敗した場合は相関・ベクトルファイルが一部残り得るため、終了
+statusとこの行を併せて確認してください。</p>
+<p><code class="docutils literal notranslate"><span class="pre">OutputHam=1</span></code> は、上記の検査とcanonical化を行った行列を
+<code class="docutils literal notranslate"><span class="pre">output/&lt;CDataFileHead&gt;_ham_sector.mtx</span></code> へ書いて終了します。形式は
+<a class="reference internal" href="../outputfiles_ja/ham_ja.html#subsec-ham"><span class="std std-ref">ham.dat</span></a> に記載した、 <code class="docutils literal notranslate"><span class="pre">%</span> <span class="pre">HPHI</span></code> 識別行付きのMatrix Market下三角
+（有効数字17桁）です。いったん <code class="docutils literal notranslate"><span class="pre">.part</span></code> へ書き、すべての書込みとcloseが
+成功した後に最終名へrenameします。manifestの <code class="docutils literal notranslate"><span class="pre">requested_outputs</span></code> と
+<code class="docutils literal notranslate"><span class="pre">completed_outputs</span></code> は <code class="docutils literal notranslate"><span class="pre">hamiltonian</span></code> だけで、固有値・相関・固有状態は
+出力しません。複数rankのELPAでは各列を所有rankから配信して、計数と出力の
+2回の走査を行います。</p>
+<p><code class="docutils literal notranslate"><span class="pre">InputHam=1</span></code> は同じファイルを読み込みます。rootが1行ずつ検査し、
+識別キーが現在の入力のsectorと一致しない場合（同じ次元の別sectorを含む）や
+形式・添字・係数に誤りがある場合は、対角化の前に全rankで終了します。
+データ行は一定件数ごとに全rankへ配ります。複数rankのELPAでは各rankが自身の列だけを、
+他のsolverでは全rankが行列全体を格納します。
+座標の重複は列ごとに一意な担当rankが検出します。その後、生成した行列と同じ検査と
+canonical化を行い、読み込んだ値の <code class="docutils literal notranslate"><span class="pre">matrix_digest</span></code> を記録します。manifestは
+<code class="docutils literal notranslate"><span class="pre">matrix_source=input</span></code> で、固有値だけの指定でも <code class="docutils literal notranslate"><span class="pre">output_scope=requested</span></code> と
+なります。行列ファイルはrank数やsolverを変えて読み込めますが、固有状態の
+checkpointもCGまたはTEへ別のrank数・metadata layoutでimportできます。v1/v2のDATA
+checksumは保存時の分割に従って検証してから再配置します。保存した状態をTEやCGで使うと、
+利用側の定義ファイルのHamiltonianで評価されます。</p>
+<p><code class="docutils literal notranslate"><span class="pre">CalcTimer.dat</span></code> には
+<code class="docutils literal notranslate"><span class="pre">Sector</span> <span class="pre">matrix</span> <span class="pre">input</span></code> [5800]、 <code class="docutils literal notranslate"><span class="pre">Sector</span> <span class="pre">matrix</span> <span class="pre">output</span></code> [5900]、
+<code class="docutils literal notranslate"><span class="pre">Sector</span> <span class="pre">matrix</span> <span class="pre">prepare</span></code> [5600]、 <code class="docutils literal notranslate"><span class="pre">Sector</span> <span class="pre">states</span></code> [5700] と、その内訳の
+gather/scatter [5710]、相関 [5720]、checkpoint [5730] を表示します。
+[5800] は読込後の [5600] を含み、 <code class="docutils literal notranslate"><span class="pre">MakeHam</span></code> [5100] の内側で計測されます。</p>
+<p>0以外の <code class="docutils literal notranslate"><span class="pre">ExpecMode</span></code>、MAGMA、 <code class="docutils literal notranslate"><span class="pre">InputEigenVec</span></code>、 <code class="docutils literal notranslate"><span class="pre">ReStart</span></code>、 <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code>
+はセクターFullDiagでは引き続き非対応です。</p>
+</section>
+<section id="id7">
+<h2>セクター情報ファイル<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h2>
+<p>非空の対称化基底を構築し、セクターのオプションを検証した後、solver の開始前に
+<code class="docutils literal notranslate"><span class="pre">output/symmetry_sector.dat</span></code> を出力します。 <code class="docutils literal notranslate"><span class="pre">OutputDataHead=1</span></code> の場合は
+<code class="docutils literal notranslate"><span class="pre">output/&lt;CDataFileHead&gt;_symmetry_sector.dat</span></code> です。 <code class="docutils literal notranslate"><span class="pre">TransSym</span></code> を指定しない
+通常の計算と、 <code class="docutils literal notranslate"><span class="pre">-sdry</span></code> による定義ファイル生成では出力しません。
+書き込みエラーがあれば全 MPI rank で計算を終了します。</p>
+<p>先頭行は <code class="docutils literal notranslate"><span class="pre">format=HPhiSymmetrySector</span> <span class="pre">version=1</span></code> です。以降は <code class="docutils literal notranslate"><span class="pre">key=value</span></code> の
+形式で、計算手法、模型、サイト数、固定量子数、固定量子数空間の全次元
+（<code class="docutils literal notranslate"><span class="pre">full_dim</span></code>）、セクター次元（<code class="docutils literal notranslate"><span class="pre">sector_dim</span></code>）、群の位数、任意指定の
+<code class="docutils literal notranslate"><span class="pre">momentum_index</span></code>、基底 layout、MPI rank 数、OpenMP thread 数の上限、
+項の件数、solver のパラメータを記録します。入力セクターを記録するファイルであり、
+ファイルの存在は計算の完了・収束を意味しません。</p>
+<p>次の3種類の、algorithm version を含む fingerprint を出力します。</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">group_digest</span></code>: <code class="docutils literal notranslate"><span class="pre">hphi-group-fnv1a64-v1</span></code> は、操作をサイト置換の辞書順に
+並べて置換と指標を hash 化します。操作番号の変更には依存しません。
+指標の各成分は <span class="math notranslate nohighlight">\(10^{-10}\)</span> 刻みに丸めます。この量子化は、丸め境界付近の
+浮動小数点入力を一般的に同値判定するものではありません。
+<code class="docutils literal notranslate"><span class="pre">SpinFlipParity</span></code> を指定した場合の <code class="docutils literal notranslate"><span class="pre">hphi-group-spinflip-fnv1a64-v1</span></code> は、
+各操作の <span class="math notranslate nohighlight">\(P_x\)</span> の有無（置換の次の並べ替えキー）と <span class="math notranslate nohighlight">\(p\)</span> も hash 化します。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sector_digest</span></code>: <code class="docutils literal notranslate"><span class="pre">hphi-sector-multiset-v1:count:xor:sum</span></code> は、各基底の
+代表状態、軌道サイズ、固定部分群サイズを FNV-1a 64 で hash 化し、列挙順や
+MPI 分割によらず集約します。整数は固定幅 little-endian、和は <span class="math notranslate nohighlight">\(2^{64}\)</span> を
+法として計算します。ノルムとハミルトニアンの対角値は含めません。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">hamiltonian_digest</span></code>: canonical模型の <code class="docutils literal notranslate"><span class="pre">hphi-parsed-hamiltonian-fnv1a64-v2</span></code> は、対応する
+ハミルトニアンの項を格納順に記録し、係数には binary64 の bit 列を使います。
+version 2ではサイト内ポテンシャル、pair hopping、分離済みの対角・非対角InterAllを
+記録対象に追加しています。物理的に同じハミルトニアンでも、項の順序や分解が違えば値が異なることがあります。</p></li>
+</ul>
+<p>セクターの識別には、模型、固定量子数、セクター次元、 <code class="docutils literal notranslate"><span class="pre">group_digest</span></code>、
+<code class="docutils literal notranslate"><span class="pre">sector_digest</span></code> の組を使います。共役表現では <code class="docutils literal notranslate"><span class="pre">sector_digest</span></code> が同じに
+なり得るため、単独では使用できません。結合定数の変更はセクター識別に影響しません。
+これらは照合のための fingerprint であり、衝突のない同値性の証明ではありません。
+順序に依存しない fingerprint だけでは、checkpoint のベクトル成分の並びも検証できません。
+従来の計算結果と <code class="docutils literal notranslate"><span class="pre">CalcTimerRankStats.dat</span></code> の形式は変更しません。</p>
+</section>
+</section>
+<section id="px-1-2expert-mode">
+<span id="subsec-transsymspinflip"></span><h1>全スピン反転Px（スピン1/2、expert mode）<a class="headerlink" href="#px-1-2expert-mode" title="Link to this heading">¶</a></h1>
+<p>全スピン反転</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-transsym-file-ja-3">
+<span class="eqno">(4.15)<a class="headerlink" href="#equation-filespecification-expertmode-ja-transsym-file-ja-3" title="Link to this equation">¶</a></span>\[P_x=\prod_{i=0}^{N_{\rm site}-1}\sigma^x_i ,\qquad P_x^2=1\]</div>
+<p>は、全サイトの上向きと下向きを振幅 <span class="math notranslate nohighlight">\(+1\)</span> で交換します。 <span class="math notranslate nohighlight">\(S^x_i\)</span> を保ち、
+<span class="math notranslate nohighlight">\(S^y_i\)</span> と <span class="math notranslate nohighlight">\(S^z_i\)</span> の符号を反転します。ModParaファイルの
+<code class="docutils literal notranslate"><span class="pre">SpinFlipParity</span></code> で、 <code class="docutils literal notranslate"><span class="pre">TransSym</span></code> のセクター内で固有値 <span class="math notranslate nohighlight">\(p=+1\)</span> または
+<span class="math notranslate nohighlight">\(p=-1\)</span> を選びます。</p>
+<table class="docutils align-default" id="id13">
+<caption><span class="caption-number">表 4.8 </span><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">SpinFlipParity</span></code> を使える模型</span><a class="headerlink" href="#id13" title="Link to this table">¶</a></caption>
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>模型</p></th>
+<th class="head"><p>条件</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SpinGC</span></code> （<code class="docutils literal notranslate"><span class="pre">CalcModel=4</span></code>）</p></td>
+<td><p>スピン1/2。 <span class="math notranslate nohighlight">\(S_z\)</span> は固定しません</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Spin</span></code> （<code class="docutils literal notranslate"><span class="pre">CalcModel=1</span></code>）</p></td>
+<td><p>スピン1/2で <code class="docutils literal notranslate"><span class="pre">2Sz=0</span></code> （<span class="math notranslate nohighlight">\(P_x\)</span> は <span class="math notranslate nohighlight">\(S_z\)</span> を <span class="math notranslate nohighlight">\(-S_z\)</span> に写します）</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">SpinFlipParity=0</span></code> または指定なしでは、従来のセクター、ファイル、digestを
+そのまま使います。0以外の値には <code class="docutils literal notranslate"><span class="pre">TransSym</span></code> が必要です。 <span class="math notranslate nohighlight">\(P_x\)</span> だけを
+使う場合は、恒等操作だけの <code class="docutils literal notranslate"><span class="pre">TransSym</span></code> ファイル（ <code class="docutils literal notranslate"><span class="pre">NQPTrans</span> <span class="pre">1</span></code>、指標1、
+全サイトについて <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">i</span> <span class="pre">i</span> <span class="pre">1</span></code>）を指定してください。それ以外の値、フェルミオン模型と
+Kondo模型、general spin、 <span class="math notranslate nohighlight">\(S_z\neq 0\)</span> の <code class="docutils literal notranslate"><span class="pre">Spin</span></code> は拒否します。
+<span class="math notranslate nohighlight">\(P_x\)</span> は <span class="math notranslate nohighlight">\(P_z=\prod_i\sigma^z_i\)</span>、フェルミオンの <code class="docutils literal notranslate"><span class="pre">ParticleParity</span></code>、
+時間反転とは別の対称性です。このファイルの <code class="docutils literal notranslate"><span class="pre">Anti</span></code> 列は使いません。</p>
+<p>HPhiはファイルの群 <span class="math notranslate nohighlight">\(G\)</span> を <span class="math notranslate nohighlight">\(G\times Z_2\)</span> に拡張します。操作
+<span class="math notranslate nohighlight">\((g,f)\)</span> は <span class="math notranslate nohighlight">\(T_g\)</span> の後に <span class="math notranslate nohighlight">\(P_x^f\)</span> を作用させ、</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-transsym-file-ja-4">
+<span class="eqno">(4.16)<a class="headerlink" href="#equation-filespecification-expertmode-ja-transsym-file-ja-4" title="Link to this equation">¶</a></span>\[(g,f)(h,e)=(gh, f\oplus e),\qquad \chi(g,f)=\chi(g)\,p^f\]</div>
+<p>とします。射影演算子は <span class="math notranslate nohighlight">\(\Pi_\chi(1+pP_x)/2\)</span> です。最初の <span class="math notranslate nohighlight">\(|G|\)</span> 個の
+操作はファイルの操作、次の <span class="math notranslate nohighlight">\(|G|\)</span> 個はそれらと <span class="math notranslate nohighlight">\(P_x\)</span> の積です。manifestと
+ログの <code class="docutils literal notranslate"><span class="pre">group_order</span></code> は <span class="math notranslate nohighlight">\(2|G|\)</span> です。代表状態は <span class="math notranslate nohighlight">\(G\times Z_2\)</span> 軌道の
+最小のbit列で、係数は正の実数です。各指標で
+<span class="math notranslate nohighlight">\(D(\chi,+)+D(\chi,-)=D(\chi)\)</span> ですが、2つの次元は一般に等しくありません。
+例えば4サイトでは、Neel状態は並進と <span class="math notranslate nohighlight">\(P_x\)</span> の積で不変なため、
+<span class="math notranslate nohighlight">\((k=0,p=+1)\)</span> と <span class="math notranslate nohighlight">\((k=\pi,p=-1)\)</span> にだけ現れます。空のセクターは
+<code class="docutils literal notranslate"><span class="pre">TransSym</span> <span class="pre">sector</span> <span class="pre">has</span> <span class="pre">zero</span> <span class="pre">basis</span> <span class="pre">dimension</span></code> で終了します。</p>
+<p>ハミルトニアン全体が <span class="math notranslate nohighlight">\(P_x\)</span> と可換でなければなりません。検査では各局所単位
+<span class="math notranslate nohighlight">\(E^{st}_i=|s\rangle_i\langle t|\)</span> を <span class="math notranslate nohighlight">\(E^{1-s,1-t}_i\)</span> に写し（係数は
+複素共役しません）、集約した項を比較します。入力の各行が個別に不変である必要は
+ありません。横磁場 <span class="math notranslate nohighlight">\(h_xS^x\)</span>、 <code class="docutils literal notranslate"><span class="pre">Ising</span></code>、 <code class="docutils literal notranslate"><span class="pre">Exchange</span></code>、実数の <code class="docutils literal notranslate"><span class="pre">PairLift</span></code>、
+<span class="math notranslate nohighlight">\(S^y_iS^z_j+S^z_iS^y_j\)</span> のような積は使えます。 <span class="math notranslate nohighlight">\(h_zS^z\)</span>、
+<span class="math notranslate nohighlight">\(h_yS^y\)</span>、虚数係数の <code class="docutils literal notranslate"><span class="pre">PairLift</span></code>、 <code class="docutils literal notranslate"><span class="pre">Spin</span></code> の
+<span class="math notranslate nohighlight">\(i(S^+_iS^-_j-S^-_iS^+_j)\)</span> は使えません。違反は
+<code class="docutils literal notranslate"><span class="pre">TransSym</span> <span class="pre">Hamiltonian</span> <span class="pre">invariance</span> <span class="pre">failed</span> <span class="pre">...</span> <span class="pre">under</span> <span class="pre">op</span></code> <span class="math notranslate nohighlight">\(n\)</span>
+（<span class="math notranslate nohighlight">\(n\geq|G|\)</span>）で報告します。横磁場には <code class="docutils literal notranslate"><span class="pre">SpinGC</span></code> が必要です。
+<code class="docutils literal notranslate"><span class="pre">Spin</span></code> セクターの <span class="math notranslate nohighlight">\(S_z\)</span> を保たないためです。</p>
+<p>上記のセクターと同様に6つの計算手法、両basis layout、全形式の相関関数、CG/TEの
+ベクトル入出力、FullDiagの状態・Hamiltonianファイル、MPI process数を変更した
+v3継続に対応します。 <span class="math notranslate nohighlight">\(P_x\)</span> セクターでは <span class="math notranslate nohighlight">\(\langle S_z\rangle=0\)</span> で、
+エネルギーとFlctのファイルの <code class="docutils literal notranslate"><span class="pre">Sz</span></code> は0です。 <span class="math notranslate nohighlight">\(S_z^2\)</span> は状態から計算します。
+<span class="math notranslate nohighlight">\(S^z_i\)</span> や <span class="math notranslate nohighlight">\(S^y_i\)</span> のように <span class="math notranslate nohighlight">\(P_x\)</span> で符号が変わる演算子の相関は0、
+<span class="math notranslate nohighlight">\(\langle S^x_i\rangle\)</span> は0とは限らず、
+<span class="math notranslate nohighlight">\(\langle E^{00}_i\rangle=\langle E^{11}_i\rangle=1/2\)</span> です。
+<code class="docutils literal notranslate"><span class="pre">TEOneBody</span></code> / <code class="docutils literal notranslate"><span class="pre">TETwoBody</span></code> の各時刻の入力も <span class="math notranslate nohighlight">\(P_x\)</span> を保つ必要があり、例えば
+<span class="math notranslate nohighlight">\(h_z(t)\neq 0\)</span> の時刻があれば伝播の前に終了します。TPQとcTPQは単一の
+<span class="math notranslate nohighlight">\((\chi,p)\)</span> セクターの推定で、全体の熱平均ではありません。異なる <span class="math notranslate nohighlight">\(p\)</span>
+の間の遷移と <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> は非対応です。</p>
+<p>状態、restart、行列のファイル形式は変更しません。 <code class="docutils literal notranslate"><span class="pre">Spin</span></code> / <code class="docutils literal notranslate"><span class="pre">SpinGC</span></code> の状態
+ファイルはversion 1のままです。group digestは <code class="docutils literal notranslate"><span class="pre">hphi-group-spinflip-fnv1a64-v1</span></code>
+になり、各操作の <span class="math notranslate nohighlight">\(P_x\)</span> の有無と <span class="math notranslate nohighlight">\(p\)</span> を含みます。このため他の <span class="math notranslate nohighlight">\(p\)</span>、
+他の指標、 <span class="math notranslate nohighlight">\(P_x\)</span> なしのファイルは、次元が一致しても拒否します。
+<code class="docutils literal notranslate"><span class="pre">SpinFlipParity</span></code> なしのファイルは <code class="docutils literal notranslate"><span class="pre">hphi-group-fnv1a64-v1</span></code> のdigestのままです。
+manifestには <code class="docutils literal notranslate"><span class="pre">spin_flip_operator=product_sigma_x</span></code>、 <code class="docutils literal notranslate"><span class="pre">spin_flip_parity=+1</span></code>
+または <code class="docutils literal notranslate"><span class="pre">-1</span></code>、 <code class="docutils literal notranslate"><span class="pre">input_group_order</span></code> を追加し、Hamiltonian行列ファイルには同じ
+演算子とparityのコメント行を追加します。Standard modeは <code class="docutils literal notranslate"><span class="pre">SpinFlipParity</span></code> を
+出力しません。</p>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<p class="logo">
+  <a href="../../index.html">
+    <img class="logo" src="../../_static/logo_HPhi.png" alt="Logo" />
+    
+  </a>
+</p>
+
+
+
+
+
+
+
+
+<h3>ナビゲーション</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction_ja.html">1. What is <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span>?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howtouse/ho-index.html">2. How to use <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/tu-index.html">3. チュートリアル</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../fi-index.html">4. ファイルフォーマット</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../standardmode_ja/index_standardmode_ja.html">4.1. スタンダードモード用入力ファイル</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index_expertmode_ja.html">4.2. エキスパートモード用入力ファイル</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="index_expertmode_ja.html#id2">4.2.1. クイックリファレンス</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index_expertmode_ja.html#id3">4.2.2. 詳細仕様</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../outputfiles_ja/index_outputfiles_ja.html">4.3. 出力ファイル</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../algorithm/al-index.html">5. アルゴリズム</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../technical/index.html">6. 技術詳細</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../related/index.html">7. 関連ツール</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../acknowledgement_ja.html">8. 謝辞</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../fi-index.html"><span class="section-number">4. </span>ファイルフォーマット</a><ul>
+  <li><a href="index_expertmode_ja.html"><span class="section-number">4.2. </span>エキスパートモード用入力ファイル</a><ul>
+      <li>Previous: <a href="LocSpin_file_ja.html" title="前の章へ">LocSpin指定ファイル</a></li>
+      <li>Next: <a href="Trans_file_ja.html" title="次の章へ">Trans指定ファイル</a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">クイック検索</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="検索" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2022, The University of Tokyo.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/filespecification/expertmode_ja/TransSym_file_ja.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>
