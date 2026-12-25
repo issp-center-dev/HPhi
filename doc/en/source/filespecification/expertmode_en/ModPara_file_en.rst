@@ -479,6 +479,15 @@ Calculating dynamical Green’s functions
    ket :math:`\times` bra grid is evaluated in one run). The default :math:`1`
    keeps the single-bra behavior.
 
+*  ``SpectrumBlock``
+
+   **Type :** Int (default value: 0)
+
+   **Description :** When 1, the kets of the operator sets of ``SpectrumNumOp``
+   are the right-hand sides of one shifted block BiCG solve for each eigenstate,
+   instead of one shifted BiCG solve for each operator set. The same files are written.
+   See :ref:`Subsec:modpara_block`. The default :math:`0` keeps the one-by-one solves.
+
 *  ``SpectrumProjectWindow``
 
    **Type :** Double (default value: 0)
@@ -505,6 +514,103 @@ Calculating dynamical Green’s functions
    ``SpectrumLoopExct``\ :math:`>0`, ``SpectrumNumBra``\ :math:`>1`, and
    excitations that keep the Hilbert space (e.g. pair excitations in HubbardGC).
    The default :math:`0` disables the projection.
+
+.. _Subsec:modpara_block:
+
+Shifted block BiCG method (several operators in one solve)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+With ``SpectrumLoopExct`` :math:`>0` and ``SpectrumNumOp`` :math:`=M>1`,
+the Green's functions of :math:`M` operator sets are computed for each eigenstate :math:`|n\rangle`,
+
+.. math::
+
+   G_{ba}(z) = \langle n|B_b^{\dagger}\,(z-{\cal H})^{-1} A_a|n\rangle ,
+   \qquad a = 0, \ldots, M-1 ,
+
+where the bra operators :math:`B_b` are those of ``SpectrumNumBra`` :math:`>1`, and
+:math:`B=A_a` (only the diagonal elements) otherwise.
+By default the linear equations :math:`(z-{\cal H})|x_a\rangle = A_a|n\rangle` are solved
+one after another with the shifted BiCG method.
+When ``SpectrumBlock`` = 1, the :math:`M` kets :math:`A_a|n\rangle` are the right-hand sides of
+one solve with the shifted block BiCG method of the :math:`K\omega` library: the solutions for all
+the kets and all the frequencies are taken from one block Krylov subspace, which is built with
+:math:`M` vectors in each iteration.
+
+Nothing else changes in the input, and the same files
+``**_DynamicalGreen_``\ :math:`n`\ ``_``\ :math:`a`\ ``.dat`` (or
+``**_DynamicalGreen_``\ :math:`n`\ ``_``\ :math:`a`\ ``_``\ :math:`b`\ ``.dat`` with bra sets)
+are written with the same contents (see the stopping criterion below).
+What the block solver did is recorded in :ref:`##_SpectrumBlock.dat <Subsec:spectrumblock>`.
+
+**Stopping criterion.** The one-by-one solve stops when the 2-norm of the residual vector is
+below :math:`10^{-{\rm LanczosEps}}` at all the frequencies.
+The block solve stops when the Frobenius norm of the residual block (the square root of the sum
+of the squares of the 2-norms of the residuals of the :math:`M` kets) is not larger than
+:math:`10^{-{\rm LanczosEps}}` at all the frequencies; the residual of each ket then satisfies the
+criterion of the one-by-one solve. Both are the residuals given by the recurrences.
+``Lanczos_max`` is the largest number of iterations of the block solve; one iteration takes
+:math:`2M` products with the Hamiltonian (two for each ket, as one iteration of the shifted BiCG
+method takes two).
+
+**Kets which cannot be in the block.** The right-hand sides of a block must be linearly
+independent. Before the solve the kets are examined in their order:
+
+-  a ket whose norm is below :math:`10^{-15}` has a zero spectrum (as in the one-by-one solves);
+-  a ket whose distance to the span of the kets before it is not larger than :math:`10^{-6}` times
+   its norm (for example the same operator given twice, or :math:`S^z` at the last site of a state
+   with :math:`S^z_{\rm total}=0` after all the other sites) is left out of the block and solved
+   alone with the shifted BiCG method;
+-  the others form the block. If fewer than two kets are left, no block is formed.
+
+**Fallback.** When the block solve does not end with convergence (the limit ``Lanczos_max`` is
+reached, a block becomes linearly dependent in the iteration, a breakdown, or a number which is
+not finite), its result is discarded and every ket of the block is solved alone with the shifted
+BiCG method. The result, or the error message when these solves do not converge either, is
+therefore that of the one-by-one solves. The standard output and ``##_SpectrumBlock.dat`` say
+when this happened.
+
+**Cost.** The number of the products with the Hamiltonian is not always smaller than that of the
+one-by-one solves. The following numbers were measured for the ground state
+with ``LanczosEps`` = 10 and 21 frequencies; "ratio" is the number of products of the block solve
+divided by that of the :math:`M` one-by-one solves.
+
+.. csv-table:: Products with the Hamiltonian: block / one by one = ratio
+   :header: "Model, operators", ":math:`\eta`", ":math:`M=2`", ":math:`M=3`", ":math:`M=4`", ":math:`M=8`"
+   :widths: 34, 6, 15, 15, 15, 15
+
+   "Heisenberg chain, 16 sites, :math:`S^z_{\rm total}=0` (dimension 12870), :math:`S^z_i`", "0.3", "1084 / 1092 = 0.99", "1608 / 1636 = 0.98", "2128 / 2176 = 0.98", "3760 / 4348 = 0.86"
+   "", "0.1", "3224 / 3192 = 1.01", "4896 / 4764 = 1.03", "6088 / 6340 = 0.96", "10576 / 12748 = 0.83"
+   "Hubbard chain, 8 sites, :math:`U/t=4`, half filling (dimension 4900), :math:`n_{i\uparrow}`", "0.3", "2572 / 2574 = 1.00", "3798 / 3858 = 0.98", "4704 / 5128 = 0.92", "7520 / 10242 = 0.73"
+   "", "0.1", "6720 / 6538 = 1.03", "9600 / 9834 = 0.98", "9016 / 13160 = 0.69", "14224 / 26166 = 0.54"
+   "Spin chain with a complex Hamiltonian, 10 sites, SpinGC (dimension 1024), :math:`S^+_i`", "0.3", "1016 / 1024 = 0.99", "1398 / 1534 = 0.91", "1816 / 2044 = 0.89", "2768 / 4094 = 0.68"
+   "", "0.1", "2928 / 2914 = 1.00", "3834 / 4374 = 0.88", "4192 / 5848 = 0.72", "3744 / 11686 = 0.32"
+
+(:math:`\eta` is ``OmegaIm``; :math:`\omega` runs from :math:`-1` to 7, from :math:`-2` to 14 and from :math:`-1` to 9 for the three models.)
+With :math:`\eta = 0.02` the solves of the first two models did not all reach this threshold:
+the one-by-one solves stopped with a number which is not finite, and the block solve
+converged for some :math:`M` and reached ``Lanczos_max`` = 5000 for others
+(the kets are then solved one by one, after the products of the block solve have been spent).
+
+For these models the block solve saves little for a few kets and more for many kets;
+it saves the most when the block Krylov subspace
+comes close to the whole Hilbert space (small systems, many kets).
+Each iteration of the block solve also needs :math:`M \times \max(M, N_{\rm bra})` inner products for the
+projections and the orthogonalization of the blocks, so that the elapsed time can be
+longer even when the number of products is smaller.
+Check the gain for the model at hand with ``##_SpectrumBlock.dat`` before a large calculation.
+
+**Memory.** The block solve keeps seven vectors of the dimension of the Hilbert space for each
+operator set (the kets, four blocks of the iteration and two blocks inside the library) and one
+for each bra set, in addition to the vectors of the one-by-one solve, which does not depend on
+:math:`M`. The estimate in ``CHECK_Memory.dat`` includes them.
+
+**Restrictions.** ``SpectrumBlock`` = 1 requires ``CalcType`` CG, ``CalcSpec`` = Normal,
+``SpectrumLoopExct`` :math:`>0` and ``SpectrumNumOp`` :math:`>1`. It cannot be used with
+``SpectrumProjectWindow`` :math:`>0`, with the Sakurai-Sugiura method or with the kernel polynomial
+method, and there is no restart of a block solve. The files ``residual.dat``, ``bicg_status.dat``
+and ``##_TMComponents.dat`` are written only by the one-by-one solves.
+The dimension of the Hilbert space per process must be at most :math:`2^{31} - 2`.
 
 .. _Subsec:modpara_ss:
 
