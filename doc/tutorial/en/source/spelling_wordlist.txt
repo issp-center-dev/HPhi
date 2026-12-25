@@ -164,3 +164,5 @@ Ritz
 KPM
 KPMMoments
 TEKrylov
+SpectrumBlock
+Frobenius

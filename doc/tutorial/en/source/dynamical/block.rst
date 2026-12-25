@@ -33,6 +33,8 @@ Several operators in one run are a function of the expert mode
 Operator set 0 is the file named in the namelist; the sets 1, 2, 3 are the files
 ``pair_ex_1.def``, ``pair_ex_2.def``, ``pair_ex_3.def`` in the working directory, and the bra operators
 are ``pair_ex_bra_0.def`` (named in the namelist) to ``pair_ex_bra_3.def``.
+These eight files are not made by the standard mode: ``run.sh`` writes them
+(``pair_ex_i.def`` and ``pair_ex_bra_i.def`` have the same contents, for the site :math:`i = 0, 1, 2, 3`).
 All of them have the format of the ``PairExcitation`` file; :math:`\hat{S}^z_1`, for example, is ::
 
  =============================================
@@ -43,7 +45,8 @@ All of them have the format of the ``PairExcitation`` file; :math:`\hat{S}^z_1`,
  1 0 1 0 1  0.5 0.0
  1 1 1 1 1 -0.5 0.0
 
-In ``namelist.def``, replace the lines of ``PairExcitation`` and ``SpectrumVec`` by ::
+(the first and the third number of the last two lines are the site; the files of the other sites have
+0, 2 or 3 there). In ``namelist.def``, replace the lines of ``PairExcitation`` and ``SpectrumVec`` by ::
 
  PairExcitation pair_ex_0.def
  PairExcitationBra pair_ex_bra_0.def
@@ -73,7 +76,9 @@ Reference: one solve for each operator
 
 This run solves four linear equations with the shifted BiCG method and writes the sixteen files
 ``output/zvo_DynamicalGreen_0_j_i.dat`` (ket operator :math:`j`, bra operator :math:`i`).
-``run.sh`` copies them to ``output/one/``.
+``run.sh`` copies them to ``output/one/`` and keeps the standard output of this run in
+``output/std_one.out`` (that of the block solve below in ``output/std_block.out``; by hand, redirect
+it in the same way, e.g. ``HPhi -e namelist.def > output/std_one.out``).
 The standard output has one line ``BiCG residual summary: last_iter=...`` for each solve:
 here between 420 and 431 iterations each, 3402 products with the Hamiltonian in total (two in each iteration).
 

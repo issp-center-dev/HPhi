@@ -29,7 +29,8 @@ PairExcitationBra pair_ex_bra_0.def
 SpectrumVec zvo_eigenvec
 END
 # The frequencies are measured from the energy of the eigenstate:
-# -1 <= omega <= 5 with the Lorentzian width eta = 0.1.
+# 120 points omega = -1, -0.95, ..., 4.95 (-1 <= omega < 5) with the
+# Lorentzian width eta = 0.1.
 grep -v -e '^OmegaOrg' -e '^OmegaMax' -e '^OmegaMin' -e '^OmegaIm' -e '^NOmega' \
      -e '^Spectrum' modpara.def > modpara_one.def
 cat >> modpara_one.def <<END
@@ -41,16 +42,18 @@ SpectrumLoopExct 1
 SpectrumNumOp  4
 SpectrumNumBra 4
 END
-# 4. reference: one shifted BiCG solve for each operator (4 solves)
+# 4. reference: one shifted BiCG solve for each operator (4 solves); the
+#    standard output of the solver goes to output/std_one.out
 sed -e 's/modpara.def/modpara_one.def/' namelist_base.def > namelist_one.def
-"$1" -e namelist_one.def > std_one.out
+"$1" -e namelist_one.def > output/std_one.out
 mkdir -p output/one
 cp output/zvo_DynamicalGreen_0_?_?.dat output/one/
 # 5. the same with one shifted block BiCG solve for the four operators
+#    (standard output: output/std_block.out)
 cat modpara_one.def > modpara_block.def
 echo "SpectrumBlock  1" >> modpara_block.def
 sed -e 's/modpara.def/modpara_block.def/' namelist_base.def > namelist_block.def
-"$1" -e namelist_block.def > std_block.out
+"$1" -e namelist_block.def > output/std_block.out
 # 6. compare the 16 files and the numbers of the products with the Hamiltonian
 for f in output/one/zvo_DynamicalGreen_0_?_?.dat; do
   paste ${f} output/$(basename ${f})
@@ -58,6 +61,6 @@ done | awk '
   { dr = $3 - $7; di = $4 - $8; d = sqrt(dr * dr + di * di); if (d > m) m = d }
   END { printf "Maximum difference between one-by-one and block: %.1e\n", m }'
 awk '/BiCG residual summary: last_iter=/ { sub(/.*last_iter=/, ""); n += 2 * $1 }
-  END { printf "Products with the Hamiltonian, one by one: %d\n", n }' std_one.out
+  END { printf "Products with the Hamiltonian, one by one: %d\n", n }' output/std_one.out
 awk '$1 !~ /^#/ { printf "Products with the Hamiltonian, block     : %d (%d iterations of a block of %d)\n", $8 + $9, $6, $3 }' \
   output/zvo_SpectrumBlock.dat
