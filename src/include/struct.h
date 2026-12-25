@@ -353,6 +353,9 @@ struct DefineList {
                        |E_m - E_idx| < window are removed from the ket A|idx> before the BiCG solve, and
                        the weights <m|B_b|idx>^* <m|A|idx> are written to ProjectedWeight_<idx>_<op>_<b>.dat.
                        This makes z = E_idx (e.g. a zero bosonic frequency) regular. Default 0: off.*/
+  int iSpectrumBlock;/**<@brief 1: the kets of the iSpectrumNumOp operator sets of one eigenstate are
+                        the right-hand sides of one shifted block BiCG solve, instead of one shifted
+                        BiCG solve for each of them. The same files are written. Default 0: off.*/
   int iSpectrumNumBra;/**<@brief Number of left (bra) single-excitation operator sets projected from
                         ONE BiCG solve (Komega nl). When > 1 (together with iSpectrumLoopExct > 0),
                         each (eigenstate, ket-op) solve is projected onto every bra set b=0..nBra-1

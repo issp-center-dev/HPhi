@@ -931,6 +931,13 @@ add_test(NAME spectrum_kpm_spin_chain
             python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_kpm_spin_chain.py $<TARGET_FILE:HPhi>)
 set_tests_properties(spectrum_kpm_spin_chain PROPERTIES
     LABELS "spectrum;spin" ENVIRONMENT "OMP_NUM_THREADS=1" SKIP_RETURN_CODE 77 TIMEOUT 1200)
+# Shifted block BiCG method (S = 1/2 models: a power of two processes; the part
+# with the Hubbard model runs on 1 or 4 processes)
+add_test(NAME spectrum_block
+    COMMAND /bin/sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:2
+            python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_block.py $<TARGET_FILE:HPhi>)
+set_tests_properties(spectrum_block PROPERTIES
+    LABELS "spectrum;spin" ENVIRONMENT "OMP_NUM_THREADS=1" SKIP_RETURN_CODE 77 TIMEOUT 1200)
 # Real-time evolution by the Krylov subspace method (S = 1/2 model: a power of
 # two processes; the parts with the Hubbard model run on 1 or 4 processes)
 add_test(NAME te_krylov
