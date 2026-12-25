@@ -610,7 +610,7 @@ Check the gain for the model at hand with ``##_SpectrumBlock.dat`` before a larg
 operator set (the kets, four blocks of the iteration and two blocks inside the library) and one
 for each bra set (when ``SpectrumNumBra`` :math:`>1`), in addition to the vectors of the one-by-one solve, which does not depend on
 :math:`M`. It also keeps :math:`N_{\omega}(3M^2 + 2N_lM + N_{\rm out}M)` complex numbers which do not
-depend on the dimension (:math:`N_{\omega}` = ``NOmega``, :math:`N_{\rm out} = \max(N_{\rm bra}, 1)`):
+depend on the dimension (:math:`N_{\omega}` = ``NOmega``, :math:`N_{\rm bra}` = ``SpectrumNumBra``, :math:`N_{\rm out} = \max(N_{\rm bra}, 1)`):
 the factorized blocks of each frequency in the library, the projected solutions and the spectra.
 The estimate in ``CHECK_Memory.dat`` includes both.
 

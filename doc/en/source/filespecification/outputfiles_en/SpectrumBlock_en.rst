@@ -10,8 +10,8 @@ SpectrumBlock.dat
   ``SpectrumLoopExct``, how the operator sets were treated by the shifted block BiCG method:
   how many kets formed the block, how many were solved alone, the number of iterations and of
   products with the Hamiltonian, and the residual. The line of an eigenstate is written also when
-  a solve of a single ket failed after it (the run then stops; [int04] counts the solves which were started,
-  so that [int03], [int04] and [int05] do not add up to [int02]). A run with ``SpectrumBlock`` = 1 writes the
+  a solve of a single ket fails for it (the run then stops; [int04] counts the solves which were started,
+  so that [int03], [int04] and [int05] need not add up to [int02]). A run with ``SpectrumBlock`` = 1 writes the
   file anew; the file is not read by HPhi, and a run without the keyword neither writes nor
   removes it. An example of the file is as follows.
 

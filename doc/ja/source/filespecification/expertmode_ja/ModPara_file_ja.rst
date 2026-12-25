@@ -548,7 +548,7 @@ TPQ法で使用するパラメータ
 演算子セット1つにつきヒルベルト空間の次元のベクトルを7本(ケット、反復の4つのブロック、ライブラリ内部の2つのブロック)、
 ブラのセット1つにつき1本(``SpectrumNumBra`` :math:`>1` の場合)保持します。
 さらに、次元に依存しない複素数を :math:`N_{\omega}(3M^2 + 2N_lM + N_{\rm out}M)` 個保持します
-(:math:`N_{\omega}` = ``NOmega``\ 、\ :math:`N_{\rm out} = \max(N_{\rm bra}, 1)`)。
+(:math:`N_{\omega}` = ``NOmega``\ 、\ :math:`N_{\rm bra}` = ``SpectrumNumBra``\ 、\ :math:`N_{\rm out} = \max(N_{\rm bra}, 1)`)。
 ライブラリ内部の各周波数の分解済みブロック、射影した解、スペクトルです。
 ``CHECK_Memory.dat`` の見積りには両方が含まれます。
 
