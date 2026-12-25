@@ -161,7 +161,8 @@ int TEKrylovStep(struct BindStruct *X)
     invalid = !isfinite(dt) || dt < 0 || X->Check.idim_max > (unsigned long int)(INT_MAX - 1);
   }
   if (SumMPI_i(invalid) != 0) {
-    fprintf(stdoutMPI, "Error: invalid TE step storage or time step (Krylov subspace method).\n");
+    fprintf(stdoutMPI, "Error: invalid TE step storage or time step, or a dimension per process above %d "
+                       "(INT_MAX - 1) (Krylov subspace method).\n", INT_MAX - 1);
     return -1;
   }
   last_nprod = 0; last_nsub = 0; last_err = 0.0;
