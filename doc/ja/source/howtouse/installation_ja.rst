@@ -1,24 +1,25 @@
 インストール方法
 ================
 
-:math:`{\mathcal H}\Phi` は次の場所からダウンロードできます。
+CMake、C99 と Fortran のコンパイラ、BLAS、LAPACK を用意してください。
+MPI は必要に応じて導入します。
+`GitHub Releases <https://github.com/issp-center-dev/HPhi/releases>`_
+から、StdFace と PDF マニュアルを同梱した HPhi の配布ファイルを取得します。
+GitHub が自動生成するソースアーカイブには StdFace が含まれません。
 
-https://github.com/issp-center-dev/HPhi/releases
+.. parsed-literal::
 
-ダウンロードしたファイルを次のように展開してください。
+   tar xzf HPhi-|release|.tar.gz
+   cd HPhi-|release|
+   mkdir build && cd build
+   cmake .. -DCMAKE_BUILD_TYPE=Release
+   cmake --build . --parallel 4
+   ./src/HPhi -v
 
-``$ tar xzvf HPhi-xxx.tar.gz``
+MPI を無効にする場合は CMake の設定時に ``-DENABLE_MPI=OFF`` を指定します。
+コンパイラを変える場合は、別のビルドディレクトリを使ってください。
 
-:math:`{\mathcal H}\Phi`\ はcmakeを利用してインストールできます。
-:math:`{\mathcal H}\Phi`\ を展開したディレクトリのパスを$PathTohphi
-、ビルドディレクトリを$HOME/build/hphi
-(任意の場所を指定可能)とした場合に、 ::
-
- cd $HOME/build/hphi
- cmake -DCONFIG=gcc $PathTohphi
- make
-
-でコンパイルすることができます。全対角化の計算に\ ``ScaLAPACK``\ を使用する場合には、\ ``-DUSE_SCALAPACK=ON``\
+全対角化の計算に\ ``ScaLAPACK``\ を使用する場合には、\ ``-DUSE_SCALAPACK=ON``\
 のオプションをcmake時につけてください。
 全対角化の計算に\ ``ELPA``\ を使用する場合には、\ ``-DUSE_ELPA=ON``\
 のオプションをcmake時につけてください（ScaLAPACKとMPIが必要です。
@@ -48,38 +49,14 @@ https://github.com/issp-center-dev/HPhi/releases
      ``I_MPI_ADJUST_GATHERV=3``\ （マルチノード可）または
      ``I_MPI_FABRICS=shm``\ （単一ノードのみ）を設定してください。
 
-コンパイル後、$HOME/build/hphi直下にsrcフォルダが作成され、
-実行ファイルであるHPhiがそのフォルダ内に作成されます。
-MPIライブラリがない場合には、MPI非対応の実行ファイルが作成されます。
-
-なお、上の例ではgccコンパイラを前提としたコンパイルになっていますが、
-
- *  ``sekirei`` : 物性研究所システムB ”sekirei”
- *  ``sekirei_acc`` : 物性研究所システムB ”sekirei” (MAGMAライブラリを使用する場合)
- * ``fujitsu`` : 富士通コンパイラ
- * ``intel`` : intelコンパイラ + Linux PC
- * ``gcc`` : GCC + Linux PC
-
-のオプションが用意されています。
-以下、HPhiを展開したディレクトリでビルドする例を示します(intelコンパイラの場合)。
-
-::
-
- mkdir ./build
- cd ./build
- cmake -DCONFIG=intel ../
- make
-
-実行後、buildフォルダ直下にsrcフォルダが作成され、HPhiがsrcフォルダ内に作成されます。
-なお、コンパイラを変更しコンパイルし直したい場合には、都度buildフォルダごと削除を行った上で、
-新規に上記作業を行うことをお薦めします。
-また、SSE2が使用出来る場合には、cmakeでのコンパイル時\ ``-DHAVE_SSE2``\ を付け加えてください.
-
+``config/`` にある設定ファイルを使ってコンパイラを選ぶこともできます。
+GCC では ``cmake .. -DCONFIG=gcc``、Intel コンパイラでは
+``cmake .. -DCONFIG=intel`` とします。
 
 .. tip::
 
- | CMake 中に StdFace (https://github.com/issp-center-dev/StdFace, スタンダードモードのパーサー) が自動でダウンロードされます。
- | もしもこのダウンロードに失敗した場合は、 ``sh src/StdFace/download.sh`` を実行してダウンロードをしてください。
- | 
- | もしくは、別の場所にダウンロードした StdFace を使いたい場合は、
- | ``-DSTDFACE_DIR=<path_to_stdface>`` を cmake コマンドに渡してください。
+   Git で取得した場合は、リポジトリのルートで
+   ``git submodule update --init --recursive`` を実行すると、対応する版の
+   StdFace を取得できます。CMake も Git の作業ツリーでは既定でこのコマンドを
+   実行します。別に用意した StdFace を使う場合は、CMake の設定時に
+   ``-DSTDFACE_DIR=/path/to/StdFace`` を指定してください。

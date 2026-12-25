@@ -115,19 +115,20 @@ Parameters for the numerical condition
    **Type :** Positive integer (default value: ``14``)
 
    **Description :** The convergence criterion for the Lanczos method is
-   specified with this parameter. If the difference between the old and
-   the new target eigenvalue falls below
+   specified with this parameter. If the relative change in the target
+   eigenvalue (absolute change at zero) falls below
    :math:`10^{- {\tt LanczosEps}}`, the Lanczos step will finish. For ``method="CG"``, see
    :ref:`cg-correlation-convergence` for the residual criterion and an
    example of checking the observables.
 
 *  ``LanczosTarget``
 
-   **Type :** Positive integer (default value: ``2``)
+   **Type** Integer (default ``2``)
 
-   **Description :** The target eigenenergy for the convergence
-   criterion is specified. If it is set to ``1``, the target eigenenergy
-   becomes the ground state.
+   For ordinary Lanczos calculations this selects the zero-based index
+   of the eigenvalue monitored for convergence. It is raised to at least
+   ``exct`` and capped at the last available level. See
+   :ref:`ModPara <Subsec:modpara>`.
 
 *  ``LargeValue``
 

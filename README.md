@@ -18,7 +18,11 @@ A numerical solver package for a wide range of quantum lattice models including 
 ## Features
 
 - **High-performance parallel computing**: Hybrid parallelization with OpenMP and MPI
-- **Multiple solvers**: Lanczos algorithm, LOBPCG, thermal pure quantum (TPQ) state, full diagonalization
+- **Multiple solvers** include block conjugate gradients, Lanczos, thermal pure quantum (TPQ) states and full diagonalization
+- **Symmetry sectors** reduce the basis for supported ground-state, finite-temperature and real-time calculations
+- **Dynamical spectra** can be resolved into individual [poles and weights](samples/tutorial_4.4) or evaluated on new frequency grids using [saved Chebyshev moments](samples/tutorial_4.5)
+- **Real-time evolution** supports [Krylov propagation](samples/tutorial_3.3) with an adjustable tolerance as well as Taylor expansion
+- **Restart with a different MPI process count** is available for supported CG, TPQ and real-time calculations
 - **Wide range of models**: Hubbard, Heisenberg, Kondo, Kitaev, multi-orbital systems
 - **Rich output**: Ground state energy, free energy, specific heat, susceptibility, structure factors
 
@@ -26,38 +30,50 @@ A numerical solver package for a wide range of quantum lattice models including 
 
 ### Requirements
 
-- C compiler (Intel, GCC, Fujitsu, etc.)
-- LAPACK library (Intel MKL, OpenBLAS, etc.)
-- MPI library (optional, for parallel computation)
-- Optional high-performance backends for full diagonalization (ScaLAPACK, MAGMA, ELPA): see the installation guide in the user manual
+- CMake, a C99 compiler, a Fortran compiler, BLAS and LAPACK
+- MPI for distributed calculations (optional)
+- ScaLAPACK, MAGMA or ELPA for accelerated full diagonalization (optional)
 
 ### Installation
 
+Download the versioned archive (e.g. ``HPhi-4.0.0.tar.gz``) from [Releases](https://github.com/issp-center-dev/HPhi/releases).
+This archive includes StdFace and three PDF manuals. GitHub's automatic
+source archives omit the submodule contents. For a Git checkout, use
+``git clone --recurse-submodules https://github.com/issp-center-dev/HPhi.git``.
+
+From the extracted source directory or Git checkout, run
+
 ```bash
-# Clone the repository
-git clone https://github.com/issp-center-dev/HPhi.git
-cd HPhi
-
-# Build with CMake
 mkdir build && cd build
-cmake ..
-make -j4
-
-# Run tests
-ctest
+cmake .. -DCMAKE_BUILD_TYPE=Release
+cmake --build . --parallel 4
+./src/HPhi -v
 ```
 
-For detailed installation instructions, see the [release notes](https://github.com/issp-center-dev/HPhi/releases).
+To build without MPI, add ``-DENABLE_MPI=OFF`` to the configuration command.
+Run ``ctest --output-on-failure`` in the build directory to run the tests.
 
 ### Basic Usage
 
-```bash
-# Generate input files using StdFace
-HPhi -s input.in
+Run this four-site periodic spin chain from the build directory.
+The two commands split standard mode into input generation and an
+expert-mode calculation. Alternatively, ``./src/HPhi -s spin.in`` does both.
 
-# Or run directly with expert mode
-HPhi -e namelist.def
+```bash
+cat > spin.in <<'EOF'
+model = "Spin"
+method = "CG"
+lattice = "chain"
+L = 4
+2Sz = 0
+J = 1.0
+EOF
+./src/HPhi -sdry spin.in
+./src/HPhi -e namelist.def
+cat output/zvo_energy.dat
 ```
+
+The ground-state energy is −2 in units of the exchange coupling.
 
 ## Supported Models
 
@@ -74,7 +90,7 @@ HPhi -e namelist.def
 | Method | Description |
 |--------|-------------|
 | **Lanczos** | Ground state and low-lying excited states |
-| **LOBPCG** | Block Lanczos for multiple eigenvalues |
+| **CG (LOBPCG)** | Locally optimal block preconditioned conjugate gradient method for one or more low-energy states |
 | **TPQ** | Finite-temperature properties via thermal pure quantum states |
 | **Full Diagonalization** | All eigenvalues for small systems |
 | **Real-time Evolution** | Time-dependent simulations |

@@ -30,7 +30,7 @@ ELPA 実機テスト（clavius）はタスク8のチェックリストとして�
 ローカルでのビルド確認コマンド（以後「標準ビルド確認」と呼ぶ）:
 
 ```bash
-cd /Users/k-yoshimi/Dropbox/CLionProjects/HPhi-box/HPhi
+cd "${HPHI_ROOT:?Set HPHI_ROOT to the HPhi source directory}" || exit 1
 mkdir -p build && cd build && cmake .. > cmake.log 2>&1 && make HPhi -j4 2>&1 | tail -5
 ```
 
@@ -489,7 +489,7 @@ set(USE_SCALAPACK ON CACHE BOOL "" FORCE)
 - [ ] **Step 5: 検証（非 ELPA 環境）**
 
 ```bash
-cd /Users/k-yoshimi/Dropbox/CLionProjects/HPhi-box/HPhi
+cd "${HPHI_ROOT:?Set HPHI_ROOT to the HPhi source directory}" || exit 1
 rm -rf build_elpa_check && mkdir build_elpa_check && cd build_elpa_check
 cmake .. > default.log 2>&1 && echo "default: OK"
 cmake -DUSE_ELPA=ON .. > elpa_on.log 2>&1 && echo "UNEXPECTED: should fail" || grep -q "ELPA was not found" elpa_on.log && echo "USE_ELPA=ON fails as expected"

@@ -17,6 +17,43 @@ In contrast, the recent and rapid development of a parallel computing infrastruc
 
 :math:`{\mathcal H}\Phi`, a flexible diagonalization package for solving quantum lattice Hamiltonians, has been developed as a descendant of the pioneering package TITPACK. The Lanczos method for calculations of the ground state and a few excited states properties, as well as finite temperature calculations based on thermal pure quantum states [5]_ , are implemented in the :math:`{\mathcal H}\Phi` package, with an easy-to-use and flexible user interface. By using :math:`{\mathcal H}\Phi`, you can analyze a wide range of quantum lattice Hamiltonians including simple Hubbard and Heisenberg models, multi-band extensions of the Hubbard model, exchange couplings that break the SU(2) symmetry of quantum spins, such as Dzyaloshinskii-Moriya and Kitaev interactions, and Kondo lattice models describing itinerant electrons coupled with quantum spins. :math:`{\mathcal H}\Phi` calculates a variety of physical quantities, such as internal energy at zero temperature or finite temperatures, temperature dependence of specific heat, and charge/spin structure factors. A broad spectrum of users including experimental scientists is cordially welcome.
 
+What's new in HPhi 4.0
+----------------------
+
+* Use :ref:`TransSym <Subsec:TransSym>` to work in a symmetry sector.
+  Check the model and conserved quantities before choosing a solver.
+  During time evolution, the Hamiltonian must preserve the selected
+  symmetry at every step.
+* For :ref:`parallel full diagonalization <Sec:ParallelFullDiag>`,
+  ``Solver 3`` selects ELPA. For repeated products, ``MatvecMode 1`` in
+  :ref:`CalcMod <Subsec:calcmod>` trades memory for a stored sparse
+  Hamiltonian. The default is still ``MatvecMode 0``.
+* For finite-temperature spectra, :ref:`ModPara <Subsec:modpara>`
+  describes how to evaluate multiple pairs of excitation operators
+  and separate contributions from degenerate states.
+* To resolve a few poles and weights, use the
+  :ref:`Sakurai-Sugiura method <Subsec:modpara_ss>` (``SSNumQuad``).
+  The :ref:`kernel polynomial method <Subsec:modpara_kpm>` (``KPMNumMoment`` of at least 2)
+  lets you reuse saved moments to change the frequency range or spacing.
+* For real-time evolution, set ``TEKrylovDim`` to at least 2 to enable
+  :ref:`Krylov propagation <Sec:realtime_krylov>`. Use ``TEKrylovTol`` to control
+  the accuracy of the exponential at each step. Taylor expansion remains the default.
+
+Moving from 3.7.2
+^^^^^^^^^^^^^^^^^
+
+* Keep all files from the original MPI ranks. For older raw checkpoints,
+  set ``RestartSourceRanks`` when changing the process count.
+  See :doc:`technical/restart_en` for the conditions by solver.
+* A fresh TPQ run uses corrected random streams. Continuing a sample
+  reuses its saved state. For ordinary time evolution, the propagation
+  fix affects time-dependent runs and the first step after restart,
+  even for a static Hamiltonian. Recompute affected trajectories from
+  the original initial state. See :doc:`algorithm/Realtime_en`.
+* If you used ``tool/finite_T_spectrum.py``, regenerate the spectra.
+  The tool now measures frequency relative to each initial state's
+  energy and normalizes the thermal average over the same states.
+
 License
 -------
 
@@ -35,6 +72,8 @@ Contributors
 ------------
 
 This software was developed by the following contributors.
+
+* ver.4.0.0 (released on 2026/12/25)
 
 * ver.3.7.2 (released on 2026/11/11)
 

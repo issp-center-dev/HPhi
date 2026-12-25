@@ -23,9 +23,9 @@ The version number is defined only here.
 CMakeLists.txt, dist.sh and doc/(en|ja)/source/conf.py read the three lines
 below, so keep the form "#define NAME number".
 */
-#define HPHI_VERSION_MAJOR 3
-#define HPHI_VERSION_MINOR 7
-#define HPHI_VERSION_PATCH 2
+#define HPHI_VERSION_MAJOR 4
+#define HPHI_VERSION_MINOR 0
+#define HPHI_VERSION_PATCH 0
 
 const char *GetGitHash(void);
 

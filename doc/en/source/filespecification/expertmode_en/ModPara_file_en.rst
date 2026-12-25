@@ -246,19 +246,19 @@ Lanczos method
    **Type :** Int (positive integer)
 
    **Description :** An integer for judging the convergence of the
-   Lanczos method. The convergence is determined by whether the
-   condition is satisfied that the relative error between an eigenvalue
-   and an eigenvalue at the Lanczos step of the one step before is less
-   than :math:`10^{- \verb|LanczosEps|}`.
+   Lanczos method. The iteration converges when the relative change in
+   the target eigenvalue (absolute change at zero) is less than
+   :math:`10^{-\mathrm{LanczosEps}}`.
 
 *  ``LanczosTarget``
 
-   **Type :** Int (positive integer)
+   **Type** Non-negative integer
 
-   **Description :** An integer giving the target of the eigenvalue for
-   judging the convergence of the Lanczos method. For example, the
-   target becomes a ground state when ``LanczosTarget`` is equal to one,
-   and a first excited state when ``LanczosTarget`` is equal to two.
+   In the ordinary basis this is the zero-based index of the Ritz value
+   monitored for convergence. HPhi raises values below ``exct`` to ``exct``
+   and caps the index at the last available level. For example, with
+   ``exct 1`` and at least three levels, ``LanczosTarget 2`` monitors
+   the third eigenvalue. The requested state is still the ground state.
 
  
 
@@ -426,6 +426,21 @@ Calculating dynamical Green’s functions
    ``SpectrumVec`` is used. This mode requires ``CalcSpec=Normal`` and
    is incompatible with ``OutputExVec=1`` (the per-state excited vectors
    would overwrite one another).
+
+   In a numbered ``**_energy.dat`` file, ``State`` indices must run from
+   zero without gaps, with one finite ``Energy`` value per state. Files
+   with only unnumbered energy entries remain supported. Before writing
+   spectra, HPhi checks that the eigenvector files exist on every rank
+   for the requested states and all states in their projection windows.
+   For example, when ``SpectrumLoopExct 2`` selects states 0 and 1, the
+   vector for state 2 is also required if it lies in the window of state 1.
+
+   The example script ``tool/finite_T_spectrum.py`` uses this loop for a
+   single ket and bra. Set its ``exct`` to the number of states to average
+   and ``T_list`` to the desired positive temperatures. The script uses
+   the same states for the Boltzmann sum and its normalization. It checks
+   the new spectra and frequency grids before replacing the per-state files.
+   A failed run can leave earlier results on disk. Check the exit status.
 
 *  ``SpectrumNumOp``
 
