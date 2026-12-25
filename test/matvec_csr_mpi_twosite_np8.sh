@@ -68,17 +68,38 @@ compare_numbers() {
   label="$1"
   [ -s "$2" ] || fail "${label}: $2 is missing or empty"
   [ -s "$3" ] || fail "${label}: $3 is missing or empty"
-  awk -v t="${tol}" -v label="${label}" '
-    function isnum(s) { return s ~ /^[-+]?[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?$/ }
-    FNR == NR { for (i = 1; i <= NF; i++) if (isnum($i)) a[++na] = $i + 0; next }
-    { for (i = 1; i <= NF; i++) if (isnum($i)) b[++nb] = $i + 0 }
-    END {
-      if (na != nb || na == 0) { printf "%s: %d vs %d numbers\n", label, na, nb; exit 1 }
-      m = 0
-      for (i = 1; i <= na; i++) { d = a[i] - b[i]; if (d < 0) d = -d; if (d > m) m = d }
-      if (m > t) { printf "%s: max diff %.3e\n", label, m; exit 1 }
-      printf "ok   %s: max diff %.3e\n", label, m
-    }' "$2" "$3" || exit 1
+  # The two-body output has ten decimal places. Binary subtraction can turn
+  # 0.1734004433 - 0.1734004432 into a value slightly greater than 1e-10.
+  python3 -B - "$label" "$tol" "$2" "$3" <<'PY'
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+import sys
+
+label, tol, left, right = sys.argv[1:]
+a, b = (Path(path).read_text().split() for path in (left, right))
+if len(a) != len(b):
+    sys.exit(f"{label}: {len(a)} vs {len(b)} fields")
+
+energy = Path(left).name == "zvo_energy.dat"
+diffs = []
+for i, (x, y) in enumerate(zip(a, b), start=1):
+    if energy and x == y and x in ("Energy", "Doublon", "Sz"):
+        continue
+    try:
+        u, v = Decimal(x), Decimal(y)
+    except InvalidOperation:
+        sys.exit(f"{label}: invalid or mismatching field {i}: {x} vs {y}")
+    if not (u.is_finite() and v.is_finite()):
+        sys.exit(f"{label}: non-finite value at field {i}")
+    diffs.append(abs(u - v))
+
+if not diffs:
+    sys.exit(f"{label}: no numeric data")
+maximum = max(diffs)
+if maximum > Decimal(tol):
+    sys.exit(f"{label}: max diff {maximum}")
+print(f"ok   {label}: max diff {maximum}")
+PY
 }
 
 expect_count() {
