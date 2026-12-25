@@ -72,10 +72,10 @@ tolerance ``TEKrylovTol``, where the Taylor expansion has a fixed order:
   vectors built so far in the sub-step (of the order of :math:`k` inner products and vector updates after the
   :math:`k`-th product). When the product with the Hamiltonian is cheap, the gain in time is therefore smaller
   than the gain in the number of the products.
-* For a time-dependent Hamiltonian the conventions of the next section are unchanged: each time step uses one
-  selected Hamiltonian, at the same time as the Taylor expansion does, and the two methods give the same state
-  at the same time step. The Krylov subspace method computes the exponential of this frozen Hamiltonian
-  accurately; it does not raise the order of the time discretization, which remains first order in the time step.
+* For a time-dependent Hamiltonian, both methods sample the Hamiltonian at the same time in each step
+  (see the next section). They approximate the same exponential and agree up to the errors of the
+  two propagators. Tightening the Krylov tolerance reduces the error in this exponential.
+  The time discretization remains first order for a general smooth drive.
 * The output, the observables and the restart are those of the Taylor expansion. A calculation can be
   restarted with the other method. The symmetry-sector time evolution (``TransSym``) is supported.
 

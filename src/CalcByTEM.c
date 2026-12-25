@@ -67,6 +67,7 @@
 #include "restart_checkpoint.h"
 #include "restart_manifest.h"
 #include <errno.h>
+#include <sys/stat.h>
 #include "restart_output.h"
 #include "TEKrylov.h"
 #ifdef HPHI_TEST_SYMMETRY_PROBE
@@ -162,21 +163,33 @@ static int te_recover_green(struct BindStruct *X, const struct RestartSeriesRule
   return 0;
 }
 
+/* Never remove an unrelated directory or wait for a pipe when maintaining
+ * the cost file. Recovery also writes a temporary file before renaming it. */
+static int te_krylov_path_ok(const char *path, int recover)
+{
+  char part[D_FileNameMax + sizeof(".part")];
+  struct stat st;
+  if (lstat(path, &st) != 0) return errno == ENOENT;
+  if (!S_ISREG(st.st_mode)) return 0;
+  if (!recover) return 1;
+  int n = snprintf(part, sizeof(part), "%s.part", path);
+  if (n < 0 || (size_t)n >= sizeof(part)) return 0;
+  if (lstat(part, &st) != 0) return errno == ENOENT;
+  return S_ISREG(st.st_mode);
+}
+
 /* State of TEKrylov.dat (called on the first process only).
  * A new run (recover = 0) removes the file: 1 is returned, or -1 if it cannot
  * be removed. On a restart, after the rows at and beyond the restart step
  * have been dropped: 0 if the remaining rows have increasing steps, 1 if
  * there is no file, 2 if the steps do not increase (such rows cannot be the
  * history of the continued run; the file is then removed), -1 on an error. */
-static int te_krylov_file_state(const char *name, int recover)
+static int te_krylov_file_state(const char *path, int recover)
 {
-  char path[2 * D_FileNameMax];
   char line[1024];
   FILE *fp_old;
   long int previous = -1;
   int state = 0;
-  int n = snprintf(path, sizeof(path), "%s%s", cParentOutputFolder, name);
-  if (n < 0 || (size_t)n >= sizeof(path)) return -1;
   if (recover) {
     fp_old = fopen(path, "r");
     if (fp_old == NULL) return errno == ENOENT ? 1 : -1;
@@ -205,21 +218,16 @@ static int te_krylov_file_state(const char *name, int recover)
  * of an earlier one; a restart keeps the rows before the restart step) and
  * only warns when it cannot: the run must not depend on that file. No
  * collective call: the other processes do nothing here. */
-static void te_krylov_file_unused(const char *name, int recover,
+static void te_krylov_file_unused(const char *path, int recover,
                                   const struct RestartSeriesSpec *series)
 {
-  char path[2 * D_FileNameMax];
   char message[256] = "";
-  int n, state;
-  if (myrank != 0) return;
-  n = snprintf(path, sizeof(path), "%s%s", cParentOutputFolder, name);
-  if (n < 0 || (size_t)n >= sizeof(path)) return;
   if (recover && RestartRecoverTimeSeriesFile(path, series, message, sizeof(message)) != 0) {
     fprintf(stdoutMPI, "Warning: %s of an earlier run could not be updated (%s); "
                        "it is not a record of this run.\n", path, message);
     return;
   }
-  state = te_krylov_file_state(name, recover);
+  int state = te_krylov_file_state(path, recover);
   if (state < 0)
     fprintf(stdoutMPI, "Warning: %s of an earlier run could not be %s; "
                        "it is not a record of this run.\n", path, recover ? "checked or removed" : "removed");
@@ -335,7 +343,7 @@ static int calc_by_tem(
   char sdt_phys[D_FileNameMax];
   char sdt_norm[D_FileNameMax];
   char sdt_flct[D_FileNameMax];
-  char sdt_krylov[D_FileNameMax];
+  char krylov_path[D_FileNameMax];
   const int krylov = X->Bind.Def.iTEKrylovDim > 0;
   int rand_i=0;
   int step_initial = 0;
@@ -445,6 +453,20 @@ static int calc_by_tem(
   const struct RestartSeriesRule rule = {0, is_v3 ? step_initial : legacy_step};
   const struct RestartSeriesSpec series = {"#", -1, -1, 1, &rule, 0};
 
+  /* Check the cost log before truncating any of the observable histories.
+   * Only rank zero maintains this file. Taylor propagation can run without it. */
+  const int with_head = X->Bind.Def.iOutputDataHead == 1;
+  int cost_length = snprintf(krylov_path, sizeof(krylov_path), "%s%s%s%s",
+                             cParentOutputFolder, with_head ? X->Bind.Def.CDataFileHead : "",
+                             with_head ? "_" : "", cFileNameTEKrylov);
+  int cost_invalid = cost_length < 0 || (size_t)cost_length >= sizeof(krylov_path) ||
+                     (myrank == 0 && !te_krylov_path_ok(krylov_path, recover));
+  if (krylov && SumMPI_i(cost_invalid) != 0) {
+    fprintf(stdoutMPI, "Error: cannot safely update %s or its temporary file.\n", krylov_path);
+    return -1;
+  }
+  const char *sdt_krylov = krylov ? krylov_path + strlen(cParentOutputFolder) : NULL;
+
   if(X->Bind.Def.iOutputDataHead==1){
     sprintf(sdt_phys, "%s_%s", X->Bind.Def.CDataFileHead, cFileNameSS);
   }else{
@@ -488,18 +510,19 @@ static int calc_by_tem(
      The file belongs to one trajectory: a new run of either propagator
      starts it anew (Krylov) or removes it (Taylor), so that on a restart its
      rows can only be those of the run which is continued. */
-  if(X->Bind.Def.iOutputDataHead==1){
-    sprintf(sdt_krylov, "%s_%s", X->Bind.Def.CDataFileHead, cFileNameTEKrylov);
-  }else{
-    sprintf(sdt_krylov, "%s", cFileNameTEKrylov);
-  }
   if (!krylov) {
-    te_krylov_file_unused(sdt_krylov, recover, &series);
+    if (myrank == 0) {
+      if (cost_invalid)
+        fprintf(stdoutMPI, "Warning: cannot safely update %s of an earlier run; "
+                           "it is not a record of this run.\n", krylov_path);
+      else
+        te_krylov_file_unused(krylov_path, recover, &series);
+    }
   } else {
     /* 0: usable rows, 1: no file, 2: rows which are not a history, -1: error */
     int state = 0;
     if (recover && RestartRecoverTimeSeries(&(X->Bind), sdt_krylov, &series) != 0) return -1;
-    if (myrank == 0) state = te_krylov_file_state(sdt_krylov, recover);
+    if (myrank == 0) state = te_krylov_file_state(krylov_path, recover);
     if (SumMPI_i(state < 0) != 0) {
       fprintf(stdoutMPI, "Error: cannot read or replace %s%s of an earlier run.\n", cParentOutputFolder, sdt_krylov);
       return -1;
