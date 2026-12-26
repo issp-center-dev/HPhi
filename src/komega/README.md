@@ -17,6 +17,12 @@ the new version (and update the commit above).
 
 `CMakeLists.txt` and `makefile_komega` belong to HPhi.
 
+Local change, to be made upstream too and dropped at the next copy:
+
+- `komega_bicg.F90`: the converged shifts are frozen (their pi is neither
+  scaled at a seed switch nor checked, also while restart data are replayed),
+  https://github.com/issp-center-dev/HPhi/issues/450.
+
 Differences from the upstream build:
 
 - Not bundled: `komega_cg_r.F90`, `komega_cg_c.F90`, `komega_cocg.F90` and
