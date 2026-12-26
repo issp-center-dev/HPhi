@@ -1325,6 +1325,22 @@ add_test(NAME unittest_komega_bicg_guards
 set_tests_properties(unittest_komega_bicg_guards
     PROPERTIES LABELS "unit;spectrum" TIMEOUT 120)
 
+# Unit test: converged shifts of komega BiCG stay frozen (issue #450: their pi
+# used to overflow at small imaginary parts, also at a restart)
+add_executable(unittest_komega_bicg_frozen_shift
+    ${CMAKE_SOURCE_DIR}/test/unittest_komega_bicg_frozen_shift.c)
+target_include_directories(unittest_komega_bicg_frozen_shift
+    PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(unittest_komega_bicg_frozen_shift komega m)
+if(MPI_FOUND)
+    target_link_libraries(unittest_komega_bicg_frozen_shift ${MPI_C_LIBRARIES})
+endif(MPI_FOUND)
+add_test(NAME unittest_komega_bicg_frozen_shift
+    COMMAND sh -c "exec \$MPIRUNFC \"\$1\""
+            _ "$<TARGET_FILE:unittest_komega_bicg_frozen_shift>")
+set_tests_properties(unittest_komega_bicg_frozen_shift
+    PROPERTIES LABELS "unit;spectrum" TIMEOUT 120)
+
 add_executable(unittest_komega_bicg_first_step unittest_komega_bicg_first_step.c)
 target_include_directories(unittest_komega_bicg_first_step PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(unittest_komega_bicg_first_step komega m)
