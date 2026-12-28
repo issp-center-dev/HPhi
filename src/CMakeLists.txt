@@ -66,7 +66,7 @@ target_sources(HPhi PRIVATE
 # Spectrum calculations
 target_sources(HPhi PRIVATE
   CalcSpectrum.c CalcSpectrumByBiCG.c CalcSpectrumByLanczos.c
-  CalcSpectrumByTPQ.c CalcSpectrumByFullDiag.c CalcSpectrumByKPM.c
+  CalcSpectrumByTPQ.c CalcSpectrumByFullDiag.c CalcSpectrumByKPM.c CalcSpectrumByBlockBiCG.c
   SingleEx.c SingleExHubbard.c
   PairEx.c PairExHubbard.c PairExSpin.c PairExSpinless.c
   ExcitationSectorShift.c

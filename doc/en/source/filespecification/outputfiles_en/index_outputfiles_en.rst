@@ -163,6 +163,8 @@ Quick Reference
      - Eigenvalues and weights by the Sakurai-Sugiura method
    * - :doc:`zvo_KPMMoments.dat <KPMMoments_en>`
      - Chebyshev moments of the kernel polynomial method
+   * - :doc:`zvo_SpectrumBlock.dat <SpectrumBlock_en>`
+     - Record of the shifted block BiCG solves
    * - :doc:`zvo_TMcomponents.dat <TMcomponents_en>`
      - Tridiagonal matrix components
    * - :doc:`residual.dat <residual_en>`
@@ -281,5 +283,6 @@ Output files for dynamical Green's function calculations.
    DynamicalGreen_en
    SSEigen_en
    KPMMoments_en
+   SpectrumBlock_en
    TMcomponents_en
    residual_en

@@ -1,0 +1,4 @@
+zvo_SpectrumBlock.dat
+zvo_DynamicalGreen_0_0_0.dat
+zvo_DynamicalGreen_0_3_3.dat
+one/zvo_DynamicalGreen_0_3_3.dat

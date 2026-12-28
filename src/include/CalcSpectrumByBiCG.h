@@ -27,3 +27,5 @@ int CalcSpectrumByBiCG(
   double complex *dcSpectrum,
   double complex *dcomega
 );
+
+unsigned long int GetBiCGProductCount(void);

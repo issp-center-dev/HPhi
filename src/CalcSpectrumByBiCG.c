@@ -334,6 +334,16 @@ static int ReplayBiCGSpectrum(int steps, const double complex *alpha,
 
 enum BiCGStart { BICG_INPUT_ERROR, BICG_ITERATE, BICG_REPLAYED };
 
+/** Number of the products with the Hamiltonian done by CalcSpectrumByBiCG() since the start
+    of the program (two in each iteration). The same on all the processes. */
+static unsigned long int nBiCGProduct = 0;
+
+/** @return the number of the products with the Hamiltonian done so far by CalcSpectrumByBiCG() */
+unsigned long int GetBiCGProductCount(void)
+{
+  return nBiCGProduct;
+}
+
 /** Read saved BiCG coefficients for replay or continuation, or initialize a fresh solve. */
 static enum BiCGStart ReadTMComponents_BiCG(
   struct EDMainCalStruct *X, double complex *v2, double complex *v4,
@@ -704,6 +714,7 @@ int CalcSpectrumByBiCG(
     }
     iret = mltply(&X->Bind, v14, v4);
     if (iret == -1) return FALSE;
+    nBiCGProduct += 2;
 
     if (stp == 1) {
       AnalyzeBiCGVector(&v12[1], X->Bind.Check.idim_max, &iter1_v12_diag);
