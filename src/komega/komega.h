@@ -31,7 +31,8 @@ extern "C" {
  *              2 alpha diverged, 3 pi_seed became zero,
  *              4 residual orthogonal to the shadow residual (cocg, bicg),
  *              5 NaN or Inf appeared.
- *   status[2]: index of the seed shift.
+ *   status[2]: index of the seed shift; when the iteration stops because of
+ *              a breakdown or NaN/Inf found for one shift, index of that shift.
  * *_restart with 0 < itermax < iter_old regards iter_old as the limit. */
 
 void komega_bicg_init(int *ndim, int *nl, int *nz, double _Complex *x,
