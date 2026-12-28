@@ -87,6 +87,7 @@ var global_8c =
     [ "cFileNamePhys_FullDiag_NCond", "global_8c.html#a7c22eee3490a35cc2ffab8e8f57ef954", null ],
     [ "cFileNameRestartManifest", "global_8c.html#a40ed6c415d73775c34e9b9f633f4afba", null ],
     [ "cFileNameRestartVector", "global_8c.html#a259b6e1e84cdc57caf2a4a4697e1a1b7", null ],
+    [ "cFileNameSpectrumBlock", "global_8c.html#a53a624718079da9bccab43b4114ebdc5", null ],
     [ "cFileNameSS", "global_8c.html#acadf97babfa9bfc5cf119890911f1799", null ],
     [ "cFileNameSS_TPQ_Aggregate", "global_8c.html#ab176b3d0d643afa234b36caf057eb9c7", null ],
     [ "cFileNameSSEigen", "global_8c.html#a5f793767d8c0386345f1565024bd503e", null ],

@@ -80,6 +80,7 @@ var structDefineList =
     [ "iReStart", "structDefineList.html#a449a44ba48cb6a9f2f841709233b4f43", null ],
     [ "iRestartFixedFlags", "structDefineList.html#adad4c640823161d8c9eb3aa2d67161c6", null ],
     [ "iSolver", "structDefineList.html#a26175e12b4980067b46366a305501a3f", null ],
+    [ "iSpectrumBlock", "structDefineList.html#a0e9c53c19416645272eadc5568c4202f", null ],
     [ "iSpectrumLoopExct", "structDefineList.html#adc11ba7b2a9ff6d545205ff2621dca36", null ],
     [ "iSpectrumNumBra", "structDefineList.html#aa9e1e769951b8b9fc84a1d4dc0e95f85", null ],
     [ "iSpectrumNumOp", "structDefineList.html#a32f4ad0abed9db0ff5946fef5ce910d0", null ],

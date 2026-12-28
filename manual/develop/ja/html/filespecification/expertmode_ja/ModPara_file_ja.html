@@ -400,6 +400,12 @@ ket 演算子<span class="math notranslate nohighlight">\(m\)</span>・bra セ�
 組み合わせ可能です(ket <span class="math notranslate nohighlight">\(\times\)</span> bra のグリッド全体を1回の実行で評価)。
 デフォルト<span class="math notranslate nohighlight">\(1\)</span>では単一 bra の動作になります。</p>
 </li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SpectrumBlock</span></code></p>
+<p><strong>形式 :</strong> int型 (デフォルト値: 0)</p>
+<p><strong>説明 :</strong> 1 の場合、<code class="docutils literal notranslate"><span class="pre">SpectrumNumOp</span></code> の演算子セットのケットを右辺として、固有状態ごとに1回の
+シフト型ブロックBiCG法で解きます(演算子セットごとにシフト型BiCG法で解く代わり)。出力されるファイルは同じです。
+<a class="reference internal" href="#subsec-modpara-block"><span class="std std-ref">シフト型ブロックBiCG法(複数の演算子を1回で解く)</span></a> を参照してください。デフォルト<span class="math notranslate nohighlight">\(0\)</span>では1つずつ解きます。</p>
+</li>
 <li><p><code class="docutils literal notranslate"><span class="pre">SpectrumProjectWindow</span></code></p>
 <p><strong>形式 :</strong> double型 (デフォルト値: 0)</p>
 <p><strong>説明 :</strong>
@@ -423,19 +429,155 @@ Hilbert 空間を変えない励起演算子(例えば HubbardGC での対励起
 </li>
 </ul>
 </section>
+<section id="bicg-1">
+<span id="subsec-modpara-block"></span><h2>シフト型ブロックBiCG法(複数の演算子を1回で解く)<a class="headerlink" href="#bicg-1" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">SpectrumLoopExct</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span>、<code class="docutils literal notranslate"><span class="pre">SpectrumNumOp</span></code> <span class="math notranslate nohighlight">\(=M&gt;1\)</span> の場合、各固有状態 <span class="math notranslate nohighlight">\(|n\rangle\)</span> について
+<span class="math notranslate nohighlight">\(M\)</span> 個の演算子セットのグリーン関数</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-modpara-file-ja-1">
+<span class="eqno">(4.7)<a class="headerlink" href="#equation-filespecification-expertmode-ja-modpara-file-ja-1" title="Link to this equation">¶</a></span>\[G_{ba}(z) = \langle n|B_b^{\dagger}\,(z-{\cal H})^{-1} A_a|n\rangle ,
+\qquad a = 0, \ldots, M-1\]</div>
+<p>を計算します。ブラ演算子 <span class="math notranslate nohighlight">\(B_b\)</span> は <code class="docutils literal notranslate"><span class="pre">SpectrumNumBra</span></code> <span class="math notranslate nohighlight">\(&gt;1\)</span> で指定したもので、
+指定しない場合は <span class="math notranslate nohighlight">\(B=A_a\)</span> (対角成分のみ)です。
+デフォルトでは、線形方程式 <span class="math notranslate nohighlight">\((z-{\cal H})|x_a\rangle = A_a|n\rangle\)</span> をシフト型BiCG法で1つずつ解きます。
+<code class="docutils literal notranslate"><span class="pre">SpectrumBlock</span></code> = 1 とすると、<span class="math notranslate nohighlight">\(M\)</span> 個のケット <span class="math notranslate nohighlight">\(A_a|n\rangle\)</span> を右辺として、
+<span class="math notranslate nohighlight">\(K\omega\)</span> ライブラリのシフト型ブロックBiCG法で1回で解きます。すべてのケット・すべての周波数の解を、
+1回の反復で <span class="math notranslate nohighlight">\(M\)</span> 本のベクトルを加えて作る1つのブロックKrylov部分空間から求めます。</p>
+<p>入力はこのキーワード以外変わりません。出力も同じファイル
+<code class="docutils literal notranslate"><span class="pre">**_DynamicalGreen_</span></code><span class="math notranslate nohighlight">\(n\)</span><code class="docutils literal notranslate"><span class="pre">_</span></code><span class="math notranslate nohighlight">\(a\)</span><code class="docutils literal notranslate"><span class="pre">.dat</span></code>
+(ブラのセットがある場合は <code class="docutils literal notranslate"><span class="pre">**_DynamicalGreen_</span></code><span class="math notranslate nohighlight">\(n\)</span><code class="docutils literal notranslate"><span class="pre">_</span></code><span class="math notranslate nohighlight">\(a\)</span><code class="docutils literal notranslate"><span class="pre">_</span></code><span class="math notranslate nohighlight">\(b\)</span><code class="docutils literal notranslate"><span class="pre">.dat</span></code>)
+に同じ内容で出力されます(下記の収束判定を参照)。
+ブロック解法の経過は <a class="reference internal" href="../outputfiles_ja/SpectrumBlock_ja.html#subsec-spectrumblock"><span class="std std-ref">##_SpectrumBlock.dat</span></a> に記録されます。</p>
+<p><strong>収束判定。</strong> 1つずつ解く場合は、残差ベクトルの2ノルムがすべての周波数で
+<span class="math notranslate nohighlight">\(10^{-{\rm LanczosEps}}\)</span> を下回ったときに反復を終了します。
+ブロック解法は、残差ブロックのフロベニウスノルム(<span class="math notranslate nohighlight">\(M\)</span> 個のケットの残差の2ノルムの2乗和の平方根)が
+すべての周波数で <span class="math notranslate nohighlight">\(10^{-{\rm LanczosEps}}\)</span> 以下になったときに終了します。このとき各ケットの残差は
+1つずつ解く場合の判定条件を満たしています。どちらも漸化式から得られる残差です。
+<code class="docutils literal notranslate"><span class="pre">Lanczos_max</span></code> はブロック解法の反復回数の上限です。1回の反復でハミルトニアンとの積を
+<span class="math notranslate nohighlight">\(2M\)</span> 回行います(シフト型BiCG法の1回の反復が2回であるのと同じく、ケット1つにつき2回)。</p>
+<p><strong>ブロックに入れられないケット。</strong> ブロックの右辺は線形独立でなければなりません。
+解く前に、ケットを順に調べます。</p>
+<ul class="simple">
+<li><p>ノルムが <span class="math notranslate nohighlight">\(10^{-15}\)</span> 未満のケットのスペクトルはゼロとします(1つずつ解く場合と同じ)。</p></li>
+<li><p>それより前のケットが張る空間までの距離が、自身のノルムの <span class="math notranslate nohighlight">\(10^{-6}\)</span> 倍以下のケット
+(例えば同じ演算子を2回指定した場合や、<span class="math notranslate nohighlight">\(S^z_{\rm total}=0\)</span> の状態に対して他のすべてのサイトの
+<span class="math notranslate nohighlight">\(S^z\)</span> の後に指定した最後のサイトの <span class="math notranslate nohighlight">\(S^z\)</span>)はブロックから外し、シフト型BiCG法で単独に解きます。</p></li>
+<li><p>残りのケットがブロックを作ります。残りが2つ未満の場合はブロックを作りません。</p></li>
+</ul>
+<p><strong>フォールバック。</strong> ブロック解法が収束せずに終わった場合(上限 <code class="docutils literal notranslate"><span class="pre">Lanczos_max</span></code> に到達、
+反復の途中でブロックが線形従属になった、ブレークダウン、有限でない数の発生)、その結果は捨てて、
+ブロックのケットをすべてシフト型BiCG法で単独に解きます。したがって結果は(これらも収束しない場合の
+エラーメッセージも)1つずつ解いた場合のものになります。フォールバックが起きたことは標準出力と
+<code class="docutils literal notranslate"><span class="pre">##_SpectrumBlock.dat</span></code> に記録されます。</p>
+<p><strong>計算コスト。</strong> ハミルトニアンとの積の回数は、1つずつ解く場合より少なくなるとは限りません。
+以下は基底状態について <code class="docutils literal notranslate"><span class="pre">LanczosEps</span></code> = 10、周波数21点で測定した値です。「比」はブロック解法の積の回数を
+<span class="math notranslate nohighlight">\(M\)</span> 回の1つずつの解法の積の回数の合計で割ったものです。</p>
+<table class="docutils align-default" id="id8">
+<caption><span class="caption-number">表 4.3 </span><span class="caption-text">ハミルトニアンとの積の回数: ブロック / 1つずつ = 比</span><a class="headerlink" href="#id8" title="Link to this table">¶</a></caption>
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 6.0%" />
+<col style="width: 15.0%" />
+<col style="width: 15.0%" />
+<col style="width: 15.0%" />
+<col style="width: 15.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>模型、演算子</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\eta\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(M=2\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(M=3\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(M=4\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(M=8\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Heisenberg鎖 16サイト、<span class="math notranslate nohighlight">\(S^z_{\rm total}=0\)</span> (次元 12870)、<span class="math notranslate nohighlight">\(S^z_i\)</span></p></td>
+<td><p>0.3</p></td>
+<td><p>1084 / 1092 = 0.99</p></td>
+<td><p>1608 / 1636 = 0.98</p></td>
+<td><p>2128 / 2176 = 0.98</p></td>
+<td><p>3760 / 4348 = 0.86</p></td>
+</tr>
+<tr class="row-odd"><td></td>
+<td><p>0.1</p></td>
+<td><p>3224 / 3192 = 1.01</p></td>
+<td><p>4896 / 4764 = 1.03</p></td>
+<td><p>6088 / 6340 = 0.96</p></td>
+<td><p>10576 / 12748 = 0.83</p></td>
+</tr>
+<tr class="row-even"><td><p>Hubbard鎖 8サイト、<span class="math notranslate nohighlight">\(U/t=4\)</span>、ハーフフィリング (次元 4900)、<span class="math notranslate nohighlight">\(n_{i\uparrow}\)</span></p></td>
+<td><p>0.3</p></td>
+<td><p>2572 / 2574 = 1.00</p></td>
+<td><p>3798 / 3858 = 0.98</p></td>
+<td><p>4704 / 5128 = 0.92</p></td>
+<td><p>7520 / 10242 = 0.73</p></td>
+</tr>
+<tr class="row-odd"><td></td>
+<td><p>0.1</p></td>
+<td><p>6720 / 6538 = 1.03</p></td>
+<td><p>9600 / 9834 = 0.98</p></td>
+<td><p>9016 / 13160 = 0.69</p></td>
+<td><p>14224 / 26166 = 0.54</p></td>
+</tr>
+<tr class="row-even"><td><p>複素ハミルトニアンのスピン鎖 10サイト、SpinGC (次元 1024)、<span class="math notranslate nohighlight">\(S^+_i\)</span></p></td>
+<td><p>0.3</p></td>
+<td><p>1016 / 1024 = 0.99</p></td>
+<td><p>1398 / 1534 = 0.91</p></td>
+<td><p>1816 / 2044 = 0.89</p></td>
+<td><p>2768 / 4094 = 0.68</p></td>
+</tr>
+<tr class="row-odd"><td></td>
+<td><p>0.1</p></td>
+<td><p>2928 / 2914 = 1.00</p></td>
+<td><p>3834 / 4374 = 0.88</p></td>
+<td><p>4192 / 5848 = 0.72</p></td>
+<td><p>3744 / 11686 = 0.32</p></td>
+</tr>
+</tbody>
+</table>
+<p>(<span class="math notranslate nohighlight">\(\eta\)</span> は <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code>。<span class="math notranslate nohighlight">\(\omega\)</span> の範囲は3つの模型でそれぞれ <span class="math notranslate nohighlight">\(-1\)</span> から 7、<span class="math notranslate nohighlight">\(-2\)</span> から 14、<span class="math notranslate nohighlight">\(-1\)</span> から 9 です。)
+<span class="math notranslate nohighlight">\(\eta = 0.02\)</span> では、最初の2つの模型でこの閾値に到達しない場合がありました。
+1つずつの解法は有限でない数が現れて停止し、ブロック解法は <span class="math notranslate nohighlight">\(M\)</span> によって収束する場合と
+<code class="docutils literal notranslate"><span class="pre">Lanczos_max</span></code> = 5000 に到達する場合がありました
+(後者ではブロック解法の積を費やした後に、ケットを1つずつ解きます)。</p>
+<p>これらの模型では、ケットが少ないときの削減はわずかで、ケットが多いほど削減が大きくなります。
+ブロックKrylov部分空間がヒルベルト空間全体に近づく場合(小さな系、多数のケット)に最も削減されます。
+コストはこれだけではありません。ブロック解法の各反復では、<span class="math notranslate nohighlight">\(2M\)</span> 回の積のほかに、
+ライブラリ内部でヒルベルト空間のベクトルの内積を <span class="math notranslate nohighlight">\(8M^2 + 4M\)</span> 回
+(行列 <span class="math notranslate nohighlight">\(W^{\dagger}V\)</span> と <span class="math notranslate nohighlight">\(W^{\dagger}{\cal H}V\)</span>、直前の2つのブロックに対する2回目の直交化、
+新しい2つのブロックの正規直交化)、射影のための内積を <span class="math notranslate nohighlight">\(M N_l\)</span> 回
+(<span class="math notranslate nohighlight">\(N_l\)</span> は <code class="docutils literal notranslate"><span class="pre">SpectrumNumBra</span></code> <span class="math notranslate nohighlight">\(&gt;1\)</span> のときブラのセット数、それ以外は <span class="math notranslate nohighlight">\(M\)</span>)、
+ベクトルの更新を約 <span class="math notranslate nohighlight">\(10M^2\)</span> 回行います。同じ積の回数に対して、<span class="math notranslate nohighlight">\(M\)</span> 回の1つずつの解法で必要な
+これらの演算の回数は <span class="math notranslate nohighlight">\(M\)</span> に比例します。この演算量は <span class="math notranslate nohighlight">\(M^2\)</span> で増えるので、
+積の回数が同じか少なくても計算時間は長くなることがあります。
+大規模な計算の前に、対象の模型での効果を <code class="docutils literal notranslate"><span class="pre">##_SpectrumBlock.dat</span></code> で確認してください。</p>
+<p><strong>メモリ。</strong> ブロック解法は、1つずつ解く場合のベクトル(<span class="math notranslate nohighlight">\(M\)</span> に依存しません)に加えて、
+演算子セット1つにつきヒルベルト空間の次元のベクトルを7本(ケット、反復の4つのブロック、ライブラリ内部の2つのブロック)、
+ブラのセット1つにつき1本(<code class="docutils literal notranslate"><span class="pre">SpectrumNumBra</span></code> <span class="math notranslate nohighlight">\(&gt;1\)</span> の場合)保持します。
+さらに、次元に依存しない複素数を <span class="math notranslate nohighlight">\(N_{\omega}(3M^2 + 2N_lM + N_{\rm out}M)\)</span> 個保持します
+(<span class="math notranslate nohighlight">\(N_{\omega}\)</span> = <code class="docutils literal notranslate"><span class="pre">NOmega</span></code>、<span class="math notranslate nohighlight">\(N_{\rm bra}\)</span> = <code class="docutils literal notranslate"><span class="pre">SpectrumNumBra</span></code>、<span class="math notranslate nohighlight">\(N_{\rm out} = \max(N_{\rm bra}, 1)\)</span>)。
+ライブラリ内部の各周波数の分解済みブロック、射影した解、スペクトルです。
+<code class="docutils literal notranslate"><span class="pre">CHECK_Memory.dat</span></code> の見積りには両方が含まれます。</p>
+<p><strong>制限。</strong> <code class="docutils literal notranslate"><span class="pre">SpectrumBlock</span></code> = 1 には <code class="docutils literal notranslate"><span class="pre">CalcType</span></code> CG、<code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> = Normal、
+<code class="docutils literal notranslate"><span class="pre">SpectrumLoopExct</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span>、<code class="docutils literal notranslate"><span class="pre">SpectrumNumOp</span></code> <span class="math notranslate nohighlight">\(&gt;1\)</span> が必要です。
+<code class="docutils literal notranslate"><span class="pre">SpectrumProjectWindow</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span>、櫻井・杉浦法、カーネル多項式法とは併用できません。
+ブロック解法のリスタートはできません。<code class="docutils literal notranslate"><span class="pre">residual.dat</span></code>、<code class="docutils literal notranslate"><span class="pre">bicg_status.dat</span></code>、<code class="docutils literal notranslate"><span class="pre">##_TMComponents.dat</span></code> は
+1つずつの解法だけが出力します。
+MPIプロセスあたりのヒルベルト空間の次元は <span class="math notranslate nohighlight">\(2^{31} - 2\)</span> 以下でなければなりません。</p>
+</section>
 <section id="subsec-modpara-ss">
 <span id="id6"></span><h2>櫻井・杉浦法(円の内側の固有値)で使用するパラメータ<a class="headerlink" href="#subsec-modpara-ss" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">SSNumQuad</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span> の場合、動的グリーン関数を
 <code class="docutils literal notranslate"><span class="pre">OmegaMin</span></code>、<code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code>、<code class="docutils literal notranslate"><span class="pre">NOmega</span></code> で決まる格子点の代わりに、
 複素周波数平面上の円周上の点</p>
-<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-modpara-file-ja-1">
-<span class="eqno">(4.7)<a class="headerlink" href="#equation-filespecification-expertmode-ja-modpara-file-ja-1" title="Link to this equation">¶</a></span>\[z_j = {\rm Re}\,{\tt OmegaOrg} + {\tt SSCenter} + {\tt SSRadius}\, e^{i \theta_j},
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-modpara-file-ja-2">
+<span class="eqno">(4.8)<a class="headerlink" href="#equation-filespecification-expertmode-ja-modpara-file-ja-2" title="Link to this equation">¶</a></span>\[z_j = {\rm Re}\,{\tt OmegaOrg} + {\tt SSCenter} + {\tt SSRadius}\, e^{i \theta_j},
 \qquad \theta_j = \frac{2\pi (j - 1/2)}{\tt SSNumQuad}
 \quad (j = 1, \cdots, {\tt SSNumQuad})\]</div>
 <p>で計算し(上の3つと <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code>、<code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code> の虚部は使用しません)、その値から櫻井・杉浦法によって
 円の内側にある極と留数を求めます。</p>
-<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-modpara-file-ja-2">
-<span class="eqno">(4.8)<a class="headerlink" href="#equation-filespecification-expertmode-ja-modpara-file-ja-2" title="Link to this equation">¶</a></span>\[G(z) = \langle \Phi | \hat{B}^\dagger (z - \hat{\cal H})^{-1} \hat{A} | \Phi \rangle
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-modpara-file-ja-3">
+<span class="eqno">(4.9)<a class="headerlink" href="#equation-filespecification-expertmode-ja-modpara-file-ja-3" title="Link to this equation">¶</a></span>\[G(z) = \langle \Phi | \hat{B}^\dagger (z - \hat{\cal H})^{-1} \hat{A} | \Phi \rangle
 = \sum_n \frac{\langle \Phi | \hat{B}^\dagger | n \rangle \langle n | \hat{A} | \Phi \rangle}{z - E_n} .\]</div>
 <p>極は(励起演算子で移った先のセクターでの)ハミルトニアンの固有値 <span class="math notranslate nohighlight">\(E_n\)</span> のうち
 励起状態が重みを持つもの、留数はその重みです。
@@ -498,16 +640,16 @@ BiCG法では、これらの点は行列ベクトル積を共有します。</p>
 <p><code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span> の場合、<code class="docutils literal notranslate"><span class="pre">OmegaMin</span></code>、<code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code>、<code class="docutils literal notranslate"><span class="pre">NOmega</span></code> で決まる
 周波数格子上の動的グリーン関数を、シフトBiCG法の代わりにカーネル多項式法(KPM)で計算します。
 Chebyshevモーメント</p>
-<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-modpara-file-ja-3">
-<span class="eqno">(4.9)<a class="headerlink" href="#equation-filespecification-expertmode-ja-modpara-file-ja-3" title="Link to this equation">¶</a></span>\[\mu_n = \langle \Phi | \hat{B}^\dagger\, T_n(\tilde{\cal H})\, \hat{A} | \Phi \rangle
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-modpara-file-ja-4">
+<span class="eqno">(4.10)<a class="headerlink" href="#equation-filespecification-expertmode-ja-modpara-file-ja-4" title="Link to this equation">¶</a></span>\[\mu_n = \langle \Phi | \hat{B}^\dagger\, T_n(\tilde{\cal H})\, \hat{A} | \Phi \rangle
 \quad (n = 0, \cdots, N-1), \qquad
 \tilde{\cal H} = \frac{\hat{\cal H} - b}{a}, \quad
 a = \frac{({\tt KPMEmax} - {\tt KPMEmin})(1 + {\tt KPMMargin})}{2}, \quad
 b = \frac{{\tt KPMEmax} + {\tt KPMEmin}}{2}\]</div>
 <p>(<span class="math notranslate nohighlight">\(T_n\)</span>: Chebyshev多項式、<span class="math notranslate nohighlight">\(N\)</span> = <code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code>)を漸化式
 <span class="math notranslate nohighlight">\(T_{n+1}(x) = 2 x T_n(x) - T_{n-1}(x)\)</span> で計算し、グリーン関数を級数</p>
-<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-modpara-file-ja-4">
-<span class="eqno">(4.10)<a class="headerlink" href="#equation-filespecification-expertmode-ja-modpara-file-ja-4" title="Link to this equation">¶</a></span>\[G(z) = \langle \Phi | \hat{B}^\dagger (z - \hat{\cal H})^{-1} \hat{A} | \Phi \rangle
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-modpara-file-ja-5">
+<span class="eqno">(4.11)<a class="headerlink" href="#equation-filespecification-expertmode-ja-modpara-file-ja-5" title="Link to this equation">¶</a></span>\[G(z) = \langle \Phi | \hat{B}^\dagger (z - \hat{\cal H})^{-1} \hat{A} | \Phi \rangle
 \simeq \frac{1}{a s} \sum_{n=0}^{N-1} (2 - \delta_{n0})\, g_n\, \mu_n\, (\zeta - s)^n ,
 \qquad \zeta = \frac{z - b}{a}, \quad s = \sqrt{\zeta - 1}\sqrt{\zeta + 1}\]</div>
 <p>で求めます。<span class="math notranslate nohighlight">\(z = \omega +\)</span> <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code> です(BiCG法と同じ <span class="math notranslate nohighlight">\(z\)</span> で、虚部は <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code>)。
@@ -617,8 +759,8 @@ v3リスタートでも絶対的な総step数を表します。保存された�
 この値を出力するため、この変更の影響はありません。</p>
 <p><strong>形式 :</strong> int型 (自然数)</p>
 <p><strong>説明 :</strong> 微小時間<span class="math notranslate nohighlight">\(\Delta t\)</span>に対して実時間発展を行う際の</p>
-<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-modpara-file-ja-5">
-<span class="eqno">(4.11)<a class="headerlink" href="#equation-filespecification-expertmode-ja-modpara-file-ja-5" title="Link to this equation">¶</a></span>\[\exp\left(-i \cal H \Delta t \right) \approx \sum_{n=0}^{N}\frac{1}{n!}\left(-i \cal H \Delta t \right)^n\]</div>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-ja-modpara-file-ja-6">
+<span class="eqno">(4.12)<a class="headerlink" href="#equation-filespecification-expertmode-ja-modpara-file-ja-6" title="Link to this equation">¶</a></span>\[\exp\left(-i \cal H \Delta t \right) \approx \sum_{n=0}^{N}\frac{1}{n!}\left(-i \cal H \Delta t \right)^n\]</div>
 </li>
 </ul>
 <blockquote>

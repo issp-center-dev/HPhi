@@ -12,6 +12,7 @@ var files_dup =
     [ "CalcByTPQ.c", "CalcByTPQ_8c.html", "CalcByTPQ_8c" ],
     [ "CalcSpectrum.c", "CalcSpectrum_8c.html", "CalcSpectrum_8c" ],
     [ "CalcSpectrumByBiCG.c", "CalcSpectrumByBiCG_8c.html", "CalcSpectrumByBiCG_8c" ],
+    [ "CalcSpectrumByBlockBiCG.c", "CalcSpectrumByBlockBiCG_8c.html", "CalcSpectrumByBlockBiCG_8c" ],
     [ "CalcSpectrumByFullDiag.c", "CalcSpectrumByFullDiag_8c.html", "CalcSpectrumByFullDiag_8c" ],
     [ "CalcSpectrumByKPM.c", "CalcSpectrumByKPM_8c.html", "CalcSpectrumByKPM_8c" ],
     [ "CalcSpectrumByLanczos.c", "CalcSpectrumByLanczos_8c.html", "CalcSpectrumByLanczos_8c" ],

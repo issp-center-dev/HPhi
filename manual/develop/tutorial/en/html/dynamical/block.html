@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>4.6. Green’s functions of several operators with the shifted block BiCG method &#8212; HΦ Tutorial  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=9814fe92" />
+    <script src="../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="prev" title="4.5. Spectrum by the kernel polynomial method" href="kpm.html" />
+   
+  <link rel="stylesheet" href="../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="green-s-functions-of-several-operators-with-the-shifted-block-bicg-method">
+<h1><span class="section-number">4.6. </span>Green’s functions of several operators with the shifted block BiCG method<a class="headerlink" href="#green-s-functions-of-several-operators-with-the-shifted-block-bicg-method" title="Link to this heading">¶</a></h1>
+<p>A matrix of dynamical Green’s functions,</p>
+<div class="math notranslate nohighlight" id="equation-dynamical-block-0">
+<span class="eqno">(4.8)<a class="headerlink" href="#equation-dynamical-block-0" title="Link to this equation">¶</a></span>\[G_{ij}(z) = \langle 0 | \hat{A}_i^\dagger (z - \hat{H})^{-1} \hat{A}_j | 0 \rangle ,\]</div>
+<p>needs the solution of one linear equation <span class="math notranslate nohighlight">\((z - \hat{H}) |x_j\rangle = \hat{A}_j |0\rangle\)</span>
+for each operator <span class="math notranslate nohighlight">\(\hat{A}_j\)</span>. By default HPhi solves them one after another with the
+shifted BiCG method. With <code class="docutils literal notranslate"><span class="pre">SpectrumBlock</span> <span class="pre">=</span> <span class="pre">1</span></code> in the <code class="docutils literal notranslate"><span class="pre">ModPara</span></code> file they are solved together
+with the shifted block BiCG method, in which all the right-hand sides share one (block) Krylov subspace.
+The results are the same; what changes is the number of products with the Hamiltonian.</p>
+<p>Here we compute <span class="math notranslate nohighlight">\(G_{ij}(z)\)</span> with <span class="math notranslate nohighlight">\(\hat{A}_i = \hat{S}^z_i\)</span> at the sites
+<span class="math notranslate nohighlight">\(i = 0, 1, 2, 3\)</span> of the 12-site Heisenberg chain in both ways and compare them.
+The files are in <code class="docutils literal notranslate"><span class="pre">samples/tutorial_4.6</span></code>, and <code class="docutils literal notranslate"><span class="pre">run.sh</span></code> there does all the steps below
+(<code class="docutils literal notranslate"><span class="pre">sh</span> <span class="pre">run.sh</span> <span class="pre">/path/to/HPhi</span></code>).</p>
+<section id="ground-state-and-input-files">
+<h2><span class="section-number">4.6.1. </span>Ground state and input files<a class="headerlink" href="#ground-state-and-input-files" title="Link to this heading">¶</a></h2>
+<p>The ground state is computed with <code class="docutils literal notranslate"><span class="pre">stan1.in</span></code> (its vector is saved by <code class="docutils literal notranslate"><span class="pre">EigenvecIO</span> <span class="pre">=</span> <span class="pre">&quot;out&quot;</span></code>),
+and the input files of a spectrum calculation are written by the standard mode
+without running it (<code class="docutils literal notranslate"><span class="pre">-sdry</span></code>) with <code class="docutils literal notranslate"><span class="pre">stan2.in</span></code>.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>HPhi -s stan1.in
+HPhi -sdry stan2.in
+</pre></div>
+</div>
+<p>Several operators in one run are a function of the expert mode
+(<code class="docutils literal notranslate"><span class="pre">SpectrumLoopExct</span></code>, <code class="docutils literal notranslate"><span class="pre">SpectrumNumOp</span></code> and <code class="docutils literal notranslate"><span class="pre">SpectrumNumBra</span></code> in the <code class="docutils literal notranslate"><span class="pre">ModPara</span></code> file).
+Operator set 0 is the file named in the namelist; the sets 1, 2, 3 are the files
+<code class="docutils literal notranslate"><span class="pre">pair_ex_1.def</span></code>, <code class="docutils literal notranslate"><span class="pre">pair_ex_2.def</span></code>, <code class="docutils literal notranslate"><span class="pre">pair_ex_3.def</span></code> in the working directory, and the bra operators
+are <code class="docutils literal notranslate"><span class="pre">pair_ex_bra_0.def</span></code> (named in the namelist) to <code class="docutils literal notranslate"><span class="pre">pair_ex_bra_3.def</span></code>.
+These eight files are not made by the standard mode: <code class="docutils literal notranslate"><span class="pre">run.sh</span></code> writes them
+(<code class="docutils literal notranslate"><span class="pre">pair_ex_i.def</span></code> and <code class="docutils literal notranslate"><span class="pre">pair_ex_bra_i.def</span></code> have the same contents, for the site <span class="math notranslate nohighlight">\(i = 0, 1, 2, 3\)</span>).
+All of them have the format of the <code class="docutils literal notranslate"><span class="pre">PairExcitation</span></code> file; <span class="math notranslate nohighlight">\(\hat{S}^z_1\)</span>, for example, is</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>=============================================
+NPairExcitation 2
+=============================================
+======== S^z at site 1 ======================
+=============================================
+1 0 1 0 1  0.5 0.0
+1 1 1 1 1 -0.5 0.0
+</pre></div>
+</div>
+<p>(the first and the third number of the last two lines are the site; the files of the other sites have
+0, 2 or 3 there). In <code class="docutils literal notranslate"><span class="pre">namelist.def</span></code>, replace the lines of <code class="docutils literal notranslate"><span class="pre">PairExcitation</span></code> and <code class="docutils literal notranslate"><span class="pre">SpectrumVec</span></code> by</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>PairExcitation pair_ex_0.def
+PairExcitationBra pair_ex_bra_0.def
+SpectrumVec zvo_eigenvec
+</pre></div>
+</div>
+<p>and in <code class="docutils literal notranslate"><span class="pre">modpara.def</span></code> replace the lines of <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code>, <code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code>, <code class="docutils literal notranslate"><span class="pre">OmegaMin</span></code>, <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code>
+and <code class="docutils literal notranslate"><span class="pre">NOmega</span></code> by</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>OmegaMin       -1.0
+OmegaMax       5.0
+NOmega         120
+OmegaIm        0.1
+SpectrumLoopExct 1
+SpectrumNumOp  4
+SpectrumNumBra 4
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">SpectrumLoopExct</span> <span class="pre">1</span></code> selects the first eigenstate (the ground state); in this mode the
+frequencies are measured from its energy, <span class="math notranslate nohighlight">\(z = \omega + E_0 + i \eta\)</span> with
+<span class="math notranslate nohighlight">\(-1 \le \omega &lt; 5\)</span> and <span class="math notranslate nohighlight">\(\eta = 0.1\)</span>.</p>
+</section>
+<section id="reference-one-solve-for-each-operator">
+<h2><span class="section-number">4.6.2. </span>Reference: one solve for each operator<a class="headerlink" href="#reference-one-solve-for-each-operator" title="Link to this heading">¶</a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>HPhi -e namelist.def
+</pre></div>
+</div>
+<p>This run solves four linear equations with the shifted BiCG method and writes the sixteen files
+<code class="docutils literal notranslate"><span class="pre">output/zvo_DynamicalGreen_0_j_i.dat</span></code> (ket operator <span class="math notranslate nohighlight">\(j\)</span>, bra operator <span class="math notranslate nohighlight">\(i\)</span>).
+<code class="docutils literal notranslate"><span class="pre">run.sh</span></code> copies them to <code class="docutils literal notranslate"><span class="pre">output/one/</span></code> and keeps the standard output of this run in
+<code class="docutils literal notranslate"><span class="pre">output/std_one.out</span></code> (that of the block solve below in <code class="docutils literal notranslate"><span class="pre">output/std_block.out</span></code>; by hand, redirect
+it in the same way, e.g. <code class="docutils literal notranslate"><span class="pre">HPhi</span> <span class="pre">-e</span> <span class="pre">namelist.def</span> <span class="pre">&gt;</span> <span class="pre">output/std_one.out</span></code>).
+The standard output has one line <code class="docutils literal notranslate"><span class="pre">BiCG</span> <span class="pre">residual</span> <span class="pre">summary:</span> <span class="pre">last_iter=...</span></code> for each solve:
+here between 420 and 431 iterations each, 3402 products with the Hamiltonian in total (two in each iteration).</p>
+</section>
+<section id="block-solve">
+<h2><span class="section-number">4.6.3. </span>Block solve<a class="headerlink" href="#block-solve" title="Link to this heading">¶</a></h2>
+<p>Add one line to <code class="docutils literal notranslate"><span class="pre">modpara.def</span></code></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>SpectrumBlock  1
+</pre></div>
+</div>
+<p>and run again. The four kets <span class="math notranslate nohighlight">\(\hat{S}^z_j |0\rangle\)</span> are now the right-hand sides of one
+solve, which is reported in the standard output:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>#####  Spectrum calculation with block BiCG  #####
+
+  Block of 4 right-hand sides (operator sets 0 1 2 3), 4 projections.
+...
+  Block BiCG: converged in 331 iterations (2648 products with the Hamiltonian); Frobenius norm of the residual block &lt;= 9.173e-13.
+</pre></div>
+</div>
+<p>and in <code class="docutils literal notranslate"><span class="pre">output/zvo_SpectrumBlock.dat</span></code>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># idx  n_op  n_block  n_single  n_zero  iteration  status  products_block  products_single  residual_block
+    0     4     4     0     0       331      0           2648              0     9.172515047925972e-13
+</pre></div>
+</div>
+<p>The sixteen files are written again. <code class="docutils literal notranslate"><span class="pre">run.sh</span></code> compares them with the reference and prints the
+numbers of products:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Maximum difference between one-by-one and block: 0.0e+00
+Products with the Hamiltonian, one by one: 3402
+Products with the Hamiltonian, block     : 2648 (331 iterations of a block of 4)
+</pre></div>
+</div>
+<p>(the files have ten digits after the decimal point, and the iteration counts can differ by a few
+with another compiler or number of processes).
+At <span class="math notranslate nohighlight">\(\omega = 0.5\)</span>, for example, both give
+<span class="math notranslate nohighlight">\(G_{00} = 0.11058 - 0.25572 i\)</span> and <span class="math notranslate nohighlight">\(G_{01} = -0.23483 + 0.23384 i\)</span>.
+By the translation symmetry <span class="math notranslate nohighlight">\(G_{ij}\)</span> depends only on <span class="math notranslate nohighlight">\(i - j\)</span>: the files
+<code class="docutils literal notranslate"><span class="pre">0_0_0</span></code> and <code class="docutils literal notranslate"><span class="pre">0_1_1</span></code>, or <code class="docutils literal notranslate"><span class="pre">0_1_0</span></code>, <code class="docutils literal notranslate"><span class="pre">0_2_1</span></code> and <code class="docutils literal notranslate"><span class="pre">0_3_2</span></code>, agree to about seven digits, which is the
+accuracy of the ground state computed with the default convergence criterion.</p>
+</section>
+<section id="when-does-the-block-solve-pay-off">
+<h2><span class="section-number">4.6.4. </span>When does the block solve pay off?<a class="headerlink" href="#when-does-the-block-solve-pay-off" title="Link to this heading">¶</a></h2>
+<p>In this example the block solve needs 22 % fewer products. This is not a general rule: the gain depends on the
+model, on the number of operators, on <span class="math notranslate nohighlight">\(\eta\)</span> and on the size of the Hilbert space
+(here its dimension is only 924, and the block Krylov subspace comes close to it).
+For larger systems and a few operators the number of products is often about the same as that of the
+one-by-one solves, and each block iteration needs additional inner products,
+so that the block solve can take longer; see the table in the section of <code class="docutils literal notranslate"><span class="pre">SpectrumBlock</span></code> in the
+manual (the <code class="docutils literal notranslate"><span class="pre">ModPara</span></code> file). <code class="docutils literal notranslate"><span class="pre">output/zvo_SpectrumBlock.dat</span></code> shows the number of products of a run,
+so that the two ways can be compared on a small case before a large calculation.</p>
+<p>Two cases are handled automatically, and reported in the standard output and in
+<code class="docutils literal notranslate"><span class="pre">zvo_SpectrumBlock.dat</span></code>:</p>
+<ul class="simple">
+<li><p>Operators whose kets are linearly dependent (the same operator twice, or <span class="math notranslate nohighlight">\(\hat{S}^z_i\)</span> at
+all the twelve sites here, whose sum annihilates the ground state) cannot be in one block:
+the dependent ones are solved alone.</p></li>
+<li><p>If the block solve does not converge, every ket is solved alone, as without <code class="docutils literal notranslate"><span class="pre">SpectrumBlock</span></code>.</p></li>
+</ul>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<p class="logo">
+  <a href="../index.html">
+    <img class="logo" src="../_static/logo_HPhi.png" alt="Logo" />
+    
+  </a>
+</p>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../zero_temperature/index.html">1. Tutorial for calculations at zero temperature</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../finite_temperature/index.html">2. Tutorial for finite-temperature calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../time_evolution/index.html">3. Tutorials for real-time evolution</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">4. Tutorial for calculations of dynamical properties</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="spectrum.html">4.1. Dynamical spin structure factor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="optical_conductivity.html">4.2. Hubbard chain (optical conductivity)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sqomega.html">4.3. Spectrum calculation for 12-site one-dimeinsional Heisenberg chain model.</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sakurai_sugiura.html">4.4. Excitation energies and weights by the Sakurai-Sugiura method</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kpm.html">4.5. Spectrum by the kernel polynomial method</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">4.6. Green’s functions of several operators with the shifted block BiCG method</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#ground-state-and-input-files">4.6.1. Ground state and input files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#reference-one-solve-for-each-operator">4.6.2. Reference: one solve for each operator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#block-solve">4.6.3. Block solve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#when-does-the-block-solve-pay-off">4.6.4. When does the block solve pay off?</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../index.html">Documentation overview</a><ul>
+  <li><a href="index.html"><span class="section-number">4. </span>Tutorial for calculations of dynamical properties</a><ul>
+      <li>Previous: <a href="kpm.html" title="previous chapter"><span class="section-number">4.5. </span>Spectrum by the kernel polynomial method</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2020-, The University of Tokyo.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../_sources/dynamical/block.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

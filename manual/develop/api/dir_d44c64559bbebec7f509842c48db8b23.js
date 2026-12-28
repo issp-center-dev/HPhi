@@ -11,6 +11,7 @@ var dir_d44c64559bbebec7f509842c48db8b23 =
     [ "CalcByTPQ.h", "CalcByTPQ_8h.html", "CalcByTPQ_8h" ],
     [ "CalcSpectrum.h", "CalcSpectrum_8h.html", "CalcSpectrum_8h" ],
     [ "CalcSpectrumByBiCG.h", "CalcSpectrumByBiCG_8h.html", "CalcSpectrumByBiCG_8h" ],
+    [ "CalcSpectrumByBlockBiCG.h", "CalcSpectrumByBlockBiCG_8h.html", "CalcSpectrumByBlockBiCG_8h" ],
     [ "CalcSpectrumByFullDiag.h", "CalcSpectrumByFullDiag_8h.html", "CalcSpectrumByFullDiag_8h" ],
     [ "CalcSpectrumByKPM.h", "CalcSpectrumByKPM_8h.html", "CalcSpectrumByKPM_8h" ],
     [ "CalcSpectrumByLanczos.h", "CalcSpectrumByLanczos_8h.html", "CalcSpectrumByLanczos_8h" ],

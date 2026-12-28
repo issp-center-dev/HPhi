@@ -163,6 +163,8 @@
      - 櫻井・杉浦法による固有値と重み
    * - :doc:`zvo_KPMMoments.dat <KPMMoments_ja>`
      - カーネル多項式法のChebyshevモーメント
+   * - :doc:`zvo_SpectrumBlock.dat <SpectrumBlock_ja>`
+     - シフト型ブロックBiCG法の記録
    * - :doc:`zvo_TMcomponents.dat <TMcomponents_ja>`
      - 三重対角行列成分
    * - :doc:`residual.dat <residual_ja>`
@@ -281,5 +283,6 @@ TPQ（有限温度）出力
    DynamicalGreen_ja
    SSEigen_ja
    KPMMoments_ja
+   SpectrumBlock_ja
    TMcomponents_ja
    residual_ja

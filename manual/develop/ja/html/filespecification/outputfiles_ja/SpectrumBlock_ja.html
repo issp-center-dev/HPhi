@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+
+<html lang="ja" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>SpectrumBlock.dat &#8212; HΦ マニュアル 4.0.0 ドキュメント</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=9814fe92" />
+    <script src="../../_static/documentation_options.js?v=aa1e424a"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/translations.js?v=4755f45a"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="検索" href="../../search.html" />
+    <link rel="next" title="TMcomponents.dat" href="TMcomponents_ja.html" />
+    <link rel="prev" title="KPMMoments.dat" href="KPMMoments_ja.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="spectrumblock-dat">
+<span id="subsec-spectrumblock"></span><h1>SpectrumBlock.dat<a class="headerlink" href="#spectrumblock-dat" title="Link to this heading">¶</a></h1>
+<div class="line-block">
+<div class="line">(<a class="reference internal" href="../expertmode_ja/ModPara_file_ja.html#subsec-modpara-block"><span class="std std-ref">ModPara</span></a> ファイルで <code class="docutils literal notranslate"><span class="pre">SpectrumBlock</span></code> = 1 とした動的グリーン関数の計算でのみ出力)
+<code class="docutils literal notranslate"><span class="pre">SpectrumLoopExct</span></code> の各固有状態について、シフト型ブロックBiCG法が演算子セットをどのように扱ったかを記録します。
+ブロックに入ったケットの数、単独で解いたケットの数、反復回数、ハミルトニアンとの積の回数、残差が出力されます。
+ある固有状態で単独のケットの解法が失敗した場合(計算はそこで停止します)も、その固有状態の行は出力されます
+(このとき [int04] は開始した解法の数で、[int03]、[int04]、[int05] の和は [int02] にならないことがあります)。
+<code class="docutils literal notranslate"><span class="pre">SpectrumBlock</span></code> = 1 の計算のたびに新しく書き直されます。HPhi がこのファイルを読むことはなく、
+このキーワードを使わない計算はこのファイルを書きも消しもしません。以下にファイル例を記載します。</div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Shifted block BiCG (SpectrumBlock = 1), one line for each eigenstate.
+# threshold (Frobenius norm of the residual block) = 9.99999999999999980e-13
+# idx  n_op  n_block  n_single  n_zero  iteration  status  products_block  products_single  residual_block
+    0     4     4     0     0       331      0           2648              0     9.172515047925972e-13
+</pre></div>
+</div>
+<section id="id1">
+<h2>ファイル名<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>##_SpectrumBlock.dat</p></li>
+</ul>
+<p>##はModParaファイル内の[string02]で指定されるヘッダを表します。</p>
+</section>
+<section id="id2">
+<h2>ファイル形式<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>1-3行: ヘッダ (2行目: 閾値 <span class="math notranslate nohighlight">\(10^{-{\rm LanczosEps}}\)</span>。残差ブロックのフロベニウスノルムと比較されます)</p></li>
+<li><p>4行-: [int01] [int02] [int03] [int04] [int05] [int06] [int07] [int08] [int09] [double01]</p></li>
+</ul>
+</section>
+<section id="id3">
+<h2>パラメータ<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h2>
+<ul>
+<li><p>[int01]</p>
+<p><strong>形式 :</strong> int型</p>
+<p><strong>説明 :</strong> 固有状態の番号 <span class="math notranslate nohighlight">\(n\)</span>。</p>
+</li>
+<li><p>[int02]</p>
+<p><strong>形式 :</strong> int型</p>
+<p><strong>説明 :</strong> 演算子セットの数 (<code class="docutils literal notranslate"><span class="pre">SpectrumNumOp</span></code>)。固有状態の計算が完了した場合、[int03]、[int04]、[int05] の和です。</p>
+</li>
+<li><p>[int03]</p>
+<p><strong>形式 :</strong> int型</p>
+<p><strong>説明 :</strong> ブロック解法でスペクトルを得たケットの数。
+ブロックを作らなかった場合、およびブロック解法を打ち切った場合は 0 です。</p>
+</li>
+<li><p>[int04]</p>
+<p><strong>形式 :</strong> int型</p>
+<p><strong>説明 :</strong> シフト型BiCG法で単独に解いたケットの数。それより前のケットに線形従属なためブロックから外したケット、
+ブロックを作らなかった場合([int07] = <span class="math notranslate nohighlight">\(-1\)</span>)の唯一の独立なケット、
+およびフォールバックした場合のブロックのケットです。</p>
+</li>
+<li><p>[int05]</p>
+<p><strong>形式 :</strong> int型</p>
+<p><strong>説明 :</strong> ノルムがゼロのケットの数 (スペクトルはゼロ)。</p>
+</li>
+<li><p>[int06]</p>
+<p><strong>形式 :</strong> int型</p>
+<p><strong>説明 :</strong> ブロック解法の反復回数。</p>
+</li>
+<li><p>[int07]</p>
+<p><strong>形式 :</strong> int型</p>
+<p><strong>説明 :</strong> ブロック解法の終了状態。0: 収束、<span class="math notranslate nohighlight">\(-1\)</span>: ブロックを作らなかった、
+1: <code class="docutils literal notranslate"><span class="pre">Lanczos_max</span></code> に到達、2: ある周波数でその反復の解が存在しない、4: ブレークダウン、
+5: 有限でない数が現れた、6: ブロックが線形従属になった、7: ソルバーを初期化できなかった。
+0 と <span class="math notranslate nohighlight">\(-1\)</span> 以外の場合、ブロックのケットは単独で解かれます (フォールバック)。</p>
+</li>
+<li><p>[int08]</p>
+<p><strong>形式 :</strong> int型</p>
+<p><strong>説明 :</strong> ブロック解法でのハミルトニアンとの積の回数
+(<span class="math notranslate nohighlight">\(2 \times\)</span> ブロックのケット数 <span class="math notranslate nohighlight">\(\times\)</span> [int06])。打ち切った場合も含みます。</p>
+</li>
+<li><p>[int09]</p>
+<p><strong>形式 :</strong> int型</p>
+<p><strong>説明 :</strong> [int04] のケットを解く際のハミルトニアンとの積の回数。</p>
+</li>
+<li><p>[double01]</p>
+<p><strong>形式 :</strong> double型</p>
+<p><strong>説明 :</strong> 最後の反復の後の残差ブロックのフロベニウスノルム (漸化式による値) の、周波数についての最大値。
+ブロック解法が収束した場合は閾値以下、ブロックを作らなかった場合は 0、フォールバックした場合は <code class="docutils literal notranslate"><span class="pre">nan</span></code> です。</p>
+</li>
+</ul>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<p class="logo">
+  <a href="../../index.html">
+    <img class="logo" src="../../_static/logo_HPhi.png" alt="Logo" />
+    
+  </a>
+</p>
+
+
+
+
+
+
+
+
+<h3>ナビゲーション</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction_ja.html">1. What is <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span>?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howtouse/ho-index.html">2. How to use <span class="math notranslate nohighlight">\({\mathcal H}\Phi\)</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/tu-index.html">3. チュートリアル</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../fi-index.html">4. ファイルフォーマット</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../standardmode_ja/index_standardmode_ja.html">4.1. スタンダードモード用入力ファイル</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../expertmode_ja/index_expertmode_ja.html">4.2. エキスパートモード用入力ファイル</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index_outputfiles_ja.html">4.3. 出力ファイル</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="index_outputfiles_ja.html#id2">4.3.1. クイックリファレンス</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index_outputfiles_ja.html#id3">4.3.2. 詳細仕様</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../algorithm/al-index.html">5. アルゴリズム</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../technical/index.html">6. 技術詳細</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../related/index.html">7. 関連ツール</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../acknowledgement_ja.html">8. 謝辞</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../fi-index.html"><span class="section-number">4. </span>ファイルフォーマット</a><ul>
+  <li><a href="index_outputfiles_ja.html"><span class="section-number">4.3. </span>出力ファイル</a><ul>
+      <li>Previous: <a href="KPMMoments_ja.html" title="前の章へ">KPMMoments.dat</a></li>
+      <li>Next: <a href="TMcomponents_ja.html" title="次の章へ">TMcomponents.dat</a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">クイック検索</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="検索" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2022, The University of Tokyo.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../_sources/filespecification/outputfiles_ja/SpectrumBlock_ja.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

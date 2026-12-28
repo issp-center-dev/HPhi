@@ -14,6 +14,7 @@ var CalcSpectrumByBiCG_8c =
     [ "BiCGStageName", "CalcSpectrumByBiCG_8c.html#ad49c2afa34f6a97a81534fa7c86bf299", null ],
     [ "BiCGStatusReason", "CalcSpectrumByBiCG_8c.html#a7f06b9308e6b4583c63e76397f31c6f9", null ],
     [ "CalcSpectrumByBiCG", "CalcSpectrumByBiCG_8c.html#a8292fb5edd74e0b5462dd5672b640e48", null ],
+    [ "GetBiCGProductCount", "CalcSpectrumByBiCG_8c.html#a18fd8b8e61da699e7d0a29152cbc42c4", null ],
     [ "InitShadowRes", "CalcSpectrumByBiCG_8c.html#ad1927d2e76ab856a12ac639417c4c99f", null ],
     [ "IsFiniteComplex", "CalcSpectrumByBiCG_8c.html#a4e1228841c27f81510971b5550f7b814", null ],
     [ "OutputTMComponents_BiCG", "CalcSpectrumByBiCG_8c.html#aff7084decdcdad72ca2dfa626e62ca8c", null ],
@@ -24,5 +25,6 @@ var CalcSpectrumByBiCG_8c =
     [ "PrintBiCGStatusTrace", "CalcSpectrumByBiCG_8c.html#a5deaaa09c542f19558df8912c03964da", null ],
     [ "ReadTMComponents_BiCG", "CalcSpectrumByBiCG_8c.html#a864e8b92d9790a7975f9fa2153ca3fa5", null ],
     [ "ReplayBiCGSpectrum", "CalcSpectrumByBiCG_8c.html#a297a0b68f88c5f0317f5776fea3465d1", null ],
-    [ "zgtsv_", "CalcSpectrumByBiCG_8c.html#ac3fd822f250318716e3fa5aecfd158d9", null ]
+    [ "zgtsv_", "CalcSpectrumByBiCG_8c.html#ac3fd822f250318716e3fa5aecfd158d9", null ],
+    [ "nBiCGProduct", "CalcSpectrumByBiCG_8c.html#a32f16fe30f86b269968f3229696b4d3a", null ]
 ];

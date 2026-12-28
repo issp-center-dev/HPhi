@@ -133,6 +133,8 @@ $(function(){initNavTree('check_8c.html','',''); });
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a2a2e37cb54bbd84535727dfb36b9978b" id="r_a2a2e37cb54bbd84535727dfb36b9978b"><td class="memItemLeft" align="right" valign="top">static double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a2e37cb54bbd84535727dfb36b9978b">SpectrumBlockMemory</a> (const struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>)</td></tr>
+<tr class="memdesc:a2a2e37cb54bbd84535727dfb36b9978b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Memory of the shifted block BiCG method (SpectrumBlock = 1) in GB, in addition to the vectors of the one-by-one solve; 0 without the keyword.  <br /></td></tr>
 <tr class="memitem:a5b7fbf486ba8e11cfc972c2af0611193" id="r_a5b7fbf486ba8e11cfc972c2af0611193"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b7fbf486ba8e11cfc972c2af0611193">check</a> (struct <a class="el" href="structBindStruct.html">BindStruct</a> *<a class="el" href="struct_8h.html#a2e5276e30c3a9c9155e407ab3e645567">X</a>)</td></tr>
 <tr class="memdesc:a5b7fbf486ba8e11cfc972c2af0611193"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate Hilbert space dimension and validate MPI decomposition.  <br /></td></tr>
 </table>
@@ -200,11 +202,49 @@ Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 <dd>
 Kazuyoshi Yoshimi (The University of Tokyo) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="check_8c_source.html#l00079">79</a> of file <a class="el" href="check_8c_source.html">check.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="check_8c_source.html#l00108">108</a> of file <a class="el" href="check_8c_source.html">check.c</a>.</p>
 
-<p class="reference">References <a class="el" href="sz_8c_source.html#l00650">Binomial()</a>, <a class="el" href="DefCommon_8h_source.html#l00086">CALCSPEC_NOT</a>, <a class="el" href="ErrorMessage_8c_source.html#l00112">cErrNoModel</a>, <a class="el" href="global_8c_source.html#l00032">cFileNameCheckMemory</a>, <a class="el" href="global_8c_source.html#l00033">cFileNameCheckSdim</a>, <a class="el" href="DefCommon_8h_source.html#l00025">CG</a>, <a class="el" href="CheckMPI_8c_source.html#l00069">CheckMPI()</a>, <a class="el" href="CheckMPI_8c_source.html#l00544">CheckMPI_Summary()</a>, <a class="el" href="FileIO_8c_source.html#l00027">childfopenMPI()</a>, <a class="el" href="symmetry__state__enumerator_8c_source.html#l00178">ComputeSymmetryFermionGCDimension()</a>, <a class="el" href="symmetry__state__enumerator_8c_source.html#l00122">ComputeSymmetryKondoDimension()</a>, <a class="el" href="symmetry__state__enumerator_8c_source.html#l00145">ComputeSymmetryNConservedDimension()</a>, <a class="el" href="DefCommon_8h_source.html#l00027">cTPQ</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="DefCommon_8h_source.html#l00024">FullDiag</a>, <a class="el" href="bitcalc_8c_source.html#l00496">GetLocal2Sz()</a>, <a class="el" href="bitcalc_8c_source.html#l00143">GetSplitBitForGeneralSpin()</a>, <a class="el" href="DefCommon_8h_source.html#l00049">Hubbard</a>, <a class="el" href="DefCommon_8h_source.html#l00052">HubbardGC</a>, <a class="el" href="DefCommon_8h_source.html#l00055">HubbardNConserved</a>, <a class="el" href="DefCommon_8h_source.html#l00051">Kondo</a>, <a class="el" href="DefCommon_8h_source.html#l00054">KondoGC</a>, <a class="el" href="DefCommon_8h_source.html#l00061">KondoNConserved</a>, <a class="el" href="DefCommon_8h_source.html#l00022">Lanczos</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00400">MaxMPI_d()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00378">MaxMPI_li()</a>, <a class="el" href="global_8h_source.html#l00024">MPIFALSE</a>, <a class="el" href="DefCommon_8h_source.html#l00050">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00053">SpinGC</a>, <a class="el" href="DefCommon_8h_source.html#l00056">SpinlessFermion</a>, <a class="el" href="DefCommon_8h_source.html#l00057">SpinlessFermionGC</a>, <a class="el" href="global_8c_source.html#l00209">stdoutMPI</a>, <a class="el" href="DefCommon_8h_source.html#l00026">TimeEvolution</a>, <a class="el" href="DefCommon_8h_source.html#l00058">tJ</a>, <a class="el" href="DefCommon_8h_source.html#l00059">tJGC</a>, <a class="el" href="DefCommon_8h_source.html#l00060">tJNConserved</a>, <a class="el" href="DefCommon_8h_source.html#l00023">TPQCalc</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+<p class="reference">References <a class="el" href="sz_8c_source.html#l00650">Binomial()</a>, <a class="el" href="DefCommon_8h_source.html#l00086">CALCSPEC_NOT</a>, <a class="el" href="ErrorMessage_8c_source.html#l00112">cErrNoModel</a>, <a class="el" href="global_8c_source.html#l00032">cFileNameCheckMemory</a>, <a class="el" href="global_8c_source.html#l00033">cFileNameCheckSdim</a>, <a class="el" href="DefCommon_8h_source.html#l00025">CG</a>, <a class="el" href="CheckMPI_8c_source.html#l00069">CheckMPI()</a>, <a class="el" href="CheckMPI_8c_source.html#l00544">CheckMPI_Summary()</a>, <a class="el" href="FileIO_8c_source.html#l00027">childfopenMPI()</a>, <a class="el" href="symmetry__state__enumerator_8c_source.html#l00178">ComputeSymmetryFermionGCDimension()</a>, <a class="el" href="symmetry__state__enumerator_8c_source.html#l00122">ComputeSymmetryKondoDimension()</a>, <a class="el" href="symmetry__state__enumerator_8c_source.html#l00145">ComputeSymmetryNConservedDimension()</a>, <a class="el" href="DefCommon_8h_source.html#l00027">cTPQ</a>, <a class="el" href="global_8h_source.html#l00025">FALSE</a>, <a class="el" href="setmemory_8c_source.html#l00105">free_li_2d_allocate()</a>, <a class="el" href="DefCommon_8h_source.html#l00024">FullDiag</a>, <a class="el" href="bitcalc_8c_source.html#l00496">GetLocal2Sz()</a>, <a class="el" href="bitcalc_8c_source.html#l00143">GetSplitBitForGeneralSpin()</a>, <a class="el" href="DefCommon_8h_source.html#l00049">Hubbard</a>, <a class="el" href="DefCommon_8h_source.html#l00052">HubbardGC</a>, <a class="el" href="DefCommon_8h_source.html#l00055">HubbardNConserved</a>, <a class="el" href="DefCommon_8h_source.html#l00051">Kondo</a>, <a class="el" href="DefCommon_8h_source.html#l00054">KondoGC</a>, <a class="el" href="DefCommon_8h_source.html#l00061">KondoNConserved</a>, <a class="el" href="DefCommon_8h_source.html#l00022">Lanczos</a>, <a class="el" href="setmemory_8c_source.html#l00091">li_2d_allocate()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00400">MaxMPI_d()</a>, <a class="el" href="wrapperMPI_8c_source.html#l00378">MaxMPI_li()</a>, <a class="el" href="global_8h_source.html#l00024">MPIFALSE</a>, <a class="el" href="check_8c_source.html#l00064">SpectrumBlockMemory()</a>, <a class="el" href="DefCommon_8h_source.html#l00050">Spin</a>, <a class="el" href="DefCommon_8h_source.html#l00053">SpinGC</a>, <a class="el" href="DefCommon_8h_source.html#l00056">SpinlessFermion</a>, <a class="el" href="DefCommon_8h_source.html#l00057">SpinlessFermionGC</a>, <a class="el" href="global_8c_source.html#l00210">stdoutMPI</a>, <a class="el" href="DefCommon_8h_source.html#l00026">TimeEvolution</a>, <a class="el" href="DefCommon_8h_source.html#l00058">tJ</a>, <a class="el" href="DefCommon_8h_source.html#l00059">tJGC</a>, <a class="el" href="DefCommon_8h_source.html#l00060">tJNConserved</a>, <a class="el" href="DefCommon_8h_source.html#l00023">TPQCalc</a>, <a class="el" href="global_8h_source.html#l00026">TRUE</a>, and <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00768">main()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l01974">MakeExcitedList()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="HPhiMain_8c_source.html#l00768">main()</a>, and <a class="el" href="CalcSpectrum_8c_source.html#l02002">MakeExcitedList()</a>.</p>
+
+</div>
+</div>
+<a id="a2a2e37cb54bbd84535727dfb36b9978b" name="a2a2e37cb54bbd84535727dfb36b9978b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2a2e37cb54bbd84535727dfb36b9978b">&#9670;&#160;</a></span>SpectrumBlockMemory()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">double SpectrumBlockMemory </td>
+          <td>(</td>
+          <td class="paramtype">const struct <a class="el" href="structBindStruct.html">BindStruct</a> *</td>          <td class="paramname"><span class="paramname"><em>X</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Memory of the shifted block BiCG method (SpectrumBlock = 1) in GB, in addition to the vectors of the one-by-one solve; 0 without the keyword. </p>
+<p>With M operator sets, N_bra bra sets (0 without bras), N_l = N_bra with bras and M otherwise, N_out = max(N_bra, 1) and N_z frequencies:</p><ul>
+<li>7 M + N_bra vectors of the Hilbert space: the kets, the four blocks of the iteration, the two blocks kept by the library, and the bras;</li>
+<li>N_z (3 M^2 + 2 N_l M + N_out M) complex numbers which do not depend on the dimension: in the library ulu, ulu_new and gmat (M, M, N_z) and dmat (N_l, M, N_z), in HPhi the projected solutions x (N_l, M, N_z) and the spectra of all the operator sets (N_out, M, N_z);</li>
+<li>2 M N_z integers (the pivots upiv and upiv_new of the library). All the numbers are counted as double (no integer product which could overflow). </li>
+</ul>
+
+<p class="definition">Definition at line <a class="el" href="check_8c_source.html#l00064">64</a> of file <a class="el" href="check_8c_source.html">check.c</a>.</p>
+
+<p class="reference">References <a class="el" href="struct_8c_source.html#l00020">X</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="check_8c_source.html#l00108">check()</a>.</p>
 
 </div>
 </div>

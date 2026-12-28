@@ -442,6 +442,13 @@ It composes with <code class="docutils literal notranslate"><span class="pre">Sp
 ket <span class="math notranslate nohighlight">\(\times\)</span> bra grid is evaluated in one run). The default <span class="math notranslate nohighlight">\(1\)</span>
 keeps the single-bra behavior.</p>
 </li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SpectrumBlock</span></code></p>
+<p><strong>Type :</strong> Int (default value: 0)</p>
+<p><strong>Description :</strong> When 1, the kets of the operator sets of <code class="docutils literal notranslate"><span class="pre">SpectrumNumOp</span></code>
+are the right-hand sides of one shifted block BiCG solve for each eigenstate,
+instead of one shifted BiCG solve for each operator set. The same files are written.
+See <a class="reference internal" href="#subsec-modpara-block"><span class="std std-ref">Shifted block BiCG method (several operators in one solve)</span></a>. The default <span class="math notranslate nohighlight">\(0\)</span> keeps the one-by-one solves.</p>
+</li>
 <li><p><code class="docutils literal notranslate"><span class="pre">SpectrumProjectWindow</span></code></p>
 <p><strong>Type :</strong> Double (default value: 0)</p>
 <p><strong>Description :</strong> Energy window <span class="math notranslate nohighlight">\(\Delta\)</span> of the projected
@@ -468,20 +475,165 @@ excitations that keep the Hilbert space (e.g. pair excitations in HubbardGC).
 The default <span class="math notranslate nohighlight">\(0\)</span> disables the projection.</p>
 </li>
 </ul>
+<section id="shifted-block-bicg-method-several-operators-in-one-solve">
+<span id="subsec-modpara-block"></span><h3>Shifted block BiCG method (several operators in one solve)<a class="headerlink" href="#shifted-block-bicg-method-several-operators-in-one-solve" title="Link to this heading">¶</a></h3>
+<p>With <code class="docutils literal notranslate"><span class="pre">SpectrumLoopExct</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span> and <code class="docutils literal notranslate"><span class="pre">SpectrumNumOp</span></code> <span class="math notranslate nohighlight">\(=M&gt;1\)</span>,
+the Green’s functions of <span class="math notranslate nohighlight">\(M\)</span> operator sets are computed for each eigenstate <span class="math notranslate nohighlight">\(|n\rangle\)</span>,</p>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-1">
+<span class="eqno">(4.7)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-1" title="Link to this equation">¶</a></span>\[G_{ba}(z) = \langle n|B_b^{\dagger}\,(z-{\cal H})^{-1} A_a|n\rangle ,
+\qquad a = 0, \ldots, M-1 ,\]</div>
+<p>where the bra operators <span class="math notranslate nohighlight">\(B_b\)</span> are those of <code class="docutils literal notranslate"><span class="pre">SpectrumNumBra</span></code> <span class="math notranslate nohighlight">\(&gt;1\)</span>, and
+<span class="math notranslate nohighlight">\(B=A_a\)</span> (only the diagonal elements) otherwise.
+By default the linear equations <span class="math notranslate nohighlight">\((z-{\cal H})|x_a\rangle = A_a|n\rangle\)</span> are solved
+one after another with the shifted BiCG method.
+When <code class="docutils literal notranslate"><span class="pre">SpectrumBlock</span></code> = 1, the <span class="math notranslate nohighlight">\(M\)</span> kets <span class="math notranslate nohighlight">\(A_a|n\rangle\)</span> are the right-hand sides of
+one solve with the shifted block BiCG method of the <span class="math notranslate nohighlight">\(K\omega\)</span> library: the solutions for all
+the kets and all the frequencies are taken from one block Krylov subspace, which is built with
+<span class="math notranslate nohighlight">\(M\)</span> vectors in each iteration.</p>
+<p>Nothing else changes in the input, and the same files
+<code class="docutils literal notranslate"><span class="pre">**_DynamicalGreen_</span></code><span class="math notranslate nohighlight">\(n\)</span><code class="docutils literal notranslate"><span class="pre">_</span></code><span class="math notranslate nohighlight">\(a\)</span><code class="docutils literal notranslate"><span class="pre">.dat</span></code> (or
+<code class="docutils literal notranslate"><span class="pre">**_DynamicalGreen_</span></code><span class="math notranslate nohighlight">\(n\)</span><code class="docutils literal notranslate"><span class="pre">_</span></code><span class="math notranslate nohighlight">\(a\)</span><code class="docutils literal notranslate"><span class="pre">_</span></code><span class="math notranslate nohighlight">\(b\)</span><code class="docutils literal notranslate"><span class="pre">.dat</span></code> with bra sets)
+are written with the same contents (see the stopping criterion below).
+What the block solver did is recorded in <a class="reference internal" href="../outputfiles_en/SpectrumBlock_en.html#subsec-spectrumblock"><span class="std std-ref">##_SpectrumBlock.dat</span></a>.</p>
+<p><strong>Stopping criterion.</strong> The one-by-one solve stops when the 2-norm of the residual vector is
+below <span class="math notranslate nohighlight">\(10^{-{\rm LanczosEps}}\)</span> at all the frequencies.
+The block solve stops when the Frobenius norm of the residual block (the square root of the sum
+of the squares of the 2-norms of the residuals of the <span class="math notranslate nohighlight">\(M\)</span> kets) is not larger than
+<span class="math notranslate nohighlight">\(10^{-{\rm LanczosEps}}\)</span> at all the frequencies; the residual of each ket then satisfies the
+criterion of the one-by-one solve. Both are the residuals given by the recurrences.
+<code class="docutils literal notranslate"><span class="pre">Lanczos_max</span></code> is the largest number of iterations of the block solve; one iteration takes
+<span class="math notranslate nohighlight">\(2M\)</span> products with the Hamiltonian (two for each ket, as one iteration of the shifted BiCG
+method takes two).</p>
+<p><strong>Kets which cannot be in the block.</strong> The right-hand sides of a block must be linearly
+independent. Before the solve the kets are examined in their order:</p>
+<ul class="simple">
+<li><p>a ket whose norm is below <span class="math notranslate nohighlight">\(10^{-15}\)</span> has a zero spectrum (as in the one-by-one solves);</p></li>
+<li><p>a ket whose distance to the span of the kets before it is not larger than <span class="math notranslate nohighlight">\(10^{-6}\)</span> times
+its norm (for example the same operator given twice, or <span class="math notranslate nohighlight">\(S^z\)</span> at the last site of a state
+with <span class="math notranslate nohighlight">\(S^z_{\rm total}=0\)</span> after all the other sites) is left out of the block and solved
+alone with the shifted BiCG method;</p></li>
+<li><p>the others form the block. If fewer than two kets are left, no block is formed.</p></li>
+</ul>
+<p><strong>Fallback.</strong> When the block solve does not end with convergence (the limit <code class="docutils literal notranslate"><span class="pre">Lanczos_max</span></code> is
+reached, a block becomes linearly dependent in the iteration, a breakdown, or a number which is
+not finite), its result is discarded and every ket of the block is solved alone with the shifted
+BiCG method. The result, or the error message when these solves do not converge either, is
+therefore that of the one-by-one solves. The standard output and <code class="docutils literal notranslate"><span class="pre">##_SpectrumBlock.dat</span></code> say
+when this happened.</p>
+<p><strong>Cost.</strong> The number of the products with the Hamiltonian is not always smaller than that of the
+one-by-one solves. The following numbers were measured for the ground state
+with <code class="docutils literal notranslate"><span class="pre">LanczosEps</span></code> = 10 and 21 frequencies; “ratio” is the number of products of the block solve
+divided by that of the <span class="math notranslate nohighlight">\(M\)</span> one-by-one solves.</p>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-number">Table 4.3 </span><span class="caption-text">Products with the Hamiltonian: block / one by one = ratio</span><a class="headerlink" href="#id1" title="Link to this table">¶</a></caption>
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 6.0%" />
+<col style="width: 15.0%" />
+<col style="width: 15.0%" />
+<col style="width: 15.0%" />
+<col style="width: 15.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Model, operators</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\eta\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(M=2\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(M=3\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(M=4\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(M=8\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Heisenberg chain, 16 sites, <span class="math notranslate nohighlight">\(S^z_{\rm total}=0\)</span> (dimension 12870), <span class="math notranslate nohighlight">\(S^z_i\)</span></p></td>
+<td><p>0.3</p></td>
+<td><p>1084 / 1092 = 0.99</p></td>
+<td><p>1608 / 1636 = 0.98</p></td>
+<td><p>2128 / 2176 = 0.98</p></td>
+<td><p>3760 / 4348 = 0.86</p></td>
+</tr>
+<tr class="row-odd"><td></td>
+<td><p>0.1</p></td>
+<td><p>3224 / 3192 = 1.01</p></td>
+<td><p>4896 / 4764 = 1.03</p></td>
+<td><p>6088 / 6340 = 0.96</p></td>
+<td><p>10576 / 12748 = 0.83</p></td>
+</tr>
+<tr class="row-even"><td><p>Hubbard chain, 8 sites, <span class="math notranslate nohighlight">\(U/t=4\)</span>, half filling (dimension 4900), <span class="math notranslate nohighlight">\(n_{i\uparrow}\)</span></p></td>
+<td><p>0.3</p></td>
+<td><p>2572 / 2574 = 1.00</p></td>
+<td><p>3798 / 3858 = 0.98</p></td>
+<td><p>4704 / 5128 = 0.92</p></td>
+<td><p>7520 / 10242 = 0.73</p></td>
+</tr>
+<tr class="row-odd"><td></td>
+<td><p>0.1</p></td>
+<td><p>6720 / 6538 = 1.03</p></td>
+<td><p>9600 / 9834 = 0.98</p></td>
+<td><p>9016 / 13160 = 0.69</p></td>
+<td><p>14224 / 26166 = 0.54</p></td>
+</tr>
+<tr class="row-even"><td><p>Spin chain with a complex Hamiltonian, 10 sites, SpinGC (dimension 1024), <span class="math notranslate nohighlight">\(S^+_i\)</span></p></td>
+<td><p>0.3</p></td>
+<td><p>1016 / 1024 = 0.99</p></td>
+<td><p>1398 / 1534 = 0.91</p></td>
+<td><p>1816 / 2044 = 0.89</p></td>
+<td><p>2768 / 4094 = 0.68</p></td>
+</tr>
+<tr class="row-odd"><td></td>
+<td><p>0.1</p></td>
+<td><p>2928 / 2914 = 1.00</p></td>
+<td><p>3834 / 4374 = 0.88</p></td>
+<td><p>4192 / 5848 = 0.72</p></td>
+<td><p>3744 / 11686 = 0.32</p></td>
+</tr>
+</tbody>
+</table>
+<p>(<span class="math notranslate nohighlight">\(\eta\)</span> is <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code>; <span class="math notranslate nohighlight">\(\omega\)</span> runs from <span class="math notranslate nohighlight">\(-1\)</span> to 7, from <span class="math notranslate nohighlight">\(-2\)</span> to 14 and from <span class="math notranslate nohighlight">\(-1\)</span> to 9 for the three models.)
+With <span class="math notranslate nohighlight">\(\eta = 0.02\)</span> the solves of the first two models did not all reach this threshold:
+the one-by-one solves stopped with a number which is not finite, and the block solve
+converged for some <span class="math notranslate nohighlight">\(M\)</span> and reached <code class="docutils literal notranslate"><span class="pre">Lanczos_max</span></code> = 5000 for others
+(the kets are then solved one by one, after the products of the block solve have been spent).</p>
+<p>For these models the block solve saves little for a few kets and more for many kets;
+it saves the most when the block Krylov subspace
+comes close to the whole Hilbert space (small systems, many kets).
+This is not the whole cost. Besides the <span class="math notranslate nohighlight">\(2M\)</span> products, each iteration of the block solve computes
+<span class="math notranslate nohighlight">\(8M^2 + 4M\)</span> inner products of vectors of the Hilbert space inside the library
+(the matrices <span class="math notranslate nohighlight">\(W^{\dagger}V\)</span> and <span class="math notranslate nohighlight">\(W^{\dagger}{\cal H}V\)</span>, the second orthogonalization against the
+two previous blocks, and the orthonormalization of the two new blocks),
+<span class="math notranslate nohighlight">\(M N_l\)</span> inner products for the projections (<span class="math notranslate nohighlight">\(N_l\)</span> is the number of bra sets when
+<code class="docutils literal notranslate"><span class="pre">SpectrumNumBra</span></code> <span class="math notranslate nohighlight">\(&gt;1\)</span>, and <span class="math notranslate nohighlight">\(M\)</span> otherwise), and about <span class="math notranslate nohighlight">\(10M^2\)</span> vector updates,
+whereas the <span class="math notranslate nohighlight">\(M\)</span> one-by-one solves need a number of these operations which is proportional to <span class="math notranslate nohighlight">\(M\)</span>
+for the same number of products. This work grows as <span class="math notranslate nohighlight">\(M^2\)</span>, and it is why the elapsed time can be
+longer even when the number of products is the same or smaller.
+Check the gain for the model at hand with <code class="docutils literal notranslate"><span class="pre">##_SpectrumBlock.dat</span></code> before a large calculation.</p>
+<p><strong>Memory.</strong> The block solve keeps seven vectors of the dimension of the Hilbert space for each
+operator set (the kets, four blocks of the iteration and two blocks inside the library) and one
+for each bra set (when <code class="docutils literal notranslate"><span class="pre">SpectrumNumBra</span></code> <span class="math notranslate nohighlight">\(&gt;1\)</span>), in addition to the vectors of the one-by-one solve, which does not depend on
+<span class="math notranslate nohighlight">\(M\)</span>. It also keeps <span class="math notranslate nohighlight">\(N_{\omega}(3M^2 + 2N_lM + N_{\rm out}M)\)</span> complex numbers which do not
+depend on the dimension (<span class="math notranslate nohighlight">\(N_{\omega}\)</span> = <code class="docutils literal notranslate"><span class="pre">NOmega</span></code>, <span class="math notranslate nohighlight">\(N_{\rm bra}\)</span> = <code class="docutils literal notranslate"><span class="pre">SpectrumNumBra</span></code>, <span class="math notranslate nohighlight">\(N_{\rm out} = \max(N_{\rm bra}, 1)\)</span>):
+the factorized blocks of each frequency in the library, the projected solutions and the spectra.
+The estimate in <code class="docutils literal notranslate"><span class="pre">CHECK_Memory.dat</span></code> includes both.</p>
+<p><strong>Restrictions.</strong> <code class="docutils literal notranslate"><span class="pre">SpectrumBlock</span></code> = 1 requires <code class="docutils literal notranslate"><span class="pre">CalcType</span></code> CG, <code class="docutils literal notranslate"><span class="pre">CalcSpec</span></code> = Normal,
+<code class="docutils literal notranslate"><span class="pre">SpectrumLoopExct</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span> and <code class="docutils literal notranslate"><span class="pre">SpectrumNumOp</span></code> <span class="math notranslate nohighlight">\(&gt;1\)</span>. It cannot be used with
+<code class="docutils literal notranslate"><span class="pre">SpectrumProjectWindow</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span>, with the Sakurai-Sugiura method or with the kernel polynomial
+method, and there is no restart of a block solve. The files <code class="docutils literal notranslate"><span class="pre">residual.dat</span></code>, <code class="docutils literal notranslate"><span class="pre">bicg_status.dat</span></code>
+and <code class="docutils literal notranslate"><span class="pre">##_TMComponents.dat</span></code> are written only by the one-by-one solves.
+The dimension of the Hilbert space per process must be at most <span class="math notranslate nohighlight">\(2^{31} - 2\)</span>.</p>
+</section>
 <section id="sakurai-sugiura-method-eigenvalues-inside-a-circle">
 <span id="subsec-modpara-ss"></span><h3>Sakurai-Sugiura method (eigenvalues inside a circle)<a class="headerlink" href="#sakurai-sugiura-method-eigenvalues-inside-a-circle" title="Link to this heading">¶</a></h3>
 <p>When <code class="docutils literal notranslate"><span class="pre">SSNumQuad</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span>, the dynamical Green’s function is computed
 at the points</p>
-<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-1">
-<span class="eqno">(4.7)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-1" title="Link to this equation">¶</a></span>\[z_j = {\rm Re}\,{\tt OmegaOrg} + {\tt SSCenter} + {\tt SSRadius}\, e^{i \theta_j},
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-2">
+<span class="eqno">(4.8)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-2" title="Link to this equation">¶</a></span>\[z_j = {\rm Re}\,{\tt OmegaOrg} + {\tt SSCenter} + {\tt SSRadius}\, e^{i \theta_j},
 \qquad \theta_j = \frac{2\pi (j - 1/2)}{\tt SSNumQuad}
 \quad (j = 1, \cdots, {\tt SSNumQuad})\]</div>
 <p>on a circle of the complex frequency plane instead of the grid of
 <code class="docutils literal notranslate"><span class="pre">OmegaMin</span></code>, <code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code> and <code class="docutils literal notranslate"><span class="pre">NOmega</span></code> (these three, <code class="docutils literal notranslate"><span class="pre">OmegaIm</span></code> and the imaginary
 part of <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code> are not used), and the Sakurai-Sugiura method extracts its poles and residues
 inside the circle from these values:</p>
-<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-2">
-<span class="eqno">(4.8)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-2" title="Link to this equation">¶</a></span>\[G(z) = \langle \Phi | \hat{B}^\dagger (z - \hat{\cal H})^{-1} \hat{A} | \Phi \rangle
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-3">
+<span class="eqno">(4.9)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-3" title="Link to this equation">¶</a></span>\[G(z) = \langle \Phi | \hat{B}^\dagger (z - \hat{\cal H})^{-1} \hat{A} | \Phi \rangle
 = \sum_n \frac{\langle \Phi | \hat{B}^\dagger | n \rangle \langle n | \hat{A} | \Phi \rangle}{z - E_n} .\]</div>
 <p>The poles are the eigenvalues <span class="math notranslate nohighlight">\(E_n\)</span> of the Hamiltonian (in the sector reached by the
 excitation operator) to which the excited state has a non-zero weight,
@@ -549,16 +701,16 @@ of the method (<span class="math notranslate nohighlight">\(0 \le\)</span> <code
 <p>When <code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code> <span class="math notranslate nohighlight">\(&gt;0\)</span>, the dynamical Green’s function on the frequency grid of
 <code class="docutils literal notranslate"><span class="pre">OmegaMin</span></code>, <code class="docutils literal notranslate"><span class="pre">OmegaMax</span></code> and <code class="docutils literal notranslate"><span class="pre">NOmega</span></code> is computed by the kernel polynomial method (KPM)
 instead of the shifted BiCG method. The Chebyshev moments</p>
-<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-3">
-<span class="eqno">(4.9)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-3" title="Link to this equation">¶</a></span>\[\mu_n = \langle \Phi | \hat{B}^\dagger\, T_n(\tilde{\cal H})\, \hat{A} | \Phi \rangle
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-4">
+<span class="eqno">(4.10)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-4" title="Link to this equation">¶</a></span>\[\mu_n = \langle \Phi | \hat{B}^\dagger\, T_n(\tilde{\cal H})\, \hat{A} | \Phi \rangle
 \quad (n = 0, \cdots, N-1), \qquad
 \tilde{\cal H} = \frac{\hat{\cal H} - b}{a}, \quad
 a = \frac{({\tt KPMEmax} - {\tt KPMEmin})(1 + {\tt KPMMargin})}{2}, \quad
 b = \frac{{\tt KPMEmax} + {\tt KPMEmin}}{2}\]</div>
 <p>(<span class="math notranslate nohighlight">\(T_n\)</span>: Chebyshev polynomial, <span class="math notranslate nohighlight">\(N\)</span> = <code class="docutils literal notranslate"><span class="pre">KPMNumMoment</span></code>) are computed with the recursion
 <span class="math notranslate nohighlight">\(T_{n+1}(x) = 2 x T_n(x) - T_{n-1}(x)\)</span>, and the Green’s function is the series</p>
-<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-4">
-<span class="eqno">(4.10)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-4" title="Link to this equation">¶</a></span>\[G(z) = \langle \Phi | \hat{B}^\dagger (z - \hat{\cal H})^{-1} \hat{A} | \Phi \rangle
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-5">
+<span class="eqno">(4.11)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-5" title="Link to this equation">¶</a></span>\[G(z) = \langle \Phi | \hat{B}^\dagger (z - \hat{\cal H})^{-1} \hat{A} | \Phi \rangle
 \simeq \frac{1}{a s} \sum_{n=0}^{N-1} (2 - \delta_{n0})\, g_n\, \mu_n\, (\zeta - s)^n ,
 \qquad \zeta = \frac{z - b}{a}, \quad s = \sqrt{\zeta - 1}\sqrt{\zeta + 1}\]</div>
 <p>at <span class="math notranslate nohighlight">\(z = \omega +\)</span> <code class="docutils literal notranslate"><span class="pre">OmegaOrg</span></code> (the same <span class="math notranslate nohighlight">\(z\)</span> as in the BiCG method, with the imaginary
@@ -677,8 +829,8 @@ first-order Taylor propagation. Such inputs now fail validation; set
 <code class="docutils literal notranslate"><span class="pre">ExpandCoef=1</span></code> explicitly to retain that order, or select a higher order
 after checking convergence. Standard-mode inputs are unaffected because
 StdFace always writes this parameter.</p>
-<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-5">
-<span class="eqno">(4.11)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-5" title="Link to this equation">¶</a></span>\[\exp\left(-i \mathcal{H} \Delta t \right) = \sum_{i=0}^{N}\frac{1}{n!}\left(-i \mathcal{H} \Delta t \right)^n.\]</div>
+<div class="math notranslate nohighlight" id="equation-filespecification-expertmode-en-modpara-file-en-6">
+<span class="eqno">(4.12)<a class="headerlink" href="#equation-filespecification-expertmode-en-modpara-file-en-6" title="Link to this equation">¶</a></span>\[\exp\left(-i \mathcal{H} \Delta t \right) = \sum_{i=0}^{N}\frac{1}{n!}\left(-i \mathcal{H} \Delta t \right)^n.\]</div>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">ExpecInterval</span></code></p>
 <p><strong>Type :</strong> Int (positive integer)</p>
