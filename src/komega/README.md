@@ -2,7 +2,7 @@
 
 The Fortran sources and headers in this directory are verbatim copies of
 files in `src/` of Komega, https://github.com/issp-center-dev/Komega,
-at commit `e2777cf`. Do not edit them here: change them upstream and copy
+at commit `2b45969`. Do not edit them here: change them upstream and copy
 the new version (and update the commit above).
 
 | File | Content |
@@ -16,12 +16,6 @@ the new version (and update the commit above).
 | `komega.h` | C prototypes |
 
 `CMakeLists.txt` and `makefile_komega` belong to HPhi.
-
-Local change, to be made upstream too and dropped at the next copy:
-
-- `komega_bicg.F90`: the converged shifts are frozen (their pi is neither
-  scaled at a seed switch nor checked, also while restart data are replayed),
-  https://github.com/issp-center-dev/HPhi/issues/450.
 
 Differences from the upstream build:
 

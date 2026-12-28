@@ -157,6 +157,13 @@ void komega_cg_c_finalize();
  *   weight[a + nl*(b + nl*i)] : residue of g at eig[i]
  *     (<u_a|phi_i><phi_i|v_b> for a Hermitian H). The copies of a degenerate
  *     eigenvalue share its residue: only their sum is meaningful.
+ *   Accuracy: it can fall quickly with the number of eigenvalues inside the
+ *     circle per channel, while status[0] is 0 and the rank is below
+ *     nl*nmom; in the experiments listed in the manual (remarks of
+ *     komega_ss_eig) other nq, nmom and tol did not recover it. Use small
+ *     circles or more channels with independent vectors, and compare with
+ *     the eigenvalues from a second circle of another center and radius (an
+ *     indication, not a bound).
  *   status[0] : 0 success, 1 invalid argument, 2 LAPACK failed or a result
  *     overflowed,
  *     3 NaN or Inf in the input.
