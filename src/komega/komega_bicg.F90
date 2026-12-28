@@ -68,6 +68,7 @@
 !!        \f$\rho = \rho / (\pi_{\rm seed}^{\rm old} \pi_{\rm seed}^{\rm old})\f$
 !!      - \f$\{\pi_k = \pi_k / \pi_{\rm seed},\; \pi_k^{\rm old} =
 !!        \pi_k^{\rm old} / \pi_{\rm seed}^{\rm old}\}\f$
+!!        (only for \f$k\f$ which has not converged)
 !!      - if( \f$|{\boldsymbol r}| <\f$ Threshold) exit
 !!   - end do iteration
 !!- end do \f$j\f$
@@ -85,8 +86,15 @@ MODULE komega_bicg
   INTEGER :: bicg_diag_iter = 0
   INTEGER :: bicg_diag_seed = 0
   COMPLEX(8) :: bicg_diag_values(BICG_DIAG_VALUE_COUNT) = CMPLX(0d0, 0d0, KIND(0d0))
+  !
+  ! Residual norm of each converged shift, at the iteration where it converged
+  ! (0 if it was frozen while the restart data were replayed).
+  ! x, pi and pi_old of a converged shift are not updated any more.
+  !
+  REAL(8),ALLOCATABLE,SAVE :: res_conv(:)
 #if defined(__KOMEGA_THREAD)
-  !$OMP THREADPRIVATE(bicg_diag_stage, bicg_diag_iter, bicg_diag_seed, bicg_diag_values)
+  !$OMP THREADPRIVATE(bicg_diag_stage, bicg_diag_iter, bicg_diag_seed, bicg_diag_values, &
+  !$OMP &             res_conv)
 #endif
   !
 CONTAINS
@@ -341,8 +349,11 @@ SUBROUTINE komega_BICG_seed_switch(v2, v4, status)
      scale = 1d0 / CONJG(pi(iz_seed))
      CALL zscal(ndim, scale, v4, 1)
      !
+     ! The converged shifts are frozen: pi_seed is usually small, so that
+     ! scaling them at every seed switch would end in an overflow.
+     !
      scale = 1d0 / pi(iz_seed)
-     CALL zscal(nz,scale,pi,1)
+     WHERE(.NOT. lz_conv(1:nz)) pi(1:nz) = scale * pi(1:nz)
      !
      scale = 1d0 / pi_old(iz_seed)
      CALL zscal(ndim, scale, v3, 1)
@@ -350,7 +361,7 @@ SUBROUTINE komega_BICG_seed_switch(v2, v4, status)
      CALL zscal(ndim, scale, v5, 1)
      !
      scale = 1d0 / pi_old(iz_seed)
-     CALL zscal(nz,scale,pi_old,1)
+     WHERE(.NOT. lz_conv(1:nz)) pi_old(1:nz) = scale * pi_old(1:nz)
      !
      ! For restarting
      !
@@ -370,7 +381,7 @@ SUBROUTINE komega_BICG_seed_switch(v2, v4, status)
         !
         DO jter = 1, iter
            scale = 1d0 / pi_save(iz_seed, jter)
-           CALL zscal(nz,scale,pi_save(1:nz,jter),1)
+           WHERE(.NOT. lz_conv(1:nz)) pi_save(1:nz,jter) = scale * pi_save(1:nz,jter)
         END DO
         !
      END IF
@@ -412,7 +423,8 @@ SUBROUTINE komega_BICG_init(ndim0, nl0, nz0, x, z0, itermax0, threshold0, comm0)
   IF(PRESENT(comm0)) lmpi = .TRUE.
 #endif
   !
-  ALLOCATE(z(nz), v3(ndim), v5(ndim), pi(nz), pi_old(nz), p(nl,nz), lz_conv(nz))
+  ALLOCATE(z(nz), v3(ndim), v5(ndim), pi(nz), pi_old(nz), p(nl,nz), lz_conv(nz), &
+  &        res_conv(nz))
   CALL zcopy(nz,z0,1,z,1)
   v3(1:ndim) = CMPLX(0d0, 0d0, KIND(0d0))
   v5(1:ndim) = CMPLX(0d0, 0d0, KIND(0d0))
@@ -427,6 +439,7 @@ SUBROUTINE komega_BICG_init(ndim0, nl0, nz0, x, z0, itermax0, threshold0, comm0)
   z_seed = z(iz_seed)
   iter = 0
   lz_conv(1:nz) = .FALSE.
+  res_conv(1:nz) = 0d0
   bicg_diag_stage = 0
   bicg_diag_iter = 0
   bicg_diag_seed = iz_seed
@@ -472,6 +485,8 @@ SUBROUTINE komega_BICG_restart(ndim0, nl0, nz0, x, z0, itermax0, threshold0, sta
   INTEGER :: iz
   INTEGER(C_INT) :: itermax_alloc
   LOGICAL :: lfinite
+  REAL(8) :: pi_min
+  REAL(8),PARAMETER :: pi_ratio_max = 1d150
   !
   ! The arrays for the restart data must hold the iter_old replayed
   ! iterations: a positive itermax0 below iter_old is regarded as iter_old.
@@ -508,6 +523,15 @@ SUBROUTINE komega_BICG_restart(ndim0, nl0, nz0, x, z0, itermax0, threshold0, sta
      !
      CALL komega_BICG_shiftedeqn(r_l_save0(1:nl,iter), x)
      !
+     ! The residual norms of the replayed iterations are not saved, so that the
+     ! convergence cannot be checked against the threshold here. Without any
+     ! freezing, however, pi of the fast shifts overflows. Freeze the shifts
+     ! whose residual (proportional to 1/|pi|) is negligible compared with the
+     ! largest one. The shift of the largest residual itself is never frozen.
+     !
+     pi_min = MINVAL(ABS(pi(1:nz)), MASK=.NOT. lz_conv(1:nz))
+     WHERE(ABS(pi(1:nz)) / pi_ratio_max > pi_min) lz_conv(1:nz) = .TRUE.
+     !
   END DO
   !
   ! Rewind
@@ -537,7 +561,11 @@ SUBROUTINE komega_BICG_restart(ndim0, nl0, nz0, x, z0, itermax0, threshold0, sta
   END IF
   !
   DO iz = 1, nz
-     IF(ABS(resnorm/pi(iz)) < threshold) lz_conv(iz) = .TRUE.
+     IF(lz_conv(iz)) cycle
+     IF(ABS(resnorm/pi(iz)) < threshold) THEN
+        lz_conv(iz) = .TRUE.
+        res_conv(iz) = ABS(resnorm/pi(iz))
+     END IF
   END DO
   !
   ! NaN or Inf in the saved data, or produced while they are replayed.
@@ -778,6 +806,7 @@ SUBROUTINE komega_BICG_update(v12, v2, v14, v4, x, r_l, status) BIND(C)
   bicg_diag_stage = 14
   !
   DO iz = 1, nz
+     IF(lz_conv(iz)) cycle
      IF(.NOT. komega_BICG_isfinite_c(pi(iz))) THEN
         status(3) = iz
         CALL komega_BICG_set_failure(status, 5)
@@ -794,7 +823,10 @@ SUBROUTINE komega_BICG_update(v12, v2, v14, v4, x, r_l, status) BIND(C)
         CALL komega_BICG_set_failure(status, 5)
         RETURN
      END IF
-     IF(res_shift < threshold) lz_conv(iz) = .TRUE.
+     IF(res_shift < threshold) THEN
+        lz_conv(iz) = .TRUE.
+        res_conv(iz) = res_shift
+     END IF
   END DO
   !
   ! The projected solution can overflow while every scalar above is finite,
@@ -892,17 +924,24 @@ END SUBROUTINE komega_BICG_getvec
 !>
 !! Return Residual Norm
 !!
+!! For a converged shift, that of the iteration where it converged (its
+!! solution has not been updated since).
+!!
 SUBROUTINE komega_BICG_getresidual(res) BIND(C)
   !
   USE ISO_C_BINDING
-  USE komega_parameter, ONLY : nz, resnorm
+  USE komega_parameter, ONLY : lz_conv, nz, resnorm
   USE komega_vals_c, ONLY : pi
   !
   IMPLICIT NONE
   !
   REAL(C_DOUBLE),INTENT(OUT) :: res(nz)
   !
-  res(1:nz) = resnorm / ABS(pi(1:nz))
+  WHERE(lz_conv(1:nz))
+     res(1:nz) = res_conv(1:nz)
+  ELSEWHERE
+     res(1:nz) = resnorm / ABS(pi(1:nz))
+  END WHERE
   !
 END SUBROUTINE komega_BICG_getresidual
 !>
@@ -935,7 +974,7 @@ SUBROUTINE komega_BICG_finalize() BIND(C)
   !
   IMPLICIT NONE
   !
-  DEALLOCATE(z, v3, v5, pi, pi_old, p, lz_conv)
+  DEALLOCATE(z, v3, v5, pi, pi_old, p, lz_conv, res_conv)
   !
   IF(itermax > 0) THEN
      DEALLOCATE(alpha_save, beta_save, r_l_save, pi_save)
