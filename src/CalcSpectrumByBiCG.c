@@ -344,11 +344,47 @@ unsigned long int GetBiCGProductCount(void)
   return nBiCGProduct;
 }
 
+/* Return the saved step count, -1 when ALL rank files are absent, or -2 on
+ * an incomplete/malformed checkpoint. All ranks take the same error path. */
+static int ReadBiCGRestartVectors(struct EDMainCalStruct *X,
+    double complex *v2, double complex *v12, double complex *v4, double complex *v14) {
+  char name[D_FileNameMax];
+  FILE *fp = NULL;
+  sprintf(name, cFileNameOutputRestartVec, X->Bind.Def.CDataFileHead, myrank);
+  int missing = childfopenALL(name, "rb", &fp) != 0;
+  int missing_ranks = SumMPI_i(missing);
+  if (missing_ranks != 0) {
+    if (fp != NULL) fclose(fp);
+    if (missing_ranks == nproc) return -1;
+    fprintf(stdoutMPI, "Error: BiCG restart vectors are missing on some MPI ranks.\n");
+    return -2;
+  }
+  int saved_steps = 0;
+  unsigned long dim = 0;
+  const size_t count = X->Bind.Check.idim_max + 1;
+  int ok = fread(&saved_steps, sizeof(saved_steps), 1, fp) == 1 &&
+           fread(&dim, sizeof(dim), 1, fp) == 1 &&
+           dim == X->Bind.Check.idim_max && saved_steps != 0 && saved_steps != INT_MIN;
+  if (ok) {
+    ok = fread(v2, sizeof(*v2), count, fp) == count &&
+         fread(v12, sizeof(*v12), count, fp) == count &&
+         fread(v4, sizeof(*v4), count, fp) == count &&
+         fread(v14, sizeof(*v14), count, fp) == count;
+  }
+  fclose(fp);
+  if (SumMPI_i(!ok)) {
+    fprintf(stdoutMPI, "Error: BiCG restart vector header/size is invalid or data are truncated.\n");
+    return -2;
+  }
+  /* Converged checkpoints store a negative solver iteration. */
+  return abs(saved_steps);
+}
+
 /** Read saved BiCG coefficients for replay or continuation, or initialize a fresh solve. */
 static enum BiCGStart ReadTMComponents_BiCG(
   struct EDMainCalStruct *X, double complex *v2, double complex *v4,
   double complex *v12, double complex *v14, int nBra, int Nomega,
-  double complex *dcSpectrum, double complex *dcomega
+  double complex *dcSpectrum, double complex *dcomega, int vector_steps
 ) {
   int comm = 0;
 #ifdef MPI
@@ -366,12 +402,22 @@ static enum BiCGStart ReadTMComponents_BiCG(
     if (SumMPI_i(missing != 0)) {
       if (fp != NULL) fclose(fp);
       fp = NULL;
-      fprintf(stdoutMPI, "INFO: File for the restart is not found.\n      Start from SCRATCH.\n");
+      if (mode == RECALC_FROM_TMComponents || vector_steps >= 0) {
+        fprintf(stdoutMPI, "Error: BiCG restart coefficients are missing.\n");
+        return BICG_INPUT_ERROR;
+      }
+      fprintf(stdoutMPI, "INFO: Files for the restart are not found.\n      Start from SCRATCH.\n");
     }
   }
   if (fp == NULL) {
     komega_bicg_init(&idim_max2int, &nBra, &Nomega, dcSpectrum, dcomega, &max_step, &eps_Lanczos, &comm);
     return BICG_ITERATE;
+  }
+
+  if (mode != RECALC_FROM_TMComponents && vector_steps < 0) {
+    fprintf(stdoutMPI, "Error: BiCG restart vectors are missing but coefficients exist.\n");
+    fclose(fp);
+    return BICG_INPUT_ERROR;
   }
 
   char line[256];
@@ -381,6 +427,12 @@ static enum BiCGStart ReadTMComponents_BiCG(
       !fgetsMPI(line, sizeof(line), fp) || sscanf(line, "%lf %lf", &sr, &si) != 2 ||
       !isfinite(sr) || !isfinite(si)) {
     fprintf(stdoutMPI, "Error: invalid BiCG coefficient header.\n");
+    fclose(fp);
+    return BICG_INPUT_ERROR;
+  }
+
+  if (mode != RECALC_FROM_TMComponents && SumMPI_i(vector_steps != steps)) {
+    fprintf(stdoutMPI, "Error: BiCG restart vector/coefficient step counts do not match.\n");
     fclose(fp);
     return BICG_INPUT_ERROR;
   }
@@ -551,11 +603,10 @@ int CalcSpectrumByBiCG(
 )
 {
   char sdt[D_FileNameMax];
-  unsigned long int idim, i_max;
+  unsigned long int idim;
   FILE *fp, *fp_status;
-  size_t byte_size;
   int iret, ibra;
-  unsigned long int liLanczosStp_vec = 0;
+  int vector_steps = -1;
   double complex *v12, *v14, *res_proj;
   int stp, status[3], iomega;
   double *resz;
@@ -623,47 +674,24 @@ int CalcSpectrumByBiCG(
     fprintf(stdoutMPI, "  Start: Input vectors for recalculation.\n");
     TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_InputSpectrumRecalcvecStart, "a");
 
-    sprintf(sdt, cFileNameOutputRestartVec, X->Bind.Def.CDataFileHead, myrank);
-    if (childfopenALL(sdt, "rb", &fp) != 0) {
-      fprintf(stdoutMPI, "INFO: File for the restart is not found.\n");
-      fprintf(stdoutMPI, "      Start from SCRATCH.\n");
-#pragma omp parallel for default(none) shared(v2,v4,vrhs,X) private(idim)
-      for (idim = 1; idim <= X->Bind.Check.idim_max; idim++) {
-        v2[idim] = vrhs[idim];
-        v4[idim] = vrhs[idim];
-      }
-      //InitShadowRes(&(X->Bind), v4);
+    vector_steps = ReadBiCGRestartVectors(X, v2, v12, v4, v14);
+    if (vector_steps == -2) {
+      free(v12); free(v14); free(resz); free(res_proj);
+      return FALSE;
     }
-    else {
-      byte_size = fread(&liLanczosStp_vec, sizeof(int), 1, fp);
-      byte_size = fread(&i_max, sizeof(i_max), 1, fp);
-      if (i_max != X->Bind.Check.idim_max) {
-        fprintf(stderr, "Error: The size of the input vector is incorrect.\n");
-        printf("%s %ld %ld %ld\n", sdt, i_max, X->Bind.Check.idim_max, liLanczosStp_vec);
-        exitMPI(-1);
-      }
-      byte_size = fread(v2, sizeof(complex double), X->Bind.Check.idim_max + 1, fp);
-      byte_size = fread(v12, sizeof(complex double), X->Bind.Check.idim_max + 1, fp);
-      byte_size = fread(v4, sizeof(complex double), X->Bind.Check.idim_max + 1, fp);
-      byte_size = fread(v14, sizeof(complex double), X->Bind.Check.idim_max + 1, fp);
-      fclose(fp);
-      fprintf(stdoutMPI, "  End:   Input vectors for recalculation.\n");
-      TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_InputSpectrumRecalcvecEnd, "a");
-      if (byte_size == 0) printf("byte_size : %d\n", (int)byte_size);
-    }/*if (childfopenALL(sdt, "rb", &fp) == 0)*/
-  }/*if (X->Bind.Def.iFlgCalcSpec > RECALC_FROM_TMComponents)*/
-  else {
+    TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_InputSpectrumRecalcvecEnd, "a");
+  }
+  if (vector_steps < 0) {
 #pragma omp parallel for default(none) shared(v2,v4,vrhs,X) private(idim)
     for (idim = 1; idim <= X->Bind.Check.idim_max; idim++) {
       v2[idim] = vrhs[idim];
       v4[idim] = vrhs[idim];
     }
-    //InitShadowRes(&(X->Bind), v4);
   }
   /**
   <li>Input @f$\alpha, \beta@f$, projected residual, or start from scratch</li>
   */
-  enum BiCGStart start = ReadTMComponents_BiCG(X, v2, v4, v12, v14, nBra, Nomega, dcSpectrum, dcomega);
+  enum BiCGStart start = ReadTMComponents_BiCG(X, v2, v4, v12, v14, nBra, Nomega, dcSpectrum, dcomega, vector_steps);
   if (start != BICG_ITERATE) {
     free(resz);
     free(res_proj);
@@ -862,7 +890,8 @@ int CalcSpectrumByBiCG(
      (komega_bicg_getcoef copies r_l_save(nl,step)); its writer is hard-coded to nl=1.
      Multi-bra (nBra>1) is Normal-only and does not support restart/recalc, so skip it
      rather than overrun the nl=1-sized buffer. */
-  if (X->Bind.Def.iFlgCalcSpec != RECALC_FROM_TMComponents && nBra == 1)
+  if (X->Bind.Def.iFlgCalcSpec != RECALC_FROM_TMComponents &&
+      X->Bind.Def.iFlgCalcSpec != RECALC_FROM_TMComponents_VEC && nBra == 1)
     OutputTMComponents_BiCG(X, abs(status[0]));
   /**
   <li>output vectors for recalculation</li>
@@ -879,12 +908,12 @@ int CalcSpectrumByBiCG(
     if (childfopenALL(sdt, "wb", &fp) != 0) {
       exitMPI(-1);
     }
-    byte_size = fwrite(&status[0], sizeof(status[0]), 1, fp);
-    byte_size = fwrite(&X->Bind.Check.idim_max, sizeof(X->Bind.Check.idim_max), 1, fp);
-    byte_size = fwrite(v2, sizeof(complex double), X->Bind.Check.idim_max + 1, fp);
-    byte_size = fwrite(v12, sizeof(complex double), X->Bind.Check.idim_max + 1, fp);
-    byte_size = fwrite(v4, sizeof(complex double), X->Bind.Check.idim_max + 1, fp);
-    byte_size = fwrite(v14, sizeof(complex double), X->Bind.Check.idim_max + 1, fp);
+    (void)fwrite(&status[0], sizeof(status[0]), 1, fp);
+    (void)fwrite(&X->Bind.Check.idim_max, sizeof(X->Bind.Check.idim_max), 1, fp);
+    (void)fwrite(v2, sizeof(complex double), X->Bind.Check.idim_max + 1, fp);
+    (void)fwrite(v12, sizeof(complex double), X->Bind.Check.idim_max + 1, fp);
+    (void)fwrite(v4, sizeof(complex double), X->Bind.Check.idim_max + 1, fp);
+    (void)fwrite(v14, sizeof(complex double), X->Bind.Check.idim_max + 1, fp);
     fclose(fp);
 
     fprintf(stdoutMPI, "    End:   Output vectors for recalculation.\n");

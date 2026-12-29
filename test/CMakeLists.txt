@@ -921,6 +921,19 @@ add_test(NAME spectrum_bicg_coefficient_replay
     COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_bicg_coefficient_replay.py $<TARGET_FILE:HPhi>)
 set_tests_properties(spectrum_bicg_coefficient_replay PROPERTIES
     LABELS "spectrum;hubbard;restart" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 120)
+add_test(NAME spectrum_bicg_restart
+    COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_bicg_restart.py $<TARGET_FILE:HPhi>)
+set_tests_properties(spectrum_bicg_restart PROPERTIES
+    LABELS "spectrum;hubbard;restart" ENVIRONMENT "OMP_NUM_THREADS=1"
+    SKIP_RETURN_CODE 77 TIMEOUT 240)
+option(HPHI_ENABLE_SLOW_RESTART_TEST "Run the 4900-state ED BiCG restart regression" OFF)
+if(HPHI_ENABLE_SLOW_RESTART_TEST)
+  add_test(NAME spectrum_bicg_restart_long
+      COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_bicg_restart_long.py $<TARGET_FILE:HPhi>)
+  set_tests_properties(spectrum_bicg_restart_long PROPERTIES
+      LABELS "spectrum;hubbard;restart;slow" ENVIRONMENT "OMP_NUM_THREADS=1"
+      SKIP_RETURN_CODE 77 TIMEOUT 900)
+endif()
 add_test(NAME spectrum_ss_spin_chain
     COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_ss_spin_chain.py $<TARGET_FILE:HPhi>)
 set_tests_properties(spectrum_ss_spin_chain PROPERTIES

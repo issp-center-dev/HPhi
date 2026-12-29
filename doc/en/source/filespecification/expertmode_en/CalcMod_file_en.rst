@@ -207,6 +207,17 @@ The parameters correlated with the keywords are as follows.
    | 4: Input both components of triangular diagonal matrix and a restart vector
    | 5: Input and output both components of triangular diagonal matrix and a restart vector.
 
+   For BiCG (``CalcType=3``), modes 4 and 5 also require the original
+   ``SpectrumVec`` and excitation operator files: the excited state is rebuilt
+   for projecting each new residual. Use the same Hamiltonian, operators,
+   eigenvector and MPI process count as in the saved run. ``Lanczos_max`` is
+   the maximum number of additional iterations. Mode 4 leaves both restart
+   coefficients and vectors unchanged; use mode 5 to save the continuation.
+   If both coefficients and all rank-vector files are absent, modes 4 and 5
+   start from scratch. Partial checkpoints, truncated vectors, or inconsistent
+   saved step counts are rejected collectively. Mode 2 requires the coefficient
+   file but does not need an eigenvector or residual-vector files.
+
    FullDiag spectra use ``CalcSpec=1`` with an input eigenvector. Modes 2
    through 5 request Krylov restart data. FullDiag rejects these modes for
    both generated and imported Hamiltonians.
