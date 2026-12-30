@@ -1,9 +1,11 @@
-"""Slow numerical regression for PR #452's separate CalcSpec 4 bug.
+"""Larger numerical regression for the BiCG CalcSpec 4 continuation.
 
 Eight-site half-filled Hubbard chain, n_up(0), eta=.03, 150 saved steps.
-Unlike tiny/short Krylov tests this exposes the lost bra projections after
-loss of biorthogonality. Independent dense ED uses a 4900 x 4900 matrix.
-Requires NumPy, roughly 1 GB RAM and several minutes; MPIRUN supports 1/4.
+Like the six-site part of spectrum_bicg_restart.py (which is in the default
+test run) this exposes the lost bra projections after the loss of
+biorthogonality, on a larger space. Independent dense ED uses a 4900 x 4900
+matrix. Requires NumPy, roughly 1 GB RAM and half a minute; MPIRUN supports
+1/4. Registered only with -DHPHI_ENABLE_SLOW_RESTART_TEST=ON.
 """
 import os
 from pathlib import Path

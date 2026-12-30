@@ -921,15 +921,24 @@ add_test(NAME spectrum_bicg_coefficient_replay
     COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_bicg_coefficient_replay.py $<TARGET_FILE:HPhi>)
 set_tests_properties(spectrum_bicg_coefficient_replay PROPERTIES
     LABELS "spectrum;hubbard;restart" ENVIRONMENT "OMP_NUM_THREADS=1" TIMEOUT 120)
+# BiCG continuation (CalcSpec 3 -> 4/5 -> 2) against exact diagonalization. The
+# six-site part detects a continuation without the bra A|phi> numerically
+# (wrong by 2e-3) and takes about a second, so it is part of the default run.
+# 1 or 4 processes; any other count, or an MPIRUN without -np/-n, is skipped.
 add_test(NAME spectrum_bicg_restart
-    COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_bicg_restart.py $<TARGET_FILE:HPhi>)
+    COMMAND /bin/sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:4
+            python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_bicg_restart.py $<TARGET_FILE:HPhi>)
 set_tests_properties(spectrum_bicg_restart PROPERTIES
     LABELS "spectrum;hubbard;restart" ENVIRONMENT "OMP_NUM_THREADS=1"
-    SKIP_RETURN_CODE 77 TIMEOUT 240)
-option(HPHI_ENABLE_SLOW_RESTART_TEST "Run the 4900-state ED BiCG restart regression" OFF)
+    SKIP_RETURN_CODE 77 TIMEOUT 480)
+# The same comparison on eight sites (4900-state dense ED in NumPy: about 1 GB
+# of memory and half a minute). Not needed to detect the error; kept for a
+# larger case. Register it with -DHPHI_ENABLE_SLOW_RESTART_TEST=ON.
+option(HPHI_ENABLE_SLOW_RESTART_TEST "Also run the eight-site (4900-state ED) BiCG restart regression" OFF)
 if(HPHI_ENABLE_SLOW_RESTART_TEST)
   add_test(NAME spectrum_bicg_restart_long
-      COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_bicg_restart_long.py $<TARGET_FILE:HPhi>)
+      COMMAND /bin/sh ${CMAKE_CURRENT_SOURCE_DIR}/run_with_mpi_precheck.sh pow:4
+              python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/spectrum_bicg_restart_long.py $<TARGET_FILE:HPhi>)
   set_tests_properties(spectrum_bicg_restart_long PROPERTIES
       LABELS "spectrum;hubbard;restart;slow" ENVIRONMENT "OMP_NUM_THREADS=1"
       SKIP_RETURN_CODE 77 TIMEOUT 900)

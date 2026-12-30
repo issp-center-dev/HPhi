@@ -25,8 +25,11 @@
 #include "common/setmemory.h"
 #include "komega/komega.h"
 #include "mltply.h"
+#include <errno.h>
 #include <limits.h>
 #include <math.h>
+#include <string.h>
+#include <sys/stat.h>
 #ifdef MPI
 #include <mpi.h>
 #endif
@@ -344,17 +347,58 @@ unsigned long int GetBiCGProductCount(void)
   return nBiCGProduct;
 }
 
+enum BiCGCheckpointFile { BICG_FILE_OPENED, BICG_FILE_ABSENT, BICG_FILE_UNREADABLE };
+
+/* Open a BiCG checkpoint file in the output folder for reading and tell a file that
+ * does not exist (ENOENT) from one that exists but cannot be used (permissions, a
+ * directory of that name, I/O error): only the former may mean "no checkpoint".
+ * With all_ranks == FALSE the file is opened as by fopenMPI (first process only).
+ * The result is local: the caller reduces it over the processes before acting. */
+static enum BiCGCheckpointFile OpenBiCGCheckpoint(const char *name, const char *mode,
+    int all_ranks, FILE **fp) {
+  char path[D_FileNameMax];
+  struct stat info;
+  int error = 0;
+  *fp = NULL;
+  if (snprintf(path, sizeof(path), "%s%s", cParentOutputFolder, name) >= (int)sizeof(path)) {
+    error = ENAMETOOLONG;
+  } else {
+    errno = 0;
+    *fp = all_ranks ? fopen(path, mode) : fopenMPI(path, mode);
+    if (*fp == NULL) {
+      error = errno;
+      if (error == ENOENT) return BICG_FILE_ABSENT;
+      if (error == 0) error = EIO;
+    } else if ((all_ranks || myrank == 0) && stat(path, &info) == 0 && S_ISDIR(info.st_mode)) {
+      /* fopen() for reading succeeds on a directory on some systems. */
+      fclose(*fp);
+      *fp = NULL;
+      error = EISDIR;
+    }
+  }
+  if (error == 0) return BICG_FILE_OPENED;
+  fprintf(stderr, "Error: BiCG restart file %s exists but cannot be opened on rank %d: %s.\n",
+          path, myrank, strerror(error));
+  return BICG_FILE_UNREADABLE;
+}
+
 /* Return the saved step count, -1 when ALL rank files are absent, or -2 on
- * an incomplete/malformed checkpoint. All ranks take the same error path. */
+ * an incomplete/unreadable/malformed checkpoint. All ranks take the same error path. */
 static int ReadBiCGRestartVectors(struct EDMainCalStruct *X,
     double complex *v2, double complex *v12, double complex *v4, double complex *v14) {
   char name[D_FileNameMax];
   FILE *fp = NULL;
   sprintf(name, cFileNameOutputRestartVec, X->Bind.Def.CDataFileHead, myrank);
-  int missing = childfopenALL(name, "rb", &fp) != 0;
-  int missing_ranks = SumMPI_i(missing);
-  if (missing_ranks != 0) {
+  const enum BiCGCheckpointFile opened = OpenBiCGCheckpoint(name, "rb", TRUE, &fp);
+  const int unreadable_ranks = SumMPI_i(opened == BICG_FILE_UNREADABLE);
+  const int missing_ranks = SumMPI_i(opened == BICG_FILE_ABSENT);
+  if (unreadable_ranks != 0 || missing_ranks != 0) {
     if (fp != NULL) fclose(fp);
+    if (unreadable_ranks != 0) {
+      fprintf(stdoutMPI, "Error: BiCG restart vectors exist but cannot be opened on %d MPI rank(s).\n",
+              unreadable_ranks);
+      return -2;
+    }
     if (missing_ranks == nproc) return -1;
     fprintf(stdoutMPI, "Error: BiCG restart vectors are missing on some MPI ranks.\n");
     return -2;
@@ -398,10 +442,16 @@ static enum BiCGStart ReadTMComponents_BiCG(
       mode == RECALC_INOUT_TMComponents_VEC) {
     char name[D_FileNameMax];
     sprintf(name, cFileNameTridiagonalMatrixComponents, X->Bind.Def.CDataFileHead);
-    int missing = childfopenMPI(name, "r", &fp);
-    if (SumMPI_i(missing != 0)) {
+    const enum BiCGCheckpointFile opened = OpenBiCGCheckpoint(name, "r", FALSE, &fp);
+    const int unreadable = SumMPI_i(opened == BICG_FILE_UNREADABLE);
+    if (unreadable != 0 || SumMPI_i(opened == BICG_FILE_ABSENT) != 0) {
       if (fp != NULL) fclose(fp);
       fp = NULL;
+      if (unreadable != 0) {
+        /* Not "no checkpoint": a start from scratch would ignore it, and CalcSpec 5 overwrite it. */
+        fprintf(stdoutMPI, "Error: BiCG restart coefficients exist but cannot be opened.\n");
+        return BICG_INPUT_ERROR;
+      }
       if (mode == RECALC_FROM_TMComponents || vector_steps >= 0) {
         fprintf(stdoutMPI, "Error: BiCG restart coefficients are missing.\n");
         return BICG_INPUT_ERROR;
@@ -415,7 +465,10 @@ static enum BiCGStart ReadTMComponents_BiCG(
   }
 
   if (mode != RECALC_FROM_TMComponents && vector_steps < 0) {
-    fprintf(stdoutMPI, "Error: BiCG restart vectors are missing but coefficients exist.\n");
+    fprintf(stdoutMPI, "Error: BiCG restart vectors (%s%s_recalcvec_rank_*.dat) are missing although the "
+            "coefficients (%s%s_TMComponents.dat) exist: start a resumable run with CalcSpec 3, or use "
+            "CalcSpec 2 to replay the coefficients.\n",
+            cParentOutputFolder, X->Bind.Def.CDataFileHead, cParentOutputFolder, X->Bind.Def.CDataFileHead);
     fclose(fp);
     return BICG_INPUT_ERROR;
   }

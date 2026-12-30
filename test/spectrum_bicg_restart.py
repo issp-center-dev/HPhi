@@ -3,10 +3,20 @@
 Run with python3 spectrum_bicg_restart.py /path/to/HPhi. MPIRUN selects 1 or
 4 ranks (Hubbard site decomposition). Expert inputs are generated serially.
 HPHI_RESTART_TEST_DIR retains inputs/logs for diagnosis; otherwise use a temp dir.
+
+Two models are used. The four-site chain converges in about ten iterations
+and covers the file handling (which files are read and written, rejected
+checkpoints). In exact arithmetic the projection <A phi|r_k> vanishes for
+k >= 1, so that a continuation which loses the bra A|phi> still gives the
+right numbers there. The six-site chain (about 150 iterations, interrupted
+after 50) is long enough for the biorthogonality to be lost in floating
+point: there a continuation without the bra is wrong by about 2e-3, and
+the comparison with exact diagonalization detects it.
 """
 import os
 from pathlib import Path
 import shutil
+import stat
 import sys
 import tempfile
 
@@ -59,7 +69,20 @@ def exact():
     weights = abs(vectors.T @ rhs)**2
     np.testing.assert_allclose(weights.sum(), 0.5, atol=1e-12)
     grid = -8 + np.arange(41)*0.4 + 0.3j
-    return grid, np.sum(weights/(grid[:, None] + e[0]-poles), axis=1), e[0]
+
+    def krylov(steps):
+        """Galerkin approximation in span{b, Hb, ..., H^(steps-1) b}: what
+        `steps` BiCG iterations give before convergence (H real symmetric,
+        shadow residual equal to the residual)."""
+        h = hamiltonian(target)
+        columns = [rhs]
+        for _ in range(steps-1):
+            columns.append(h @ columns[-1])
+        q, _ = np.linalg.qr(np.array(columns).T)
+        b, t = q.T @ rhs, q.T @ h @ q
+        return np.array([b @ np.linalg.solve((z+e[0])*np.eye(steps)-t, b) for z in grid])
+
+    return grid, np.sum(weights/(grid[:, None] + e[0]-poles), axis=1), e[0], krylov
 
 
 def prepare(folder, energy):
@@ -92,12 +115,100 @@ def solve(folder, mode, steps, label, fail=None):
 
 
 def checkpoint(folder):
-    return {p.name: p.read_bytes() for p in (folder/'output').glob('zvo_*')
+    return {p.name: 'directory' if p.is_dir() else p.read_bytes()
+            for p in (folder/'output').glob('zvo_*')
             if 'TMComponents' in p.name or 'recalcvec' in p.name}
 
 
+def saved_steps(folder):
+    return int((folder/'output/zvo_TMComponents.dat').read_text().split()[0])
+
+
+def six_sites(root):
+    """Continuation after the loss of biorthogonality, against 400-state ED.
+
+    n_up(0) on the half-filled six-site chain, eta = 0.03, about 150
+    iterations. Without the bra A|phi> in the continued run, 3 -> 4 is
+    wrong by about 2e-3 here (4e-4 to 2e-3 for an interruption after 40 to
+    60 iterations), although the run ends normally.
+    """
+    sites, cut = 6, 50
+    states = basis(3, 3, sites)
+    energies, vectors = np.linalg.eigh(hamiltonian(states, sites))
+    assert energies[1]-energies[0] > 0.1, "ground state must be nondegenerate"
+    rhs = vectors[:, 0]*np.array([s & 1 for s in states])
+    weights = abs(vectors.T @ rhs)**2
+    np.testing.assert_allclose(weights.sum(), .5, atol=1e-12)
+    omega = -2+np.arange(21)*(16/21)+.03j
+    expected = np.sum(weights/(omega[:, None]+energies[0]-energies), axis=1)
+    base = root/'six'
+    rc.generate(base, 'L=6\nmodel=Hubbard\nlattice=chain\nmethod=CG\nt=1\nU=4\n'
+                'nelec=6\n2Sz=0\nexct=1\nEigenVecIO=out\nLanczosEps=24\n')
+    rc.run(base, 'ground')
+    (base/'pair.def').write_text('=====\nNPair 1\n=====\n=====\n=====\n0 0 0 0 1 1 0\n')
+    (base/'spec.def').write_text(
+        'ModPara modpara.def\nLocSpin locspn.def\nTrans trans.def\n'
+        'CoulombIntra coulombintra.def\nCalcMod calcmod.def\n'
+        'SpectrumVec zvo_eigenvec_0\nPairExcitation pair.def\n')
+    for key, value in [('OmegaOrg', f'{energies[0]:.17g} 0'), ('OmegaMin', '-2 .03'),
+                       ('OmegaMax', '14 .03'), ('NOmega', 21), ('LanczosEps', 10)]:
+        rc.set_key(base, 'modpara.def', key, value)
+
+    def solve(folder, mode, steps, label, fail=None):
+        rc.set_key(folder, 'calcmod.def', 'CalcSpec', mode)
+        rc.set_key(folder, 'modpara.def', 'Lanczos_max', steps)
+        result = folder/'output/zvo_DynamicalGreen.dat'
+        result.unlink(missing_ok=True)
+        rc.run(folder, label, namelist='spec.def', fail=fail, timeout=120)
+        if fail:
+            assert not result.exists(), 'a failed solve published a spectrum'
+            return None
+        rows = np.loadtxt(result, ndmin=2)
+        assert rows.shape == (21, 4) and np.isfinite(rows).all()
+        np.testing.assert_allclose(rows[:, 0]+1j*rows[:, 1], omega, atol=1e-10, rtol=0)
+        values = rows[:, 2]+1j*rows[:, 3]
+        print(f'six sites, {label}: ED error={max(abs(values-expected)):.3e}', flush=True)
+        np.testing.assert_allclose(values, expected, atol=2e-9, rtol=0,
+                                   err_msg=f'six sites, {label}')
+        return values
+
+    def copy(source, name):
+        shutil.copytree(source, root/name)
+        return root/name
+
+    solve(base, 1, 6000, 'direct')
+    total = saved_steps(base)
+    assert total > 2*cut, f'the direct solve converged in {total} steps: too short for this test'
+    saved = copy(base, 'six-saved')
+    solve(saved, 3, cut, 'interrupt', fail='BiCG spectrum did not finish successfully')
+    assert saved_steps(saved) == cut
+    state = checkpoint(saved)
+    assert len(state) == rc.mpi_size()+1
+    # The comparison that detects a continuation without the bra A|phi>.
+    resumed = copy(saved, 'six-4')
+    solve(resumed, 4, 6000, '3->4')
+    assert checkpoint(resumed) == state, 'CalcSpec 4 changed its input checkpoint'
+    # 3 -> 5 to convergence, then replay of the coefficients written by 5.
+    resumed = copy(saved, 'six-5')
+    solve(resumed, 5, 6000, '3->5')
+    assert saved_steps(resumed) > cut
+    for p in (resumed/'output').glob('*eigenvec*'):
+        p.unlink()
+    solve(resumed, 2, 6000, '3->5->2')
+    # 3 -> 5 (interrupted again) -> 5, then replay.
+    chained = copy(saved, 'six-55')
+    solve(chained, 5, 30, '3->5 interrupted', fail='BiCG spectrum did not finish successfully')
+    assert saved_steps(chained) == cut+30
+    assert len(checkpoint(chained)) == rc.mpi_size()+1
+    solve(chained, 5, 6000, '3->5->5')
+    assert saved_steps(chained) > cut+30
+    solve(chained, 2, 6000, '3->5->5->2')
+
+
 def main(root):
-    grid, expected, energy = exact()
+    # First, so that a wrong continued spectrum is reported as such.
+    six_sites(root)
+    grid, expected, energy, krylov = exact()
     base = root/'base'
     prepare(base, energy)
     direct = solve(base, 1, 200, 'direct')
@@ -138,6 +249,16 @@ def main(root):
                 shutil.copytree(saved, chained)
                 solve(chained, 5, 1, 'interrupt-again',
                       fail='BiCG spectrum did not finish successfully')
+                assert saved_steps(chained) == cut+1
+                # Replay of the coefficients of an interrupted mode 5: the
+                # unconverged (cut+1)-step approximation, from ED.
+                partial = root/f'chained-replay-{cut}'
+                shutil.copytree(chained, partial)
+                value = solve(partial, 2, 200, 'replay-interrupted-mode5')
+                error = max(abs(value-krylov(cut+1)))
+                print(f'3->5->2, {cut+1} steps, Krylov reference error={error:.3e}', flush=True)
+                np.testing.assert_allclose(value, krylov(cut+1), atol=2e-9, rtol=0)
+                assert max(abs(value-expected)) > 1e-6, 'the interrupted replay is not converged'
                 again = solve(chained, 4, 200, 'read-mode5-checkpoint')
                 np.testing.assert_allclose(again, expected, atol=2e-9, rtol=0)
     # Both files absent: keep the historical scratch behavior for 4/5.
@@ -146,26 +267,75 @@ def main(root):
         shutil.copytree(base, fresh)
         (fresh/'output/zvo_TMComponents.dat').unlink()
         np.testing.assert_allclose(solve(fresh, mode, 200, 'fresh'), expected, atol=2e-9, rtol=0)
+    # A file that exists but cannot be opened is not an absent file: no start
+    # from scratch (mode 5 would then overwrite the checkpoint). chmod does
+    # not stop root, so those cases need an unprivileged user.
+    no_vectors = 'are missing although the coefficients'
+    cannot_open = 'cannot be opened'
+    damages = {
+        'coefficients': 'BiCG restart coefficients are missing',
+        'all-vectors': no_vectors,
+        'one-vector': no_vectors if rc.mpi_size() == 1 else 'missing on some MPI ranks',
+        'truncated': 'header/size is invalid or data are truncated',
+        'steps': 'step counts do not match',
+        'coefficients-directory': cannot_open,
+        'coefficients-directory-no-vectors': cannot_open,
+    }
+    if os.geteuid() != 0:
+        damages.update({'coefficients-unreadable': cannot_open,
+                        'coefficients-unreadable-no-vectors': cannot_open,
+                        'one-vector-unreadable': cannot_open,
+                        'all-vectors-unreadable-no-coefficients': cannot_open})
+    else:
+        print('SKIP (running as root): unreadable checkpoint files', flush=True)
     for mode in (4, 5):
-        for damage in ('coefficients', 'all-vectors', 'one-vector', 'truncated', 'steps'):
+        for damage, message in damages.items():
             broken = root/f'broken-{mode}-{damage}'
             shutil.copytree(root/'saved-2', broken)
+            coefficients = broken/'output/zvo_TMComponents.dat'
             vectors = sorted((broken/'output').glob('*recalcvec*'))
-            if damage == 'coefficients':
-                (broken/'output/zvo_TMComponents.dat').unlink()
-            elif damage == 'all-vectors':
+            locked = []
+            if damage == 'coefficients' or damage.endswith('no-coefficients'):
+                coefficients.unlink()
+            if damage == 'all-vectors' or damage.endswith('no-vectors'):
                 for p in vectors:
                     p.unlink()
-            elif damage == 'one-vector':
+            if damage == 'one-vector':
                 vectors[-1].unlink()
             elif damage == 'truncated':
                 vectors[-1].write_bytes(vectors[-1].read_bytes()[:-16])
-            else:
+            elif damage == 'steps':
                 import struct
                 data = vectors[-1].read_bytes()
                 vectors[-1].write_bytes(struct.pack('=i', 1)+data[4:])
-            solve(broken, mode, 200, 'reject', fail='BiCG restart')
-    print('PASS: continuation, replay, repeated reads, missing/corrupt checkpoints', flush=True)
+            elif damage.startswith('coefficients-directory'):
+                coefficients.unlink()
+                coefficients.mkdir()
+            elif damage.startswith('coefficients-unreadable'):
+                locked = [coefficients]
+            elif damage == 'one-vector-unreadable':
+                locked = [vectors[-1]]
+            elif damage.startswith('all-vectors-unreadable'):
+                locked = vectors
+            state = checkpoint(broken)
+            for p in locked:
+                p.chmod(0)
+            try:
+                solve(broken, mode, 200, f'reject-{damage}', fail=message)
+            finally:
+                for p in locked:
+                    p.chmod(stat.S_IRUSR | stat.S_IWUSR)
+            assert checkpoint(broken) == state, f'CalcSpec {mode} changed a rejected checkpoint ({damage})'
+    # Mode 2 with a coefficient file that cannot be opened.
+    if os.geteuid() != 0:
+        coefficients = replay/'output/zvo_TMComponents.dat'
+        shutil.copy(base/'output/zvo_TMComponents.dat', coefficients)
+        coefficients.chmod(0)
+        try:
+            solve(replay, 2, 200, 'unreadable-coefficients', fail=cannot_open)
+        finally:
+            coefficients.chmod(stat.S_IRUSR | stat.S_IWUSR)
+    print('PASS: continuation, replay, repeated reads, missing/unreadable/corrupt checkpoints', flush=True)
 
 
 if __name__ == '__main__':
