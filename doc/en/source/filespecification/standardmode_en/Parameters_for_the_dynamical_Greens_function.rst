@@ -20,6 +20,19 @@ Parameters for the dynamical Green’s function
    scratch and writing the restart-file at the end, ``"Restart_in"`` for
    starting the calculation with the previously written restart-file,
    ``"Restart"`` for ``"Restart_out"`` + ``"Restart_in"``.
+   These values correspond to ``CalcSpec`` = 0 (``"None"``), 1 (``"Normal"``),
+   2 (``"NoIteration"``), 3 (``"Restart_out"``), 4 (``"Restart_in"``) and
+   5 (``"Restart"``) in :ref:`the CalcMod file <Subsec:calcmod>`.
+
+   With ``method="CG"``, a calculation to be continued must start with
+   ``"Restart_out"``: ``"Normal"`` saves only the coefficients used by
+   ``"NoIteration"``, and ``"Restart_in"`` and ``"Restart"`` reject them
+   without the restart vectors. ``"Restart_in"`` continues without changing
+   the saved data, and ``"Restart"`` overwrites them with the continued state;
+   both need the eigenvector of the original run and the same number of MPI
+   processes, and ``Lanczos_max`` is then the maximum number of additional
+   iterations. Incomplete or unreadable restart data are an error. See
+   ``CalcSpec`` in :ref:`the CalcMod file <Subsec:calcmod>` for the details.
 
    The scheme for the spectrum calculation is specified by using the
    parameter ``method``. If ``method="CG"`` is chosen, the shifted

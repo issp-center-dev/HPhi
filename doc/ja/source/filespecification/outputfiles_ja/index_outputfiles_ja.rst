@@ -165,7 +165,7 @@
      - カーネル多項式法のChebyshevモーメント
    * - :doc:`zvo_SpectrumBlock.dat <SpectrumBlock_ja>`
      - シフト型ブロックBiCG法の記録
-   * - :doc:`zvo_TMcomponents.dat <TMcomponents_ja>`
+   * - :doc:`zvo_TMComponents.dat <TMcomponents_ja>`
      - 三重対角行列成分
    * - :doc:`residual.dat <residual_ja>`
      - スペクトル計算の残差

@@ -1,6 +1,6 @@
 .. highlight:: none
 
-TMcomponents.dat
+TMComponents.dat
 ----------------
 
 This text file stores the coefficients used by Lanczos or BiCG for
@@ -39,6 +39,15 @@ step then stores three complex numbers as real/imaginary pairs:
 With ``CalcSpec=2``, HPhi evaluates the saved Krylov projection on the
 requested frequency grid. A singular projected system at a requested
 frequency causes the calculation to fail.
+
+The file is written by ``CalcSpec`` = 1, 3 and 5 (when the calculation
+converges or stops at ``Lanczos_max``; not with several bra operator sets,
+``SpectrumNumBra`` > 1) and read by 2, 4 and 5; mode 4 does not change it. In modes 4 and 5 the number of saved steps must be the same as
+that stored in the ``recalcvec`` files of all processes, otherwise the
+calculation stops with an error. The excited state is not stored here or in
+``recalcvec``: modes 4 and 5 rebuild it from the eigenvector and the
+excitation operators of the original run. See ``CalcSpec`` in
+:ref:`the CalcMod file <Subsec:calcmod>`.
 
 The reader accepts older files with ten fractional digits on line 2.
 If this rounding changed the seed, regenerate the coefficients with the
