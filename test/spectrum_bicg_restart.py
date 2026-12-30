@@ -1,4 +1,4 @@
-"""BiCG continuation: interrupted 3 -> 4/5 versus direct solve and independent ED.
+"""BiCG continuation: 3 -> 4/5 (interrupted or converged) versus direct solve and independent ED.
 
 Run with python3 spectrum_bicg_restart.py /path/to/HPhi. MPIRUN selects 1 or
 4 ranks (Hubbard site decomposition). Expert inputs are generated serially.
@@ -117,11 +117,24 @@ def solve(folder, mode, steps, label, fail=None):
 def checkpoint(folder):
     return {p.name: 'directory' if p.is_dir() else p.read_bytes()
             for p in (folder/'output').glob('zvo_*')
-            if 'TMComponents' in p.name or 'recalcvec' in p.name}
+            if ('TMComponents' in p.name or 'recalcvec' in p.name)
+            and not p.name.endswith('.tmp')}
 
 
 def saved_steps(folder):
     return int((folder/'output/zvo_TMComponents.dat').read_text().split()[0])
+
+
+def leftovers(folder):
+    """Temporary files of an interrupted save (none may remain after a run)."""
+    return sorted(p.name for p in (folder/'output').glob('*.tmp') if not p.is_dir())
+
+
+def assert_converged_restart(folder, label):
+    """The run found a converged checkpoint and did no iteration."""
+    text = (folder/f'{label}.log').read_text()
+    assert 'are already converged' in text, text
+    assert 'Iteration     Status' not in text, f'{label} iterated on a converged checkpoint:\n{text}'
 
 
 def six_sites(root):
@@ -192,6 +205,31 @@ def six_sites(root):
     resumed = copy(saved, 'six-5')
     solve(resumed, 5, 6000, '3->5')
     assert saved_steps(resumed) > cut
+    # A converged checkpoint (written by 5) read again: no further iteration,
+    # the spectrum of the saved state, files untouched.
+    state5 = checkpoint(resumed)
+    for mode in (4, 5):
+        solve(resumed, mode, 6000, f'3->5->{mode} converged')
+        assert_converged_restart(resumed, f'3->5->{mode} converged')
+        assert checkpoint(resumed) == state5, f'CalcSpec {mode} changed a converged checkpoint'
+    # "Converged" is judged by the run that reads the data, for its own
+    # frequencies and threshold: with a smaller broadening and a threshold
+    # 100 times smaller the same checkpoint is not converged, and CalcSpec 4
+    # iterates on.
+    finer = copy(resumed, 'six-54-finer')
+    for key, value in [('OmegaMin', '-2 .01'), ('OmegaMax', '14 .01'), ('LanczosEps', 12)]:
+        rc.set_key(finer, 'modpara.def', key, value)
+    rc.set_key(finer, 'calcmod.def', 'CalcSpec', 4)
+    text = rc.run(finer, 'finer', namelist='spec.def', timeout=120)
+    assert 'are already converged' not in text and 'Iteration     Status' in text, text
+    rows = np.loadtxt(finer/'output/zvo_DynamicalGreen.dat', ndmin=2)
+    fine = omega.real+.01j
+    values = rows[:, 2]+1j*rows[:, 3]
+    reference = np.sum(weights/(fine[:, None]+energies[0]-energies), axis=1)
+    print(f'six sites, converged checkpoint read with a smaller broadening and threshold: ED error='
+          f'{max(abs(values-reference)):.3e}', flush=True)
+    np.testing.assert_allclose(values, reference, atol=2e-9, rtol=0)
+    assert checkpoint(finer) == state5, 'CalcSpec 4 changed its input checkpoint'
     for p in (resumed/'output').glob('*eigenvec*'):
         p.unlink()
     solve(resumed, 2, 6000, '3->5->2')
@@ -222,6 +260,20 @@ def main(root):
     np.testing.assert_allclose(solve(replay, 2, 200, 'replay'), expected, atol=2e-9, rtol=0)
     (replay/'output/zvo_TMComponents.dat').unlink()
     solve(replay, 2, 200, 'missing-coefficients', fail='BiCG restart coefficients are missing')
+    # Converged checkpoints: 4 and 5 give the saved spectrum without a
+    # matrix-vector product and leave the files as they are (one more update
+    # on the exhausted Krylov space would divide by zero).
+    done = root/'converged-3'
+    shutil.copytree(base, done)
+    np.testing.assert_allclose(solve(done, 3, 200, 'converged-3'), expected, atol=2e-9, rtol=0)
+    state = checkpoint(done)
+    assert len(state) == rc.mpi_size()+1
+    for mode in (4, 5):
+        value = solve(done, mode, 200, f'converged-3-{mode}')
+        assert_converged_restart(done, f'converged-3-{mode}')
+        print(f'converged 3->{mode}, ED error={max(abs(value-expected)):.3e}', flush=True)
+        np.testing.assert_allclose(value, expected, atol=2e-9, rtol=0)
+        assert checkpoint(done) == state, f'CalcSpec {mode} changed a converged checkpoint'
     for cut in (1, 2):
         saved = root/f'saved-{cut}'
         shutil.copytree(base, saved)
@@ -243,6 +295,15 @@ def main(root):
                 np.testing.assert_allclose(again, expected, atol=2e-9, rtol=0)
             else:
                 assert int((resumed/'output/zvo_TMComponents.dat').read_text().split()[0]) > cut
+                # The converged checkpoint written by 5, read by 4 and by 5.
+                state5 = checkpoint(resumed)
+                for again_mode in (4, 5):
+                    label = f'converged-5-{again_mode}'
+                    again = solve(resumed, again_mode, 200, label)
+                    assert_converged_restart(resumed, label)
+                    np.testing.assert_allclose(again, expected, atol=2e-9, rtol=0)
+                    assert checkpoint(resumed) == state5, \
+                        f'CalcSpec {again_mode} changed a converged checkpoint'
                 # A second interrupted generation checks that mode 5 writes a
                 # coherent coefficient/vector pair for subsequent continuation.
                 chained = root/f'chained-{cut}'
@@ -326,6 +387,39 @@ def main(root):
                 for p in locked:
                     p.chmod(stat.S_IRUSR | stat.S_IWUSR)
             assert checkpoint(broken) == state, f'CalcSpec {mode} changed a rejected checkpoint ({damage})'
+    # A save that fails is an error, and the previous checkpoint survives:
+    # the files are written under temporary names and renamed only after
+    # every process has closed its file. The failure is injected with a
+    # directory in place of a temporary file (works for root as well).
+    last = rc.mpi_size()-1
+    cannot_save = 'BiCG restart data could not be saved'
+    for target in ('zvo_TMComponents.dat', f'zvo_recalcvec_rank_{last}.dat'):
+        failed = root/f'save-fails-5-{target}'
+        shutil.copytree(root/'saved-2', failed)
+        state = checkpoint(failed)
+        (failed/'output'/(target+'.tmp')).mkdir()
+        solve(failed, 5, 200, 'save-fails', fail=cannot_save)
+        assert checkpoint(failed) == state, f'a failed save changed the checkpoint ({target})'
+        assert leftovers(failed) == [], leftovers(failed)
+        # Without a previous checkpoint (mode 3), and for the coefficients of mode 1.
+        for mode in (3, 1):
+            if mode == 1 and 'recalcvec' in target:
+                continue
+            failed = root/f'save-fails-{mode}-{target}'
+            shutil.copytree(base, failed)
+            for p in (failed/'output').glob('zvo_TMComponents.dat'):
+                p.unlink()
+            (failed/'output'/(target+'.tmp')).mkdir()
+            solve(failed, mode, 200, 'save-fails', fail=cannot_save)
+            assert checkpoint(failed) == {}, f'a failed save left files ({mode}, {target})'
+            assert leftovers(failed) == [], leftovers(failed)
+    # The final name is a directory: the rename fails.
+    failed = root/'save-fails-rename'
+    shutil.copytree(base, failed)
+    (failed/'output/zvo_TMComponents.dat').unlink()
+    (failed/f'output/zvo_recalcvec_rank_{last}.dat').mkdir()
+    solve(failed, 3, 200, 'save-fails', fail=cannot_save)
+    assert leftovers(failed) == [], leftovers(failed)
     # Mode 2 with a coefficient file that cannot be opened.
     if os.geteuid() != 0:
         coefficients = replay/'output/zvo_TMComponents.dat'
@@ -335,7 +429,8 @@ def main(root):
             solve(replay, 2, 200, 'unreadable-coefficients', fail=cannot_open)
         finally:
             coefficients.chmod(stat.S_IRUSR | stat.S_IWUSR)
-    print('PASS: continuation, replay, repeated reads, missing/unreadable/corrupt checkpoints', flush=True)
+    print('PASS: continuation, replay, repeated reads, converged checkpoints, failed saves, '
+          'missing/unreadable/corrupt checkpoints', flush=True)
 
 
 if __name__ == '__main__':

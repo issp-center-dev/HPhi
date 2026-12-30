@@ -335,7 +335,7 @@ static int ReplayBiCGSpectrum(int steps, const double complex *alpha,
   return ok;
 }
 
-enum BiCGStart { BICG_INPUT_ERROR, BICG_ITERATE, BICG_REPLAYED };
+enum BiCGStart { BICG_INPUT_ERROR, BICG_ITERATE, BICG_REPLAYED, BICG_CONVERGED };
 
 /** Number of the products with the Hamiltonian done by CalcSpectrumByBiCG() since the start
     of the program (two in each iteration). The same on all the processes. */
@@ -540,7 +540,12 @@ static enum BiCGStart ReadTMComponents_BiCG(
       komega_bicg_finalize();
       goto cleanup;
     }
-    result = BICG_ITERATE;
+    /* The solver judges the convergence of the restored state for the shifts of this
+       run (the residual of the seed, the least converged shift, against the threshold)
+       and has already put the solution of the saved iterations into dcSpectrum. One
+       more update on a converged state is not harmless: on an exhausted Krylov space
+       it divides by rho = 0. */
+    result = (status[0] < 0 && status[1] == 0) ? BICG_CONVERGED : BICG_ITERATE;
   }
 
 cleanup:
@@ -550,42 +555,135 @@ cleanup:
   free(projected);
   return result;
 }
-/**@brief
-write @f$\alpha, \beta@f$, projected residual for restart
-*/
-int OutputTMComponents_BiCG(
-  struct EDMainCalStruct *X,//!<[inout]
-  int liLanczosStp//!<[in] the BiCG step
-)
-{
-  char sdt[D_FileNameMax];
-  unsigned long int stp;
-  FILE *fp;
-  double complex *alphaCG, *betaCG, *res_save, z_seed;
+/* Report a failed step of the save on this process (stderr: any process may fail). */
+static int BiCGSaveError(const char *what, const char *path) {
+  fprintf(stderr, "Error: BiCG restart file %s: %s failed on rank %d: %s.\n",
+          path, what, myrank, strerror(errno != 0 ? errno : EIO));
+  return FALSE;
+}
 
-  alphaCG = (double complex*)malloc(liLanczosStp * sizeof(double complex));
-  betaCG = (double complex*)malloc(liLanczosStp * sizeof(double complex));
-  res_save = (double complex*)malloc(liLanczosStp * sizeof(double complex));
-
-  komega_bicg_getcoef(alphaCG, betaCG, &z_seed, res_save);
-
-  sprintf(sdt, cFileNameTridiagonalMatrixComponents, X->Bind.Def.CDataFileHead);
-  childfopenMPI(sdt, "w", &fp);
-  fprintf(fp, "%d \n", liLanczosStp);
-  fprintf(fp, "%.17g %.17g\n", creal(z_seed), cimag(z_seed));
-  for (stp = 0; stp < liLanczosStp; stp++) {
-    fprintf(fp, "%25.16le %25.16le %25.16le %25.16le %25.16le %25.16le\n",
-      creal(alphaCG[stp]), cimag(alphaCG[stp]),
-      creal(betaCG[stp]), cimag(betaCG[stp]),
-      creal(res_save[stp]), cimag(res_save[stp]));
+/* Write alpha, beta and the projected residual of the saved iterations to *path*
+ * (first process only). *made* tells that the file was created. @return TRUE or FALSE */
+static int WriteBiCGCoefficients(const char *path, int steps, int *made) {
+  double complex z_seed;
+  double complex *alpha = malloc((size_t)steps * sizeof(*alpha));
+  double complex *beta = malloc((size_t)steps * sizeof(*beta));
+  double complex *projected = malloc((size_t)steps * sizeof(*projected));
+  FILE *fp = NULL;
+  int ok = alpha != NULL && beta != NULL && projected != NULL;
+  errno = ok ? 0 : ENOMEM;
+  if (!ok) BiCGSaveError("allocation", path);
+  if (ok) {
+    komega_bicg_getcoef(alpha, beta, &z_seed, projected);
+    errno = 0;
+    fp = fopen(path, "w");
+    if (fp == NULL) ok = BiCGSaveError("open", path);
   }
-  fclose(fp);
-  free(alphaCG);
-  free(betaCG);
-  free(res_save);
+  if (ok) {
+    *made = TRUE;
+    ok = fprintf(fp, "%d \n", steps) > 0 &&
+         fprintf(fp, "%.17g %.17g\n", creal(z_seed), cimag(z_seed)) > 0;
+    for (int stp = 0; ok && stp < steps; stp++) {
+      ok = fprintf(fp, "%25.16le %25.16le %25.16le %25.16le %25.16le %25.16le\n",
+                   creal(alpha[stp]), cimag(alpha[stp]), creal(beta[stp]), cimag(beta[stp]),
+                   creal(projected[stp]), cimag(projected[stp])) > 0;
+    }
+    if (!ok) BiCGSaveError("write", path);
+  }
+  /* A full disk is often reported only when the buffer is flushed. */
+  if (fp != NULL) {
+    errno = 0;
+    if (fclose(fp) != 0 && ok) ok = BiCGSaveError("close", path);
+  }
+  free(alpha);
+  free(beta);
+  free(projected);
+  return ok;
+}
 
+/* Write the residual vectors of this process to *path*. @return TRUE or FALSE */
+static int WriteBiCGVectors(const char *path, int step_or_status, unsigned long int idim_max,
+    const double complex *v2, const double complex *v12,
+    const double complex *v4, const double complex *v14, int *made) {
+  const size_t count = idim_max + 1;
+  errno = 0;
+  FILE *fp = fopen(path, "wb");
+  if (fp == NULL) return BiCGSaveError("open", path);
+  *made = TRUE;
+  int ok = fwrite(&step_or_status, sizeof(step_or_status), 1, fp) == 1 &&
+           fwrite(&idim_max, sizeof(idim_max), 1, fp) == 1 &&
+           fwrite(v2, sizeof(*v2), count, fp) == count &&
+           fwrite(v12, sizeof(*v12), count, fp) == count &&
+           fwrite(v4, sizeof(*v4), count, fp) == count &&
+           fwrite(v14, sizeof(*v14), count, fp) == count;
+  if (!ok) BiCGSaveError("write", path);
+  errno = 0;
+  if (fclose(fp) != 0 && ok) ok = BiCGSaveError("close", path);
+  return ok;
+}
+
+/** Save the coefficients (first process) and, with @p with_vectors, the residual vectors
+ * (every process) of the current solver state.
+ *
+ * Every file is written under a temporary name and replaces the previous one only
+ * after all the processes have written and closed theirs: when a save fails (full
+ * disk, quota, no permission), the previous restart data stay as they were. The
+ * renames themselves are done one file after another; a process killed between
+ * them leaves coefficients and vectors of different saves, which a later CalcSpec
+ * 4/5 rejects when their iteration counts differ.
+ *
+ * Collective: all the processes return the same value.
+ * @return TRUE when everything is saved, FALSE otherwise (reported) */
+static int SaveBiCGRestart(struct EDMainCalStruct *X, int step_or_status,
+    const double complex *v2, const double complex *v12,
+    const double complex *v4, const double complex *v14, int with_vectors) {
+  char name[D_FileNameMax];
+  char coef[D_FileNameMax], coef_tmp[D_FileNameMax], vec[D_FileNameMax], vec_tmp[D_FileNameMax];
+  int coef_made = FALSE, vec_made = FALSE;
+  int ok = TRUE;
+
+  sprintf(name, cFileNameTridiagonalMatrixComponents, X->Bind.Def.CDataFileHead);
+  if (snprintf(coef, sizeof(coef), "%s%s", cParentOutputFolder, name) >= (int)sizeof(coef) ||
+      snprintf(coef_tmp, sizeof(coef_tmp), "%s.tmp", coef) >= (int)sizeof(coef_tmp)) ok = FALSE;
+  sprintf(name, cFileNameOutputRestartVec, X->Bind.Def.CDataFileHead, myrank);
+  if (snprintf(vec, sizeof(vec), "%s%s", cParentOutputFolder, name) >= (int)sizeof(vec) ||
+      snprintf(vec_tmp, sizeof(vec_tmp), "%s.tmp", vec) >= (int)sizeof(vec_tmp)) ok = FALSE;
+  if (!ok) fprintf(stderr, "Error: the name of a BiCG restart file is too long on rank %d.\n", myrank);
+
+  if (ok && myrank == 0) ok = WriteBiCGCoefficients(coef_tmp, abs(step_or_status), &coef_made);
+  if (ok && with_vectors)
+    ok = WriteBiCGVectors(vec_tmp, step_or_status, X->Bind.Check.idim_max, v2, v12, v4, v14, &vec_made);
+
+  int failed = SumMPI_i(!ok);
+  int replaced = FALSE;
+  if (failed == 0) {
+    /* Nothing failed anywhere: put the new files in place. */
+    if (myrank == 0) {
+      errno = 0;
+      if (rename(coef_tmp, coef) != 0) ok = BiCGSaveError("rename", coef);
+      else coef_made = FALSE;
+    }
+    if (ok && with_vectors) {
+      errno = 0;
+      if (rename(vec_tmp, vec) != 0) ok = BiCGSaveError("rename", vec);
+      else vec_made = FALSE;
+    }
+    failed = SumMPI_i(!ok);
+    replaced = TRUE;
+  }
+  /* Only files created here are removed (remove() would also delete an empty directory). */
+  if (coef_made) remove(coef_tmp);
+  if (vec_made) remove(vec_tmp);
+  if (failed != 0) {
+    fprintf(stdoutMPI, "Error: BiCG restart data could not be saved (failure on %d MPI process(es)). %s\n",
+            failed, replaced
+            ? "Some files were already replaced: the restart data may be inconsistent."
+            : "The previous restart data, if any, are unchanged.");
+    fflush(stdoutMPI);
+    return FALSE;
+  }
   return TRUE;
-}/*int OutputTMComponents_BiCG*/
+}
 /**@brief
 Initialize Shadow Residual as a random vector (Experimental)
 */
@@ -655,7 +753,6 @@ int CalcSpectrumByBiCG(
   double complex *dcomega//!<[in] [Nomega] Frequency
 )
 {
-  char sdt[D_FileNameMax];
   unsigned long int idim;
   FILE *fp, *fp_status;
   int iret, ibra;
@@ -745,12 +842,19 @@ int CalcSpectrumByBiCG(
   <li>Input @f$\alpha, \beta@f$, projected residual, or start from scratch</li>
   */
   enum BiCGStart start = ReadTMComponents_BiCG(X, v2, v4, v12, v14, nBra, Nomega, dcSpectrum, dcomega, vector_steps);
+  if (start == BICG_CONVERGED) {
+    /* Nothing to iterate and nothing new to save: CalcSpec 5 would write the same
+       iterations again, so the restart files are left as they are (as with 4). */
+    fprintf(stdoutMPI, "  INFO: The BiCG restart data are already converged (%d iterations). "
+                       "No further iteration; the restart files are not changed.\n\n", vector_steps);
+    komega_bicg_finalize();
+  }
   if (start != BICG_ITERATE) {
     free(resz);
     free(res_proj);
     free(v12);
     free(v14);
-    return start == BICG_REPLAYED;
+    return start == BICG_REPLAYED || start == BICG_CONVERGED;
   }
   initial_residual_sq = creal(VecProdMPI(X->Bind.Check.idim_max, v2, v2));
   if (isfinite(initial_residual_sq) == TRUE && initial_residual_sq >= 0.0) {
@@ -937,41 +1041,37 @@ int CalcSpectrumByBiCG(
   }
 
   /**
-  <li>Save @f$\alpha, \beta@f$, projected residual</li>
+  <li>Save @f$\alpha, \beta@f$, projected residual, and the vectors for recalculation</li>
+  </ul>
   */
   /* The tridiagonal-component restart file stores ONE projected residual per step
      (komega_bicg_getcoef copies r_l_save(nl,step)); its writer is hard-coded to nl=1.
      Multi-bra (nBra>1) is Normal-only and does not support restart/recalc, so skip it
      rather than overrun the nl=1-sized buffer. */
   if (X->Bind.Def.iFlgCalcSpec != RECALC_FROM_TMComponents &&
-      X->Bind.Def.iFlgCalcSpec != RECALC_FROM_TMComponents_VEC && nBra == 1)
-    OutputTMComponents_BiCG(X, abs(status[0]));
-  /**
-  <li>output vectors for recalculation</li>
-  </ul>
-  */
-  if (X->Bind.Def.iFlgCalcSpec == RECALC_OUTPUT_TMComponents_VEC ||
-      X->Bind.Def.iFlgCalcSpec == RECALC_INOUT_TMComponents_VEC) {
-    fprintf(stdoutMPI, "    Start: Output vectors for recalculation.\n");
-    TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_OutputSpectrumRecalcvecStart, "a");
-
-    komega_bicg_getvec(&v12[1], &v14[1]);
-
-    sprintf(sdt, cFileNameOutputRestartVec, X->Bind.Def.CDataFileHead, myrank);
-    if (childfopenALL(sdt, "wb", &fp) != 0) {
-      exitMPI(-1);
+      X->Bind.Def.iFlgCalcSpec != RECALC_FROM_TMComponents_VEC && nBra == 1) {
+    const int with_vectors = X->Bind.Def.iFlgCalcSpec == RECALC_OUTPUT_TMComponents_VEC ||
+                             X->Bind.Def.iFlgCalcSpec == RECALC_INOUT_TMComponents_VEC;
+    if (with_vectors) {
+      fprintf(stdoutMPI, "    Start: Output vectors for recalculation.\n");
+      TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_OutputSpectrumRecalcvecStart, "a");
+      komega_bicg_getvec(&v12[1], &v14[1]);
     }
-    (void)fwrite(&status[0], sizeof(status[0]), 1, fp);
-    (void)fwrite(&X->Bind.Check.idim_max, sizeof(X->Bind.Check.idim_max), 1, fp);
-    (void)fwrite(v2, sizeof(complex double), X->Bind.Check.idim_max + 1, fp);
-    (void)fwrite(v12, sizeof(complex double), X->Bind.Check.idim_max + 1, fp);
-    (void)fwrite(v4, sizeof(complex double), X->Bind.Check.idim_max + 1, fp);
-    (void)fwrite(v14, sizeof(complex double), X->Bind.Check.idim_max + 1, fp);
-    fclose(fp);
-
-    fprintf(stdoutMPI, "    End:   Output vectors for recalculation.\n");
-    TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_OutputSpectrumRecalcvecEnd, "a");
-  }/*if (X->Bind.Def.iFlgCalcSpec > RECALC_FROM_TMComponents)*/
+    /* A failed save is an error also for a converged calculation: no spectrum is
+       written for a run that did not leave the restart data it was asked for. */
+    if (SaveBiCGRestart(X, status[0], v2, v12, v4, v14, with_vectors) != TRUE) {
+      komega_bicg_finalize();
+      free(resz);
+      free(res_proj);
+      free(v12);
+      free(v14);
+      return FALSE;
+    }
+    if (with_vectors) {
+      fprintf(stdoutMPI, "    End:   Output vectors for recalculation.\n");
+      TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_OutputSpectrumRecalcvecEnd, "a");
+    }
+  }
 
   if (bicg_failed == TRUE) {
     fprintf(stderr,
