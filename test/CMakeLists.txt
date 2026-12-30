@@ -1314,6 +1314,13 @@ add_test(NAME unittest_komega_bicg_nonfinite
 set_tests_properties(unittest_komega_bicg_nonfinite
     PROPERTIES LABELS "unit;spectrum")
 
+# Inject a bad stored pi through the bundled Fortran module, without editing Komega.
+add_executable(unittest_komega_bicg_shift unittest_komega_bicg_shift.F90)
+target_include_directories(unittest_komega_bicg_shift PRIVATE ${CMAKE_BINARY_DIR}/src/komega)
+target_link_libraries(unittest_komega_bicg_shift komega)
+add_test(NAME unittest_komega_bicg_shift COMMAND unittest_komega_bicg_shift)
+set_tests_properties(unittest_komega_bicg_shift PROPERTIES LABELS "unit;komega;spectrum")
+
 # Unit test: komega BiCG guards outside the scalar checks (shadow residual,
 # overflow of x, restart data, restart with itermax < iter_old). With MPI the
 # faults are injected on the last process only; the timeout catches a process
