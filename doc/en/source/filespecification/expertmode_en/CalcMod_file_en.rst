@@ -237,6 +237,10 @@ The parameters correlated with the keywords are as follows.
         - eigenvector, excitation operators, coefficients, vectors
         - coefficients, vectors (overwritten)
 
+   *  Modes 2 to 5 are available only for a single diagonal spectrum. They
+      are refused (an error) with bra operators (``SingleExcitationBra``,
+      ``PairExcitationBra``), with ``SpectrumLoopExct`` > 0 and with
+      ``SpectrumBlock`` = 1; these need ``CalcSpec`` = 1.
    *  A calculation to be continued later must start with mode 3: mode 1 does
       not write the vectors, and modes 4 and 5 reject coefficients without
       vectors. Use mode 2 to recompute the spectrum from the coefficients of a
@@ -256,9 +260,27 @@ The parameters correlated with the keywords are as follows.
       stored for each process, so that files are missing or have another
       size).
    *  In modes 4 and 5, ``Lanczos_max`` is the maximum number of additional
-      iterations.
+      iterations. The iteration numbers in the standard output and in the
+      error messages count from the beginning of the saved calculation,
+      whereas ``output/residual.dat`` and ``output/bicg_status.dat`` are
+      written anew by each run and number its iterations from 1.
    *  Mode 4 leaves both the coefficients and the vectors unchanged, so that it
       can be repeated from the same data; use mode 5 to save the continuation.
+   *  When the restart data are already converged, modes 4 and 5 do not
+      iterate: they write the spectrum of the saved iterations, and neither of
+      them changes the files. Convergence is judged with the frequencies and
+      ``LanczosEps`` of the run that reads the data; if the data are not
+      converged for these, the calculation continues. To evaluate saved
+      coefficients at other frequencies without any iteration, use mode 2:
+      it gives the spectrum of the saved iterations, whether or not they are
+      converged at those frequencies.
+   *  The files are written under temporary names (the name followed by
+      ``.tmp``) and replace the previous ones only after every process has
+      written its file. If the files cannot be written (for example a full
+      disk), the run ends with an error, also when the calculation had
+      converged; no ``##_DynamicalGreen.dat`` is written and the previous
+      restart data are unchanged. This holds for the coefficients of mode 1
+      as well.
    *  If neither the coefficients nor the vectors of any process exist, modes 4
       and 5 start from scratch (mode 5 then writes restart data, mode 4 does
       not).
@@ -269,8 +291,9 @@ The parameters correlated with the keywords are as follows.
       are not changed.
    *  Mode 2 requires the coefficient file but does not need an eigenvector or
       vector files. The excitation operator file must still be given in the
-      namelist (the excited sector is set up from it). It can also be used for the coefficients of an interrupted
-      run; the spectrum is then the unconverged one of the saved iterations.
+      namelist (the excited sector is set up from it). It can also be used
+      for the coefficients of an interrupted run; the spectrum is then the
+      unconverged one of the saved iterations.
 
    FullDiag spectra use ``CalcSpec=1`` with an input eigenvector. Modes 2
    through 5 request Krylov restart data. FullDiag rejects these modes for

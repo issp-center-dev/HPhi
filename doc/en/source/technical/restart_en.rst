@@ -162,7 +162,8 @@ eigenvector and excitation operator files, because the excited state is not
 part of the restart data, and the same number of MPI processes as the saved
 run (a different number is rejected). ``Lanczos_max`` is the maximum number
 of additional iterations. Mode 4 leaves the restart data unchanged and mode 5
-overwrites them. Restart data that are incomplete,
+overwrites them (data that are already converged are not iterated further and
+are left unchanged by both). Restart data that are incomplete,
 unreadable or inconsistent are rejected on all processes instead of being
 replaced by a start from scratch; only when no restart file exists at all do
 modes 4 and 5 start from scratch. The identity of H, of the operators and of

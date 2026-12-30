@@ -42,7 +42,10 @@ frequency causes the calculation to fail.
 
 The file is written by ``CalcSpec`` = 1, 3 and 5 (when the calculation
 converges or stops at ``Lanczos_max``; not with several bra operator sets,
-``SpectrumNumBra`` > 1) and read by 2, 4 and 5; mode 4 does not change it. In modes 4 and 5 the number of saved steps must be the same as
+``SpectrumNumBra`` > 1, and not by the block solver, ``SpectrumBlock`` = 1,
+unless it falls back to solving the kets one by one) and read by 2, 4 and 5;
+mode 4 does not change it. In modes 4 and 5 the number of saved steps must be
+the same as
 that stored in the ``recalcvec`` files of all processes, otherwise the
 calculation stops with an error. The excited state is not stored here or in
 ``recalcvec``: modes 4 and 5 rebuild it from the eigenvector and the
