@@ -107,7 +107,7 @@ if [ "${rc}" = "0" ]; then
     exit 1
 fi
 
-grep -q "BiCG spectrum did not finish successfully" run.log
+grep -Eq 'BiCG spectrum did not finish successfully.*status=1 .*shift=[1-5],' run.log
 grep -q "BiCG iteration-1 diagnostic:" run.log
 grep -q "v2_weighted_sum=" run.log
 grep -q "Hv2_weighted_sum=" run.log
@@ -149,5 +149,38 @@ if [ -e output/zvo_DynamicalGreen.dat ]; then
     cat output/zvo_DynamicalGreen.dat >&2
     exit 1
 fi
+
+# H = 0 and z(1) = 1/8 give alpha = 8. Only pi_new(2) overflows.
+# The stage diagnostic still names the actual seed, not the failing shift.
+sed -e '/Trans /d' -e '/CoulombIntra /d' -e '/SingleExcitationBra/d' \
+    namelist_cg.def > namelist_zero.def
+sed -e 's/^NOmega.*/NOmega 2/' -e 's/^OmegaOrg.*/OmegaOrg 0/' \
+    -e 's/^OmegaIm.*/OmegaIm 0/' -e 's/^OmegaMin.*/OmegaMin 0.125/' \
+    -e 's/^OmegaMax.*/OmegaMax 1e308/' SpectrumModpara > grid.def
+mv grid.def SpectrumModpara
+rm -f output/bicg_status.dat
+if ${MPIRUNFC} ${HPHI} -e namelist_zero.def > overflow.log 2>&1; then
+    echo "ERROR: non-finite shift accepted" >&2
+    exit 1
+fi
+grep -Fq 'trigger_status=(-1,5,2) stage=7 [shifted-equation checks] iter=1 seed=1 ' overflow.log
+grep -Eq 'Iteration +Status +Shift +Residual-2-Norm' overflow.log
+grep -Fq 'status=5 [non-finite detected], shift=2, max residual=' overflow.log
+grep -q '^# columns: iter status shift ' output/bicg_status.dat
+awk '!/^#/ && $1 == 1 && $2 == 5 && $3 == 2 && NF == 12 {ok=1} END {exit !ok}' output/bicg_status.dat
+for log in overflow.log output/bicg_status.dat; do
+    grep -Fq 'BiCG residual summary: last_iter=1 status=5 [non-finite detected] shift=2 ' "$log"
+done
+
+# Reuse the saved vectors. With z_seed = 1/8 and alpha = -1, pi(2) = 0.
+sed 's/^OmegaMax.*/OmegaMax 2.125/' SpectrumModpara > grid.def
+mv grid.def SpectrumModpara
+sed 's/^CalcSpec.*/CalcSpec 4/' calcmod_cg.def > calcmod_restart_out.def
+printf '1\n0.125 0\n-1 0 0 0 1 0\n' > output/zvo_TMComponents.dat
+if ${MPIRUNFC} ${HPHI} -e namelist_restart_out.def > rejected.log 2>&1; then
+    echo "ERROR: broken restart accepted" >&2
+    exit 1
+fi
+grep -Fq 'BiCG restart data were rejected by the solver after 1 saved steps (status=3: pi breakdown, shift=2)' rejected.log
 
 echo "BiCG spectrum non-convergence is rejected: OK"

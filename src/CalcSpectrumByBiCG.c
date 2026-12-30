@@ -209,7 +209,9 @@ static void PrintBiCGStatusHeader(
           creal(dcomega[Nomega - 1]), cimag(dcomega[Nomega - 1]));
   fprintf(fp, "# initial_residual_2_norm=%25.17e spike_warning_ratio=%25.17e\n",
           initial_residual, BICG_SPIKE_RATIO_WARN);
-  fprintf(fp, "# columns: iter status seed unshifted_resnorm initial_resnorm max_unshifted_resnorm ratio_to_initial first_spike_iter shifted_residual_max shifted_residual_min shifted_below_threshold shifted_nonfinite\n");
+  /* Komega status[2] is the 1-based seed index unless a shift-specific
+     failure identifies another shift. The seed from getdiag is independent. */
+  fprintf(fp, "# columns: iter status shift unshifted_resnorm initial_resnorm max_unshifted_resnorm ratio_to_initial first_spike_iter shifted_residual_max shifted_residual_min shifted_below_threshold shifted_nonfinite\n");
 }
 
 static void PrintBiCGStatusTrace(
@@ -258,7 +260,7 @@ static void PrintBiCGResidualSummary(
 ) {
   const double ratio = BiCGResidualRatio(max_unshifted_residual, initial_residual);
   fprintf(stream,
-          "%sBiCG residual summary: last_iter=%d status=%d [%s] seed=%d "
+          "%sBiCG residual summary: last_iter=%d status=%d [%s] shift=%d "
           "initial_resnorm=%25.17e max_resnorm=%25.17e max_over_initial=%25.17e "
           "first_spike_iter=%d spike_warning_ratio=%25.17e\n",
           prefix, last_iter, status[1], BiCGStatusReason(status[1]), status[2],
@@ -430,7 +432,7 @@ static enum BiCGStart ReadTMComponents_BiCG(
       /* Breakdown or non-finite restart data (the status is the same on all processes):
          do not iterate on a state the solver has rejected. */
       fprintf(stdoutMPI, "Error: BiCG restart data were rejected by the solver after %d saved steps "
-                         "(status=%d: %s, seed=%d).\n",
+                         "(status=%d: %s, shift=%d).\n",
               steps, status[1], BiCGStatusReason(status[1]), status[2]);
       komega_bicg_finalize();
       goto cleanup;
@@ -684,7 +686,7 @@ int CalcSpectrumByBiCG(
   */
   fprintf(stdoutMPI, "    Start: Calculate tridiagonal matrix components.\n");
   TimeKeeper(&(X->Bind), cFileNameTimeKeep, c_GetTridiagonalStart, "a");
-  fprintf(stdoutMPI, "\n  Iteration     Status     Seed     Residual-2-Norm\n");
+  fprintf(stdoutMPI, "\n  Iteration     Status    Shift     Residual-2-Norm\n");
   childfopenMPI("residual.dat", "w", &fp);
   childfopenMPI("bicg_status.dat", "w", &fp_status);
   PrintBiCGStatusHeader(fp_status, X, nBra, Nomega, dcomega, initial_residual);
@@ -844,7 +846,7 @@ int CalcSpectrumByBiCG(
   if (bicg_failed == TRUE && status[1] >= 2) {
     fprintf(stderr,
       "Error: BiCG spectrum did not finish successfully within Lanczos_max=%u "
-      "(last iteration=%d, status=%d [%s], seed=%d, max residual=%25.15e).\n",
+      "(last iteration=%d, status=%d [%s], shift=%d, max residual=%25.15e).\n",
       X->Bind.Def.Lanczos_max, abs(status[0]), status[1],
       BiCGStatusReason(status[1]), status[2], final_shifted_max_residual);
     komega_bicg_finalize();
@@ -894,7 +896,7 @@ int CalcSpectrumByBiCG(
   if (bicg_failed == TRUE) {
     fprintf(stderr,
       "Error: BiCG spectrum did not finish successfully within Lanczos_max=%u "
-      "(last iteration=%d, status=%d [%s], seed=%d, max residual=%25.15e).\n",
+      "(last iteration=%d, status=%d [%s], shift=%d, max residual=%25.15e).\n",
       X->Bind.Def.Lanczos_max, abs(status[0]), status[1],
       BiCGStatusReason(status[1]), status[2], final_shifted_max_residual);
     komega_bicg_finalize();

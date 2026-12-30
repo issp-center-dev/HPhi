@@ -201,6 +201,7 @@ SUBROUTINE komega_BICG_check_shiftedeqn(status)
      IF(lz_conv(iz)) cycle
      IF(.NOT. komega_BICG_isfinite_c(pi(iz)) .OR. &
      &  .NOT. komega_BICG_isfinite_c(pi_old(iz))) THEN
+        status(3) = iz
         CALL komega_BICG_set_failure(status, 5)
         RETURN
      END IF

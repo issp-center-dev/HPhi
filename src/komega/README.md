@@ -2,8 +2,9 @@
 
 The Fortran sources and headers in this directory are verbatim copies of
 files in `src/` of Komega, https://github.com/issp-center-dev/Komega,
-at commit `2b45969`. Do not edit them here: change them upstream and copy
-the new version (and update the commit above).
+at release 3.0.0 (tag `v3.0.0`, commit `b61688e`). Do not edit them here:
+change them upstream and copy the new version (and update the version
+above).
 
 | File | Content |
 |---|---|
