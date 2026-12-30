@@ -420,7 +420,7 @@ static int ReadBiCGRestartVectors(struct EDMainCalStruct *X,
     fprintf(stdoutMPI, "Error: BiCG restart vector header/size is invalid or data are truncated.\n");
     return -2;
   }
-  /* Converged checkpoints store a negative solver iteration. */
+  /* The solver returns a negative iteration count when it stops (converged or at the limit). */
   return abs(saved_steps);
 }
 

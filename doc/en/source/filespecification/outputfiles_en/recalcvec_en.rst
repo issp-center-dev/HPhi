@@ -46,8 +46,10 @@ the files.
 
 For a BiCG spectrum the files are written by ``CalcSpec`` = 3 and 5 (when the
 calculation converges or stops at ``Lanczos_max``) and read by 4 and 5; mode
-4 does not change them. ``step_or_status`` is the number of saved iterations,
-negative when the calculation had converged. Its absolute value must be the
+4 does not change them. ``step_or_status`` is the iteration count as the solver
+returned it: its sign is negative both for a converged calculation and for one
+stopped at ``Lanczos_max``, and only the absolute value, the number of saved
+iterations, is used. This absolute value must be the
 same on all processes and equal to the number of steps in
 ``##_TMComponents.dat``; a missing file on some processes, another
 ``local_size`` or a truncated file is an error. The excited state (the right

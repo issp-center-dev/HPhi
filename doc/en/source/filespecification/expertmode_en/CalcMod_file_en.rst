@@ -268,7 +268,8 @@ The parameters correlated with the keywords are as follows.
       coefficients and the vectors are rejected on all processes. The files
       are not changed.
    *  Mode 2 requires the coefficient file but does not need an eigenvector or
-      vector files. It can also be used for the coefficients of an interrupted
+      vector files. The excitation operator file must still be given in the
+      namelist (the excited sector is set up from it). It can also be used for the coefficients of an interrupted
       run; the spectrum is then the unconverged one of the saved iterations.
 
    FullDiag spectra use ``CalcSpec=1`` with an input eigenvector. Modes 2
