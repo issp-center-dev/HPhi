@@ -225,7 +225,7 @@ The parameters correlated with the keywords are as follows.
         - eigenvector, excitation operators
         - coefficients
       * - 2
-        - coefficients
+        - excitation operators, coefficients
         - nothing
       * - 3
         - eigenvector, excitation operators
