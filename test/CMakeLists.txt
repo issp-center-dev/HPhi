@@ -1355,6 +1355,22 @@ add_test(NAME unittest_komega_bicg_frozen_shift
 set_tests_properties(unittest_komega_bicg_frozen_shift
     PROPERTIES LABELS "unit;spectrum" TIMEOUT 120)
 
+# Unit test: komega_bicg_getresidual reports "no residual" (DBL_MAX) until a
+# residual vector exists, also after a first update that failed
+add_executable(unittest_komega_bicg_getresidual
+    ${CMAKE_SOURCE_DIR}/test/unittest_komega_bicg_getresidual.c)
+target_include_directories(unittest_komega_bicg_getresidual
+    PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(unittest_komega_bicg_getresidual komega m)
+if(MPI_FOUND)
+    target_link_libraries(unittest_komega_bicg_getresidual ${MPI_C_LIBRARIES})
+endif(MPI_FOUND)
+add_test(NAME unittest_komega_bicg_getresidual
+    COMMAND sh -c "exec \$MPIRUNFC \"\$1\""
+            _ "$<TARGET_FILE:unittest_komega_bicg_getresidual>")
+set_tests_properties(unittest_komega_bicg_getresidual
+    PROPERTIES LABELS "unit;spectrum" TIMEOUT 60)
+
 add_executable(unittest_komega_bicg_first_step unittest_komega_bicg_first_step.c)
 target_include_directories(unittest_komega_bicg_first_step PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(unittest_komega_bicg_first_step komega m)

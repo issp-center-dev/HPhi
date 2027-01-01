@@ -101,6 +101,12 @@ void komega_cocg_getvec(double _Complex *r_old);
 void komega_cg_c_getvec(double _Complex *r_old);
 void komega_cg_r_getvec(double *r_old);
 
+/*
+ * *_getresidual: res[nz], the 2-norm of the residual vector at each shift
+ * (of the three other solvers below as well). DBL_MAX (<float.h>) for every
+ * shift as long as no residual vector has been computed since *_init, e.g.
+ * after a first *_update that ended with an error.
+ */
 void komega_bicg_getresidual(double *res);
 /*
  * Scalars of the last komega_bicg_update call, for diagnosing a breakdown
