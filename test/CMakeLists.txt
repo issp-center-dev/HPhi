@@ -50,6 +50,59 @@ macro(add_hphi_mpi_test_with_srcdir test_name mode)
     )
 endmacro()
 
+# Numerical BLAS/LAPACK smoke test; execute it on the actual compute nodes
+# as well as the build host. Share HPhi's linked library set.
+get_target_property(_hphi_blas_check_libraries HPhi LINK_LIBRARIES)
+set(_hphi_blas_check_sources
+    ${CMAKE_SOURCE_DIR}/src/blas_check.c
+    ${CMAKE_SOURCE_DIR}/test/unit/blas_check_driver.c)
+add_executable(unittest_blas_check ${_hphi_blas_check_sources})
+target_include_directories(unittest_blas_check PRIVATE ${CMAKE_SOURCE_DIR}/src/include)
+target_link_libraries(unittest_blas_check ${_hphi_blas_check_libraries})
+add_test(NAME unittest_blas_check COMMAND unittest_blas_check)
+set_tests_properties(unittest_blas_check PROPERTIES LABELS "unit;blas;validation" TIMEOUT 60)
+if(MPI_FOUND AND MPIEXEC_EXECUTABLE)
+    add_test(NAME unittest_blas_check_mpi
+        COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} 2
+                ${MPIEXEC_PREFLAGS} $<TARGET_FILE:unittest_blas_check>
+                ${MPIEXEC_POSTFLAGS})
+    set_tests_properties(unittest_blas_check_mpi PROPERTIES
+        LABELS "unit;blas;mpi;validation" TIMEOUT 60)
+endif()
+
+# Fault injection is test-only, using the GNU-compatible Linux linker.
+# Do not add a runtime bypass or fault-injection environment to HPhi itself.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND
+   CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
+    add_executable(unittest_blas_check_fault ${_hphi_blas_check_sources}
+        ${CMAKE_SOURCE_DIR}/test/unit/blas_check_fault.c)
+    target_include_directories(unittest_blas_check_fault PRIVATE ${CMAKE_SOURCE_DIR}/src/include)
+    target_link_libraries(unittest_blas_check_fault ${_hphi_blas_check_libraries})
+    set_property(TARGET unittest_blas_check_fault APPEND_STRING PROPERTY LINK_FLAGS
+        " -Wl,--wrap=zheev_ -Wl,--wrap=zheevd_")
+    foreach(_solver ZHEEV ZHEEVD)
+        foreach(_fault eigenvalue residual orthogonality nan nan-vector info)
+            set(_test unittest_blas_check_${_solver}_${_fault})
+            add_test(NAME ${_test}
+                COMMAND python3 ${CMAKE_SOURCE_DIR}/test/unit/blas_check_assert.py
+                    --solver ${_solver} --fault ${_fault} --
+                    $<TARGET_FILE:unittest_blas_check_fault>)
+            set_tests_properties(${_test} PROPERTIES
+                LABELS "unit;blas;fault;validation" TIMEOUT 60)
+        endforeach()
+    endforeach()
+    if(MPI_FOUND AND MPIEXEC_EXECUTABLE)
+        add_test(NAME unittest_blas_check_mpi_rank_fault
+            COMMAND python3 ${CMAKE_SOURCE_DIR}/test/unit/blas_check_assert.py
+                --solver ZHEEVD --fault eigenvalue --rank 1 --
+                ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} 2
+                ${MPIEXEC_PREFLAGS} $<TARGET_FILE:unittest_blas_check_fault>
+                ${MPIEXEC_POSTFLAGS})
+        set_tests_properties(unittest_blas_check_mpi_rank_fault PROPERTIES
+            LABELS "unit;blas;fault;mpi;validation" TIMEOUT 60)
+    endif()
+endif()
+
 add_executable(unittest_restart_manifest
     ${CMAKE_SOURCE_DIR}/test/unit/restart_manifest_check.c
     ${CMAKE_SOURCE_DIR}/src/restart_manifest.c)
