@@ -397,7 +397,7 @@ SUBROUTINE komega_BICG_init(ndim0, nl0, nz0, x, z0, itermax0, threshold0, comm0)
   !
   USE ISO_C_BINDING
   USE komega_parameter, ONLY : iter, itermax, ndim, nl, nz, &
-  &                            threshold, iz_seed, lz_conv, lmpi, comm
+  &                            threshold, iz_seed, lz_conv, lmpi, comm, resnorm
   USE komega_vals_c, ONLY : alpha, alpha_save, beta, beta_save, pi, &
   &                               pi_old, pi_save, rho, z, z_seed 
   USE komega_vecs_c, ONLY : p, r_l_save, v3, v5
@@ -441,6 +441,12 @@ SUBROUTINE komega_BICG_init(ndim0, nl0, nz0, x, z0, itermax0, threshold0, comm0)
   iter = 0
   lz_conv(1:nz) = .FALSE.
   res_conv(1:nz) = 0d0
+  !
+  ! No residual is known before the first iteration has finished
+  ! (*_getresidual returns this value then, also after a first iteration
+  ! which failed).
+  !
+  resnorm = HUGE(1d0)
   bicg_diag_stage = 0
   bicg_diag_iter = 0
   bicg_diag_seed = iz_seed
@@ -937,6 +943,14 @@ SUBROUTINE komega_BICG_getresidual(res) BIND(C)
   IMPLICIT NONE
   !
   REAL(C_DOUBLE),INTENT(OUT) :: res(nz)
+  !
+  IF(resnorm >= HUGE(1d0)) THEN
+     !
+     ! No iteration has finished since *_init
+     !
+     res(1:nz) = HUGE(1d0)
+     RETURN
+  END IF
   !
   WHERE(lz_conv(1:nz))
      res(1:nz) = res_conv(1:nz)
