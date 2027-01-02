@@ -55,3 +55,36 @@ Intel compilers.
    in the repository root to obtain the matching StdFace revision.
    CMake also runs this command by default in a checkout. For a separate
    copy, pass ``-DSTDFACE_DIR=/path/to/StdFace`` when configuring HPhi.
+
+BLAS/LAPACK numerical self-check
+--------------------------------
+
+HPhi performs a numerical smoke test of the linked CPU LAPACK routines
+``ZHEEV`` and ``ZHEEVD`` once at the start of each calculation, on every MPI
+rank, before generating calculation output. It compares known eigenvalues,
+residuals and orthogonality of small complex Hermitian matrices using
+independent scalar arithmetic. If any rank fails, the job terminates with
+a nonzero status even when LAPACK returned ``INFO=0``. The diagnostic
+identifies the rank, routine and failed check. Version queries and standard
+dry runs do not run the test.
+
+On some aarch64 CPUs the OpenBLAS 0.3.26/0.3.27 ``armv8sve`` kernel returns
+incorrect complex inner products. This can cause LOBCG divergence or
+silently wrong complex full-diagonalization energies.
+See `HPhi #455 <https://github.com/issp-center-dev/HPhi/issues/455>`_
+and `Komega #54 <https://github.com/issp-center-dev/Komega/issues/54>`_.
+Use OpenBLAS 0.3.28 or later (the reported inner-product defect was fixed),
+or set the following before launching HPhi on compatible ARM OpenBLAS
+installations:
+
+.. code-block:: bash
+
+   export OPENBLAS_CORETYPE=ARMV8
+   ctest -R '^unittest_blas_check' --output-on-failure
+
+Run the test on the actual calculation nodes, using the same executable,
+libraries, MPI launcher and thread environment as the production job.
+A successful build-host test does not prove correctness on another CPU.
+The startup check does not change the selected kernel or guarantee all
+matrix sizes, BLAS operations, distributed ScaLAPACK/ELPA solvers, or
+MAGMA/GPU kernels. Run the relevant backend regression tests separately.

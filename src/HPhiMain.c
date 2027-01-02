@@ -31,6 +31,7 @@
 #include "readdef.h"
 #include "StdFace_main.h"
 #include "wrapperMPI.h"
+#include "blas_check.h"
 #include "splash.h"
 #include "CalcTime.h"
 #include "symmetry_basis.h"
@@ -782,7 +783,10 @@ int main(int argc, char* argv[]){
     stdoutMPI = stdout;
     splash();
   }
-  else InitializeMPI(argc, argv);
+  else {
+    InitializeMPI(argc, argv);
+    if (HPhiBlasCheckAllRanks()) exitMPI(1);
+  }
 
   //Timer
   InitTimer();
