@@ -1749,7 +1749,10 @@ int CalcSpectrum(
     StartTimer(6100);
     if (X->Bind.Def.iFlgCalcSpec == RECALC_NOT ||
         X->Bind.Def.iFlgCalcSpec == RECALC_OUTPUT_TMComponents_VEC ||
-       (X->Bind.Def.iFlgCalcSpec == RECALC_INOUT_TMComponents_VEC && X->Bind.Def.iCalcType == CG)) {
+       ((X->Bind.Def.iFlgCalcSpec == RECALC_FROM_TMComponents_VEC ||
+         X->Bind.Def.iFlgCalcSpec == RECALC_INOUT_TMComponents_VEC) && X->Bind.Def.iCalcType == CG)) {
+      /* BiCG continuation restores the residual, but still needs A|phi> for
+         every new projection <A phi|r>. The saved residual is not the bra. */
         //input eigen vector
       StartTimer(6101);
       if (X->Bind.Def.iSpectrumLoopExct > 0) {

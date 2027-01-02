@@ -252,6 +252,9 @@ CG法で使用するパラメータ
    legacy LOBPCGリスタートでは、\ ``Lanczos_max``\ は保存点からの
    追加反復数です。v3 CG継続では絶対的な最終反復labelです。保存した次labelより
    小さい場合は反復せず復元vectorを評価します。この上限no-opは現在の収束を主張しません。
+   BiCG法によるスペクトル計算では、\ ``Lanczos_max``\ は1回の実行での反復回数の上限です。
+   続きの計算(:ref:`CalcModファイル <Subsec:calcmod>` の ``CalcSpec`` 4, 5)では、
+   保存済みの反復に\ **追加**\ する反復回数の上限になります。
 
 -  ``LanczosEps``
 

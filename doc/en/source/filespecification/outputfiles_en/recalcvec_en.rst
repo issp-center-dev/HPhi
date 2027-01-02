@@ -44,6 +44,19 @@ The binary representation is platform-dependent. A restart must use
 the same MPI process count and local dimensions as the run that wrote
 the files.
 
+For a BiCG spectrum the files are written by ``CalcSpec`` = 3 and 5 (when the
+calculation converges or stops at ``Lanczos_max``) and read by 4 and 5; mode
+4 does not change them. ``step_or_status`` is the iteration count as the solver
+returned it: its sign is negative both for a converged calculation and for one
+stopped at ``Lanczos_max``, and only the absolute value, the number of saved
+iterations, is used. This absolute value must be the
+same on all processes and equal to the number of steps in
+``##_TMComponents.dat``; a missing file on some processes, another
+``local_size`` or a truncated file is an error. The excited state (the right
+hand side and the bra of the projection) is not among the saved vectors:
+modes 4 and 5 rebuild it from the eigenvector and the excitation operators of
+the original run. See ``CalcSpec`` in :ref:`the CalcMod file <Subsec:calcmod>`.
+
 .. raw:: latex
 
    \newpage

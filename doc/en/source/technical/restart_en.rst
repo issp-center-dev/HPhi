@@ -5,7 +5,7 @@ HPhi has three independent mechanisms. ``ReStart`` continues a solver from
 its saved algorithmic state, subject to the legacy exceptions below.
 ``InputEigenVec=1`` imports a state for CG evaluation or as the first state
 of a new TimeEvolution clock. ``CalcSpec``
-4/5 resumes the Lanczos spectrum sequence through ``TMComponents`` and
+4/5 resumes the Lanczos or BiCG spectrum sequence through ``TMComponents`` and
 ``recalcvec``. Their contracts differ even where vector layouts coincide.
 
 The v3 solver checkpoint and sector v1/v2 state formats were introduced after
@@ -156,6 +156,20 @@ cTPQ reconstructs beta as ``(step-1)/LargeValue``, which assumes that
 Ground-state Lanczos and ``CalcSpec`` 4/5 retain their existing
 ``TMComponents``/``recalcvec`` behavior and iteration meaning. They do not use
 the v3 solver manifest.
+
+For a BiCG spectrum (``CalcType=3``), ``CalcSpec`` 4/5 also needs the original
+eigenvector and excitation operator files, because the excited state is not
+part of the restart data, and the same number of MPI processes as the saved
+run (a different number is rejected). ``Lanczos_max`` is the maximum number
+of additional iterations. Mode 4 leaves the restart data unchanged and mode 5
+overwrites them (data that are already converged are not iterated further and
+are left unchanged by both). Restart data that are incomplete,
+unreadable or inconsistent are rejected on all processes instead of being
+replaced by a start from scratch; only when no restart file exists at all do
+modes 4 and 5 start from scratch. The identity of H, of the operators and of
+the eigenvector is not verified. See ``CalcSpec`` in
+:ref:`the CalcMod file <Subsec:calcmod>` for which mode reads and writes
+which file.
 
 Output recovery
 ---------------

@@ -292,6 +292,10 @@ CG method
    continuation it is the absolute final iteration label. If it is below the
    saved next label, HPhi evaluates the restored vectors without iteration;
    this upper-limit no-op does not assert current convergence.
+   In the BiCG calculation of a spectrum, ``Lanczos_max`` is the maximum number
+   of iterations of one run; in a continuation (``CalcSpec`` 4 or 5 in
+   :ref:`the CalcMod file <Subsec:calcmod>`) these are **additional**
+   iterations after the saved ones.
 
 *  ``LanczosEps``
 

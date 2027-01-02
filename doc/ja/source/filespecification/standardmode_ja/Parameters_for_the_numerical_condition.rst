@@ -65,6 +65,8 @@
    TPQステップ数、時間発展ステップ数、BiCGステップの上限を指定します。v3継続では
    絶対的な総数・最終上限で、小さくして保存した次step未満にしても有効なno-op評価に
    なります。legacy CGとLanczosは従来の追加stepの意味を維持します。
+   BiCGスペクトルの続きの計算(``CalcSpec`` = ``"Restart_in"`` または ``"Restart"``)でも、
+   追加の反復回数の上限です。
 
 *  ``initial_iv``
 

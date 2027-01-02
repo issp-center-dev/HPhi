@@ -4,7 +4,7 @@
 HPhiには独立した3つの機能があります。``ReStart`` は保存したalgorithm状態から
 solverを継続しますが、後述のlegacy経路には例外があります。``InputEigenVec=1`` はCGでの評価、または新しい時刻を0から
 始めるTimeEvolutionの初期状態としてvectorをimportします。``CalcSpec`` 4/5は
-``TMComponents`` と ``recalcvec`` によりLanczos spectrum列を継続します。異なる
+``TMComponents`` と ``recalcvec`` によりLanczosまたはBiCGのspectrum列を継続します。異なる
 機能はvectorのlayoutが一致する場合でも契約が異なります。
 
 v3 solver checkpointとsector v1/v2状態形式は、v3.7.2までのreleaseに使われた
@@ -131,6 +131,17 @@ legacy mTPQは初期normを復元できず0として出力します。legacy cTP
 
 基底状態Lanczosと ``CalcSpec`` 4/5は、従来の ``TMComponents`` / ``recalcvec`` と
 反復回数の意味を維持し、v3 solver manifestを使いません。
+
+BiCGのspectrum (``CalcType=3``) では、``CalcSpec`` 4/5に元の固有ベクトルと
+励起演算子ファイルも必要です(励起状態は再開用データに含まれません)。MPIプロセス数も
+保存時と同じでなければならず、異なる場合はエラーになります。``Lanczos_max`` は
+追加の反復回数の上限です。モード4は再開用データを
+変更せず、モード5は上書きします(すでに収束しているデータに対しては、どちらも
+反復を行わず、ファイルも変更しません)。不完全なデータ、読めないデータ、整合しないデータは、
+最初からの計算に置き換えずに全プロセスでエラーにします。モード4・5が最初から
+計算するのは、再開用ファイルがまったく存在しない場合だけです。H・演算子・固有ベクトルの
+identityは照合しません。どのモードがどのファイルを読み書きするかは、
+:ref:`CalcModファイル <Subsec:calcmod>` の ``CalcSpec`` を参照してください。
 
 出力の復旧
 ----------

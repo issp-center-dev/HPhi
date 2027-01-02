@@ -70,6 +70,8 @@ Parameters for the numerical condition
    parameter. For v3 continuation this is an absolute total/final bound;
    lowering it below the saved next step produces a valid no-op evaluation.
    Legacy CG and Lanczos retain their historical additional-step meaning.
+   For a continued BiCG spectrum (``CalcSpec`` = ``"Restart_in"`` or
+   ``"Restart"``) it is also the maximum number of additional iterations.
 
 *  ``initial_iv``
 

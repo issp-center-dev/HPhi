@@ -165,7 +165,7 @@ Quick Reference
      - Chebyshev moments of the kernel polynomial method
    * - :doc:`zvo_SpectrumBlock.dat <SpectrumBlock_en>`
      - Record of the shifted block BiCG solves
-   * - :doc:`zvo_TMcomponents.dat <TMcomponents_en>`
+   * - :doc:`zvo_TMComponents.dat <TMcomponents_en>`
      - Tridiagonal matrix components
    * - :doc:`residual.dat <residual_en>`
      - Residual for spectrum calculation
